@@ -140,10 +140,38 @@ def test_anima_short_counts_follow_the_long_caption(kind):
     assert short == '1girl, solo, blue dress, looking at viewer'
 
 
-def test_legacy_family_defaults_are_not_changed():
+@pytest.mark.parametrize(('train_type', 'kind'), [
+    ('krea', None), ('zimage', 'character'), ('sdxl', None),
+])
+def test_character_defaults_do_not_write_overrides(train_type, kind):
     from app.services import face_dataset_service as service
-    assert service._caption_appearance(SimpleNamespace(train_type='sdxl', kind=None)) is None
-    assert service._caption_appearance(SimpleNamespace(train_type='anima', kind='style')) is None
+    from app.services.face_variations import APPEARANCE_DEFAULTS
+    dataset = SimpleNamespace(train_type=train_type, kind=kind, caption_options=None)
+    opts = service.caption_options(dataset)
+    effective = service._caption_appearance(dataset, opts['appearance'])
+    assert effective == APPEARANCE_DEFAULTS == {
+        'hair': 'omit', 'facial_hair': 'omit', 'makeup': 'describe', 'glasses': 'describe',
+    }
+    effective['hair'] = 'describe'
+    assert APPEARANCE_DEFAULTS['hair'] == 'omit'
+    assert opts['appearance'] == {}
+    assert dataset.caption_options is None
+
+
+def test_partial_character_policy_overrides_runtime_defaults():
+    from app.services import face_dataset_service as service
+    dataset = SimpleNamespace(train_type='krea', kind='character')
+    assert service._caption_appearance(dataset, {'makeup': 'omit'}) == {
+        'hair': 'omit', 'facial_hair': 'omit', 'makeup': 'omit', 'glasses': 'describe',
+    }
+
+
+@pytest.mark.parametrize('train_type', ['anima', 'sdxl'])
+@pytest.mark.parametrize('kind', ['style', 'concept'])
+def test_style_and_concept_have_no_appearance_defaults(train_type, kind):
+    from app.services import face_dataset_service as service
+    dataset = SimpleNamespace(train_type=train_type, kind=kind)
+    assert service._caption_appearance(dataset) is None
 
 
 def test_body_omission_preserves_scarves_and_expressions():

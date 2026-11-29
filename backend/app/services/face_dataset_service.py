@@ -1112,11 +1112,11 @@ def caption_options(ds) -> dict:
 
 
 def _caption_appearance(ds, appearance=None):
-    """Resolve Anima's displayed defaults without materializing saved overrides."""
+    """Resolve saved appearance policies or use runtime defaults for character datasets."""
     policy = normalize_appearance(appearance)
     if policy:
         return policy
-    if _is_anima_dataset(ds) and not is_style(ds) and not is_concept(ds):
+    if not is_conceptual(ds):
         return dict(APPEARANCE_DEFAULTS)
     return None
 

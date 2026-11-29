@@ -233,7 +233,7 @@ def test_mascara_survives_default_policy_and_strips_when_makeup_omitted(
     assert 'window light' in stored
 
 
-def test_virgin_dataset_prompt_is_the_historical_one(app, client, monkeypatch):
+def test_dataset_without_saved_appearance_uses_default_policy_prompt(app, client, monkeypatch):
     from app.services import vision_ollama
     with app.app_context():
         save_config({'captioning': {'backend': 'auto'}})
@@ -251,7 +251,7 @@ def test_virgin_dataset_prompt_is_the_historical_one(app, client, monkeypatch):
     monkeypatch.setattr(vision_ollama, 'describe_image_ollama', fake_describe)
     monkeypatch.setattr(vision_ollama, 'unload_vision_model', lambda *a, **k: True)
     client.post(f'/api/dataset/{ds_id}/caption', json={'force': True})
-    assert captured['prompt'] == fv.JOYCAPTION_PROMPT
+    assert captured['prompt'] == fv.caption_prompt_for('prose', appearance=DEFAULTS)
 
 
 def test_leak_badge_and_preflight_honour_the_policy(app):
