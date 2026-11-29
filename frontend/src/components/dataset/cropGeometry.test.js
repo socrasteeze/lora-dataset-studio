@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cropDisplayBox, dragCropBox, readCropSourceSize, roundCropBox } from './cropGeometry.js';
+import { cropDisplayBox, dragCropBox, drawCropBox, readCropSourceSize, roundCropBox } from './cropGeometry.js';
+
+test('drawing from the lower right maps the preview and clamps to source pixels', () => {
+  const drag = { sx: 300, sy: 175, bounds: { left: 20, top: 15, width: 320, height: 200 } };
+  const size = { W: 1600, H: 1000 };
+  assert.deepEqual(drawCropBox(drag, 100, 75, size, null), { x: 400, y: 300, w: 1000, h: 500 });
+  assert.deepEqual(drawCropBox(drag, -100, -100, size, 1), { x: 600, y: 0, w: 800, h: 800 });
+});
 
 test('preview metadata keeps exact upright dimensions with an odd aspect ratio', () => {
   assert.deepEqual(readCropSourceSize('3025x4033'), { W: 3025, H: 4033 });

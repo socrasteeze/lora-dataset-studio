@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { render } from './support/mountJsx.mjs'
+import { readSource } from './support/readSource.mjs'
 
 const { default: BankReviewLightbox } = await import('../src/components/bank/BankReviewLightbox.jsx')
 
@@ -12,10 +13,32 @@ function review(watermarkState) {
   })
 }
 
-test('Review renders the crop action and its shortcut', () => {
+test('Review starts with the normal controls and compact crop tools', () => {
   const markup = review('unchecked')
-  assert.match(markup, /title="Crop \(C\)"/)
-  assert.match(markup, /✂ Crop<kbd[^>]*>C<\/kbd>/)
+  assert.match(markup, /Back<kbd[^>]*>↓<\/kbd>/)
+  assert.match(markup, /✕ Reject[\s\S]*⏭ Skip[\s\S]*✓ Keep/)
+  assert.match(markup, /aria-label="Crop aspect ratio"/)
+  assert.match(markup, />Auto-Crop<\/button>/)
+  assert.match(markup, /<select[^>]*text-base/)
+  assert.match(markup, /type="number"[^>]*text-base/)
+  assert.doesNotMatch(markup, /Crop \(C\)|>Cancel<\/button>|aria-label="Crop image"|Confidence is uncalibrated|Auto-Crop saves immediately/)
+})
+
+test('drawing switches to exactly four equal action buttons and Cancel restores review', () => {
+  const reviewSource = readSource('src/components/bank/BankReviewLightbox.jsx')
+  const editorSource = readSource('src/components/dataset/CropModal.jsx')
+  const row = reviewSource.match(/\{hasSelection && <div ([\s\S]*?)<\/div>\}/)[1]
+  assert.match(row, /\bgrid grid-cols-4\b/)
+  assert.deepEqual([...row.matchAll(/\$\{EDIT_BUTTON\}[^>]*>([^<]+)<\/button>/g)]
+    .map((match) => match[1]), ['Reject', 'Cancel', 'Crop', 'Keep'])
+  assert.match(reviewSource, /EDIT_BUTTON = '[^']*min-h-11[^']*whitespace-nowrap/)
+  assert.match(reviewSource, /inert=\{hasSelection\}[^\n]*hasSelection \? 'invisible'/)
+  assert.match(row, /onClick=\{cancel\}/)
+  assert.match(editorSource, /if \(inline\) \{\s*clearDrag\(\);\s*setBox\(null\)/)
+  assert.match(editorSource, /renderActions\(\{ hasSelection: Boolean\(box\)/)
+  assert.match(editorSource, /if \(firstMove\) setBox\(drag\.latest\)/)
+  assert.match(editorSource, /touch-none select-none/)
+  assert.match(editorSource, /setPointerCapture\(e\.pointerId\)/)
 })
 
 test('unscanned and cleared images offer a visible mask action', () => {

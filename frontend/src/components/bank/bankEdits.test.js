@@ -2,9 +2,9 @@ import { installRestorationOwners } from '../../../tests/support/restorationOwne
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BANK_IMPROVE_PROMISE, bankImproveEngines, cropOutcomeMessage, editBadge,
+  BANK_IMPROVE_PROMISE, bankImproveEngines, bankRotationPatch, cropOutcomeMessage, editBadge,
   editCounts, editSummary, imageVersionQuery, revertConfirmMessage,
-  revertOutcomeMessage,
+  mergeReviewMetadata, revertOutcomeMessage,
 } from './bankEdits.js';
 
 /* --- the cache key, which is the whole reason an edit is VISIBLE ----------- */
@@ -29,6 +29,33 @@ test('imageVersionQuery: a SECOND crop of the same image gets its own URL', () =
 
 test('imageVersionQuery: a turn made ON TOP of an edit keeps both keys', () => {
   assert.equal(imageVersionQuery({ rotation: 90, edit_generation: 3 }), '?r=90&e=3');
+});
+
+test('every saved Review turn has a fresh URL, including a return to zero', () => {
+  assert.equal(imageVersionQuery({ rotation: 0, rotationVersion: '10-4' }), '?rv=10-4');
+  assert.notEqual(imageVersionQuery({ rotation: 90, rotationVersion: '10-1' }),
+    imageVersionQuery({ rotation: 90, rotationVersion: '10-5' }));
+});
+
+test('a response started before a turn fills in missing facts without undoing the turn', () => {
+  const previous = { 1: { id: 1, ...bankRotationPatch(undefined, 0), rotationVersion: '10-1' } };
+  const stale = { id: 1, rotation: 270, width: 600, height: 400, medium: 'photo' };
+  const next = mergeReviewMetadata(previous, [stale]);
+  assert.deepEqual(next[1], { id: 1, rotation: 0, rotationVersion: '10-1', width: 400, height: 600, medium: 'photo' });
+});
+
+test('a stale response cannot replace newer crop dimensions or edit history', () => {
+  const crop = { id: 1, rotation: 0, width: 320, height: 240,
+    edit_method: 'crop', edit_generation: 2, edit_sequence: 3, edit_history_count: 2 };
+  const stale = { id: 1, rotation: 90, width: 600, height: 400,
+    edit_method: null, edit_generation: 0, edit_sequence: 0, edit_history_count: 0 };
+  assert.deepEqual(mergeReviewMetadata({ 1: crop }, [stale])[1], crop);
+});
+
+test('a half turn leaves the frame dimensions in place', () => {
+  const row = { rotation: 90, width: 600, height: 400 };
+  assert.deepEqual(bankRotationPatch(row, 270), { rotation: 270 });
+  assert.deepEqual(bankRotationPatch(row, 180), { rotation: 180, width: 400, height: 600 });
 });
 
 /* --- what the grid says about an edited image ------------------------------ */

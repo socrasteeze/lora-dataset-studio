@@ -6,6 +6,7 @@
 // grid, "Select all in filter" and ▶ Review must keep walking the SAME
 // filter translation.
 import { useState } from 'react';
+import { bankRotationPatch } from './bankEdits.js';
 
 export function useReviewLightbox({
   bankId, filter, filterParams, fetchAllIds, showSelected, selected,
@@ -47,10 +48,10 @@ export function useReviewLightbox({
   // A turn made in ▶ Review must already be right on the tile behind it: the
   // grid is only refetched on close, and a tile still lying sideways would read
   // as "it didn't take".
-  const onReviewRotated = (imageId, rotation) => setPage((prev) => ({
+  const onReviewRotated = (imageId, rotation, rotationVersion) => setPage((prev) => ({
     ...prev,
     images: prev.images.map((im) => (im.id === imageId
-      ? { ...im, rotation, width: im.height, height: im.width }
+      ? { ...im, ...bankRotationPatch(im, rotation), rotationVersion }
       : im)),
   }))
   /* Same rule for a ✂ crop / ↩ revert made in ▶ Review, and it matters MORE here:

@@ -29,7 +29,7 @@ import DupGroupsPanel from './DupGroupsPanel'
    sits near vite's size warning. `bankLabSurface` is where the two surfaces differ —
    see captionLabSurface.js. */
 import { bankLabSurface, imageDisplayName } from '../dataset/captionLabSurface'
-import { imageVersionQuery } from './bankEdits.js'
+import { bankRotationPatch, imageVersionQuery } from './bankEdits.js'
 const CaptionLabPicker = lazy(() => import('../dataset/CaptionLabPicker'))
 const CaptionEditorDialog = lazy(() => import('../dataset/CaptionEditorDialog'))
 // ── The pieces this screen used to define inline ────────────────────────────
@@ -1447,6 +1447,15 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
     const d = await act(() => postJson(`/api/bank/${bankId}/rotate`, { ids, degrees }),
       null)
     if (d?.rotated) {
+      if (activeBankRef.current === bankId) {
+        setPage((prev) => ({
+          ...prev,
+          images: prev.images.map((image) => {
+            const rotation = d.rotations?.[image.id]
+            return rotation == null ? image : { ...image, ...bankRotationPatch(image, rotation) }
+          }),
+        }))
+      }
       toast.success(`${d.rotated} image(s) rotated 90° ${degrees === 90 ? 'right' : 'left'}`
         + ' — your own files are untouched.')
       await refreshImages()

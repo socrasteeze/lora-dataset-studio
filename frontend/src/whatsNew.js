@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-11-29-bank-review-crop-rotate', date: '2026-11-29',
+    title: 'Crop Directly in Bank Review',
+    blurb: 'Draw a crop on the image and save it with Crop or Keep. Saved turns show right away.',
+    to: '/bank',
+  },
+  {
     id: '2026-11-27-zzz-dataset-phone-layout', date: '2026-11-27',
     title: 'Easier Dataset Controls on Phones',
     blurb: 'Tabs scroll in one row. Buttons line up, and shorter labels leave more room.',

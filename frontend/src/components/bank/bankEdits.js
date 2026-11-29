@@ -31,6 +31,7 @@ const EDIT_LABEL = {
  * Both transforms have to be in it, and for different reasons:
  *   · `r` — a turn changes the pixels at an unchanged URL (this one already
  *     shipped with the rotation lane);
+ *   · `rv` — a Review file revision, including turns that return to 0°;
  *   · `e` — the EDIT GENERATION, which is what makes a SECOND crop of the same
  *     image visible. Keying on "is edited" alone would serve the first crop
  *     forever, because re-cropping produces different pixels under an unchanged
@@ -39,10 +40,30 @@ const EDIT_LABEL = {
 export function imageVersionQuery(img) {
   const parts = [];
   if (img?.rotation) parts.push(`r=${img.rotation}`);
+  if (img?.rotationVersion) parts.push(`rv=${img.rotationVersion}`);
   if (img?.edit_generation) parts.push(`e=${img.edit_generation}`);
   if (img?.edit_sequence) parts.push(`v=${img.edit_sequence}`);
   if (img?.watermark_state === 'cleaned') parts.push('watermark=cleaned');
   return parts.length ? `?${parts.join('&')}` : '';
+}
+
+export function bankRotationPatch(image, rotation) {
+  if ((rotation - (image?.rotation ?? 0)) % 180 && image?.width != null && image?.height != null) {
+    return { rotation, width: image.height, height: image.width };
+  }
+  return { rotation };
+}
+
+// Review fetches rows it has not seen yet. Any fields already present came
+// from a local write while the request was in flight.
+export function mergeReviewMetadata(previous, rows) {
+  const next = { ...previous };
+  for (const row of rows) {
+    const local = next[row.id];
+    const rotation = local?.rotation == null ? null : bankRotationPatch(row, local.rotation);
+    next[row.id] = { ...row, ...rotation, ...local };
+  }
+  return next;
 }
 
 /** The grid badge for a bank-side edit, or null. An edited image LOOKS like any

@@ -24,6 +24,7 @@ const bankWorkspace = read('../bank/BankWorkspace.jsx')
 // split the workspace); the rotate handlers stay in the workspace.
 const bankTile = read('../bank/BankTile.jsx');
 const bankReview = read('../bank/BankReviewLightbox.jsx');
+const cropEditor = read('./CropModal.jsx');
 // The bank's selection rotate BUTTONS live in BankDecisionBar.jsx (the pinned
 // bottom bar) — rotateSelection() itself, and the endpoint it calls, stay in
 // BankWorkspace.jsx, which passes it down as a prop.
@@ -76,6 +77,7 @@ test('the dataset grid tile is deliberately NOT given rotate buttons', () => {
 test('the bank rotates a selection without ever writing to the user folder', () => {
   assert.ok(bankWorkspace.includes('`/api/bank/${bankId}/rotate`'));
   assert.match(bankWorkspace, /const rotateSelection = async \(degrees\)/);
+  assert.match(bankWorkspace, /return rotation == null \? image : \{ \.\.\.image, \.\.\.bankRotationPatch\(image, rotation\) \}/);
   // The buttons that call it live in the pinned selection bar, not inline.
   assert.match(bankDecisionBar, /onClick=\{onRotateLeft\}/);
   assert.match(bankWorkspace, /onRotateLeft=\{\(\) => rotateSelection\(-90\)\}/);
@@ -92,15 +94,20 @@ test('the bank rotates a selection without ever writing to the user folder', () 
   // tile still asks for a version key at all.
   assert.match(bankTile, /from '\.\/bankEdits\.js'/);
   assert.match(bankTile, /\/thumb\/\$\{img\.id\}\$\{imageVersionQuery\(img\)\}/);
+  assert.match(bankTile, /<img key=\{thumbUrl\} src=\{thumbUrl\}/);
 });
 
 test('the bank review lightbox rotates without deciding, and updates the tile behind it', () => {
   assert.match(bankReview, /const rotateCurrent = useCallback\(async \(degrees\)/);
   // Rotating must NOT advance the session — no decide()/skip() in that lane.
   const start = bankReview.indexOf('const rotateCurrent');
-  const action = bankReview.slice(start, bankReview.indexOf('// Moving forward without judging'));
+  const action = bankReview.slice(start, bankReview.indexOf('const applyEdit'));
   assert.ok(!/setSession/.test(action), 'a rotation must never advance the review');
-  assert.match(action, /Math\.abs\(degrees\) % 180 !== 0/);   // half turn ≠ transpose
+  assert.match(action, /bankRotationPatch\(prev\[target\], angle\), rotationVersion/);
+  assert.match(action, /const rotationVersion = bumpFileVersion\(\)/);
+  assert.match(bankReview, /mergeReviewMetadata\(prev, d\.images/);
+  assert.match(bankReview, /<CropEditor key=\{imageUrl\}.*imageUrl=\{imageUrl\}/);
+  assert.match(cropEditor, /<img key=\{shownUrl\}[^>]*src=\{shownUrl\}/);
   assert.match(bankReview, /aria-label="Rotate this image 90 degrees left"/);
   assert.match(bankReview, /aria-label="Rotate this image 90 degrees right"/);
   // Shortcuts that cannot be confused with a decision key.
@@ -112,9 +119,10 @@ test('the bank review lightbox rotates without deciding, and updates the tile be
   assert.doesNotMatch(bankReview, /\[ \] rotate/);
   assert.match(bankReview, />\s*Back\{shortcut\('↓'\)\}\s*</);
   assert.doesNotMatch(bankReview, /Mark a watermark/);
-  const decisions = bankReview.slice(bankReview.indexOf("sendDecision('reject')} disabled={busy}"));
+  const decisions = bankReview.slice(bankReview.indexOf("sendDecision('reject')} disabled={controlsBusy}"));
   assert.ok(decisions.indexOf('✕ Reject') < decisions.indexOf('⏭ Skip'));
   assert.ok(decisions.indexOf('⏭ Skip') < decisions.indexOf('✓ Keep'));
   assert.match(bankWorkspace, /onRotated=\{onReviewRotated\}/);
-  assert.match(bankWorkspace, /const onReviewRotated = \(imageId, rotation\)/);
+  assert.match(bankWorkspace, /const onReviewRotated = \(imageId, rotation, rotationVersion\)/);
+  assert.match(bankWorkspace, /bankRotationPatch\(im, rotation\)/);
 });

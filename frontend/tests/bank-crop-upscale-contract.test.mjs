@@ -88,10 +88,11 @@ test('every bank image surface asks for the version key, edit generation include
     assert.match(src, /imageVersionQuery\(/, `${name} builds its own cache key`)
   }
   assert.match(tile, /\/thumb\/\$\{img\.id\}\$\{imageVersionQuery\(img\)\}/)
-  assert.match(lightbox, /\/file\/\$\{id\}\$\{imageVersionQuery\(img\)\}/)
+  assert.match(lightbox, /\/file\/\$\{id\}\$\{imageVersionQuery\(\{ rotationVersion: fileVersion \}\)\}/)
   // The crop editor loads the SAME resolved image the server will cut, so the
   // box it returns means the same thing on both ends.
-  assert.match(lightbox, /<CropModal usePreview[\s\S]{0,400}\/file\/\$\{cropId\}\$\{imageVersionQuery/)
+  assert.match(lightbox, /<CropEditor[^>]*usePreview imageUrl=\{imageUrl\}/)
+  assert.doesNotMatch(lightbox, /<CropModal/)
 })
 
 test('a crop made in Review re-keys the tile behind it', () => {
@@ -109,12 +110,12 @@ test('✂ Crop is offered in Review, decides nothing, and can be reverted there'
   assert.match(lightbox, /\/api\/bank\/\$\{bankId\}\/image\/\$\{target\}\/crop/)
   assert.match(lightbox, /const revertCurrent = useCallback/)
   assert.match(lightbox, /\/api\/bank\/\$\{bankId\}\/edits\/revert/)
-  // Neither action may advance the session: a badly framed image is fixed and
-  // THEN judged — the same rule the quarter turn follows.
+  // Crop alone stays on the same image. Keep opts into the status write.
   const start = lightbox.indexOf('const applyEdit')
   const lane = lightbox.slice(start, lightbox.indexOf('// Moving forward without judging'))
   assert.ok(!/setSession/.test(lane), 'an edit must never advance the review')
-  assert.match(lightbox, /✂ Crop\{shortcut\('C'\)\}/) // printed on the action
+  assert.match(lightbox, /onConfirm=\{cropCurrent\}/)
+  assert.match(lightbox, /onClick=\{\(\) => confirm\(\)\}[^>]+\n[^\n]+>Crop<\/button>/)
 })
 
 /* --- ✨ Upscale & improve is a pass, and says what it really does --------- */
@@ -171,7 +172,7 @@ test('a bank that HAS edits opens itself, with both engines and the ↩ Revert',
   assert.doesNotMatch(html, /candidate/)
   // ✂ Crop is not a button here — it needs a full-size image — so the panel has
   // to SAY where it is. A feature nobody can find reads as one never shipped.
-  assert.match(html, /title="Open ▶ Review and press C to crop one image\."/)
+  assert.match(html, /title="Draw a crop in Review\."/)
   // And it quotes the pool it would run on, from the server's own table.
   assert.match(html, /4 image\(s\) in this scope/)
 })

@@ -107,5 +107,5 @@ test('Bank review restores only the displayed cleaned image through undo', () =>
   assert.match(bankLightbox, /↩ Restore original/);
   assert.match(bankLightbox, /const restoreBlock = img\?\.watermark_clean_in_place \? sourceWriteBlock : null/);
   assert.match(bankLightbox, /if \(restoreBlock\) \{\s*setError\(restoreBlock\)\s*return/);
-  assert.match(bankLightbox, /onClick=\{restoreOriginal\} disabled=\{busy \|\| !!restoreBlock\}/);
+  assert.match(bankLightbox, /onClick=\{restoreOriginal\} disabled=\{controlsBusy \|\| !!restoreBlock\}/);
 });

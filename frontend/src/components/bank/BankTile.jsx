@@ -29,6 +29,7 @@ export default function Tile({ img, bankId, selected, shape, onToggle, onReview,
   // ✂/✨ made in the Bank itself. A state, like ✓ ✕ ⬆ and the flags — it belongs
   // in the readout cluster, not among the actions.
   const edited = editBadge(img)
+  const thumbUrl = `/api/bank/${bankId}/thumb/${img.id}${imageVersionQuery(img)}`
   // At most three badges and a "+n" (bankTileBadges.js): on a phone the full
   // stack covered most of the picture.
   const { shown, more } = capTileBadges(tileBadges(img, edited))
@@ -73,7 +74,7 @@ export default function Tile({ img, bankId, selected, shape, onToggle, onReview,
             The frame is the chosen shape (3:4 by default). Width comes from the
             grid; S vs M is column count, not a second height. The whole image
             always shows (object-contain), neither cropped nor squashed. */}
-        <img src={`/api/bank/${bankId}/thumb/${img.id}${imageVersionQuery(img)}`}
+        <img key={thumbUrl} src={thumbUrl}
           alt={[img.name, img.rotation ? `rotated ${img.rotation}°` : null,
             edited ? edited.label : null].filter(Boolean).join(' — ')} loading="lazy"
           className="h-full w-full object-contain" />

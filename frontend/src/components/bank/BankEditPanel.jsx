@@ -137,7 +137,7 @@ export default function BankEditPanel({
       className="lds-section">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
         className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 py-3 text-left">
-        <span className="text-sm font-semibold text-content" title="Open ▶ Review and press C to crop one image.">✂ Edits</span>
+        <span className="text-sm font-semibold text-content" title="Draw a crop in Review.">✂ Edits</span>
         <span className="text-2xs text-content-subtle">{editSummary(payload)}</span>
         <HelpBadge topic="action-bank-crop" />
         <span aria-hidden className="ml-auto text-xs text-content-subtle">{open ? '▲' : '▼'}</span>

@@ -59,14 +59,9 @@ test('the review lightbox offers the editor on any image it can still act on', (
   assert.match(lightbox, /maskButtonLabel\(img\)\}\{shortcut\('M'\)\}/) // printed on the action
 })
 
-test('the keyboard cannot decide on an image while an editor is open', () => {
-  // K/R/S are one keystroke from a decision; the editor must own the keyboard.
-  // Widened when the ✂ crop editor joined the mask editor in this lightbox: the
-  // property being guarded was never "the mask specifically", it is that NO
-  // open editor leaves the decision keys live underneath it. Both ids are named
-  // so a third editor cannot be added without this line being read again.
-  assert.match(lightbox, /if \(maskId != null \|\| cropId != null\) return/)
-  assert.match(lightbox, /useFocusTrap\(dialogRef, maskId == null && cropId == null\)/)
+test('the mask dialog owns the keyboard while it is open', () => {
+  assert.match(lightbox, /if \(maskId != null \|\| pluginLayer[^\n]*\) return/)
+  assert.match(lightbox, /useFocusTrap\(dialogRef, maskId == null\)/)
 })
 
 test('the feature is announced and documented', () => {

@@ -8,10 +8,10 @@
  * Returns the box in NATURAL image pixels, same contract as before.
  * Custom implementation (no react-easy-crop): that lib pins a fixed frame and
  * moves the image under it — it cannot stretch the selection itself. */
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { fetchWithCsrfRetry, postForm } from '../../api/fetchClient';
 import { autoCenterCrop, cropPreviewBlob } from './autoCenterCrop.js';
-import { clampBox, cropDisplayBox, dragCropBox, readCropSourceSize, roundCropBox } from './cropGeometry.js';
+import { clampBox, cropDisplayBox, dragCropBox, drawCropBox, readCropSourceSize, roundCropBox } from './cropGeometry.js';
 import AutoCropOptions, { DEFAULT_CROP_CONFIDENCE_PERCENT, validCropConfidence } from './AutoCropOptions.jsx';
 
 const ASPECTS = [
@@ -51,7 +51,18 @@ function ratioBox(cur, ratio, W, H) {
 }
 
 export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
-                                    lockSquare = false, defaultAspect = null, usePreview = false }) {
+  lockSquare = false, defaultAspect = null, usePreview = false }) {
+  return <div role="dialog" aria-modal="true" aria-label="Crop image"
+    data-probe-chrome="crop-editor" data-probe-layer
+    className="fixed inset-0 z-[9995] bg-black/85 flex flex-col p-3 sm:p-4">
+    <CropEditor {...{ imageUrl, onCancel, onConfirm, onReset, lockSquare, defaultAspect, usePreview }} />
+  </div>;
+}
+
+export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
+  lockSquare = false, defaultAspect = null, usePreview = false,
+  ref, renderActions, comparison, disabled = false, alt = 'Image to crop' }) {
+  const inline = Boolean(renderActions);
   const [preview, setPreview] = useState(null);
   const [frame, setFrame] = useState(null);
   const [box, setBox] = useState(null);        // crop box in NATURAL px
@@ -75,7 +86,7 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
   const detection = useRef(null);
   const mounted = useRef(true);
   const savingRef = useRef(false);
-  const busy = autoBusy || saving;
+  const busy = disabled || autoBusy || saving;
   const activePreview = usePreview && preview?.imageUrl === imageUrl ? preview : null;
   const shownUrl = usePreview ? activePreview?.url : imageUrl;
   const nat = frame?.url === shownUrl ? frame?.size : null;
@@ -155,7 +166,7 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
   };
 
   const autoCenter = async () => {
-    if (!nat || requestRef.current || savingRef.current || !validCropConfidence(cropConfidence)) return;
+    if (!nat || disabled || requestRef.current || savingRef.current || !validCropConfidence(cropConfidence)) return;
     const minimum = Number(cropConfidence) / 100;
     const controller = new AbortController();
     requestRef.current = controller;
@@ -177,7 +188,7 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
       if (!mounted.current || version !== requestVersion.current) return;
       detection.current = found;
       if (!Number.isFinite(found.confidence) || found.confidence < minimum) {
-        throw new Error('Confidence is below the minimum. Adjust the crop manually or lower the minimum.');
+        throw new Error('Confidence is below the minimum.');
       }
       const suggestion = autoCenterCrop(found.bounds, nat.W, nat.H, lockSquare ? 1 : aspect);
       setBox(suggestion.box);
@@ -186,7 +197,7 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
       await save(() => onConfirm(roundCropBox(suggestion.box)));
     } catch (failure) {
       if (mounted.current && version === requestVersion.current && failure.name !== 'AbortError') {
-        setError(failure.body?.detail || failure.message || 'Auto-Crop failed. Adjust the crop manually.');
+        setError(failure.body?.detail || failure.message || 'Auto-Crop failed.');
         setSetupRequired(Boolean(failure.body?.setup_required));
       }
     } finally {
@@ -198,7 +209,7 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
   };
 
   const save = async (action) => {
-    if (savingRef.current || requestRef.current) return;
+    if (disabled || savingRef.current || requestRef.current) return;
     savingRef.current = true;
     setSaving(true); setError(''); setSetupRequired(false);
     const selection = finishDrag() ?? box;
@@ -215,29 +226,56 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
   const cancel = useCallback(() => {
     if (savingRef.current) return;
     requestRef.current?.abort();
-    onCancel();
-  }, [onCancel]);
+    requestRef.current = null;
+    requestVersion.current += 1;
+    if (inline) {
+      clearDrag();
+      setBox(null);
+      setAutoBusy(false);
+      setError('');
+      setSetupRequired(false);
+    } else onCancel();
+  }, [clearDrag, inline, onCancel]);
 
   const onImgLoad = (e) => {
     const { W, H } = activePreview?.size ?? { W: e.target.naturalWidth, H: e.target.naturalHeight };
     setFrame({ url: shownUrl, size: { W, H } });
-    // Initial box: largest centered box of the initial ratio, or 80% of the frame.
-    const a = lockSquare ? 1 : defaultAspect;
+    if (!inline) setBox(initialBox(W, H, lockSquare ? 1 : defaultAspect));
+  };
+
+  function initialBox(W, H, a) {
     if (a) {
       let w = W; let h = w / a;
       if (h > H) { h = H; w = h * a; }
-      setBox({ x: (W - w) / 2, y: (H - h) / 2, w, h });
-    } else {
-      setBox(clampBox({ x: W * 0.1, y: H * 0.1, w: W * 0.8, h: H * 0.8 }, W, H));
+      return { x: (W - w) / 2, y: (H - h) / 2, w, h };
     }
+    return clampBox({ x: W * 0.1, y: H * 0.1, w: W * 0.8, h: H * 0.8 }, W, H);
+  }
+
+  const confirm = (action = onConfirm) => {
+    if (!nat || !(dragRef.current?.latest ?? box)) return;
+    return save((selection) => action(roundCropBox(selection)));
   };
+
+  useImperativeHandle(ref, () => ({
+    hasSelection: () => Boolean(dragRef.current?.latest ?? box),
+    isBusy: () => Boolean(disabled || requestRef.current || savingRef.current),
+    cancel,
+    confirm,
+    select: () => {
+      if (nat && !comparison && !busy && !box && !dragRef.current) {
+        setBox(initialBox(nat.W, nat.H, aspect));
+      }
+    },
+  }));
 
   // Escape closes; initial focus on Cancel.
   useEffect(() => {
+    if (inline) return;
     const onKey = (e) => { if (e.key === 'Escape') cancel(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [cancel]);
+  }, [cancel, inline]);
   useEffect(() => { cancelRef.current?.focus(); }, []);
   // Keep the image and its handles fitted when status text or controls wrap.
   useEffect(() => {
@@ -255,21 +293,29 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
   }, []);
 
   const startDrag = (e, mode) => {
-    if (busy || dragRef.current || e.button !== 0) return;
-    const { width, height } = imgRef.current.getBoundingClientRect();
+    if (!nat || busy || dragRef.current || e.button !== 0) return;
+    const bounds = imgRef.current.getBoundingClientRect();
+    const { width, height } = bounds;
     if (!width || !height) return;
     e.preventDefault(); e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
-      pointerId: e.pointerId, edges: Object.fromEntries(HANDLES)[mode],
-      sx: e.clientX, sy: e.clientY, start: box, latest: box, width, height, frame: null,
+      pointerId: e.pointerId, mode, edges: Object.fromEntries(HANDLES)[mode],
+      sx: e.clientX, sy: e.clientY, start: box, latest: box, bounds, width, height, frame: null,
     };
   };
 
   const onMove = (e) => {
     const drag = dragRef.current;
     if (drag?.pointerId !== e.pointerId) return;
-    drag.latest = dragCropBox(drag, e.clientX, e.clientY, nat, lockSquare ? 1 : aspect);
+    if (drag.mode === 'draw') {
+      if (!drag.latest && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 3) return;
+      const firstMove = !drag.latest;
+      drag.latest = drawCropBox(drag, e.clientX, e.clientY, nat, aspect);
+      if (firstMove) setBox(drag.latest);
+    } else {
+      drag.latest = dragCropBox(drag, e.clientX, e.clientY, nat, lockSquare ? 1 : aspect);
+    }
     if (drag.frame == null) {
       drag.frame = requestAnimationFrame(() => {
         drag.frame = null;
@@ -281,7 +327,11 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
   const endDrag = (e) => {
     const drag = dragRef.current;
     if (drag?.pointerId !== e.pointerId) return;
-    if (e.type === 'pointerup' && (e.clientX !== drag.sx || e.clientY !== drag.sy || drag.latest !== drag.start)) {
+    if (e.type === 'pointerup' && drag.mode === 'draw') {
+      if (drag.latest || Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) >= 3) {
+        drag.latest = drawCropBox(drag, e.clientX, e.clientY, nat, aspect);
+      }
+    } else if (e.type === 'pointerup' && (e.clientX !== drag.sx || e.clientY !== drag.sy || drag.latest !== drag.start)) {
       drag.latest = dragCropBox(drag, e.clientX, e.clientY, nat, lockSquare ? 1 : aspect);
     }
     finishDrag();
@@ -298,21 +348,20 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
   const fit = nat && viewport.width && viewport.height
     ? Math.min(1, viewport.width / nat.W, viewport.height / nat.H) : null;
   return (
-    <div role="dialog" aria-modal="true" aria-label="Crop image"
-      data-probe-chrome="crop-editor" data-probe-layer
-      className="fixed inset-0 z-[9995] bg-black/85 flex flex-col p-3 sm:p-4">
-      <div ref={viewportRef} className="relative flex-1 min-h-0 w-full max-w-4xl mx-auto flex items-center justify-center overflow-hidden">
-        <div className="relative inline-block max-h-full max-w-full"
+    <div className={inline ? 'bank-review-editor flex min-h-0 flex-1 flex-col' : 'flex min-h-0 flex-1 flex-col'}>
+      <div ref={viewportRef} className={`relative flex-1 min-h-0 min-w-0 w-full mx-auto flex items-center justify-center overflow-hidden ${inline ? 'bank-review-viewport' : 'max-w-4xl'}`}>
+        {comparison ?? <div className={`relative inline-block max-h-full max-w-full ${inline ? 'touch-none select-none' : ''}`}
           onPointerMove={onMove} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
           style={fit == null ? undefined : { width: nat.W * fit, height: nat.H * fit }}>
-          {shownUrl && <img key={shownUrl} ref={imgRef} src={shownUrl} alt="to crop" onLoad={onImgLoad}
+          {shownUrl && <img key={shownUrl} ref={imgRef} src={shownUrl} alt={alt} onLoad={onImgLoad}
+            onPointerDown={inline ? (e) => { if (!box) startDrag(e, 'draw'); } : undefined}
             decoding="async" draggable={false}
             onError={() => {
               setFrame(null); setBox(null);
               if (activePreview && shownUrl !== imageUrl) setPreview({ imageUrl, url: imageUrl, size: null });
-              else setError('The image could not load. Close the editor and try again.');
+              else setError(inline ? 'Could not load this image.' : 'The image could not load. Close the editor and try again.');
             }}
-            className="max-h-full max-w-full object-fill select-none block"
+            className={`max-h-full max-w-full object-fill select-none block ${inline && !box ? 'cursor-crosshair' : ''}`}
             style={fit == null ? undefined : { width: '100%', height: '100%' }} />}
           {box && nat && (
             <div
@@ -329,25 +378,29 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
               <span ref={sizeBadgeRef} className="absolute -top-6 left-0 px-1.5 py-0.5 rounded bg-black/70 text-white text-2xs tabular-nums pointer-events-none" />
             </div>
           )}
-        </div>
+        </div>}
       </div>
-      <div className="max-h-[55dvh] shrink-0 w-full max-w-4xl mx-auto mt-3 flex flex-col gap-2 overflow-y-auto overscroll-contain">
-        <div className="grid grid-cols-2 gap-2">
+      <div className={inline ? 'bank-review-controls min-h-0 min-w-0 space-y-1 overflow-y-auto overscroll-contain bg-black/60 px-3 pt-1'
+        : 'max-h-[55dvh] shrink-0 w-full max-w-4xl mx-auto mt-3 flex flex-col gap-2 overflow-y-auto overscroll-contain'}>
+        {!comparison && <>
+        <div className={inline ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}>
           <label htmlFor={framingId} className="sr-only">Auto-Crop Framing</label>
           <select id={framingId} value={framing} disabled={busy}
             onChange={(event) => { setFraming(event.target.value); setError(''); }}
-            className="min-h-11 min-w-0 rounded-lg border border-white/25 bg-surface px-2 text-base text-content lg:text-sm">
-            <option value="subject">Full Subject</option>
-            <option value="head">Face &amp; Head</option>
+            className="min-h-11 min-w-0 whitespace-nowrap rounded-lg border border-white/25 bg-surface px-2 text-base text-content">
+            <option value="subject">{inline ? 'Subject' : 'Full Subject'}</option>
+            <option value="head">{inline ? 'Head' : 'Face & Head'}</option>
           </select>
           <button type="button" onClick={autoCenter} disabled={!nat || busy || !validCropConfidence(cropConfidence)} aria-busy={autoBusy}
             title="Find and save a crop"
             className="min-h-11 min-w-0 whitespace-nowrap rounded-lg bg-white/10 px-2 py-2 text-sm font-semibold text-white disabled:opacity-40">
             {autoBusy ? 'Detecting' : 'Auto-Crop'}
           </button>
+          {inline && <AutoCropOptions compact enabled confidence={cropConfidence}
+            onConfidenceChange={setCropConfidence} disabled={busy} />}
         </div>
-        <AutoCropOptions enabled confidence={cropConfidence} onConfidenceChange={setCropConfidence}
-          disabled={busy} note="Auto-Crop saves immediately if confidence meets the minimum." />
+        {!inline && <AutoCropOptions enabled confidence={cropConfidence} onConfidenceChange={setCropConfidence}
+          disabled={busy} note="Auto-Crop saves immediately if confidence meets the minimum." />}
         {error && <p role="alert" className="break-words text-sm text-rose-200">{error}</p>}
         {setupRequired && <a href="/#/setup" target="_blank" rel="noopener noreferrer"
           className="flex min-h-10 items-center text-sm text-white underline">Open Setup</a>}
@@ -365,6 +418,8 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
             ))}
           </div>
         )}
+        </>}
+        {inline ? renderActions({ hasSelection: Boolean(box), busy, cancel, confirm }) :
         <div className="ml-auto grid w-full max-w-sm grid-flow-col auto-cols-fr gap-2">
           {onReset && (
             <button type="button" onClick={() => save(() => onReset())} disabled={busy}
@@ -376,11 +431,11 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
           <button type="button" ref={cancelRef} onClick={cancel} disabled={saving}
             className="min-h-11 min-w-0 whitespace-nowrap px-2 py-2 rounded-lg bg-surface text-content text-sm disabled:opacity-40">Cancel</button>
           <button type="button" disabled={!box || !nat || busy} aria-busy={saving}
-            onClick={() => save((selection) => onConfirm(roundCropBox(selection)))}
+            onClick={() => confirm()}
             className="min-h-11 min-w-0 whitespace-nowrap px-2 py-2 rounded-lg bg-gradient-primary text-gray-950 text-sm font-semibold disabled:opacity-40">
             {saving ? 'Saving' : 'Crop'}
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   );

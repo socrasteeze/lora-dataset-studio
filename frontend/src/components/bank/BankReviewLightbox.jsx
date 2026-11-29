@@ -31,13 +31,12 @@ import {
   DETAIL_CAVEAT, PROVENANCE_FLAG_LABEL, detailSummary, originHint, originLabel,
 } from './bankProvenance.js'
 import BankWatermarkMaskDialog from './BankWatermarkMaskDialog'
-import CropModal from '../dataset/CropModal.jsx'
+import { CropEditor } from '../dataset/CropModal.jsx'
 import SourceAttribution from '../dataset/SourceAttribution'
 import { canEditMask, maskButtonLabel } from './bankWatermarkMask.js'
 import { dupStateSuffix } from './bankDupBadge.js'
-import { cropOutcomeMessage, imageVersionQuery } from './bankEdits.js'
+import { bankRotationPatch, cropOutcomeMessage, imageVersionQuery, mergeReviewMetadata } from './bankEdits.js'
 import { ownsTypedKeys, reviewKeyAction } from '../shared/reviewShortcuts.js'
-import { useReviewImagePreload } from '../shared/useReviewImagePreload.js'
 import ShortcutKey from '../shared/ShortcutKey'
 import BankEditComparison from './BankEditComparison.jsx'
 
@@ -46,6 +45,9 @@ import BankEditComparison from './BankEditComparison.jsx'
 const META_WINDOW = 40
 const EDIT_BUTTON = 'inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-lg border px-1 py-2 text-xs leading-tight disabled:opacity-50 sm:text-sm lg:min-h-9'
 const EDIT_TONE = 'border-white/25 text-white hover:bg-white/10'
+const REJECT_TONE = 'border-rose-400/60 bg-rose-500/20 font-semibold text-rose-100 hover:bg-rose-500/30'
+const KEEP_TONE = 'border-emerald-400/60 bg-emerald-500/20 font-semibold text-emerald-100 hover:bg-emerald-500/30'
+const CROP_TONE = 'border-sky-400/60 bg-sky-500/20 font-semibold text-sky-100 hover:bg-sky-500/30'
 
 const FLAG_TEXT = {
   blur: 'Blurry', noise: 'Noisy', uniform: 'Flat', small: 'Small',
@@ -139,25 +141,26 @@ export default function BankReviewLightbox({
   // fixed — until now that was only possible inside a dataset (Qeeyana, Reddit).
   const [maskId, setMaskId] = useState(null)
   // A layer a plugin's verb opened (lightbox.action): the keys stand down
-  // under it like under the mask and crop dialogs. Tracked per contribution
+  // under it like under the mask dialog. Tracked per contribution
   // (plugins/layerTracker.js): one verb's "closed" must not erase another's
   // open picker.
   const [pluginLayer, setPluginLayer] = useState(false)
   const pluginLayersRef = useRef(null)
   if (!pluginLayersRef.current) pluginLayersRef.current = createLayerTracker(setPluginLayer)
-  /* ✂ Which image's crop editor is open. Review is the ONLY place the Bank shows
-     an image big enough to draw a box on, so it is where the crop lives —
-     the grid tile deliberately keeps its three hit targets and no more, which is
-     the same reason the quarter-turn is a bulk action there and a button here. */
-  const [cropId, setCropId] = useState(null)
+  const cropEditor = useRef(null)
   const [compareKey, setCompareKey] = useState(null)
   const dialogRef = useRef(null)
   const requested = useRef(new Set())
-  const decisionInFlight = useRef(false)
+  const writeInFlight = useRef(false)
+  const [fileVersion, setFileVersion] = useState(() => Date.now())
+  const fileSequence = useRef(0)
+  const bumpFileVersion = useCallback(() => {
+    const version = `${Date.now()}-${++fileSequence.current}`
+    setFileVersion(version)
+    return version
+  }, [])
 
-  // Hand the trap over while the mask or crop editor is open — two live traps
-  // fight over the focus and the editor's own controls become unreachable.
-  useFocusTrap(dialogRef, maskId == null && cropId == null)
+  useFocusTrap(dialogRef, maskId == null)
 
   const id = currentId(session)
   const done = isFinished(session)
@@ -166,10 +169,10 @@ export default function BankReviewLightbox({
   const canRestore = img?.watermark_state === 'cleaned'
   const restoreBlock = img?.watermark_clean_in_place ? sourceWriteBlock : null
   const editKey = `${id}:${img?.edit_generation || 0}:${img?.edit_sequence || 0}`
+  // The file route resolves the current pixels. Only a saved pixel change
+  // can replace the editor for this ID; incoming facts must keep its box.
+  const imageUrl = `/api/bank/${bankId}/file/${id}${imageVersionQuery({ rotationVersion: fileVersion })}`
   const comparing = compareKey === editKey && img?.edit_history_count > 0
-  useReviewImagePreload(session.order.slice(Math.max(0, session.pos - 1), session.pos + 3)
-    .filter((target) => meta[target])
-    .map((target) => `/api/bank/${bankId}/file/${target}${imageVersionQuery(meta[target])}`))
 
   // Pull metadata for the current image and the ones just behind it, in one
   // request. Ids already asked for are never re-asked (an image deleted from the
@@ -177,40 +180,39 @@ export default function BankReviewLightbox({
   useEffect(() => {
     if (id == null) return
     const window = session.order.slice(session.pos, session.pos + META_WINDOW)
-      .filter((x) => meta[x] === undefined && !requested.current.has(x))
+      .filter((x) => meta[x]?.name == null && !requested.current.has(x))
     if (!window.length) return
     window.forEach((x) => requested.current.add(x))
     apiFetch(`/api/bank/${bankId}/images?ids=${window.join(',')}&limit=${window.length}${collectionId != null ? `&collection_id=${collectionId}` : ''}`)
-      .then((d) => setMeta((prev) => {
-        const next = { ...prev }
-        for (const row of d.images || []) next[row.id] = row
-        return next
-      }))
+      .then((d) => setMeta((prev) => mergeReviewMetadata(prev, d.images || [])))
       .catch(() => { /* facts are an aid, not a gate — the image still shows */ })
   }, [bankId, collectionId, id, session.order, session.pos, meta])
 
+  const saveDecision = useCallback(async (target, status) => {
+    const result = await postJson(`/api/bank/${bankId}/images/status`, {
+      ids: [target], status, ...(collectionId != null ? { collection_id: collectionId } : {}),
+    })
+    if (result?.ok === false) throw new Error(result.error || 'Could not save this decision.')
+    setMeta((prev) => ({ ...prev, [target]: { id: target, ...prev[target], status } }))
+    setSession((s) => decide(s, status, target))
+    onDecided?.(target, status)
+  }, [bankId, collectionId, onDecided])
+
   const sendDecision = useCallback(async (status) => {
-    const target = currentId(session)
-    if (target == null || busy || decisionInFlight.current) return
-    decisionInFlight.current = true
+    if (id == null || busy || writeInFlight.current || cropEditor.current?.isBusy()) return
+    writeInFlight.current = true
     setBusy(true)
     setError(null)
     try {
-      const result = await postJson(`/api/bank/${bankId}/images/status`, {
-        ids: [target], status, ...(collectionId != null ? { collection_id: collectionId } : {}),
-      })
-      if (result?.ok === false) throw new Error(result.error || 'Could not save this decision.')
-      setMeta((prev) => (prev[target] ? { ...prev, [target]: { ...prev[target], status } } : prev))
-      setSession((s) => decide(s, status, target))
-      onDecided?.(target, status)
+      await saveDecision(id, status)
     } catch (e) {
       // Stay on this image: a lost decision is worse than a stalled one.
-      setError(`Image ${target}: ${e?.message || 'Could not save this decision.'} Go back if you moved on.`)
+      setError(e?.message || 'Could not save this decision.')
     } finally {
-      decisionInFlight.current = false
+      writeInFlight.current = false
       setBusy(false)
     }
-  }, [bankId, busy, collectionId, onDecided, session])
+  }, [busy, id, saveDecision])
 
   // 🔄 Quarter turn of the image under the cursor (idea by 1Tomber, GitHub #17).
   // It does NOT advance — a sideways photo is fixed and then judged, which is the
@@ -218,75 +220,74 @@ export default function BankReviewLightbox({
   // angle is stored and the app rebuilds its view from the pristine source.
   const rotateCurrent = useCallback(async (degrees) => {
     const target = currentId(session)
-    if (target == null || busy) return
+    if (target == null || busy || writeInFlight.current || cropEditor.current?.isBusy()) return
+    writeInFlight.current = true
     setBusy(true)
     setError(null)
     try {
       const d = await postJson(`/api/bank/${bankId}/rotate`, { ids: [target], degrees })
-      const angle = d?.rotations?.[target] ?? d?.rotations?.[String(target)] ?? 0
-      // A quarter turn transposes the frame; a half turn does not.
-      const quarter = Math.abs(degrees) % 180 !== 0
-      setMeta((prev) => (prev[target]
-        ? { ...prev,
-            [target]: { ...prev[target],
-              rotation: angle,
-              width: quarter ? prev[target].height : prev[target].width,
-              height: quarter ? prev[target].width : prev[target].height } }
-        : prev))
-      onRotated?.(target, angle)
+      const angle = d?.rotations?.[target]
+      if (angle == null) throw new Error('Could not rotate this image.')
+      const rotationVersion = bumpFileVersion()
+      setMeta((prev) => ({ ...prev, [target]: {
+        id: target, ...prev[target], ...bankRotationPatch(prev[target], angle), rotationVersion,
+      } }))
+      setCompareKey(null)
+      onRotated?.(target, angle, rotationVersion)
     } catch (e) {
-      setError(e?.message || 'Could not rotate that image — it was NOT changed.')
+      setError(e?.message || 'Could not rotate this image.')
     } finally {
+      writeInFlight.current = false
       setBusy(false)
     }
-  }, [bankId, busy, onRotated, session])
+  }, [bankId, bumpFileVersion, busy, onRotated, session])
 
-  /* ✂ Cut the image under the cursor down to the box just drawn, and ↩ throw
-     that edit away. Both are asked for by nofaceman on Discord: the Bank has the
-     filtering and the curation, so reframing a shot used to mean a round trip
-     through a Dataset and an export into a NEW bank.
-
-     Like the quarter turn, they DECIDE NOTHING and do not advance — a badly
-     framed image is fixed and then judged, which is the whole reason you noticed
-     it here. And like the quarter turn, your own file is never rewritten: the
-     result is a copy the app keeps, and ↩ Revert deletes it.
-
-     The box arrives in the NATURAL pixels of the image the editor loaded, which
-     is the very image `/file/` resolves — cleaned and turned included. That is
-     what the server crops, so what you drew is what you get. */
   const applyEdit = useCallback((target, state) => {
     if (!state) return
-    setMeta((prev) => (prev[target]
-      ? { ...prev,
-          [target]: { ...prev[target],
-            edit_method: state.edit_method ?? null,
-            edit_generation: state.edit_generation ?? 0,
-            edit_history_count: state.edit_history_count ?? 0,
-            edit_sequence: state.edit_sequence ?? 0,
-            rotation: state.rotation ?? 0,
-            width: state.width ?? prev[target].width,
-            height: state.height ?? prev[target].height } }
-      : prev))
+    setMeta((prev) => ({ ...prev, [target]: {
+      id: target, ...prev[target],
+      edit_method: state.edit_method ?? null,
+      edit_generation: state.edit_generation ?? 0,
+      edit_history_count: state.edit_history_count ?? 0,
+      edit_sequence: state.edit_sequence ?? 0,
+      rotation: state.rotation ?? 0,
+      ...(state.width != null && { width: state.width }),
+      ...(state.height != null && { height: state.height }),
+    } }))
+    bumpFileVersion()
     onEdited?.(target, state)
-  }, [onEdited])
+  }, [bumpFileVersion, onEdited])
 
-  const cropCurrent = useCallback(async (box) => {
-    const target = cropId
-    if (target == null || busy) return false
+  const cropCurrent = useCallback(async (box, keep = false) => {
+    const target = id
+    if (target == null || busy || writeInFlight.current) return false
+    writeInFlight.current = true
     setBusy(true)
     setError(null)
     try {
       const d = await postJson(`/api/bank/${bankId}/image/${target}/crop`, box)
+      if (d?.ok === false) throw new Error(d.error || 'Could not save the crop.')
       applyEdit(target, d)
       toast.success(cropOutcomeMessage(d))
-      setCropId(null)
-    } catch (e) {
-      setError(e?.message || 'Could not crop that image — it was NOT changed.')
-      throw e
+      if (keep) {
+        try {
+          await saveDecision(target, 'keep')
+        } catch {
+          setError('Crop saved. Retry Keep.')
+        }
+      }
     } finally {
+      writeInFlight.current = false
       setBusy(false)
     }
-  }, [applyEdit, bankId, busy, cropId, toast])
+  }, [applyEdit, bankId, busy, id, saveDecision, toast])
+
+  const keepCurrent = useCallback(() => {
+    if (cropEditor.current?.hasSelection()) {
+      return cropEditor.current.confirm((box) => cropCurrent(box, true))
+    }
+    return sendDecision('keep')
+  }, [cropCurrent, sendDecision])
 
   const undoCurrent = useCallback(async () => {
     const target = currentId(session)
@@ -345,6 +346,7 @@ export default function BankReviewLightbox({
         delete next[id]
         return next
       })
+      bumpFileVersion()
       setCompareKey(null)
       toast.success('Original restored.')
     } catch (e) {
@@ -352,28 +354,41 @@ export default function BankReviewLightbox({
     } finally {
       setBusy(false)
     }
-  }, [bankId, busy, canRestore, id, restoreBlock, toast])
+  }, [bankId, bumpFileVersion, busy, canRestore, id, restoreBlock, toast])
 
   // Moving forward without judging IS a skip: it stays undecided in the DB and
   // is not proposed again in this session (S and ⏭ are the same).
-  const doSkip = useCallback(() => { setError(null); setSession((s) => skip(s)) }, [])
-  const goBack = useCallback(() => { setError(null); setSession((s) => back(s)) }, [])
+  const doSkip = useCallback(() => {
+    if (busy || writeInFlight.current || cropEditor.current?.isBusy()) return
+    setError(null)
+    setSession((s) => skip(s))
+  }, [busy])
+  const goBack = useCallback(() => {
+    if (busy || writeInFlight.current || cropEditor.current?.isBusy()) return
+    setError(null)
+    setSession((s) => back(s))
+  }, [busy])
   const toggleShuffle = useCallback(() => setSession((s) => setShuffle(s, !s.shuffle)), [])
 
   useEffect(() => {
     const onKey = (e) => {
       // An open editor owns the keyboard: every letter here is one keystroke
       // away from a decision on the image being edited.
-      if (maskId != null || cropId != null) return
-      if (pluginLayer) return
+      if (maskId != null || pluginLayer || busy || writeInFlight.current) return
       // Letters and culling arrows come from the SHARED grammar (components/shared/
       // reviewShortcuts.js) — the same one the dataset lightbox reads, so the
       // two review surfaces cannot drift apart one refactor at a time. The keys
       // below are the Bank's own and are read off the same event.
       const action = reviewKeyAction(e, { decisionArrows: true })
-      if (action === 'close') { onClose(); return }
-      if (action === 'keep') { e.preventDefault(); sendDecision('keep'); return }
-      if (action === 'reject' && canRestore && e.key.toLowerCase() === 'r') {
+      const cropping = cropEditor.current?.hasSelection()
+      if (action === 'close') {
+        if (cropping) cropEditor.current.cancel()
+        else onClose()
+        return
+      }
+      if (cropEditor.current?.isBusy()) return
+      if (action === 'keep') { e.preventDefault(); keepCurrent(); return }
+      if (action === 'reject' && !cropping && canRestore && e.key.toLowerCase() === 'r') {
         e.preventDefault()
         restoreOriginal()
         return
@@ -388,14 +403,11 @@ export default function BankReviewLightbox({
       else if (e.key === ']') { e.preventDefault(); rotateCurrent(90) }
       // M edits the watermark mask of the flagged image under the cursor.
       else if (e.key?.toLowerCase() === 'm' && canEditMask(img)) { e.preventDefault(); setMaskId(id) }
-      // C opens the crop editor. A letter, like M and for the same reason: it
-      // opens an EDITOR rather than deciding anything, so the "every free letter
-      // is one keystroke from a decision" rule is not what is at stake.
-      else if (e.key?.toLowerCase() === 'c' && id != null) { e.preventDefault(); setCropId(id) }
+      else if (e.key?.toLowerCase() === 'c' && id != null) { e.preventDefault(); cropEditor.current?.select() }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, sendDecision, doSkip, goBack, rotateCurrent, maskId, cropId, img, id,
+  }, [onClose, sendDecision, keepCurrent, doSkip, goBack, rotateCurrent, maskId, busy, img, id,
     pluginLayer, canRestore, restoreOriginal])
 
   // The key cap itself is shared with the dataset lightbox (ShortcutKey.jsx):
@@ -411,7 +423,7 @@ export default function BankReviewLightbox({
   const popup = (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Review the bank image by image"
       data-probe-chrome="review" data-probe-layer
-      className="bank-review-shell fixed inset-x-0 top-0 z-[9996] flex flex-col bg-black/95">
+      className="bank-review-shell fixed inset-x-0 top-0 z-[9996] flex flex-col overscroll-x-none bg-black/95">
       <div className="flex shrink-0 flex-wrap items-center gap-3 px-4 py-2 text-sm">
         <span className="font-semibold text-white">▶ Review</span>
         <span className="tabular-nums text-white/80">
@@ -422,7 +434,7 @@ export default function BankReviewLightbox({
           <input type="checkbox" checked={session.shuffle} onChange={toggleShuffle} />
           <Shuffle aria-hidden="true" className="h-3.5 w-3.5" /> Random order
         </label>
-        <button type="button" onClick={onClose} title="Close (Esc)" aria-label="Close review"
+        <button type="button" onClick={onClose} disabled={busy} title="Close (Esc)" aria-label="Close review"
           className="ml-auto h-10 w-10 lg:h-9 lg:w-9 rounded-full bg-white/10 text-xl leading-none text-white hover:bg-white/20">✕</button>
       </div>
 
@@ -449,25 +461,19 @@ export default function BankReviewLightbox({
           </div>
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 items-center justify-center p-3">
-          {/* key= forces a fresh <img> per image so a slow load never shows the
-              previous shot under the new one's buttons. */}
-          {/* ?r=/?e= bust the browser cache after a turn or an edit — the bytes at
-              this URL change while the URL itself does not. */}
-          {comparing ? <BankEditComparison key={editKey} bankId={bankId} image={img} /> : <img key={id} src={`/api/bank/${bankId}/file/${id}${imageVersionQuery(img)}`}
-            alt={img?.name || `Bank image ${id}`}
-            className="max-h-full max-w-full select-none object-contain" />}
-        </div>
-      )}
-
-      {!done && (
-        <div className="bank-review-controls min-h-0 overflow-y-auto overscroll-contain space-y-2 bg-black/60 px-4 pt-2.5">
+        <CropEditor key={imageUrl} ref={cropEditor} usePreview imageUrl={imageUrl}
+          alt={img?.name || 'Bank image'} onConfirm={cropCurrent} disabled={busy}
+          comparison={comparing ? <BankEditComparison key={imageUrl} bankId={bankId} image={img} /> : null}
+          renderActions={({ hasSelection, busy: controlsBusy, cancel, confirm }) => <>
           {error ? <p role="alert" className="text-center text-xs text-rose-300">{error} Try again.</p>
             : busy && <p role="status" className="text-center text-xs text-white/60">Saving</p>}
+          <div className="grid">
+          {/* Keep the image frame still when the first drag switches action rows. */}
+          <div inert={hasSelection} className={`col-start-1 row-start-1 space-y-2 ${hasSelection ? 'invisible' : ''}`}>
           <Facts img={img} />
           {canRestore && (
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <button type="button" onClick={restoreOriginal} disabled={busy || !!restoreBlock}
+              <button type="button" onClick={restoreOriginal} disabled={controlsBusy || !!restoreBlock}
                 aria-keyshortcuts="R" title={restoreBlock || 'Restore original (R)'}
                 className={`${EDIT_BUTTON} ${EDIT_TONE} px-3`}>
                 ↩ Restore original{shortcut('R')}
@@ -477,54 +483,49 @@ export default function BankReviewLightbox({
           )}
           {canEditMask(img) && (
             <div className="flex justify-center">
-              <button type="button" onClick={() => setMaskId(id)} disabled={busy}
+              <button type="button" onClick={() => setMaskId(id)} disabled={controlsBusy}
                 title="Edit watermark mask (M)"
                 className={`${EDIT_BUTTON} gap-1 border-amber-400/40 bg-amber-500/10 px-3 text-amber-100 hover:bg-amber-500/20`}>
                 <FlagIcon className="h-4 w-4" />{maskButtonLabel(img)}{shortcut('M')}
               </button>
             </div>
           )}
-          <div className="grid grid-cols-4 gap-2">
-            <button type="button" onClick={goBack} disabled={session.pos === 0}
+          <div className="grid grid-cols-3 gap-2">
+            <button type="button" onClick={goBack} disabled={controlsBusy || session.pos === 0}
               title="Previous image (↓)"
               aria-keyshortcuts="ArrowDown"
               className={`${EDIT_BUTTON} ${EDIT_TONE}`}>
               Back{shortcut('↓')}
             </button>
-            <button type="button" onClick={() => rotateCurrent(-90)} disabled={busy}
+            <button type="button" onClick={() => rotateCurrent(-90)} disabled={controlsBusy}
               aria-label="Rotate this image 90 degrees left"
               title="Rotate 90° left ([)"
               className={`${EDIT_BUTTON} ${EDIT_TONE}`}>
               <span aria-hidden="true">↺</span><span className="sr-only">Rotate left</span>
             </button>
-            <button type="button" onClick={() => rotateCurrent(90)} disabled={busy}
+            <button type="button" onClick={() => rotateCurrent(90)} disabled={controlsBusy}
               aria-label="Rotate this image 90 degrees right"
               title="Rotate 90° right (])"
               className={`${EDIT_BUTTON} ${EDIT_TONE}`}>
               <span aria-hidden="true">↻</span><span className="sr-only">Rotate right</span>
             </button>
-            <button type="button" onClick={() => setCropId(id)} disabled={busy || id == null}
-              title="Crop (C)" aria-keyshortcuts="C"
-              className={`${EDIT_BUTTON} border-sky-400/60 bg-sky-500/20 font-semibold text-sky-100 hover:bg-sky-500/30`}>
-              ✂ Crop{shortcut('C')}
-            </button>
           </div>
           {img?.edit_method && (
             <div className="grid grid-flow-col auto-cols-fr gap-2">
               {img.edit_history_count > 0 && <>
-                <button type="button" onClick={undoCurrent} disabled={busy}
+                <button type="button" onClick={undoCurrent} disabled={controlsBusy}
                   title="Undo last edit"
                   className={`${EDIT_BUTTON} ${EDIT_TONE}`}>
                   ↩ Undo
                 </button>
                 <button type="button" onClick={() => setCompareKey(comparing ? null : editKey)}
-                  disabled={busy} aria-pressed={!!comparing}
+                  disabled={controlsBusy} aria-pressed={!!comparing}
                   title={comparing ? 'Close comparison' : 'Compare with prior version'}
                   className={`${EDIT_BUTTON} ${EDIT_TONE} aria-pressed:bg-white/20`}>
                   {comparing ? 'Close' : 'Compare'}
                 </button>
               </>}
-              <button type="button" onClick={revertCurrent} disabled={busy}
+              <button type="button" onClick={revertCurrent} disabled={controlsBusy}
                 title="Revert all edits"
                 className={`${EDIT_BUTTON} ${EDIT_TONE}`}>
                 Revert
@@ -533,29 +534,41 @@ export default function BankReviewLightbox({
           )}
           <div className="grid grid-flow-col auto-cols-fr gap-2 empty:hidden">
             <PluginSlot slot="lightbox.action" surface="bank" img={img} bankId={bankId}
-              disabled={busy}
+              disabled={controlsBusy}
               itemProps={(item) => ({ onLayer: pluginLayersRef.current.onLayerFor(contributionKey(item)) })} />
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <button type="button" onClick={() => sendDecision('reject')} disabled={busy}
+            <button type="button" onClick={() => sendDecision('reject')} disabled={controlsBusy}
               title={canRestore ? 'Reject (←)' : 'Reject (R or ←)'}
               aria-keyshortcuts={canRestore ? 'ArrowLeft' : 'R ArrowLeft'}
-              className={`review-decision-button ${EDIT_BUTTON} border-rose-400/60 bg-rose-500/20 font-semibold text-rose-100 hover:bg-rose-500/30`}>
+              className={`review-decision-button ${EDIT_BUTTON} ${REJECT_TONE}`}>
               ✕ Reject{shortcut(canRestore ? '←' : 'R')}
             </button>
-            <button type="button" onClick={doSkip}
+            <button type="button" onClick={doSkip} disabled={controlsBusy}
               title="Skip (S)" aria-keyshortcuts="S"
               className={`review-decision-button ${EDIT_BUTTON} ${EDIT_TONE} font-semibold`}>
               ⏭ Skip{shortcut('S')}
             </button>
-            <button type="button" onClick={() => sendDecision('keep')} disabled={busy}
+            <button type="button" onClick={keepCurrent} disabled={controlsBusy}
               title="Keep (K or →)"
               aria-keyshortcuts="K ArrowRight"
-              className={`review-decision-button ${EDIT_BUTTON} border-emerald-400/60 bg-emerald-500/20 font-semibold text-emerald-100 hover:bg-emerald-500/30`}>
+              className={`review-decision-button ${EDIT_BUTTON} ${KEEP_TONE}`}>
               ✓ Keep{shortcut('K')}
             </button>
           </div>
-        </div>
+          </div>
+          {hasSelection && <div className="sticky bottom-0 col-start-1 row-start-1 grid grid-cols-4 gap-2 self-end bg-black">
+            <button type="button" onClick={() => sendDecision('reject')} disabled={controlsBusy}
+              aria-keyshortcuts="R ArrowLeft" className={`${EDIT_BUTTON} ${REJECT_TONE}`}>Reject</button>
+            <button type="button" onClick={cancel} disabled={controlsBusy}
+              aria-keyshortcuts="Escape" className={`${EDIT_BUTTON} ${EDIT_TONE}`}>Cancel</button>
+            <button type="button" onClick={() => confirm()} disabled={controlsBusy}
+              className={`${EDIT_BUTTON} ${CROP_TONE}`}>Crop</button>
+            <button type="button" onClick={keepCurrent} disabled={controlsBusy}
+              aria-keyshortcuts="K ArrowRight" className={`${EDIT_BUTTON} ${KEEP_TONE}`}>Keep</button>
+          </div>}
+          </div>
+          </>} />
       )}
 
       {maskId != null && meta[maskId] && (
@@ -564,11 +577,6 @@ export default function BankReviewLightbox({
           onClose={() => setMaskId(null)} />
       )}
 
-      {/* The preview and the crop use the same resolved source. */}
-      {cropId != null && (
-        <CropModal usePreview imageUrl={`/api/bank/${bankId}/file/${cropId}${imageVersionQuery(meta[cropId])}`}
-          onCancel={() => setCropId(null)} onConfirm={cropCurrent} />
-      )}
     </div>
   )
   // Page spacing must not offset a dialog that already fills the viewport.

@@ -10,7 +10,7 @@ export function useFocusTrap(ref, active = true) {
     const previouslyFocused = document.activeElement;
 
     const getFocusable = () => [...container.querySelectorAll(FOCUSABLE)].filter(
-      el => !el.closest('[hidden]') && el.offsetParent !== null
+      el => !el.closest('[hidden], [inert]') && el.offsetParent !== null
     );
 
     // Focus first focusable element

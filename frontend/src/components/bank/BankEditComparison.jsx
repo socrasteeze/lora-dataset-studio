@@ -15,7 +15,7 @@ export default function BankEditComparison({ bankId, image }) {
         {[['Before last edit', before], ['Current version', url]].map(([label, src]) => (
           <figure key={label} className="flex min-h-0 min-w-0 flex-col gap-2">
             <figcaption className="text-center text-xs text-white/80">{label}</figcaption>
-            <img src={src} alt={`${label}: ${image.name || 'Bank image'}`}
+            <img key={src} src={src} alt={`${label}: ${image.name || 'Bank image'}`}
               onError={() => setFailed(true)}
               className="min-h-0 w-full flex-1 select-none object-contain" />
           </figure>

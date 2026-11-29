@@ -8,8 +8,18 @@ export function validCropConfidence(value) {
 }
 
 export default function AutoCropOptions({ enabled, onEnabledChange, confidence,
-  onConfidenceChange, disabled = false, note = '' }) {
+  onConfidenceChange, disabled = false, note = '', compact = false }) {
   const id = useId();
+  if (compact) {
+    return <label className="flex min-w-0 items-center justify-center gap-1 text-white/80"
+      title="Minimum Confidence">
+      <span className="sr-only">Minimum Confidence</span>
+      <input type="number" min="0" max="100" step="any" value={confidence} disabled={disabled}
+        aria-invalid={!validCropConfidence(confidence)} onChange={(event) => onConfidenceChange(event.target.value)}
+        className="min-h-11 w-16 min-w-0 rounded border border-border bg-surface px-1.5 text-base text-content" />
+      <span aria-hidden="true">%</span>
+    </label>;
+  }
   return <div className="min-w-0 space-y-2 rounded-lg border border-border p-2">
     {onEnabledChange && <div className="flex items-center gap-2">
       <label className="flex min-h-10 flex-1 items-center gap-2 text-sm text-content">

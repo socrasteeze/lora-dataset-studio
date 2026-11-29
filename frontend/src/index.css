@@ -239,10 +239,26 @@
 .bank-review-shell {
   height: 100vh;
   height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.bank-review-viewport {
+  /* Keep crop gestures away from iOS screen-edge navigation. */
+  width: auto;
+  margin-inline: 1.5rem;
 }
 .bank-review-controls {
   flex-shrink: 1;
+  max-height: 60%;
   padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .bank-review-editor { flex-direction: row; }
+  .bank-review-controls {
+    flex: 0 0 min(45%, 24rem);
+    max-height: none;
+  }
 }
 .app-header a:focus-visible,
 .app-header button:focus-visible {

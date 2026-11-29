@@ -18,6 +18,25 @@ export function cropDisplayBox(box, { W, H }) {
   return { left: box.x / W, top: box.y / H, width: box.w / W, height: box.h / H };
 }
 
+export function drawCropBox(drag, clientX, clientY, size, ratio) {
+  const { W, H } = size;
+  const { left, top, width, height } = drag.bounds;
+  const x = (drag.sx - left) * W / width;
+  const y = (drag.sy - top) * H / height;
+  const dx = Math.min(W, Math.max(0, (clientX - left) * W / width)) - x;
+  const dy = Math.min(H, Math.max(0, (clientY - top) * H / height)) - y;
+  let w = Math.abs(dx);
+  let h = Math.abs(dy);
+  if (ratio) {
+    const limit = Math.min(dx < 0 ? x : W - x, (dy < 0 ? y : H - y) * ratio);
+    const maxWidth = Math.min(W, H * ratio);
+    const minWidth = Math.min(maxWidth, Math.max(MIN_SIDE, MIN_SIDE * ratio));
+    w = Math.max(minWidth, Math.min(Math.max(w, h * ratio), limit, maxWidth));
+    h = w / ratio;
+  }
+  return clampBox({ x: dx < 0 ? x - w : x, y: dy < 0 ? y - h : y, w, h }, W, H);
+}
+
 export function dragCropBox(drag, clientX, clientY, { W, H }, ratio) {
   const { edges, start, sx, sy, width, height } = drag;
   const dx = (clientX - sx) * W / width;

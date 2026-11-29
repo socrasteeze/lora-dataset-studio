@@ -39,11 +39,11 @@ test('the lightbox offers Keep, Reject and Skip with their K/R/S shortcuts', () 
   // is pinned here is that this lightbox still binds each verdict to its own
   // action rather than quietly dropping one.
   assert.match(lightbox, /reviewKeyAction\(e, \{ decisionArrows: true \}\)/)
-  assert.match(lightbox, /action === 'keep'[^\n]*sendDecision\('keep'\)/)
+  assert.match(lightbox, /action === 'keep'[^\n]*keepCurrent\(\)/)
   assert.match(lightbox, /action === 'reject'[^\n]*sendDecision\('reject'\)/)
   assert.match(lightbox, /action === 'skip'[^\n]*doSkip\(\)/)
   assert.match(lightbox, /action === 'back'[^\n]*goBack\(\)/)
-  assert.match(lightbox, /action === 'close'[^\n]*onClose\(\)/)
+  assert.match(lightbox, /action === 'close'\) \{\s*if \(cropping\) cropEditor\.current\.cancel\(\)\s*else onClose\(\)/)
   assert.doesNotMatch(lightbox, /REVIEW_SHORTCUT_HINT|K keep · R/)
 })
 
@@ -67,15 +67,33 @@ test('each decision is one immediate POST for one image', () => {
 
 test('a failed decision surfaces an error and does NOT advance', () => {
   const send = lightbox.match(/const sendDecision = useCallback\(([\s\S]*?)\n  \}, \[/)[1]
+  const save = lightbox.match(/const saveDecision = useCallback\(([\s\S]*?)\n  \}, \[/)[1]
   const [tryPart, catchPart] = send.split('} catch (e) {')
-  assert.match(tryPart, /setSession\(\(s\) => decide\(s, status, target\)\)/)
+  assert.match(tryPart, /await saveDecision\(id, status\)/)
+  assert.match(save, /await postJson[\s\S]*if \(result\?\.ok === false\) throw[\s\S]*setSession\(\(s\) => decide\(s, status, target\)\)/)
   assert.doesNotMatch(catchPart, /setSession/)
   assert.match(catchPart, /setError\(/)
 })
 
-test('the lightbox renders the FULL file, never the grid thumbnail', () => {
+test('the lightbox previews the resolved file, never the grid thumbnail', () => {
   assert.match(lightbox, /\/api\/bank\/\$\{bankId\}\/file\/\$\{id\}/)
+  assert.match(lightbox, /usePreview imageUrl=\{imageUrl\}/)
   assert.doesNotMatch(lightbox, /\/thumb\//)
+})
+
+test('pending Keep saves the crop first and writes the decision for the same image', () => {
+  assert.match(lightbox, /hasSelection\(\)\) \{\s*return cropEditor\.current\.confirm\(\(box\) => cropCurrent\(box, true\)\)/)
+  const crop = lightbox.match(/const cropCurrent = useCallback\(([\s\S]*?)\n  \}, \[/)[1]
+  assert.match(crop, /const target = id[\s\S]*await postJson\([^\n]+\/crop`, box\)[\s\S]*applyEdit\(target, d\)[\s\S]*if \(keep\) \{\s*try \{\s*await saveDecision\(target, 'keep'\)/)
+  assert.match(crop, /setError\('Crop saved\. Retry Keep\.'\)/)
+})
+
+test('pending Reject uses only the decision path and leaves crop unsaved', () => {
+  const pending = lightbox.split('{hasSelection && <div')[1]
+  assert.match(pending, /onClick=\{\(\) => sendDecision\('reject'\)\}[^>]*\n[^\n]*>Reject<\/button>/)
+  const send = lightbox.match(/const sendDecision = useCallback\(([\s\S]*?)\n  \}, \[/)[1]
+  assert.doesNotMatch(send, /cropCurrent|confirm\(/)
+  assert.match(lightbox, /action === 'reject' && !cropping && canRestore/)
 })
 
 test('the end-of-pool state is explicit and closable', () => {
