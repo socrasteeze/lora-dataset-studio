@@ -7,8 +7,15 @@ import InstallRunner from '../setup/InstallRunner'
 import SourceImagePreview from './SourceImagePreview'
 import { useUnsavedWork } from '../../hooks/useUnsavedWork.js'
 import PasswordInput from '../common/PasswordInput.jsx'
-import { SOURCE_NAMES, jobLabel, jobRuns, sourceLink, sourceName, sourceProvider, sourceTags } from './imageSources.js'
+import { SOURCE_NAMES, isCivitaiImageUrl, jobLabel, jobRuns, sourceLink, sourceName, sourceProvider, sourceTags } from './imageSources.js'
 
+const CIVITAI_FIELDS = [
+  ['nsfw', 'NSFW', ['None', 'Soft', 'Mature', 'X']],
+  ['sort', 'Sort', ['Most Reactions', 'Most Comments', 'Newest']],
+  ['period', 'Period', ['AllTime', 'Year', 'Month', 'Week', 'Day']],
+]
+const civitaiOptions = (saved) => Object.fromEntries(CIVITAI_FIELDS.map(([key, , values]) =>
+  [key, values.includes(saved?.[key]) ? saved[key] : values[0]]))
 const CREDENTIAL_FIELDS = [['username', 'Username'], ['password', 'Password'], ['api_key', 'API Key'],
   ['user_id', 'User ID'], ['cookies', 'Cookies'], ['access_token', 'Access Token'],
   ['access_token_secret', 'Token Secret'], ['client_id', 'Client ID'],
@@ -23,6 +30,8 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
   const [provider, setProvider] = useState('')
   const [url, setUrl] = useState('')
   const [tags, setTags] = useState('')
+  const [query, setQuery] = useState('')
+  const [civitai, setCivitai] = useState(civitaiOptions)
   const [name, setName] = useState('Source Import')
   const [target, setTarget] = useState('')
   const [limit, setLimit] = useState(200)
@@ -56,9 +65,12 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
   const jobs = (catalog?.jobs || []).filter((entry) => datasetId
     ? entry.destination === 'dataset' && entry.target_id === datasetId : entry.destination === 'bank')
   const showScan = newScanOpen || jobs.length === 0 || folderDirty
-  const hasScanSource = Boolean(url.trim()) || Boolean(provider && provider !== 'pawchive' && tags.trim())
+  const scanUrl = url.trim()
+  const civitaiPreset = provider === 'civitai' && !scanUrl
+  const civitaiScan = civitaiPreset || isCivitaiImageUrl(scanUrl)
+  const hasScanSource = Boolean(scanUrl || (civitaiPreset ? query.trim() : provider && provider !== 'pawchive' && tags.trim()))
   const credentialSource = credentialDirty ? credentialOwner
-    : showScan ? sourceProvider(url, provider) : job?.provider || ''
+    : showScan ? sourceProvider(scanUrl, provider) : job?.provider || ''
   const active = jobRuns(job)
   const controlsDisabled = busy || active || disabled
   const button = `${btnClass({ size: 'md' })} min-w-0 font-semibold`
@@ -71,7 +83,8 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
   const readyImport = job?.ready_import_count || 0
   const pendingDownload = job?.pending_download_count || 0
   const recoverable = ['failed', 'cancelled', 'interrupted'].includes(job?.state)
-  const nextAction = active ? 'stop' : recoverable ? 'resume'
+  const autoImport = job?.options?.auto_import === true
+  const nextAction = active ? 'stop' : recoverable ? 'resume' : autoImport ? 'rescan'
     : readyImport && !pendingDownload ? 'import'
       : previewCandidates.some((item) => !item.preview && !item.downloaded) ? 'previews'
         : pendingDownload ? 'download' : readyImport ? 'import' : 'scan'
@@ -127,6 +140,8 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
       setProvider(SOURCE_NAMES[draft.provider] ? draft.provider : '')
       setUrl(typeof draft.url === 'string' ? draft.url : '')
       setTags(typeof draft.tags === 'string' ? draft.tags : '')
+      setQuery(typeof draft.query === 'string' ? draft.query : '')
+      setCivitai(civitaiOptions(draft.civitai))
       setName(typeof draft.name === 'string' ? draft.name : 'Source Import')
       setLimit(Number.isInteger(draft.limit) ? draft.limit : 200)
       setTarget(typeof draft.target === 'string' ? draft.target : '')
@@ -139,9 +154,9 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
 
   useEffect(() => {
     if (skipDraft.current) { skipDraft.current = false; return }
-    try { sessionStorage.setItem(`image-source-draft:${scope}`, JSON.stringify({ provider, url, tags, name, limit: Number(limit), target, engine, media, extractor })) }
+    try { sessionStorage.setItem(`image-source-draft:${scope}`, JSON.stringify({ provider, url, tags, query, civitai, name, limit: Number(limit), target, engine, media, extractor })) }
     catch { /* The form remains available when storage is unavailable. */ }
-  }, [scope, provider, url, tags, name, limit, target, engine, media, extractor])
+  }, [scope, provider, url, tags, query, civitai, name, limit, target, engine, media, extractor])
 
   // Settings > Shared Service Access can hide this panel. A failed read shows it.
   useEffect(() => {
@@ -196,7 +211,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
         <summary className="flex min-h-10 cursor-pointer items-center gap-2 text-base font-semibold lg:min-h-8">
           <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />Image Sources
         </summary>
-        {open && <div className="grid min-w-0 gap-x-6 gap-y-3 pt-3 lg:grid-cols-2">
+        {open && <div className="grid min-w-0 gap-x-6 gap-y-3 pt-3 lg:grid-cols-2 [&_input]:!text-base [&_select]:!text-base">
           <div className="min-w-0 space-y-3 empty:hidden lg:col-span-2">
             {error && <p role="alert" className="break-words text-sm text-red-300">{error}</p>}
             {notice && <p role="status" className="text-sm text-content-muted">{notice}</p>}
@@ -230,8 +245,23 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                     <Input id={fieldId('url')} value={url} disabled={busy || credentialDirty} autoComplete="off"
                       onChange={(event) => setUrl(event.target.value)} placeholder="https://" className="w-full text-base lg:text-sm" />
                   </label>
-                  {provider && provider !== 'pawchive' && !url && <label htmlFor={fieldId('tags')} className="min-w-0 space-y-1 text-sm">Tag Query
-                    <Input id={fieldId('tags')} value={tags} disabled={busy || !provider || provider === 'pawchive' || Boolean(url)}
+                  {civitaiPreset && <>
+                    <label htmlFor={fieldId('query')} className="min-w-0 space-y-1 text-sm">Query
+                      <Input id={fieldId('query')} value={query} disabled={busy} maxLength={500} autoComplete="off"
+                        onChange={(event) => setQuery(event.target.value)} className="w-full" />
+                    </label>
+                    {CIVITAI_FIELDS.map(([key, label, values]) => {
+                      const locked = key === 'nsfw' && !catalog.civitai_key
+                      return <label key={key} htmlFor={fieldId(key)} className="min-w-0 space-y-1 text-sm">{label}
+                        <Select id={fieldId(key)} value={locked ? 'None' : civitai[key]} disabled={busy || locked}
+                          onChange={(event) => setCivitai((old) => ({ ...old, [key]: event.target.value }))} className="w-full">
+                          {values.map((value) => <option key={value} value={value}>{value === 'AllTime' ? 'All Time' : value}</option>)}
+                        </Select>
+                      </label>
+                    })}
+                  </>}
+                  {provider && provider !== 'pawchive' && !scanUrl && !civitaiPreset && <label htmlFor={fieldId('tags')} className="min-w-0 space-y-1 text-sm">Tag Query
+                    <Input id={fieldId('tags')} value={tags} disabled={busy}
                       onChange={(event) => setTags(event.target.value)} className="w-full text-base lg:text-sm" />
                   </label>}
                   {!datasetId && <>
@@ -248,19 +278,17 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                     </label>}
                   </>}
                 </div>
-                {url && provider && <p className="text-sm text-content-muted">The URL takes priority over the search preset.</p>}
               </section> : <div className="hidden lg:block" />}
               {showScan ? <div id={fieldId('scan-actions')} className="min-w-0 space-y-2">
                 <button type="button" className={`${primaryButton} w-full`} disabled={busy || disabled || credentialDirty || folderDirty || !hasScanSource || !catalog.capability?.ok}
                   onClick={() => perform(async () => {
                     const created = await postJson('/api/image-sources/jobs', {
-                      provider, url, tags, limit: Number(limit), destination: datasetId ? 'dataset' : 'bank',
+                      provider, url: scanUrl, tags, limit: Number(limit), destination: datasetId ? 'dataset' : 'bank',
                       target_id: datasetId || (target ? Number(target) : null), name, engine, media, extractor,
+                      ...(civitaiPreset && { ...civitai, query, nsfw: catalog.civitai_key ? civitai.nsfw : 'None' }),
                     })
                     setJobId(created.id); setJob(null); setOffset(0); setFilter(''); setNewScanOpen(false)
                   })}>Scan</button>
-                {!hasScanSource && <p className="text-sm text-content-muted">Enter a URL or choose a preset with tags.</p>}
-                {jobs.length > 0 && <p className="text-sm text-content-muted">Saved jobs keep their source and destination.</p>}
               </div> : <div className="hidden lg:block" />}
               {showScan ? <div id={fieldId('advanced')} className="min-w-0">
                 <details className="group min-w-0 border-t border-border pt-2">
@@ -270,41 +298,47 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                   <div className="min-w-0 space-y-3 pt-2">
                     <div className="grid gap-3 lg:grid-cols-2">
                       <label htmlFor={fieldId('limit')} className="min-w-0 space-y-1 text-sm">Scan Limit
-                        <Input id={fieldId('limit')} type="number" min="1" max="1000" value={limit} disabled={busy}
+                        <Input id={fieldId('limit')} type="number" min="1" max={catalog.max_items ?? 1000} value={limit} disabled={busy}
                           onChange={(event) => setLimit(event.target.value)} className="w-full text-base lg:text-sm" />
                       </label>
-                      <label htmlFor={fieldId('engine')} className="min-w-0 space-y-1 text-sm">Downloader
-                        <Select id={fieldId('engine')} aria-label="Downloader" value={engine} disabled={busy}
-                          onChange={(event) => setEngine(event.target.value)} className="w-full text-base lg:text-sm">
-                          <option value="auto">Auto</option><option value="gallery-dl">gallery-dl</option><option value="yt-dlp">yt-dlp</option>
-                        </Select>
-                      </label>
-                      <label htmlFor={fieldId('media')} className="min-w-0 space-y-1 text-sm">Select Media
-                        <Select id={fieldId('media')} aria-label="Select Media" value={media} disabled={busy}
-                          onChange={(event) => setMedia(event.target.value)} className="w-full text-base lg:text-sm">
-                          <option value="images">Images And ZIPs</option><option value="videos">Videos</option><option value="all">All Media</option>
-                        </Select>
-                      </label>
+                      {!civitaiScan && <>
+                        <label htmlFor={fieldId('engine')} className="min-w-0 space-y-1 text-sm">Downloader
+                          <Select id={fieldId('engine')} aria-label="Downloader" value={engine} disabled={busy}
+                            onChange={(event) => setEngine(event.target.value)} className="w-full">
+                            <option value="auto">Auto</option><option value="gallery-dl">gallery-dl</option><option value="yt-dlp">yt-dlp</option>
+                          </Select>
+                        </label>
+                        <label htmlFor={fieldId('media')} className="min-w-0 space-y-1 text-sm">Select Media
+                          <Select id={fieldId('media')} aria-label="Select Media" value={media} disabled={busy}
+                            onChange={(event) => setMedia(event.target.value)} className="w-full">
+                            <option value="images">Images And ZIPs</option><option value="videos">Videos</option><option value="all">All Media</option>
+                          </Select>
+                        </label>
+                      </>}
                     </div>
                     <h4 className="text-sm font-semibold">Extractor Settings</h4>
-                    <label htmlFor={fieldId('extractor')} className="block min-w-0 space-y-1 text-sm">Extractor Name
-                      <Input id={fieldId('extractor')} value={extractor} disabled={busy} maxLength="80"
-                      onChange={(event) => setExtractor(event.target.value)} className="w-full text-base lg:text-sm" />
-                    </label>
-                    <p className="text-sm text-content-muted">Optional gallery-dl site prefix. Leave blank for automatic detection.</p>
+                    {!civitaiScan && <>
+                      <label htmlFor={fieldId('extractor')} className="block min-w-0 space-y-1 text-sm">Extractor Name
+                        <Input id={fieldId('extractor')} value={extractor} disabled={busy} maxLength="80"
+                          onChange={(event) => setExtractor(event.target.value)} className="w-full" />
+                      </label>
+                      <p className="text-sm text-content-muted">Optional gallery-dl site prefix. Leave blank for automatic detection.</p>
+                    </>}
                     <fieldset disabled={busy || active} className="min-w-0 space-y-2">
                       <FolderPickerField id={fieldId('extractors-dir')} label="Extractor Folder" value={extractorsDir}
                         onChange={(value) => { folderTouched.current = true; setFolderDirty(true); setExtractorsDir(value) }}
                         fieldClassName="min-w-0 w-full" />
                       <p className="text-sm text-content-muted">Use a folder of trusted GDLOPS modules. Clear it to use built-in extractors.</p>
-                      <button type="button" className={button} onClick={() => perform(async () => {
-                        const saved = await postJson('/api/image-sources/settings', { extractors_dir: extractorsDir })
-                        setExtractorsDir(saved.extractors_dir); setFolderDirty(false); folderTouched.current = false
-                        setNotice('Extractor folder saved.')
-                      })}>Save Folder</button>
-                      {folderDirty && <button type="button" className={`${button} ml-2`} onClick={() => {
-                        setExtractorsDir(catalog.settings?.extractors_dir || ''); setFolderDirty(false); folderTouched.current = false
-                      }}>Reset Folder</button>}
+                      <div className={folderDirty ? 'grid grid-cols-2 gap-2' : 'grid'}>
+                        <button type="button" className={button} onClick={() => perform(async () => {
+                          const saved = await postJson('/api/image-sources/settings', { extractors_dir: extractorsDir })
+                          setExtractorsDir(saved.extractors_dir); setFolderDirty(false); folderTouched.current = false
+                          setNotice('Extractor folder saved.')
+                        })}>Save Folder</button>
+                        {folderDirty && <button type="button" className={button} onClick={() => {
+                          setExtractorsDir(catalog.settings?.extractors_dir || ''); setFolderDirty(false); folderTouched.current = false
+                        }}>Reset Folder</button>}
+                      </div>
                     </fieldset>
                   </div>
                 </details>
@@ -323,7 +357,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                     </label>)}
                 </div>
                 <p className="my-2 text-sm text-content-muted">Cookies use name=value; name=value format.</p>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <button type="button" className={button} disabled={busy || !credentialSource || !credentialDirty} onClick={() => perform(async () => {
                     await postJson(`/api/image-sources/credentials/${encodeURIComponent(credentialSource)}`, credentials)
                     setCredentials(emptyCredentials()); setNotice('Source credentials saved.')
@@ -334,8 +368,8 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                 {credentialDirty && <p className="mt-2 text-sm text-content-muted">Save or discard these edits before changing the source.</p>}
                 {confirmClear && <div role="alert" className="mt-2 space-y-2">
                   <p className="text-sm text-content-muted">This removes all saved credentials for {sourceName(credentialSource)}.</p>
-                  <div className="flex gap-2">
-                    <button type="button" className={btnClass({ variant: 'danger' })} disabled={busy} onClick={() => perform(async () => {
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" className={`${btnClass({ variant: 'danger' })} min-w-0`} disabled={busy} onClick={() => perform(async () => {
                       await postJson(`/api/image-sources/credentials/${encodeURIComponent(credentialSource)}`, { clear: true })
                       setCredentials(emptyCredentials()); setConfirmClear(false); setNotice('Source credentials cleared.')
                     })}>Confirm Clear</button>
@@ -373,7 +407,8 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                         <span>{jobLabel(job)}</span><span>{job.done}/{job.total || job.done}</span>
                       </div>
                       <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-                        <span>{job.selected_count} Selected</span><span>{job.downloaded_count} Downloaded</span><span>{job.imported_count} Imported</span>
+                        {!autoImport && <span>{job.selected_count} Selected</span>}
+                        <span>{job.downloaded_count} Downloaded</span><span>{job.imported_count} Imported</span>
                       </div>
                     </div>
                   </div>
@@ -383,12 +418,14 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
               </div>
               {job ? <div className="min-w-0 space-y-2">
                 <div data-source-actions className="grid grid-cols-2 gap-2">
-                  <button type="button" className={actionButton(nextAction === 'scan')} disabled={controlsDisabled} onClick={() => run('scan')}>Scan More</button>
-                  <button type="button" className={button} disabled={controlsDisabled} onClick={() => run('rescan')}>Rescan</button>
-                  <button type="button" className={actionButton(nextAction === 'previews')} disabled={controlsDisabled || !previewCandidates.length}
-                    onClick={() => run('previews', { ids: previewCandidates.map((item) => item.id) })}>Load Previews</button>
-                  <button type="button" className={actionButton(nextAction === 'download')} disabled={controlsDisabled || !job.selected_count} onClick={() => run('download')}>Download</button>
-                  <button type="button" className={actionButton(nextAction === 'import')} disabled={controlsDisabled || !readyImport} onClick={() => run('import')}>Import Images</button>
+                  {!autoImport && <button type="button" className={actionButton(nextAction === 'scan')} disabled={controlsDisabled} onClick={() => run('scan')}>Scan More</button>}
+                  <button type="button" className={actionButton(nextAction === 'rescan')} disabled={controlsDisabled} onClick={() => run('rescan')}>Rescan</button>
+                  {!autoImport && <>
+                    <button type="button" className={actionButton(nextAction === 'previews')} disabled={controlsDisabled || !previewCandidates.length}
+                      onClick={() => run('previews', { ids: previewCandidates.map((item) => item.id) })}>Load Previews</button>
+                    <button type="button" className={actionButton(nextAction === 'download')} disabled={controlsDisabled || !job.selected_count} onClick={() => run('download')}>Download</button>
+                    <button type="button" className={actionButton(nextAction === 'import')} disabled={controlsDisabled || !readyImport} onClick={() => run('import')}>Import Images</button>
+                  </>}
                   {recoverable
                     ? <button type="button" className={actionButton(nextAction === 'resume')} disabled={controlsDisabled} onClick={() => run('resume')}>Resume</button>
                     : <button type="button" className={actionButton(nextAction === 'stop')} disabled={busy || !active} onClick={() => run('stop')}>Stop</button>}
@@ -402,7 +439,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                     onChange={(event) => { setFilter(event.target.value); setOffset(0) }} />
                 </label>
               </div> : <div className="hidden lg:block" />}
-              {job ? <div className="min-w-0 space-y-3 border-t border-border pt-2">
+              {job && !autoImport ? <div className="min-w-0 space-y-3 border-t border-border pt-2">
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" className={button} disabled={controlsDisabled}
                     onClick={() => select(job.items.filter((item) => item.kind !== 'unsupported').map((item) => item.id), true)}>Select Page</button>
@@ -422,9 +459,9 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
               <div className="grid min-w-0 grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
                 {job.items.map((item) => <article key={item.id} className="row-span-5 grid min-w-0 grid-rows-subgrid overflow-hidden rounded-lg border border-border bg-surface pb-2">
                   <label className="flex min-h-10 min-w-0 cursor-pointer items-center gap-2 px-2 text-sm lg:min-h-8">
-                    <input type="checkbox" checked={item.selected} disabled={controlsDisabled || item.kind === 'unsupported'}
+                    {!autoImport && <input type="checkbox" checked={item.selected} disabled={controlsDisabled || item.kind === 'unsupported'}
                       aria-label={`Select Item ${item.id}`} className="h-5 w-5 shrink-0 accent-primary"
-                      onChange={(event) => select([item.id], event.target.checked)} />
+                      onChange={(event) => select([item.id], event.target.checked)} />}
                     <span className="truncate">{({ archive: 'ZIP Archive', unsupported: 'Other Archive', video: 'Video', file: 'File' })[item.kind] || `Post ${item.metadata.post_id || item.id}`}</span>
                   </label>
                   <button type="button" onClick={() => setPreviewId(item.id)} aria-label={`Preview Image ${item.id}`}

@@ -98,6 +98,11 @@ def _credentials(request, extr):
         config.set(('extractor', extr.category), 'sleep-request', f'{floor[0]}-{floor[1]}')
 
 
+def _civitai_rating_allowed(image, level):
+    rating = image.get('nsfwLevel')
+    return type(rating) is int and rating > 0 and rating & level == rating
+
+
 def _civitai_images(extr, request):
     query = parse_qs(urlsplit(request['url']).query)['query'][0]
     sort, period = extr.config('sort'), extr.config('period')
@@ -120,8 +125,7 @@ def _civitai_images(extr, request):
         if result.get('refused'):
             raise ValueError('Civitai refused the search.')
         for image in result['items']:
-            rating = image.get('nsfwLevel')
-            if (type(rating) is int and rating > 0 and rating & level == rating
+            if (_civitai_rating_allowed(image, level)
                     and image.get('type') == 'image' and image.get('url') and image.get('user')
                     and protocol.civitai_id(image.get('id'))):
                 images.setdefault(image['id'], image)
@@ -217,6 +221,9 @@ def _gdl(request, generic=False):
     if request.get('action') != 'download':
         if civitai_search:
             first.images = lambda: _civitai_images(first, request)
+        elif first.category == 'civitai' and first.subcategory in ('image', 'images'):
+            images = first.images
+            first.images = lambda: (image for image in images() if _civitai_rating_allowed(image, first.api.nsfw))
         return Scan(first).run() | shared['errors']
 
     destination = Path(request['directory']).resolve()
@@ -227,7 +234,8 @@ def _gdl(request, generic=False):
     config.set(('extractor',), 'filename', '{_lds_key}.{extension}')
     config.set(('extractor',), 'postprocessors', [])
     config.set(('downloader', 'http'), 'filesize-max', request['max_bytes'])
-    if civitai_search:
+    use_originals = 'originals' in request
+    if use_originals:
         from gallery_dl.extractor.common import Message
 
         config.set(('downloader', 'http'), 'sleep-429', first.config('sleep-429'))
@@ -259,7 +267,7 @@ def _gdl(request, generic=False):
             shared['seen'] += 1
             if shared['seen'] > 5000:
                 raise exception.StopExtraction()
-            if civitai_search:
+            if use_originals:
                 key = kwdict['_lds_original']
                 extension = str(kwdict['extension'])
             else:

@@ -87,7 +87,7 @@ export const WHATS_NEW = [
   {
     id: '2026-11-29-civitai-image-search', date: '2026-11-29',
     title: 'Queue Civitai Images',
-    blurb: 'Search Civitai from Bank and queue downloads straight into a Bank. Generation details travel with each image.',
+    blurb: 'Import Civitai images with generation details from Image Sources.',
     to: '/bank',
   },
   {

@@ -23,7 +23,7 @@ does not load a repository `.env` through Flask on startup.
 Image Sources is a narrow operator-started acquisition exception. Bank and
 Dataset expose the same controls for gallery-dl, yt-dlp, image boards and generic
 public URLs. A configured host folder can add local GDLOPS extractor modules.
-Scan, Scan More, Rescan, Load Previews, Download, Civitai Queue and Resume can contact sources.
+Scan, Scan More, Rescan, Load Previews, Download and Resume can contact sources.
 Import uses verified local files. Page loads and cached previews stay local.
 No dataset or existing local image is uploaded. A restart requires Resume.
 There are no subscriptions or automatic background source checks.
@@ -48,8 +48,8 @@ tools and their model files before running an offline workflow.
 
 Existing datasets, banks, prompts, credentials and historical publication/link
 records are retained. Excluding a plugin does not delete its data. A Hugging
-Face or Civitai token can support an operator-started Setup download. Bank
-image search uses the same Civitai token. Other Image Source credentials live
+Face or Civitai token can support an operator-started Setup download. Image Sources
+uses the same Civitai token. Other Image Source credentials live
 in the separate write-only source credential set.
 
 Regression coverage is in `backend/tests/test_offline_workflows.py` and

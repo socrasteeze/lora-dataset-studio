@@ -6,7 +6,6 @@ import { useCapabilities } from '../context/CapabilitiesContext'
 import { HelpBadge } from '../help/HelpMode'
 import BankWorkspace from '../components/bank/BankWorkspace'
 import ImageSourcesPanel from '../components/shared/ImageSourcesPanel'
-import CivitaiPanel from '../components/shared/CivitaiPanel'
 import LaunchAllDialog from '../components/bank/LaunchAllDialog'
 import FolderPickerField from '../components/common/FolderPicker'
 import { Button, Input, Select, btnClass } from '../components/common/Controls.jsx'
@@ -878,7 +877,6 @@ export default function BankPage() {
       {/* Second way in: the scraper's own destination. A bank no longer needs a
           folder you prepared by hand — you can fill one straight from the web. */}
       <ImageSourcesPanel banks={banks || []} onImported={() => refresh()} />
-      <CivitaiPanel banks={banks || []} onImported={() => refresh()} />
       <PluginSlot slot="sources.panel" surface="bank" banks={banks} onDone={() => refresh()} />
 
       {listError && <div role="alert" className="min-h-24 space-y-2 rounded-md border border-rose-500/50 p-3 text-sm">

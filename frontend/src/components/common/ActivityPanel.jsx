@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { apiFetch, postJson } from '../../api/fetchClient'
+import { apiFetch } from '../../api/fetchClient'
 import { Button } from './Controls.jsx'
 import {
   activityHeadline, eventPrefix, formatClock, mergeEvents, nextCursor,
@@ -37,8 +37,6 @@ export default function ActivityPanel({ onClose }) {
   const [snapshot, setSnapshot] = useState(null)
   const [events, setEvents] = useState([])
   const [error, setError] = useState('')
-  const [stopError, setStopError] = useState('')
-  const [stopping, setStopping] = useState('')
   const cursor = useRef(undefined)
   const feed = useRef(null)
   const pinned = useRef(true)
@@ -81,19 +79,6 @@ export default function ActivityPanel({ onClose }) {
   const running = snapshot?.running || []
   const queued = snapshot?.bank_queue?.items || []
 
-  async function stopSource(id) {
-    setStopping(id)
-    setStopError('')
-    try {
-      await postJson(`/api/image-sources/jobs/${id}/stop`)
-      await poll()
-    } catch (err) {
-      setStopError(err.message || 'Could not stop this job.')
-    } finally {
-      setStopping('')
-    }
-  }
-
   return (
     <div role="dialog" aria-modal="true" aria-label="Activity"
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 p-2 sm:p-4">
@@ -106,9 +91,9 @@ export default function ActivityPanel({ onClose }) {
           </Button>
         </div>
 
-        {(error || stopError) && (
+        {error && (
           <p className="rounded-md border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-            {stopError || error}
+            {error}
           </p>
         )}
 
@@ -136,9 +121,6 @@ export default function ActivityPanel({ onClose }) {
                       )}
                       {/* The age is the whole point of this panel. */}
                       {stall && <span className={TONE[stall.tone]}>⚠ {stall.label}</span>}
-                      {r.kind === 'image_sources' && r.job_id &&
-                        <Button className="ml-auto" size="sm" disabled={Boolean(stopping)}
-                          onClick={() => stopSource(r.job_id)}>Stop</Button>}
                     </div>
                     {r.detail && (
                       <p className="mt-0.5 text-2xs text-content-subtle">{r.detail}</p>

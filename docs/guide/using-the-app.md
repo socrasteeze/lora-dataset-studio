@@ -51,17 +51,22 @@ The existing folder control also works: choose the folder under **Filters > Subf
 
 ## Civitai Image Search
 
-Open **Civitai** on the Bank list. Enter a keyword or prompt in **Query**,
-choose a limit, rating, sort and period, then select a Bank. Select **New** to
-create a Bank with a name based on the query. Select **Queue** to search,
-download originals and import them for review. **Stop** in Activity or the
-Civitai job list cancels queued or running work.
+Open **Image Sources > New Scan** on the Bank list or in a Dataset's import
+section. Choose **Civitai** in **Search Preset**. Enter a keyword or prompt in
+**Query** and set **NSFW**, **Sort** and **Period**. Set **Scan Limit** under
+**Advanced**. On the Bank list, choose an existing Bank or name a new one.
+In a Dataset, the current Dataset is the destination.
 
-Use the existing Civitai API key in Settings to request ratings above **None**.
+Select **Scan** to search, download originals and import them automatically.
+You can also paste a Civitai image search, gallery or image URL in **URL**.
+Track work in **Current Job** and select **Stop** there to cancel it.
+**Hide Image Sources** hides this workflow on both pages.
+
+Add a Civitai API key in Settings to unlock ratings above **None**.
 Reaction and comment sorts rank up to the first 100 relevant matches, or up
-to the selected limit if it is higher. Each imported image has a JSON sidecar
-with available generation details. Image IDs and exact file matches prevent
-duplicate imports. The Civitai section stays visible when Image Sources is hidden.
+to the selected limit if it is higher. Both destinations retain available
+generation details. Bank also saves JSON sidecars and checks Civitai image IDs
+for duplicates. Both destinations check for exact file matches.
 
 ## Image Sources
 
@@ -76,7 +81,8 @@ generic pages use the same workflow. Only an unsupported URL advances to the
 next downloader; authentication and network failures stop visibly.
 
 **Search Preset** provides tag queries for Danbooru, Gelbooru, e621/e926, Rule34
-and Paheal. Choose a preset and leave URL blank to use **Tag Query**. Pawchive
+and Paheal, and [image search for Civitai](#civitai-image-search). Choose a booru
+preset and leave URL blank to use **Tag Query**. Pawchive
 requires a profile or individual post URL. These presets do not limit URL
 support. **Downloader** defaults to Auto; it can select gallery-dl or yt-dlp.
 **Select Media** defaults to images and ZIPs. Choose Videos or All Media to

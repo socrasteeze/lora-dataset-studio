@@ -11,7 +11,7 @@ import pytest
 
 from app import capabilities, config as cfg
 from app.extensions import db
-from app.models import BankImage, ImageSourceAsset as Asset, ImageSourceJob as Job
+from app.models import BankImage, FaceDataset, FaceDatasetImage, ImageSourceAsset as Asset, ImageSourceJob as Job
 from app.scrape import image_source_engines as engines
 from app.services import image_bank_service as banks, image_sources as sources
 from app.services import image_source_metadata as metadata
@@ -100,6 +100,32 @@ def test_preset_uses_installed_extractor_and_keeps_key_private(app, client, monk
     assert refused.status_code == 400 and KEY not in refused.get_data(as_text=True)
 
 
+@pytest.mark.parametrize('url, canonical, extractor_type', [
+    ('https://www.civitai.com/search/images?query=slate', 'https://civitai.com/search/images?query=slate',
+     'CivitaiSearchImagesExtractor'),
+    ('https://www.civitai.com/images/?browsingLevel=31', 'https://civitai.com/images', 'CivitaiImagesExtractor'),
+    ('https://civitai.com/images/42', 'https://civitai.com/images/42', 'CivitaiImageExtractor'),
+])
+def test_pasted_image_urls_match_preset_config(app, client, monkeypatch, url, canonical, extractor_type):
+    from gallery_dl.extractor import civitai
+
+    monkeypatch.setattr(cfg, 'secret', lambda name: KEY if name == 'CIVITAI_API_KEY' else None)
+    monkeypatch.setattr(capabilities, 'probe_image_source_deps', lambda: {'ok': True})
+    monkeypatch.setattr(sources, 'launch', lambda *args: None)
+    preset = client.post('/api/image-sources/jobs', json={'provider': 'civitai', 'query': 'slate'})
+    pasted = client.post('/api/image-sources/jobs', json={
+        'provider': 'danbooru', 'url': url, 'destination': 'bank', 'engine': 'yt-dlp', 'media': 'videos',
+    })
+    assert preset.status_code == pasted.status_code == 202
+    with app.app_context():
+        job = db.session.get(Job, pasted.get_json()['id'])
+        preset_job = db.session.get(Job, preset.get_json()['id'])
+        assert job.provider == 'civitai' and job.url == canonical
+        assert getattr(civitai, extractor_type).from_url(job.url) is not None
+        assert json.loads(job.options_json) == json.loads(preset_job.options_json)
+        assert sources.extractor_config(job, None)['extractor'] == sources.extractor_config(preset_job, None)['extractor']
+
+
 @pytest.mark.parametrize('level', ['Soft', 'Mature', 'X'])
 def test_signed_out_rejects_other_ratings(app, client, monkeypatch, level):
     monkeypatch.setattr(cfg, 'secret', lambda _: None)
@@ -150,9 +176,44 @@ def test_search_worker_uses_current_api_and_filters_and_sorts(monkeypatch, capsy
     assert '/original=true/' in item['url']
 
 
-def test_worker_downloads_the_scanned_original_without_searching_again(tmp_path, monkeypatch, capsys):
+def test_gallery_worker_uses_native_listing_and_filters_rating(monkeypatch, capsys):
     from gallery_dl import config, extractor
-    from gallery_dl.extractor.civitai import CivitaiSearchImagesExtractor, CivitaiTrpcAPI
+    from gallery_dl.extractor.civitai import CivitaiImagesExtractor, CivitaiTrpcAPI
+
+    visible = {'id': 42, 'url': 'synthetic-uuid', 'name': 'original.png', 'type': 'image',
+               'user': {'username': 'synthetic-uploader'}, 'nsfwLevel': 1,
+               'createdAt': '2026-01-01T00:00:00Z', 'width': 80, 'height': 96}
+
+    def call(api, endpoint, params, *_):
+        assert api.headers['Authorization'] == f'Bearer {KEY}'
+        if endpoint == 'image.getGenerationData':
+            assert params == {'id': 42}
+            return {'meta': {'seed': 42}}
+        assert endpoint == 'image.getInfinite'
+        assert params['browsingLevel'] == 1
+        return {'items': [dict(visible, id=41, nsfwLevel=4), visible]}
+
+    monkeypatch.setattr(extractor, 'find', CivitaiImagesExtractor.from_url)
+    monkeypatch.setattr(CivitaiTrpcAPI, '_call', call)
+    original_config = copy.deepcopy(config._config)
+    try:
+        assert engines.run({
+            'url': 'https://civitai.com/images', 'provider': 'civitai', 'engine': 'gallery-dl',
+            'start': 0, 'limit': 1, 'proxy': 'http://proxy.example.test',
+            'config': {'extractor': {'civitai': {'api-key': KEY, 'nsfw': 1, 'metadata': 'generation'}}},
+        }) == 0
+    finally:
+        config.clear()
+        config._config.update(original_config)
+    item = json.loads(capsys.readouterr().out)[2]['acquisition_item']
+    assert item['metadata']['civitai']['civitai_image_id'] == 42
+    assert item['metadata']['civitai']['seed'] == 42
+
+
+@pytest.mark.parametrize('search', [True, False])
+def test_worker_downloads_the_scanned_original_without_scanning_again(tmp_path, monkeypatch, capsys, search):
+    from gallery_dl import config, extractor
+    from gallery_dl.extractor.civitai import CivitaiImagesExtractor, CivitaiSearchImagesExtractor, CivitaiTrpcAPI
     from gallery_dl.job import DownloadJob
 
     url = 'https://cdn.example.test/original.png'
@@ -163,13 +224,15 @@ def test_worker_downloads_the_scanned_original_without_searching_again(tmp_path,
         Path(job.pathfmt.temppath).write_bytes(b'synthetic original')
         return True
 
-    monkeypatch.setattr(extractor, 'find', CivitaiSearchImagesExtractor.from_url)
-    monkeypatch.setattr(CivitaiTrpcAPI, '_call', lambda *args: pytest.fail('download repeated the search'))
+    extractor_type = CivitaiSearchImagesExtractor if search else CivitaiImagesExtractor
+    monkeypatch.setattr(extractor, 'find', extractor_type.from_url)
+    monkeypatch.setattr(CivitaiTrpcAPI, '_call', lambda *args: pytest.fail('download repeated the scan'))
     monkeypatch.setattr(DownloadJob, 'download', download)
     original_config = copy.deepcopy(config._config)
     try:
         assert engines.run({
-            'url': metadata.search_url('civitai', 'slate'), 'provider': 'civitai', 'civitai_search': True,
+            'url': metadata.search_url('civitai', 'slate') if search else 'https://civitai.com/images',
+            'provider': 'civitai', 'civitai_search': search,
             'engine': 'gallery-dl', 'action': 'download', 'proxy': 'http://proxy.example.test',
             'keys': [key], 'originals': [{'key': key, 'url': url, 'extension': 'png'}],
             'directory': str(tmp_path), 'max_bytes': 1024, 'config': {'extractor': {}},
@@ -196,10 +259,10 @@ def add_asset(job, image_id, shade=100, source_key=None):
     return asset
 
 
-def test_import_writes_sidecar_and_dedupes_by_provenance_sidecar_and_job(app):
+@pytest.mark.parametrize('url', [metadata.search_url('civitai', 'slate'), 'https://civitai.com/images/42'])
+def test_import_writes_sidecar_and_dedupes_by_provenance_sidecar_and_job(app, url):
     with app.app_context():
-        job = Job(user_id=cfg.LOCAL_USER, provider='civitai', url=metadata.search_url('civitai', 'slate'),
-                  destination='bank', name='Slate & Glass')
+        job = Job(user_id=cfg.LOCAL_USER, provider='civitai', url=url, destination='bank', name='Slate & Glass')
         db.session.add(job)
         db.session.commit()
         add_asset(job, 42)
@@ -229,13 +292,22 @@ def test_import_writes_sidecar_and_dedupes_by_provenance_sidecar_and_job(app):
             db.session.commit()
 
 
-def test_two_searches_queue_and_auto_import(plugin_app_factory, tmp_path, monkeypatch):
+@pytest.mark.parametrize('destination', ['bank', 'dataset'])
+def test_two_searches_share_activity_and_auto_import(plugin_app_factory, tmp_path, monkeypatch, destination):
     app = plugin_app_factory(config_object={
         'SQLALCHEMY_DATABASE_URI': f'sqlite:///{(tmp_path / "queue.db").as_posix()}',
     })
     client = app.test_client()
     entered, proceed = threading.Event(), threading.Event()
     phases = []
+    target_id = None
+    if destination == 'dataset':
+        with app.app_context():
+            dataset = FaceDataset(user_id=cfg.LOCAL_USER, name='Example Dataset', trigger_word='test')
+            db.session.add(dataset)
+            db.session.commit()
+            target_id = dataset.id
+    target = {'destination': destination, 'target_id': target_id}
 
     def scan(job, cancel, control):
         phases.append((job.name, job.phase))
@@ -250,16 +322,19 @@ def test_two_searches_queue_and_auto_import(plugin_app_factory, tmp_path, monkey
     monkeypatch.setattr(capabilities, 'probe_image_source_deps', lambda: {'ok': True})
     monkeypatch.setattr(sources, '_scan', scan)
     monkeypatch.setattr(sources, '_download', download)
-    first = client.post('/api/image-sources/jobs', json={'provider': 'civitai', 'query': 'slate'})
+    first = client.post('/api/image-sources/jobs', json={'provider': 'civitai', 'query': 'slate', **target})
     assert first.status_code == 202 and entered.wait(5)
     worker = sources.runtime(app)['worker']
     try:
-        second = client.post('/api/image-sources/jobs', json={'provider': 'civitai', 'query': 'glass'})
+        second = client.post('/api/image-sources/jobs', json={'url': 'https://civitai.com/images/42', **target})
         assert second.status_code == 202
         first_id, second_id = first.get_json()['id'], second.get_json()['id']
         data = client.get('/api/image-sources').get_json()
         assert data['civitai_key'] is False
         assert {job['id']: job['state'] for job in data['jobs']} == {first_id: 'running', second_id: 'queued'}
+        activity = client.get('/api/system/activity').get_json()
+        active_sources = [entry for entry in activity['running'] if entry['kind'] == 'image_sources']
+        assert [(entry['label'], entry['detail']) for entry in active_sources] == [('Image Sources', '1 running, 1 queued')]
         assert client.post(f'/api/image-sources/jobs/{second_id}/stop').status_code == 202
     finally:
         proceed.set()
@@ -268,4 +343,9 @@ def test_two_searches_queue_and_auto_import(plugin_app_factory, tmp_path, monkey
     assert phases == [('slate', 'scan'), ('slate', 'download')]
     result = client.get(f'/api/image-sources/jobs/{first_id}').get_json()
     assert (result['state'], result['phase'], result['imported_count']) == ('ready', 'import', 1)
+    assert result['destination'] == destination
     assert client.get(f'/api/image-sources/jobs/{second_id}').get_json()['state'] == 'cancelled'
+    if destination == 'dataset':
+        with app.app_context():
+            row = FaceDatasetImage.query.filter_by(dataset_id=target_id).one()
+            assert json.loads(row.source_metadata)['civitai']['civitai_image_id'] == 42

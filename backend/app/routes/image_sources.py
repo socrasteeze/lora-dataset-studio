@@ -2,7 +2,7 @@
 import json
 import re
 from functools import wraps
-from urllib.parse import parse_qs, unquote_plus, urlsplit
+from urllib.parse import parse_qs, parse_qsl, unquote_plus, urlencode, urlsplit
 
 from flask import Blueprint, current_app, jsonify, request, send_file
 
@@ -81,18 +81,23 @@ def create():
     url = data.get('url') or metadata.search_url(data.get('provider'), query)
     provider, url = metadata.source_url(url)
     parts = urlsplit(url)
-    if provider == 'civitai' and parts.path.rstrip('/') == '/search/images' and not civitai_search:
+    path = parts.path.rstrip('/')
+    if provider == 'civitai' and path == '/search/images' and not civitai_search:
         civitai_search = True
         query = parse_qs(parts.query).get('query', [''])[0]
         url = metadata.search_url(provider, query)
+    civitai_images = provider == 'civitai' and re.fullmatch(r'/images(?:/\d+)?', path) is not None
+    if civitai_images:
+        # The stored NSFW setting owns browsingLevel, including for pasted URLs.
+        params = [(key, value) for key, value in parse_qsl(parts.query) if key != 'browsingLevel']
+        url = parts._replace(netloc=parts.hostname.removeprefix('www.'), path=path, query=urlencode(params)).geturl()
+    auto_import = civitai_search or civitai_images
     limit = _integer(data.get('limit', 50 if civitai_search else 200), 1, metadata.MAX_ITEMS)
     destination = data.get('destination', 'bank' if civitai_search else None)
     if destination not in ('bank', 'dataset'):
         raise ValueError('Choose Bank or Dataset as the destination.')
-    if civitai_search and destination != 'bank':
-        raise ValueError('Choose a Bank for Civitai search.')
     preset = {}
-    if civitai_search:
+    if auto_import:
         nsfw = data.get('nsfw') if data.get('nsfw') is not None else 'None'
         sort = data.get('sort', 'Most Reactions')
         period = data.get('period', 'AllTime')
@@ -109,6 +114,9 @@ def create():
         from ..services.face_dataset_service import get_dataset
         if not target_id or not get_dataset(cfg.LOCAL_USER, target_id):
             raise ValueError('Choose an existing Dataset.')
+        if provider == 'civitai':
+            from ..services.dataset_storage import dataset_path
+            service.require_civitai_drive(dataset_path(target_id))
     elif target_id:
         from ..services.image_bank_service import get_bank
         bank = get_bank(cfg.LOCAL_USER, target_id)
@@ -127,7 +135,7 @@ def create():
     if not probe_image_source_deps()['ok']:
         return jsonify({'error': 'Install image sources before scanning.', 'action': 'image_source_extras'}), 409
     engine, media, forced = data.get('engine', 'auto'), data.get('media', 'images'), data.get('extractor', '')
-    if civitai_search:
+    if auto_import:
         engine, media, forced = 'gallery-dl', 'images', ''
     if engine not in ('auto', 'gallery-dl', 'yt-dlp') or media not in ('images', 'videos', 'all'):
         raise ValueError('Choose a valid downloader and media filter.')

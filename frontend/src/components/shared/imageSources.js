@@ -1,6 +1,6 @@
 export const SOURCE_NAMES = {
   danbooru: 'Danbooru', gelbooru: 'Gelbooru', e621: 'e621', e926: 'e926',
-  rule34: 'Rule34', paheal: 'Paheal', pawchive: 'Pawchive',
+  rule34: 'Rule34', paheal: 'Paheal', pawchive: 'Pawchive', civitai: 'Civitai',
 }
 
 const HOSTS = {
@@ -44,7 +44,13 @@ export function sourceProvider(value, preset = '') {
 }
 
 export function sourceName(provider) {
-  return provider === 'civitai' ? 'Civitai' : SOURCE_NAMES[provider] || provider || 'Source'
+  return SOURCE_NAMES[provider] || provider || 'Source'
+}
+
+export function isCivitaiImageUrl(value) {
+  const url = publicLink(value.trim())
+  return Boolean(url && ['civitai.com', 'civitai.red'].includes(url.hostname.replace(/^www\./, ''))
+    && /^\/(?:search\/images|images(?:\/\d+)?)\/*$/.test(url.pathname))
 }
 
 export function sourceLink(metadata) {

@@ -20,4 +20,4 @@ These are current boundaries, not setup failures.
 
 ComfyUI-dependent paths are covered extensively against a mocked API, but not every model/custom-node combination has been exercised on live third-party installations. A failed preflight should name the missing asset; use **Settings → Local tools → Test** and attach the diagnostic report when a supported layout is not detected.
 
-Online publishing, the former scraper and Civitai model browsing are excluded. Image Sources, Bank Civitai search and preparation downloads require an explicit action. See [Offline Workflows](../OFFLINE_WORKFLOWS.md).
+Online publishing, the former scraper and Civitai model browsing are excluded. Image Sources and preparation downloads require an explicit action. See [Offline Workflows](../OFFLINE_WORKFLOWS.md).

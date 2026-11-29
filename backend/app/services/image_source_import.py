@@ -215,6 +215,8 @@ def import_job(job, cancel):
     else:
         if not datasets.get_dataset(job.user_id, job.target_id):
             raise ValueError('The destination Dataset no longer exists. Create a new source job.')
+        if job.provider == 'civitai':
+            require_civitai_drive(dataset_path(job.target_id))
         token = dataset_activity.begin_exclusive(job.target_id, 'source_import', total=len(assets),
                                                  detail='Import source images')
         if token is None:
@@ -223,7 +225,8 @@ def import_job(job, cancel):
             with datasets._dataset_ingest_lock(job.user_id, job.target_id):
                 known = _dataset_hashes(job)
                 _import_items(job, assets, cancel,
-                              lambda asset, raw, ext: _dataset_item(job, asset, raw, known, token))
+                              lambda asset, raw, ext: _dataset_item(job, asset, raw, known, token),
+                              skip_imported=job.provider == 'civitai')
         finally:
             dataset_activity.end(token)
 

@@ -622,9 +622,9 @@ It is also the fastest way to answer "why did it do *that*": read the prompt, fi
 
 ## Scraping & sources
 
-**Settings > Shared Service Access** retains the Civitai key for model downloads started in Setup. It does not enable browsing, scraping or online imports. Legacy source keys and settings remain for compatibility. Import local files or use an existing bank instead.
+**Settings > Shared Service Access** stores the Civitai key for model downloads in Setup and image jobs in Image Sources.
 
-- **Hide Image Sources** → `image_sources.hidden`. Default **off**. When on, the Image Sources panel is removed from the Bank and dataset pages. Saved source jobs, credentials and the extractor folder are kept. Reload an open Bank or dataset page after you save.
+- **Hide Image Sources** → `image_sources.hidden`. Default **off**. When on, it hides Image Sources and its Civitai preset on Bank and Dataset pages. The app keeps saved jobs, credentials and the extractor folder. Reload an open Bank or Dataset page after you save.
 
 ## Local tools
 

@@ -1,6 +1,6 @@
 """Manual image acquisition: durable intent, bounded workers, separate intake.
 
-Only launch() starts work. Civitai search chains scan, download and import.
+Only launch() starts work. Civitai image jobs chain scan, download and import.
 Startup recovery and all list/read routes remain
 local. A restart requires Resume; it never silently restarts an online job.
 """
@@ -17,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+from urllib.parse import urlsplit
 import warnings
 import zipfile
 
@@ -256,7 +257,8 @@ def worker_events(job, cancel, control, extra=None):
                        'credentials': {} if job.provider == 'civitai' else _credentials().get(job.provider, {}),
                        'engine': options.get('engine', 'auto'), 'start': job.position,
                        'limit': job.limit - job.position if auto_import else job.limit,
-                       'civitai_search': auto_import, 'force_extractor': options.get('extractor', '')}
+                       'civitai_search': auto_import and urlsplit(job.url).path == '/search/images',
+                       'force_extractor': options.get('extractor', '')}
             request.update(extra or {})
             process.stdin.write(json.dumps(request).encode())
             process.stdin.close()
