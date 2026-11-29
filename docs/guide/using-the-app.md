@@ -54,10 +54,11 @@ The existing folder control also works: choose the folder under **Filters > Subf
 Open **Image Sources > New Scan** on the Bank list or in a Dataset's import
 section. Choose **Civitai** in **Search Preset**. Enter a keyword or prompt in
 **Query** and set **NSFW**, **Sort** and **Period**. Set **Scan Limit** under
-**Advanced**. On the Bank list, choose an existing Bank or name a new one.
+**Advanced**. On the Bank list, choose an existing Bank or [set up a new Bank](#image-source-save-folder).
 In a Dataset, the current Dataset is the destination.
 
-Select **Scan** to search, download originals and import them automatically.
+Select **Scan** to search, cache available thumbnails, download originals and
+import them automatically.
 You can also paste a Civitai image search, gallery or image URL in **URL**.
 Track work in **Current Job** and select **Stop** there to cancel it.
 **Hide Image Sources** hides this workflow on both pages.
@@ -94,7 +95,7 @@ Only trusted local Python modules belong there. The folder stays on the host
 and applies to both Bank and Dataset. GDLOPS private code is not bundled. See
 [Source Extractors](settings-reference.md#image-source-extractors).
 
-1. Choose a destination. Bank can use a new named Bank or an existing Bank.
+1. Choose a destination. Bank can use a [new Bank with its own folder](#image-source-save-folder) or an existing Bank.
 2. Select **Scan**. The default limit is 200 media entries; each pass permits 1-1000.
 3. Use **Load Previews** to cache image previews for the visible page, up to 24 items. This does not change selection.
 4. Use **Clear All**, a results filter, and **Select Page** to narrow a selection.
@@ -103,8 +104,7 @@ and applies to both Bank and Dataset. GDLOPS private code is not bundled. See
 
 Filters change the view. Download and Import Images use selected items across all result pages.
 Load Previews uses the visible page, including images that are not selected.
-The highlighted action and the next-step message guide the job through preview,
-download and import. Import Images is available when selected downloaded images
+Import Images is available when selected downloaded images
 remain to import. Advanced holds the scan limit, downloader and media options.
 Previews never substitute for originals. A source without preview metadata
 shows **No Preview** until its image downloads. The results grid displays 24
@@ -152,6 +152,18 @@ public HTTP(S), with public DNS addresses pinned for each connection. Source
 credentials are write-only. Live source access depends on the installed
 extractor, site changes and your credentials. Subscriptions, online generation
 and publishing remain outside this workflow.
+
+### Image Source Save Folder
+
+Choose **New Bank** in **Destination**. Enter a **Bank Name** or leave it blank
+to use the job name. Select **Scan** to create the Bank and link it to the job.
+**Import Destination** shows the linked Bank.
+
+Use **Browse** or type an absolute host path in **Save Folder**. Choose a new
+or empty folder outside the C: drive. On Windows, Civitai requires D:.
+Leave **Save Folder** blank to use the default Bank Sources location.
+Deleting the Bank keeps a folder you chose and its files. LDS sends its own
+default folders to Trash when you delete the Bank.
 
 The workspace is a **guided flow**: each stage stays folded until the one
 before it is done, and the progress rail on the left tells you where you are

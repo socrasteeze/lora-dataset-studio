@@ -85,6 +85,18 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-11-29-source-panel-layout', date: '2026-11-29',
+    title: 'Larger Source Previews',
+    blurb: 'Results fill the panel width. Civitai thumbnails appear during the scan when available.',
+    to: '/bank',
+  },
+  {
+    id: '2026-11-29-source-bank-folder', date: '2026-11-29',
+    title: 'A Bank for Each Scan',
+    blurb: 'Choose New Bank to create and link a Bank when you scan. Use Save Folder to pick where its files go.',
+    to: '/bank',
+  },
+  {
     id: '2026-11-29-civitai-image-search', date: '2026-11-29',
     title: 'Queue Civitai Images',
     blurb: 'Import Civitai images with generation details from Image Sources.',
