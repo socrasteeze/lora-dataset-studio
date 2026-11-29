@@ -309,7 +309,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                   </div>
                 </details>
               </div> : <div className="hidden lg:block" />}
-              <details className="group border-t border-border pt-2">
+              {credentialSource !== 'civitai' && <details className="group border-t border-border pt-2">
                 <summary className="flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium lg:min-h-8">
                   <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180" />Credentials
                 </summary>
@@ -342,7 +342,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                     <button type="button" className={button} disabled={busy} onClick={() => setConfirmClear(false)}>Cancel</button>
                   </div>
                 </div>}
-              </details>
+              </details>}
             </div>
             <div className="grid min-w-0 gap-3 lg:row-span-5 lg:grid-rows-subgrid">
               <h3 className="flex min-h-10 items-center text-sm font-semibold lg:min-h-8">Current Job</h3>

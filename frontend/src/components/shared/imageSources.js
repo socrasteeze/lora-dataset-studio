@@ -6,6 +6,7 @@ export const SOURCE_NAMES = {
 const HOSTS = {
   danbooru: 'danbooru.donmai.us', gelbooru: 'gelbooru.com', e621: 'e621.net',
   e926: 'e926.net', rule34: 'rule34.xxx', paheal: 'rule34.paheal.net', pawchive: 'pawchive.pw',
+  civitai: 'civitai.com',
 }
 
 function publicLink(value) {
@@ -38,12 +39,12 @@ export function sourceProvider(value, preset = '') {
   if (!url) return value ? '' : preset
   const host = url.hostname.replace(/^www\./, '')
   return Object.keys(HOSTS).find((key) => HOSTS[key] === host)
-    || ({ 'x.com': 'twitter', 'twitter.com': 'twitter', 'youtube.com': 'youtube', 'youtu.be': 'youtube' })[host]
+    || ({ 'civitai.red': 'civitai', 'x.com': 'twitter', 'twitter.com': 'twitter', 'youtube.com': 'youtube', 'youtu.be': 'youtube' })[host]
     || host
 }
 
 export function sourceName(provider) {
-  return SOURCE_NAMES[provider] || provider || 'Source'
+  return provider === 'civitai' ? 'Civitai' : SOURCE_NAMES[provider] || provider || 'Source'
 }
 
 export function sourceLink(metadata) {

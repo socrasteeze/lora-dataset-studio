@@ -237,17 +237,25 @@ def snapshot(user_id) -> dict:
     # --- Image Sources -------------------------------------------------------
     try:
         from ..models import ImageSourceJob
-        states = ImageSourceJob.query.filter(
+        sources = ImageSourceJob.query.filter(
             ImageSourceJob.state.in_(('queued', 'running')),
-        ).with_entities(ImageSourceJob.state).all()
+        ).with_entities(ImageSourceJob.id, ImageSourceJob.provider, ImageSourceJob.state,
+                        ImageSourceJob.phase, ImageSourceJob.done, ImageSourceJob.total).all()
+        states = [source.state for source in sources if source.provider != 'civitai']
         if states:
-            queued = sum(state == 'queued' for (state,) in states)
+            queued = states.count('queued')
             running.append({
                 'kind': 'image_sources', 'label': 'Image Sources', 'what': 'acquisition',
                 'done': None, 'total': None,
                 'detail': f'{len(states) - queued} running, {queued} queued',
                 'started_at': None, 'stale_seconds': None,
             })
+        running.extend({
+            'kind': 'image_sources', 'label': 'Civitai', 'job_id': source.id,
+            'what': 'Queued' if source.state == 'queued' else source.phase.title(),
+            'done': source.done, 'total': source.total,
+            'started_at': None, 'stale_seconds': None,
+        } for source in sources if source.provider == 'civitai')
     except Exception:      # noqa: BLE001
         pass
 

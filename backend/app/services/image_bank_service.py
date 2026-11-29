@@ -15582,6 +15582,8 @@ def _import_folder_for(name: str) -> str:
     Suffixes -2, -3… rather than reusing a folder: two imports of the same name
     must never end up sharing (and silently merging) one set of files."""
     stem = _IMPORT_FOLDER_SAFE.sub('_', name).strip() or 'bank'
+    if os.name == 'nt' and Path(stem).is_reserved():
+        stem += '_'
     root = cfg.bank_sources_root()
     root.mkdir(parents=True, exist_ok=True)
     candidate = root / stem

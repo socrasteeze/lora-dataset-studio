@@ -1,6 +1,7 @@
 """Manual image acquisition: durable intent, bounded workers, separate intake.
 
-Only launch() starts work. Startup recovery and all list/read routes remain
+Only launch() starts work. Civitai search chains scan, download and import.
+Startup recovery and all list/read routes remain
 local. A restart requires Resume; it never silently restarts an online job.
 """
 import hashlib
@@ -65,8 +66,26 @@ def recover():
     db.session.commit()
 
 
+def root_for_sources():
+    return cfg._data_dir() / 'image_sources'
+
+
 def root(job):
-    return Path(os.environ.get('LDS_DATA_DIR', str(cfg.REPO_ROOT / 'data'))) / 'image_sources' / job.id
+    return root_for_sources() / job.id
+
+
+def require_civitai_drive(path):
+    if os.name == 'nt' and Path(path).resolve().drive.lower() != 'd:':
+        raise ValueError('Choose Civitai storage on the D: drive.')
+
+
+def civitai_key():
+    return (cfg.secret('CIVITAI_API_KEY') or '').strip()
+
+
+def validate_civitai_access(options, key=None):
+    if options.get('nsfw', 'None') != 'None' and not (civitai_key() if key is None else key):
+        raise ValueError('Set a Civitai API key to use this NSFW level.')
 
 
 def local_path(job, asset):
@@ -87,6 +106,8 @@ def _credentials():
 
 
 def save_credentials(provider, values):
+    if provider == 'civitai':
+        raise ValueError('Set the Civitai API key in Settings.')
     if not metadata.provider_id(provider) or not isinstance(values, dict):
         raise ValueError('Choose a source before saving credentials.')
     if 'clear' in values and not isinstance(values['clear'], bool):
@@ -140,7 +161,7 @@ def save_settings(values):
 
 def extractor_config(job, proxy):
     from http.cookies import SimpleCookie
-    secret = _credentials().get(job.provider, {})
+    secret = {} if job.provider == 'civitai' else _credentials().get(job.provider, {})
     options = {'proxy': proxy, 'proxy-env': False, 'netrc': False,
                'timeout': 20, 'retries': 0,
                'sleep-429': 0,
@@ -156,11 +177,21 @@ def extractor_config(job, proxy):
         cookies = SimpleCookie()
         cookies.load(secret['cookies'])
         site['cookies'] = {key: value.value for key, value in cookies.items()}
+    if job.provider == 'civitai':
+        key = civitai_key()
+        preset = json.loads(job.options_json or '{}')
+        validate_civitai_access(preset, key)
+        site.update(metadata='generation,version,post,tags', quality='original=true',
+                    nsfw=metadata.CIVITAI_LEVELS[preset.get('nsfw', 'None')],
+                    sort=preset.get('sort', 'Most Reactions'), period=preset.get('period', 'AllTime'),
+                    retries=2, sleep='1-2', **{'sleep-request': '1-2', 'sleep-429': 30})
+        if key:
+            site['api-key'] = key
     options[job.provider] = site
     # Apply by extractor category, including alternate public source domains.
     options.setdefault('pawchive', {}).update(
         {'expand': True, 'original': True, 'previews': False, 'sleep-request': '3-6'})
-    directory = _extractor_directory(settings()['extractors_dir'])
+    directory = '' if job.provider == 'civitai' else _extractor_directory(settings()['extractors_dir'])
     options['module-sources'] = [directory, None] if directory else [None]
     return {'extractor': options, 'output': {'jsonl': True, 'private': False},
             'cache': {'file': str(root(job) / 'extractor-cache.sqlite3')}}
@@ -172,7 +203,10 @@ def worker_events(job, cancel, control, extra=None):
         raise InterruptedError()
     # Validate configured modules before starting the child. The mounted host
     # directory can become unavailable between Save and an explicit job action.
-    _extractor_directory(settings()['extractors_dir'])
+    if job.provider == 'civitai':
+        require_civitai_drive(root(job))
+    else:
+        _extractor_directory(settings()['extractors_dir'])
     with extractor_proxy() as proxy:
         environment = {key: value for key, value in os.environ.items()
                        if key.upper() in {'SYSTEMROOT', 'WINDIR', 'PATH', 'TEMP', 'TMP',
@@ -216,11 +250,13 @@ def worker_events(job, cancel, control, extra=None):
         try:
             root(job).mkdir(parents=True, exist_ok=True)
             options = json.loads(job.options_json or '{}')
+            auto_import = options.get('auto_import') is True
             request = {'action': 'scan', 'url': job.url, 'provider': job.provider,
                        'config': extractor_config(job, proxy), 'proxy': proxy,
-                       'credentials': _credentials().get(job.provider, {}),
+                       'credentials': {} if job.provider == 'civitai' else _credentials().get(job.provider, {}),
                        'engine': options.get('engine', 'auto'), 'start': job.position,
-                       'limit': job.limit, 'force_extractor': options.get('extractor', '')}
+                       'limit': job.limit - job.position if auto_import else job.limit,
+                       'civitai_search': auto_import, 'force_extractor': options.get('extractor', '')}
             request.update(extra or {})
             process.stdin.write(json.dumps(request).encode())
             process.stdin.close()
@@ -251,6 +287,8 @@ def worker_events(job, cancel, control, extra=None):
                 except ValueError as exc:
                     raise ValueError('The extractor returned invalid metadata.') from exc
                 if isinstance(event, list) and event:
+                    if auto_import:
+                        deadline = time.monotonic() + 900
                     yield event
             if process.wait(timeout=5) != 0:
                 raise SourceNetworkError('The source scan failed. Check credentials or retry later.')
@@ -281,6 +319,7 @@ def _source_failure(kind):
 
 def _scan(job, cancel, control):
     start = job.position
+    options = json.loads(job.options_json or '{}')
     known = {asset.source_key for asset in Asset.query.filter_by(job_id=job.id)}
     for event in scan_events(job, cancel, control):
         if cancel.is_set():
@@ -297,7 +336,7 @@ def _scan(job, cancel, control):
         if item and item['key'] not in known:
             if len(known) >= 5000:
                 raise ValueError('This job reached 5000 items. Create a narrower source query.')
-            selected = json.loads(job.options_json or '{}').get('media', 'images')
+            selected = options.get('media', 'images')
             db.session.add(Asset(job_id=job.id, source_key=item['key'], url=item['url'],
                                  thumbnail=item['thumbnail'], kind=item['kind'],
                                  selected=(selected == 'all' or item['kind'] in ('image', 'archive')
@@ -458,6 +497,10 @@ def _download(job, cancel, control=None):
                  'keys': keys, 'max_bytes': JOB_BYTES - 256 * 1024 * 1024,
                  'targets': [{'key': key, 'page': json.loads(pending[key].metadata_json)['source_url']}
                              for key in keys]}
+        if json.loads(job.options_json or '{}').get('auto_import'):
+            extra['originals'] = [{'key': key, 'url': pending[key].url,
+                                   'extension': json.loads(pending[key].metadata_json)['extension']}
+                                  for key in keys]
         _receive_downloads(job, pending, native, cancel, control, extra)
     if pending:
         raise ValueError('The source did not return every selected item. Rescan to refresh its media URLs.')
@@ -588,15 +631,7 @@ def _drain(app):
                 cancel = control['cancel']
                 db.session.commit()
             try:
-                if job.phase == 'scan':
-                    _scan(job, cancel, control)
-                elif job.phase == 'download':
-                    _download(job, cancel, control)
-                elif job.phase == 'previews':
-                    _previews(job, cancel)
-                else:
-                    from .image_source_import import import_job
-                    import_job(job, cancel)
+                _run_phases(job, cancel, control)
                 job.state = 'ready'
             except InterruptedError:
                 db.session.rollback()
@@ -612,6 +647,33 @@ def _drain(app):
                     job.state = 'cancelled'
                 db.session.commit()
                 db.session.remove()
+
+
+def _run_phases(job, cancel, control):
+    auto_import = json.loads(job.options_json or '{}').get('auto_import') is True
+    if job.phase == 'scan':
+        if not auto_import or job.position < job.limit:
+            _scan(job, cancel, control)
+        if not auto_import or not Asset.query.filter_by(job_id=job.id, selected=True).first():
+            return
+        _advance(job, cancel, 'download')
+    if job.phase == 'download':
+        _download(job, cancel, control)
+        if not auto_import:
+            return
+        _advance(job, cancel, 'import')
+    if job.phase == 'previews':
+        _previews(job, cancel)
+    else:
+        from .image_source_import import import_job
+        import_job(job, cancel)
+
+
+def _advance(job, cancel, phase):
+    if cancel.is_set():
+        raise InterruptedError()
+    job.phase, job.done, job.total, job.error = phase, 0, 0, None
+    db.session.commit()
 
 
 def launch(app, job, phase, *, preview_ids=None):

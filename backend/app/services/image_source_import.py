@@ -4,13 +4,14 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from urllib.parse import urlsplit
 
 from ..extensions import db
 from ..models import BankImage, DatasetImportReceipt, FaceDatasetImage
 from . import bank_jobs, dataset_activity, face_dataset_service as datasets, image_bank_service as banks
 from . import image_source_metadata as metadata
 from .dataset_storage import dataset_path
-from .image_sources import Asset, IMAGE_BYTES, _checksum, _image_bytes, local_path
+from .image_sources import Asset, IMAGE_BYTES, _checksum, _image_bytes, local_path, require_civitai_drive
 
 
 def merge_metadata(old, new):
@@ -20,6 +21,8 @@ def merge_metadata(old, new):
     if new is None:
         return old
     old['origins'] = list(dict.fromkeys([*old.get('origins', []), *new.get('origins', [])]))[:20]
+    if 'civitai' in new and 'civitai' not in old:
+        old['civitai'] = new['civitai']
     for key, tags in new.get('tags', {}).items():
         old.setdefault('tags', {})[key] = list(dict.fromkeys([*old['tags'].get(key, []), *tags]))[:300]
     return metadata.normalize(old)
@@ -37,7 +40,28 @@ def _read(job, asset):
     return raw, _image_bytes(raw)
 
 
-def _bank_hashes(bank, cancel):
+def _known_civitai_ids(row, path):
+    value = metadata.normalize(row.source_metadata) or {}
+    ids = {metadata.civitai_id(value.get('civitai', {}).get('civitai_image_id'))}
+    for origin in value.get('origins', []):
+        url = urlsplit(origin)
+        if url.hostname in ('civitai.com', 'www.civitai.com', 'civitai.red') and url.path.startswith('/images/'):
+            ids.add(metadata.civitai_id(url.path.removeprefix('/images/').rstrip('/')))
+    sidecar = path.with_suffix('.json')
+    try:
+        if not sidecar.is_symlink() and sidecar.is_file():
+            with sidecar.open('rb') as handle:
+                content = handle.read(131073)
+            if len(content) <= 131072:
+                value = json.loads(content)
+                if isinstance(value, dict):
+                    ids.add(metadata.civitai_id(value.get('civitai_image_id')))
+    except (OSError, ValueError):
+        pass
+    return ids - {None}
+
+
+def _bank_hashes(bank, cancel, civitai_ids=None):
     known = {}
     for row in BankImage.query.filter_by(bank_id=bank.id):
         if cancel.is_set():
@@ -47,13 +71,46 @@ def _bank_hashes(bank, cancel):
             path = Path(source)
             try:
                 if not path.is_symlink() and path.is_file() and path.stat().st_size <= IMAGE_BYTES:
+                    if civitai_ids is not None:
+                        civitai_ids.update(_known_civitai_ids(row, path))
                     known.setdefault(_checksum(path), row)
             except OSError:
                 continue  # An unavailable existing source cannot prove a duplicate.
     return known
 
 
-def _bank_item(job, asset, bank, raw, extension, known):
+def _write_bank_file(path, raw):
+    # Stage in the destination filesystem so the final rename stays atomic.
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix='import-', suffix='.part', delete=False) as handle:
+        staging = Path(handle.name)
+        try:
+            handle.write(raw)
+            handle.flush()
+            os.fsync(handle.fileno())
+        except BaseException:
+            staging.unlink(missing_ok=True)
+            raise
+    try:
+        os.replace(staging, path)
+    finally:
+        staging.unlink(missing_ok=True)
+
+
+def _write_civitai_sidecar(path, generation):
+    path = path.with_suffix('.json')
+    if path.is_symlink():
+        raise ValueError('The Bank folder contains an unsafe sidecar link.')
+    if not path.exists():
+        _write_bank_file(path, json.dumps(generation, ensure_ascii=False, indent=2).encode('utf-8') + b'\n')
+
+
+def _bank_item(job, asset, bank, raw, extension, known, civitai_ids=None):
+    generation = (json.loads(asset.metadata_json).get('civitai') if civitai_ids is not None else None)
+    image_id = generation['civitai_image_id'] if generation else None
+    if image_id is not None and image_id in civitai_ids:
+        asset.imported, asset.error = True, 'This Civitai image already exists in the Bank.'
+        db.session.commit()
+        return
     name = asset.sha256 + extension
     folder = Path(bank.source_path)
     path = folder / name
@@ -61,6 +118,9 @@ def _bank_item(job, asset, bank, raw, extension, known):
         raise ValueError('The Bank folder is unavailable or contains an unsafe link.')
     existing = known.get(asset.sha256)
     if existing is not None:
+        if generation:
+            _write_civitai_sidecar(Path(banks.abs_image_path(bank, existing)), generation)
+            civitai_ids.add(image_id)
         existing.source_metadata = json.dumps(merge_metadata(existing.source_metadata, asset.metadata_json))
         asset.imported, asset.error = True, None
         db.session.commit()
@@ -70,20 +130,9 @@ def _bank_item(job, asset, bank, raw, extension, known):
         if path.stat().st_size > IMAGE_BYTES or hashlib.sha256(path.read_bytes()).hexdigest() != asset.sha256:
             raise ValueError('A destination file conflicts with this import. The existing file remains unchanged.')
     else:
-        # Stage in the destination filesystem so the final rename stays atomic.
-        with tempfile.NamedTemporaryFile(dir=folder, prefix='import-', suffix='.part', delete=False) as handle:
-            staging = Path(handle.name)
-            try:
-                handle.write(raw)
-                handle.flush()
-                os.fsync(handle.fileno())
-            except BaseException:
-                staging.unlink(missing_ok=True)
-                raise
-        try:
-            os.replace(staging, path)
-        finally:
-            staging.unlink(missing_ok=True)
+        _write_bank_file(path, raw)
+    if generation:
+        _write_civitai_sidecar(path, generation)
     if existing:
         existing.source_metadata = json.dumps(merge_metadata(existing.source_metadata, asset.metadata_json))
     else:
@@ -92,6 +141,8 @@ def _bank_item(job, asset, bank, raw, extension, known):
     known[asset.sha256] = BankImage.query.filter_by(bank_id=bank.id, relpath=name).one()
     asset.imported, asset.error = True, None
     db.session.commit()
+    if generation:
+        civitai_ids.add(image_id)
 
 
 def _dataset_hashes(job):
@@ -132,6 +183,8 @@ def _dataset_item(job, asset, raw, known, activity_token):
 
 
 def import_job(job, cancel):
+    if cancel.is_set():
+        raise InterruptedError()
     assets = Asset.query.filter_by(job_id=job.id, selected=True, kind='image').order_by(Asset.id).all()
     if not assets:
         raise ValueError('Select downloaded images before import. Download ZIPs first to list their images.')
@@ -141,6 +194,10 @@ def import_job(job, cancel):
         bank = banks.get_bank(job.user_id, job.target_id) if job.target_id else None
         if job.target_id and bank is None:
             raise ValueError('The destination Bank no longer exists. Create a new source job.')
+        civitai_ids = set() if job.provider == 'civitai' else None
+        if civitai_ids is not None:
+            from .. import config as cfg
+            require_civitai_drive(bank.source_path if bank else cfg._data_dir() / 'bank_sources')
         if bank is None:
             bank = banks._stage_import_bank(job.user_id, job.name)
             job.target_id = bank.id
@@ -151,9 +208,10 @@ def import_job(job, cancel):
             except banks.BankSourceReadOnly as exc:
                 # The job runner reports ValueError text; keep the refusal visible.
                 raise ValueError(str(exc)) from None
-            known = _bank_hashes(bank, cancel)
+            known = _bank_hashes(bank, cancel, civitai_ids)
             _import_items(job, assets, cancel,
-                          lambda asset, raw, ext: _bank_item(job, asset, bank, raw, ext, known))
+                          lambda asset, raw, ext: _bank_item(job, asset, bank, raw, ext, known, civitai_ids),
+                          skip_imported=civitai_ids is not None)
     else:
         if not datasets.get_dataset(job.user_id, job.target_id):
             raise ValueError('The destination Dataset no longer exists. Create a new source job.')
@@ -170,11 +228,14 @@ def import_job(job, cancel):
             dataset_activity.end(token)
 
 
-def _import_items(job, assets, cancel, perform):
+def _import_items(job, assets, cancel, perform, *, skip_imported=False):
     failures = 0
     for asset in assets:
         if cancel.is_set():
             raise InterruptedError()
+        if skip_imported and asset.imported:
+            job.done += 1
+            continue
         try:
             raw, extension = _read(job, asset)
             perform(asset, raw, extension)

@@ -13,6 +13,6 @@ The app reaches the internet only in these situations:
 - **A download you start** — Setup and an Install button stream packages, node packs or weights from the documented hosts (Hugging Face, Civitai, GitHub, PyTorch, Ollama's install page). Nothing is fetched on page load. Two extras fetch their own weights the first time you start that install: the aesthetic head and the NSFW classifier plus SigLIP 2.
 - **A private tool you configured** — localhost, a private LAN address, or the operator's tailnet. A public API address is refused before user data is sent.
 
-In-app update checks, API image engines, rented-GPU training, Hugging Face publishing, Civitai browsing and the built-in scraper do not run. A saved key does not turn them back on.
+In-app update checks, API image engines, rented-GPU training, Hugging Face publishing, Civitai model browsing and the former built-in scraper do not run. Civitai image search runs when you select Queue on the Bank list.
 
 When the app is served on an address the public internet can reach — a rented pod's proxy hostname, a tunnel — set `LDS_PUBLIC=1`. That forces the access token on whatever the setting says, so the switch cannot be turned off into an open door, and generates a token at boot if none exists. It applies to non-loopback binds only, and `LDS_ALLOW_UNAUTHENTICATED=1` still overrides it for setups that authenticate elsewhere.

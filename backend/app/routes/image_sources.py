@@ -1,6 +1,8 @@
 """Explicit, authenticated image-source actions and local-only status reads."""
+import json
 import re
 from functools import wraps
+from urllib.parse import parse_qs, unquote_plus, urlsplit
 
 from flask import Blueprint, current_app, jsonify, request, send_file
 
@@ -49,6 +51,8 @@ def sources():
     jobs = Job.query.filter_by(user_id=cfg.LOCAL_USER).order_by(Job.created_at.desc()).limit(30)
     return jsonify({'providers': [{'id': key, 'name': name, 'credentials_saved': bool(saved.get(key))}
                                   for key, (name, _) in metadata.PROVIDERS.items()],
+                    'civitai_key': bool(service.civitai_key()),
+                    'max_items': metadata.MAX_ITEMS,
                     'capability': probe_image_source_deps(),
                     'settings': service.settings(),
                     'jobs': [service.payload(job) for job in jobs]})
@@ -72,12 +76,32 @@ def credentials(provider):
 def create():
     from ..capabilities import probe_image_source_deps
     data = _body()
-    url = data.get('url') or metadata.search_url(data.get('provider'), data.get('tags'))
+    civitai_search = data.get('provider') == 'civitai' and not data.get('url')
+    query = data.get('query') if civitai_search else data.get('tags')
+    url = data.get('url') or metadata.search_url(data.get('provider'), query)
     provider, url = metadata.source_url(url)
-    limit = _integer(data.get('limit', 200), 1, metadata.MAX_ITEMS)
-    destination = data.get('destination')
+    parts = urlsplit(url)
+    if provider == 'civitai' and parts.path.rstrip('/') == '/search/images' and not civitai_search:
+        civitai_search = True
+        query = parse_qs(parts.query).get('query', [''])[0]
+        url = metadata.search_url(provider, query)
+    limit = _integer(data.get('limit', 50 if civitai_search else 200), 1, metadata.MAX_ITEMS)
+    destination = data.get('destination', 'bank' if civitai_search else None)
     if destination not in ('bank', 'dataset'):
         raise ValueError('Choose Bank or Dataset as the destination.')
+    if civitai_search and destination != 'bank':
+        raise ValueError('Choose a Bank for Civitai search.')
+    preset = {}
+    if civitai_search:
+        nsfw = data.get('nsfw') if data.get('nsfw') is not None else 'None'
+        sort = data.get('sort', 'Most Reactions')
+        period = data.get('period', 'AllTime')
+        if (nsfw not in tuple(metadata.CIVITAI_LEVELS) or sort not in metadata.CIVITAI_SORTS
+                or period not in tuple(metadata.CIVITAI_PERIOD_DAYS)):
+            raise ValueError('Choose a valid NSFW level, sort and period.')
+        preset = {'auto_import': True, 'nsfw': nsfw, 'sort': sort, 'period': period}
+        service.validate_civitai_access(preset)
+        service.require_civitai_drive(service.root_for_sources())
     target_id = data.get('target_id')
     if target_id is not None:
         _integer(target_id, 1, 2 ** 31 - 1)
@@ -87,14 +111,24 @@ def create():
             raise ValueError('Choose an existing Dataset.')
     elif target_id:
         from ..services.image_bank_service import get_bank
-        if not get_bank(cfg.LOCAL_USER, target_id):
+        bank = get_bank(cfg.LOCAL_USER, target_id)
+        if not bank:
             raise ValueError('Choose an existing Bank.')
-    name = data.get('name') or 'Source Import'
+        if provider == 'civitai':
+            service.require_civitai_drive(bank.source_path)
+    elif provider == 'civitai' and destination == 'bank':
+        service.require_civitai_drive(cfg._data_dir() / 'bank_sources')
+    name = data.get('name') or (query.strip()[:100] if civitai_search else 'Source Import')
     if not isinstance(name, str) or not 1 <= len(name.strip()) <= 100:
         raise ValueError('Enter a Bank name with at most 100 characters.')
+    if provider == 'civitai' and (key := service.civitai_key()):
+        if key in unquote_plus(url) or key in name:
+            raise ValueError('Keep the Civitai API key in Settings.')
     if not probe_image_source_deps()['ok']:
         return jsonify({'error': 'Install image sources before scanning.', 'action': 'image_source_extras'}), 409
     engine, media, forced = data.get('engine', 'auto'), data.get('media', 'images'), data.get('extractor', '')
+    if civitai_search:
+        engine, media, forced = 'gallery-dl', 'images', ''
     if engine not in ('auto', 'gallery-dl', 'yt-dlp') or media not in ('images', 'videos', 'all'):
         raise ValueError('Choose a valid downloader and media filter.')
     if (not isinstance(forced, str) or len(forced) > 80
@@ -103,9 +137,8 @@ def create():
         raise ValueError('Enter an extractor name without arguments.')
     if forced and engine == 'yt-dlp':
         raise ValueError('Use Auto or gallery-dl with a named gallery-dl extractor.')
-    import json
     job = Job(user_id=cfg.LOCAL_USER, provider=provider, url=url, limit=limit,
-              options_json=json.dumps({'engine': engine, 'media': media, 'extractor': forced}),
+              options_json=json.dumps({'engine': engine, 'media': media, 'extractor': forced, **preset}),
               destination=destination, target_id=target_id, name=name.strip())
     db.session.add(job)
     db.session.commit()

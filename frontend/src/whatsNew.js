@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-11-29-civitai-image-search', date: '2026-11-29',
+    title: 'Queue Civitai Images',
+    blurb: 'Search Civitai from Bank and queue downloads straight into a Bank. Generation details travel with each image.',
+    to: '/bank',
+  },
+  {
     id: '2026-11-29-bank-review-crop-rotate', date: '2026-11-29',
     title: 'Crop Directly in Bank Review',
     blurb: 'Draw a crop on the image and save it with Crop or Keep. Saved turns show right away.',

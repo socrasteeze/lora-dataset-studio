@@ -1,6 +1,6 @@
 # Settings reference
 
-This fork uses local tools and private-network API targets. Image Sources is an explicit acquisition exception for supported public sites. Online publishing, Civitai browsing and in-app update APIs remain disabled. Prepare model weights locally before inference or training.
+This fork uses local tools and private-network API targets. Image Sources is an explicit acquisition exception for supported public sites. Online publishing, Civitai model browsing and in-app update APIs remain disabled. Prepare model weights locally before inference or training.
 
 ## Image Source Credentials
 
@@ -26,9 +26,9 @@ require API Key and User ID. Source requirements can change. A source access
 failure stays visible and does not fall back to another provider.
 
 Credentials use the private `IMAGE_SOURCE_CREDENTIALS` entry in the configured
-environment file. Configure them through the panel; do not place secrets in
-source URLs, `config.json`, exports or repository files. They do not enable
-publishing, Civitai browsing, or the retired general scraper.
+environment file. Civitai image search uses the existing `CIVITAI_API_KEY`
+in Settings. Keep secrets out of source URLs, `config.json`, exports and
+repository files.
 
 The **Install Sources** action installs pinned gallery-dl, yt-dlp, native HLS
 decryption and a local FFmpeg binary into the application interpreter. Setup

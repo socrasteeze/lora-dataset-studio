@@ -3,6 +3,7 @@
 Standard gallery-dl, operator-owned local extractors, and yt-dlp share one
 bounded media window. An authentication or network failure never changes tools.
 """
+from datetime import datetime, timedelta, timezone
 import importlib.util
 import itertools
 import json
@@ -10,7 +11,7 @@ import logging
 from pathlib import Path
 import re
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 
 _spec = importlib.util.spec_from_file_location(
@@ -97,6 +98,60 @@ def _credentials(request, extr):
         config.set(('extractor', extr.category), 'sleep-request', f'{floor[0]}-{floor[1]}')
 
 
+def _civitai_images(extr, request):
+    query = parse_qs(urlsplit(request['url']).query)['query'][0]
+    sort, period = extr.config('sort'), extr.config('period')
+    wanted = request['start'] + request['limit']
+    # The legacy image index used by gallery-dl 1.32 is retired. Use the
+    # current search for candidates and leave original URLs and metadata to
+    # the gallery-dl extractor.
+    budget = max(100, wanted) if sort != 'Newest' else wanted
+    level = extr.api.nsfw
+    params = {'query': query, 'types': ['image'], 'browsingLevel': level}
+    if sort == 'Newest':
+        params['sort'] = 'newest'
+    if days := protocol.CIVITAI_PERIOD_DAYS[period]:
+        params['postedAfter'] = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    images = {}
+    cursor = 0
+    for offset in range(0, budget, 100):
+        params.update(cursor=cursor, limit=min(100, budget - offset))
+        result = extr.api._call('semanticImageSearch.search', params)
+        if result.get('refused'):
+            raise ValueError('Civitai refused the search.')
+        for image in result['items']:
+            rating = image.get('nsfwLevel')
+            if (type(rating) is int and rating > 0 and rating & level == rating
+                    and image.get('type') == 'image' and image.get('url') and image.get('user')
+                    and protocol.civitai_id(image.get('id'))):
+                images.setdefault(image['id'], image)
+        cursor = result.get('nextCursor')
+        if not cursor or cursor <= params['cursor']:
+            break
+
+    def popularity(image):
+        stats = image.get('stats') or {}
+        if sort == 'Most Comments':
+            return stats.get('commentCount') or 0
+        return sum(stats.get(key) or 0 for key in
+                   ('likeCount', 'dislikeCount', 'heartCount', 'laughCount', 'cryCount'))
+
+    matches = list(images.values())
+    if sort != 'Newest':
+        matches.sort(key=popularity, reverse=True)
+    return matches[:wanted]
+
+
+def _without_key(value, key):
+    if isinstance(value, str):
+        return value.replace(key, '[redacted]')
+    if isinstance(value, list):
+        return [_without_key(item, key) for item in value]
+    if isinstance(value, dict):
+        return {name: _without_key(item, key) for name, item in value.items()}
+    return value
+
+
 def _gdl(request, generic=False):
     from gallery_dl import exception, extractor, job, config
     target = ('generic:' if generic else request.get('force_extractor', '') + ':'
@@ -105,6 +160,7 @@ def _gdl(request, generic=False):
     if first is None:
         return 64
     _credentials(request, first)
+    civitai_search = request.get('civitai_search') is True
     shared = {'seen': 0, 'errors': 0}
     visited = set()
     start, end = request.get('start', 0), request.get('start', 0) + request.get('limit', 200)
@@ -133,6 +189,14 @@ def _gdl(request, generic=False):
                 raise exception.StopExtraction()
             item = _item(request, 'gallery-dl', url, kwdict,
                          self.extractor.url, self.extractor.category)
+            if self.extractor.category == 'civitai':
+                if item is None or not item['metadata'].get('civitai'):
+                    return
+                secret = self.extractor.config('api-key')
+                if secret:
+                    # Upstream text is untrusted. Never persist an echoed key.
+                    item = _without_key(item, secret)
+                    url = item['url']
             emit([3, url, {'acquisition_item': item}])
 
         def handle_queue(self, url, kwdict):
@@ -151,6 +215,8 @@ def _gdl(request, generic=False):
                 raise exception.StopExtraction()
 
     if request.get('action') != 'download':
+        if civitai_search:
+            first.images = lambda: _civitai_images(first, request)
         return Scan(first).run() | shared['errors']
 
     destination = Path(request['directory']).resolve()
@@ -161,6 +227,17 @@ def _gdl(request, generic=False):
     config.set(('extractor',), 'filename', '{_lds_key}.{extension}')
     config.set(('extractor',), 'postprocessors', [])
     config.set(('downloader', 'http'), 'filesize-max', request['max_bytes'])
+    if civitai_search:
+        from gallery_dl.extractor.common import Message
+
+        config.set(('downloader', 'http'), 'sleep-429', first.config('sleep-429'))
+        config.set(('downloader', 'http'), 'retries', first.config('retries'))
+
+        def originals():
+            for item in request['originals']:
+                yield Message.Url, item['url'], {'_lds_original': item['key'], 'extension': item['extension']}
+
+        first.items = originals
 
     class Download(job.DownloadJob):
         def __init__(self, url, parent=None):
@@ -182,22 +259,29 @@ def _gdl(request, generic=False):
             shared['seen'] += 1
             if shared['seen'] > 5000:
                 raise exception.StopExtraction()
-            item = _item(request, 'gallery-dl', url, kwdict,
-                         self.extractor.url, self.extractor.category)
-            if item is None or item['key'] not in wanted:
+            if civitai_search:
+                key = kwdict['_lds_original']
+                extension = str(kwdict['extension'])
+            else:
+                item = _item(request, 'gallery-dl', url, kwdict,
+                             self.extractor.url, self.extractor.category)
+                if item is None:
+                    return
+                key = item['key']
+                extension = str(kwdict.get('extension') or item['extension'])
+            if key not in wanted:
                 return
             values = dict(kwdict)
-            extension = str(values.get('extension') or item['extension'])
             values['extension'] = extension if re.fullmatch('[a-zA-Z0-9]{1,10}', extension) else 'bin'
-            values['_lds_key'] = item['key']
+            values['_lds_key'] = key
             if self.pathfmt is None:
                 self.initialize(values)
             super().handle_url(url, values)
             path = Path(self.pathfmt.realpath)
-            if (path.is_file() and not path.is_symlink() and path.parent.resolve() == destination
+            if (path.is_file() and not path.is_symlink() and path.parent.samefile(destination)
                     and 0 < path.stat().st_size <= request['max_bytes']):
-                emit([4, item['key'], {'file': path.name}])
-                wanted.discard(item['key'])
+                emit([4, key, {'file': path.name}])
+                wanted.discard(key)
 
     status = Download(first).run() | shared['errors']
     return status or (4 if wanted else 0)
@@ -312,7 +396,7 @@ def run(request):
     steps = [('gallery-dl', False), ('yt-dlp', False), ('gallery-dl', True), ('yt-dlp', True)]
     if request.get('action') == 'download':
         steps = [(engine, request.get('generic', False))]
-    elif request.get('force_extractor'):
+    elif request.get('force_extractor') or request.get('civitai_search'):
         steps = [('gallery-dl', False)]
     elif engine != 'auto':
         steps = [step for step in steps if step[0] == engine]

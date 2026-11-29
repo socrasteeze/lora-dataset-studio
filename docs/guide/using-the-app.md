@@ -49,6 +49,20 @@ Images, captions and Keep/Reject decisions stay unchanged. This does not restore
 The existing folder control also works: choose the folder under **Filters > Subfolder**, then choose **Not one person after all**.
 
 
+## Civitai Image Search
+
+Open **Civitai** on the Bank list. Enter a keyword or prompt in **Query**,
+choose a limit, rating, sort and period, then select a Bank. Select **New** to
+create a Bank with a name based on the query. Select **Queue** to search,
+download originals and import them for review. **Stop** in Activity or the
+Civitai job list cancels queued or running work.
+
+Use the existing Civitai API key in Settings to request ratings above **None**.
+Reaction and comment sorts rank up to the first 100 relevant matches, or up
+to the selected limit if it is higher. Each imported image has a JSON sidecar
+with available generation details. Image IDs and exact file matches prevent
+duplicate imports. The Civitai section stays visible when Image Sources is hidden.
+
 ## Image Sources
 
 Open **Image Sources** on the Bank list or in a Dataset's import section.
