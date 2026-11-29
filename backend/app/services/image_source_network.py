@@ -55,15 +55,15 @@ class _PinnedHTTP(http.client.HTTPConnection):
         self.sock = socket.create_connection((public_address(self.host, self.port), self.port), self.timeout)
 
 
-def fetch(url, *, max_bytes, referer, cancel=None):
+def fetch(url, *, max_bytes, referer, cancel=None, timeout=15):
     """Bound bytes and redirects; resolve and pin each actual connection."""
     for _ in range(4):
         if cancel and cancel.is_set():
             raise InterruptedError()
         url = web_url(url)
         parts = urlsplit(url)
-        connection = (_PinnedHTTPS(parts.hostname, timeout=15, context=ssl.create_default_context())
-                      if parts.scheme == 'https' else _PinnedHTTP(parts.hostname, timeout=15))
+        connection = (_PinnedHTTPS(parts.hostname, timeout=timeout, context=ssl.create_default_context())
+                      if parts.scheme == 'https' else _PinnedHTTP(parts.hostname, timeout=timeout))
         try:
             connection.request('GET', parts.path + ('?' + parts.query if parts.query else ''),
                                headers={'User-Agent': 'LDS-Image-Import/1.0',

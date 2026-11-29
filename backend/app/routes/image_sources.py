@@ -52,6 +52,7 @@ def sources():
     return jsonify({'providers': [{'id': key, 'name': name, 'credentials_saved': bool(saved.get(key))}
                                   for key, (name, _) in metadata.PROVIDERS.items()],
                     'civitai_key': bool(service.civitai_key()),
+                    'bank_save_folder': True,
                     'max_items': metadata.MAX_ITEMS,
                     'capability': probe_image_source_deps(),
                     'settings': service.settings(),
@@ -73,6 +74,7 @@ def credentials(provider):
 
 
 @bp.post('/jobs')
+@_locked
 def create():
     from ..capabilities import probe_image_source_deps
     data = _body()
@@ -110,6 +112,11 @@ def create():
     target_id = data.get('target_id')
     if target_id is not None:
         _integer(target_id, 1, 2 ** 31 - 1)
+    save_folder = service.validate_save_folder(data.get('save_folder'), provider=provider,
+                                               user_id=cfg.LOCAL_USER)
+    if save_folder and (target_id or destination != 'bank'):
+        raise ValueError('Choose New Bank to use Save Folder.')
+    target_instance_id = None
     if destination == 'dataset':
         from ..services.face_dataset_service import get_dataset
         if not target_id or not get_dataset(cfg.LOCAL_USER, target_id):
@@ -122,15 +129,17 @@ def create():
         bank = get_bank(cfg.LOCAL_USER, target_id)
         if not bank:
             raise ValueError('Choose an existing Bank.')
+        target_instance_id = bank.instance_id
         if provider == 'civitai':
             service.require_civitai_drive(bank.source_path)
-    elif provider == 'civitai' and destination == 'bank':
-        service.require_civitai_drive(cfg._data_dir() / 'bank_sources')
     name = data.get('name') or (query.strip()[:100] if civitai_search else 'Source Import')
     if not isinstance(name, str) or not 1 <= len(name.strip()) <= 100:
         raise ValueError('Enter a Bank name with at most 100 characters.')
+    bank_name = data.get('bank_name') or ''
+    if not isinstance(bank_name, str) or len(bank_name.strip()) > 100:
+        raise ValueError('Enter a Bank name with at most 100 characters.')
     if provider == 'civitai' and (key := service.civitai_key()):
-        if key in unquote_plus(url) or key in name:
+        if key in unquote_plus(url) or key in name or key in bank_name or key in (save_folder or ''):
             raise ValueError('Keep the Civitai API key in Settings.')
     if not probe_image_source_deps()['ok']:
         return jsonify({'error': 'Install image sources before scanning.', 'action': 'image_source_extras'}), 409
@@ -147,9 +156,14 @@ def create():
         raise ValueError('Use Auto or gallery-dl with a named gallery-dl extractor.')
     job = Job(user_id=cfg.LOCAL_USER, provider=provider, url=url, limit=limit,
               options_json=json.dumps({'engine': engine, 'media': media, 'extractor': forced, **preset}),
-              destination=destination, target_id=target_id, name=name.strip())
-    db.session.add(job)
-    db.session.commit()
+              destination=destination, target_id=target_id, target_instance_id=target_instance_id,
+              name=name.strip(), save_folder=save_folder)
+    if destination == 'bank' and target_id is None:
+        from ..services.image_source_import import link_new_bank
+        link_new_bank(job, bank_name=bank_name.strip())
+    else:
+        db.session.add(job)
+        db.session.commit()
     service.launch(current_app._get_current_object(), job, 'scan')
     return jsonify({'ok': True, 'id': job.id}), 202
 

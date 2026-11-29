@@ -1203,7 +1203,7 @@ def _register_bank(user_id, name, source_path, rels, root_only=False, *, exclude
     # Persist the scope before the first commit exposes this bank to other tabs.
     # Excluded rows remain recoverable through the existing folder controls.
     bank = ImageBank(user_id=user_id, name=name, source_path=source_path,
-                     root_only=bool(root_only), read_only=read_only,
+                     source_owned=False, root_only=bool(root_only), read_only=read_only,
                      excluded_folders=_json.dumps(excluded_folders) if excluded_folders else None)
     db.session.add(bank)
     # COMMIT, not flush (upstream flushes here). A flush OPENS the write
@@ -1810,6 +1810,8 @@ def relocate_bank(user_id, bank_id, folder, confirm=False, *,
         with _source_protection_change(bank, target) if bank.read_only else ExitStack():
             if out['prefix']:
                 _widen_bank_paths(bank, out['prefix'])
+            if path_guard.relation(bank.source_path, target) != 'same':
+                bank.source_owned = False
             bank.source_path = target
             db.session.commit()
     except Exception:
@@ -2001,7 +2003,8 @@ def delete_bank(user_id, bank_id, *, _allow_busy=False,
     if refuse_queued and bank_queue.state_for(bank_id) is not None:
         raise BankQueued('bank is queued')
     db.session.refresh(bank, ['read_only'])
-    imported_source = (bank.source_path if _is_imported_source(bank.source_path)
+    imported_source = (bank.source_path if bank.source_owned is not False
+                       and _is_imported_source(bank.source_path)
                        and not source_write_block(bank) else None)
     from . import folder_person
     from . import bank_collections
@@ -15600,22 +15603,31 @@ def _import_folder_for(name: str) -> str:
             i += 1
 
 
-def _stage_import_bank(user_id, name) -> ImageBank:
-    """Reserve a private folder and FLUSH its still-uncommitted Bank row.
+def _stage_import_bank(user_id, name, *, save_folder=None) -> ImageBank:
+    """Prepare the source folder and flush its still-uncommitted Bank row.
 
     The generated id can then be reserved in ``bank_jobs`` before the row becomes
     visible to another request.  Callers either commit it or remove the private
     folder after rolling the transaction back.
     """
-    folder = _import_folder_for(name)
+    folder = save_folder or _import_folder_for(name)
+    if save_folder:
+        try:
+            Path(folder).mkdir(parents=True, exist_ok=True)
+            if next(Path(folder).iterdir(), None) is not None:
+                raise ValueError('Choose a new or empty Save Folder.')
+        except OSError:
+            raise ValueError('Choose a writable Save Folder.') from None
     try:
-        bank = ImageBank(user_id=user_id, name=name, source_path=folder)
+        bank = ImageBank(user_id=user_id, name=name, source_path=folder,
+                         source_owned=save_folder is None)
         db.session.add(bank)
         db.session.flush()
         return bank
     except Exception:
         db.session.rollback()
-        shutil.rmtree(folder, ignore_errors=True)
+        if save_folder is None:
+            shutil.rmtree(folder, ignore_errors=True)
         raise
 
 
@@ -16393,7 +16405,7 @@ def _discard_promoted_bank(user_id, dest_bank_id, *, _bank_lease=None):
         # Idempotent retry after a successful discard.
         return True
     folder = bank.source_path
-    if not _is_imported_source(folder):
+    if bank.source_owned is False or not _is_imported_source(folder):
         logger.error('bank promote: refusing to discard destination %s with an '
                      'unbounded source folder %r', dest_bank_id, folder)
         return False

@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 from urllib.parse import urlsplit
 
+from .. import config as cfg
 from ..extensions import db
 from ..models import BankImage, DatasetImportReceipt, FaceDatasetImage
 from . import bank_jobs, dataset_activity, face_dataset_service as datasets, image_bank_service as banks
@@ -182,6 +183,26 @@ def _dataset_item(job, asset, raw, known, activity_token):
     dataset_activity.bump(activity_token)
 
 
+def link_new_bank(job, *, bank_name=None):
+    """Commit the job and its newly staged Bank together."""
+    if job.provider == 'civitai':
+        require_civitai_drive(job.save_folder or cfg._data_dir() / 'bank_sources')
+    bank = banks._stage_import_bank(job.user_id, bank_name or job.name, save_folder=job.save_folder)
+    folder = Path(bank.source_path)
+    try:
+        job.target_id, job.target_instance_id = bank.id, bank.instance_id
+        db.session.add(job)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        if job.save_folder is None:
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
+        raise
+
+
 def import_job(job, cancel):
     if cancel.is_set():
         raise InterruptedError()
@@ -192,11 +213,15 @@ def import_job(job, cancel):
     db.session.commit()
     if job.destination == 'bank':
         bank = banks.get_bank(job.user_id, job.target_id) if job.target_id else None
+        # A worker already running at deployment can still lazy-load this module
+        # with the old model loaded. Its import must keep using the old schema.
+        target_instance_id = getattr(job, 'target_instance_id', None)
+        if bank and target_instance_id and bank.instance_id != target_instance_id:
+            bank = None
         if job.target_id and bank is None:
             raise ValueError('The destination Bank no longer exists. Create a new source job.')
         civitai_ids = set() if job.provider == 'civitai' else None
         if civitai_ids is not None:
-            from .. import config as cfg
             require_civitai_drive(bank.source_path if bank else cfg._data_dir() / 'bank_sources')
         if bank is None:
             bank = banks._stage_import_bank(job.user_id, job.name)

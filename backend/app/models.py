@@ -114,6 +114,8 @@ class ImageSourceJob(db.Model):
     total = db.Column(Integer, nullable=False, default=0)
     destination = db.Column(String(16), nullable=False)
     target_id = db.Column(Integer, nullable=True)
+    target_instance_id = db.Column(String(32), nullable=True)
+    save_folder = db.Column(Text, nullable=True)
     name = db.Column(String(100), nullable=False, default='Source Import')
     error = db.Column(Text, nullable=True)
     created_at = db.Column(DateTime, nullable=False, default=naive_utcnow)
@@ -453,6 +455,8 @@ class ImageBank(db.Model):
     user_id = db.Column(String(36), nullable=False, index=True, default='local')
     name = db.Column(String(100), nullable=False)
     source_path = db.Column(Text, nullable=False)     # absolute source folder
+    # NULL keeps the managed-root rule for banks created before ownership was recorded.
+    source_owned = db.Column(db.Boolean, nullable=True)
     # Opt-in protection of source files; curation and app-owned edits still work.
     read_only = db.Column(db.Boolean, nullable=False, default=False, server_default='0')
     created_at = db.Column(DateTime, default=db.func.current_timestamp())

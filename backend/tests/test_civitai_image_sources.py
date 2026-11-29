@@ -259,6 +259,206 @@ def add_asset(job, image_id, shade=100, source_key=None):
     return asset
 
 
+@pytest.fixture
+def create_source_job(client, monkeypatch):
+    monkeypatch.setattr(capabilities, 'probe_image_source_deps', lambda: {'ok': True})
+    monkeypatch.setattr(sources, 'launch', lambda *_: None)
+
+    def create(**values):
+        return client.post('/api/image-sources/jobs', json={'provider': 'civitai', 'query': 'glass', **values})
+
+    return create
+
+
+def test_new_bank_save_folder_requires_civitai_drive(app, create_source_job, tmp_path, monkeypatch):
+    folder = tmp_path / 'destination'
+    checked = []
+
+    def require_drive(path):
+        checked.append(Path(path))
+        if Path(path) == folder:
+            raise ValueError('Choose Civitai storage on the D: drive.')
+
+    monkeypatch.setattr(sources, 'require_civitai_drive', require_drive)
+    response = create_source_job(save_folder=str(folder))
+    assert response.status_code == 400
+    assert 'D: drive' in response.get_json()['error']
+    assert checked == [sources.root_for_sources(), folder]
+    assert not folder.exists()
+    with app.app_context():
+        assert Job.query.count() == 0
+
+
+@pytest.mark.parametrize('folder', ['C:/synthetic-destination', r'\\?\C:\synthetic-destination'])
+def test_new_bank_save_folder_rejects_c_drive(app, create_source_job, folder):
+    response = create_source_job(provider='',
+                                 url='https://example.test/post/1', destination='bank',
+                                 save_folder=folder)
+    assert response.status_code == 400
+    assert 'Save Folder' in response.get_json()['error']
+    with app.app_context():
+        assert Job.query.count() == 0
+
+
+def test_new_bank_save_folder_rejects_nonempty(app, create_source_job, tmp_path):
+    folder = tmp_path / 'destination'
+    folder.mkdir()
+    sentinel = folder / 'existing.txt'
+    sentinel.write_bytes(b'synthetic')
+
+    response = create_source_job(save_folder=str(folder))
+    assert response.status_code == 400
+    assert 'new or empty Save Folder' in response.get_json()['error']
+    assert sentinel.read_bytes() == b'synthetic'
+    with app.app_context():
+        assert Job.query.count() == 0
+        assert banks.ImageBank.query.count() == 0
+
+
+@pytest.mark.parametrize('location', ['default', 'existing', 'new-under-managed-root'])
+def test_new_bank_is_linked_and_imports_into_its_save_folder(
+        app, client, create_source_job, tmp_path, monkeypatch, location):
+    moved_to_trash = []
+    monkeypatch.setattr(banks.trash, 'send_to_trash', lambda path, **_: moved_to_trash.append(Path(path).rename(
+        tmp_path / 'trashed-destination')))
+
+    with app.app_context():
+        managed = cfg.bank_sources_root()
+    if location == 'existing':
+        folder = tmp_path / 'destination'
+        folder.mkdir()
+    elif location == 'new-under-managed-root':
+        folder = managed / 'user-destination'
+    else:
+        folder = None
+    response = create_source_job(save_folder=str(folder) if folder else '  ',
+                                 bank_name='Import Bank' if folder else '')
+    assert response.status_code == 202
+    job_id = response.get_json()['id']
+    expected_name = 'Import Bank' if folder else 'glass'
+    detail = client.get(f'/api/image-sources/jobs/{job_id}').get_json()
+    assert detail['target_name'] == expected_name
+    assert detail['count'] == 0
+
+    with app.app_context():
+        job = db.session.get(Job, job_id)
+        bank = banks.ImageBank.query.one()
+        path = Path(bank.source_path)
+        assert bank.name == expected_name
+        assert (job.target_id, job.target_instance_id) == (bank.id, bank.instance_id)
+        assert job.save_folder == (str(folder.resolve()) if folder else None)
+        assert bank.source_owned is (folder is None)
+        assert path.is_dir()
+        assert path == (folder or managed / expected_name)
+
+        asset = add_asset(job, 42)
+        original = sources.local_path(job, asset).read_bytes()
+        import_job(job, threading.Event())
+        row = BankImage.query.filter_by(bank_id=bank.id).one()
+        image_path = path / row.relpath
+        assert image_path.read_bytes() == original
+        assert image_path.with_suffix('.json').is_file()
+
+        assert banks.delete_bank(job.user_id, bank.id)
+        if folder:
+            assert image_path.read_bytes() == original
+            assert image_path.with_suffix('.json').is_file()
+            assert moved_to_trash == []
+        else:
+            assert not path.exists()
+            assert (moved_to_trash[0] / image_path.name).read_bytes() == original
+
+
+def test_scan_caches_civitai_thumbnail_before_downloading(app, client, monkeypatch):
+    url = 'https://image.civitai.com/synthetic/receipt/original=true/image.png'
+    thumbnail = url.replace('/original=true/', '/width=320/')
+    raw = io.BytesIO()
+    Image.new('RGB', (80, 96)).save(raw, 'PNG')
+    fetched = []
+
+    def fetch(preview_url, **kwargs):
+        fetched.append(preview_url)
+        assert kwargs['referer'] == 'https://civitai.com/'
+        return raw.getvalue()
+
+    monkeypatch.setattr(sources, 'fetch', fetch)
+    monkeypatch.setattr(sources, 'scan_events', lambda *_: iter([
+        (3, url, {'file': {'id': 42}, 'extension': 'png'}),
+    ]))
+    with app.app_context():
+        job = Job(user_id=cfg.LOCAL_USER, provider='civitai', url='https://civitai.com/images/42',
+                  destination='bank', options_json='{"auto_import": true}')
+        db.session.add(job)
+        db.session.commit()
+        job_id = job.id
+        sources._scan(job, threading.Event(), {})
+        asset = Asset.query.filter_by(job_id=job_id).one()
+        assert asset.thumbnail == thumbnail
+        assert asset.local_name is None
+        asset_id = asset.id
+
+    detail = client.get(f'/api/image-sources/jobs/{job_id}').get_json()
+    assert detail['items'][0]['preview'] is True
+    assert detail['items'][0]['downloaded'] is False
+    preview = client.get(f'/api/image-sources/jobs/{job_id}/preview/{asset_id}')
+    assert preview.status_code == 200
+    assert preview.mimetype == 'image/jpeg'
+    assert fetched == [thumbnail]
+
+
+def test_existing_bank_target_and_reused_id(app, create_source_job, tmp_path):
+    folder = tmp_path / 'destination'
+    folder.mkdir()
+    with app.app_context():
+        bank, _ = banks.create_bank(cfg.LOCAL_USER, 'Existing Bank', str(folder))
+        bank_id = bank.id
+    refused = create_source_job(target_id=bank_id, save_folder=str(tmp_path / 'other'))
+    assert refused.status_code == 400
+    response = create_source_job(target_id=bank_id)
+    assert response.status_code == 202
+
+    with app.app_context():
+        job = db.session.get(Job, response.get_json()['id'])
+        bank = banks.ImageBank.query.one()
+        assert job.target_id == bank_id and job.target_instance_id == bank.instance_id
+        asset = add_asset(job, 42)
+        import_job(job, threading.Event())
+        assert asset.imported
+
+        assert banks.delete_bank(cfg.LOCAL_USER, bank_id)
+        replacement = banks.ImageBank(id=bank_id, user_id=cfg.LOCAL_USER,
+                                      name='Replacement Bank', source_path=str(folder))
+        db.session.add(replacement)
+        db.session.commit()
+        with pytest.raises(ValueError, match='destination Bank no longer exists'):
+            import_job(job, threading.Event())
+
+
+def test_save_folder_schema_upgrades_legacy_rows(app, tmp_path):
+    from sqlalchemy import text
+
+    from app import _apply_additive_migrations
+
+    with app.app_context():
+        bank = banks.ImageBank(user_id=cfg.LOCAL_USER, name='Legacy Bank', source_path=str(tmp_path))
+        job = Job(user_id=cfg.LOCAL_USER, provider='civitai', url='https://civitai.com/images/42',
+                  destination='bank')
+        db.session.add_all([bank, job])
+        db.session.commit()
+        bank_id, job_id = bank.id, job.id
+        db.session.remove()
+        db.session.execute(text('ALTER TABLE image_bank DROP COLUMN source_owned'))
+        db.session.execute(text('ALTER TABLE image_source_job DROP COLUMN save_folder'))
+        db.session.execute(text('ALTER TABLE image_source_job DROP COLUMN target_instance_id'))
+        db.session.commit()
+
+        _apply_additive_migrations()
+        _apply_additive_migrations()
+        assert db.session.get(banks.ImageBank, bank_id).source_owned is None
+        restored = db.session.get(Job, job_id)
+        assert (restored.save_folder, restored.target_id, restored.target_instance_id) == (None, None, None)
+
+
 @pytest.mark.parametrize('url', [metadata.search_url('civitai', 'slate'), 'https://civitai.com/images/42'])
 def test_import_writes_sidecar_and_dedupes_by_provenance_sidecar_and_job(app, url):
     with app.app_context():

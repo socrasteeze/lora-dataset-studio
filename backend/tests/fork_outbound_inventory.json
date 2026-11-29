@@ -112,9 +112,22 @@
     "huggingface.co"
    ]
   },
+  "backend/app/services/image_source_metadata.py": {
+   "calls": 0,
+   "hosts": [
+    "civitai.com"
+   ]
+  },
   "backend/app/services/image_source_network.py": {
    "calls": 4,
    "hosts": []
+  },
+  "backend/app/services/image_sources.py": {
+   "calls": 0,
+   "hosts": [
+    "civitai.com",
+    "image.civitai.com"
+   ]
   },
   "backend/app/services/klein_edit_helper.py": {
    "calls": 0,

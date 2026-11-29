@@ -5,6 +5,7 @@ Startup recovery and all list/read routes remain
 local. A restart requires Resume; it never silently restarts an online job.
 """
 import hashlib
+from http.client import HTTPException
 import io
 import json
 import logging
@@ -26,7 +27,7 @@ import psutil
 
 from .. import config as cfg
 from ..extensions import db
-from ..models import ImageSourceAsset as Asset, ImageSourceJob as Job
+from ..models import ImageBank, ImageSourceAsset as Asset, ImageSourceJob as Job
 from . import image_source_metadata as metadata
 from .image_source_network import SourceNetworkError, extractor_proxy, fetch
 
@@ -78,6 +79,46 @@ def root(job):
 def require_civitai_drive(path):
     if os.name == 'nt' and Path(path).resolve().drive.lower() != 'd:':
         raise ValueError('Choose Civitai storage on the D: drive.')
+
+
+def validate_save_folder(value, *, provider, user_id):
+    from . import path_guard
+
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError('Enter a Save Folder path.')
+    value = value.strip()
+    if not value:
+        return None
+    path = Path(value.strip('"\''))
+    if not path.is_absolute():
+        raise ValueError('Choose an absolute Save Folder path.')
+    if path.drive.lower().endswith('c:'):
+        raise ValueError('Choose a Save Folder outside the C: drive.')
+    try:
+        resolved = path.resolve()
+        if provider == 'civitai':
+            require_civitai_drive(path)
+        if resolved.drive.lower().endswith('c:'):
+            raise ValueError('Choose a Save Folder outside the C: drive.')
+    except (OSError, RuntimeError):
+        raise ValueError('Choose an accessible Save Folder.') from None
+    if path_guard.dataset_folder_conflict(resolved):
+        raise ValueError('Choose a Save Folder outside Dataset storage.')
+    if any(path_guard.relation(resolved, bank.source_path)
+           for bank in ImageBank.query.filter_by(user_id=user_id)):
+        raise ValueError('Choose a Save Folder outside existing Banks.')
+    return str(resolved)
+
+
+def target_bank(job):
+    if job.destination != 'bank' or not job.target_id:
+        return None
+    query = ImageBank.query.filter_by(user_id=job.user_id, id=job.target_id)
+    if job.target_instance_id:
+        query = query.filter_by(instance_id=job.target_instance_id)
+    return query.first()
 
 
 def civitai_key():
@@ -322,6 +363,7 @@ def _source_failure(kind):
 def _scan(job, cancel, control):
     start = job.position
     options = json.loads(job.options_json or '{}')
+    scan_previews = options.get('auto_import') is True
     known = {asset.source_key for asset in Asset.query.filter_by(job_id=job.id)}
     for event in scan_events(job, cancel, control):
         if cancel.is_set():
@@ -335,25 +377,30 @@ def _scan(job, cancel, control):
             break
         item = (event[2]['acquisition_item'] if 'acquisition_item' in event[2]
                 else metadata.media_item(job.provider, job.url, event[1], event[2]))
+        if item and job.provider == 'civitai' and item['kind'] == 'image':
+            item['thumbnail'] = _civitai_thumbnail(item['url']) or item['thumbnail']
         if item and item['key'] not in known:
             if len(known) >= 5000:
                 raise ValueError('This job reached 5000 items. Create a narrower source query.')
             selected = options.get('media', 'images')
-            db.session.add(Asset(job_id=job.id, source_key=item['key'], url=item['url'],
-                                 thumbnail=item['thumbnail'], kind=item['kind'],
-                                 selected=(selected == 'all' or item['kind'] in ('image', 'archive')
-                                           if selected != 'videos' else item['kind'] == 'video'),
-                                 metadata_json=json.dumps(item['metadata'])))
+            asset = Asset(job_id=job.id, source_key=item['key'], url=item['url'],
+                          thumbnail=item['thumbnail'], kind=item['kind'],
+                          selected=(selected == 'all' or item['kind'] in ('image', 'archive')
+                                    if selected != 'videos' else item['kind'] == 'video'),
+                          metadata_json=json.dumps(item['metadata']))
+            db.session.add(asset)
             known.add(item['key'])
         elif item:
-            existing = Asset.query.filter_by(job_id=job.id, source_key=item['key']).one()
-            existing.url, existing.thumbnail = item['url'], item['thumbnail']
-            if existing.sha256:
-                item['metadata']['sha256'] = existing.sha256
-            existing.metadata_json = json.dumps(item['metadata'])
+            asset = Asset.query.filter_by(job_id=job.id, source_key=item['key']).one()
+            asset.url, asset.thumbnail = item['url'], item['thumbnail']
+            if asset.sha256:
+                item['metadata']['sha256'] = asset.sha256
+            asset.metadata_json = json.dumps(item['metadata'])
         job.position += 1
         job.done += 1
         db.session.commit()
+        if item and scan_previews:
+            scan_previews = _cache_scan_preview(job, asset, cancel)
     if job.position == start:
         job.error = 'The scan returned no more supported originals.'
 
@@ -412,6 +459,33 @@ def _preview(job, asset, raw):
         out = io.BytesIO()
         image.convert('RGB').save(out, 'JPEG', quality=80)
     _write(job, f'preview-{asset.id}.jpg', out.getvalue())
+
+
+def _civitai_thumbnail(url):
+    parts = urlsplit(url)
+    prefix, separator, filename = parts.path.rpartition('/original=true/')
+    if parts.scheme == 'https' and parts.netloc == 'image.civitai.com' and separator and filename:
+        return parts._replace(path=f'{prefix}/width=320/{filename}', query='', fragment='').geturl()
+    return None
+
+
+def _cache_scan_preview(job, asset, cancel):
+    """Cache a Civitai thumbnail during the explicit scan. Originals can still run."""
+    if (asset.kind != 'image' or asset.local_name or not asset.thumbnail
+            or not asset.thumbnail.startswith('https://image.civitai.com/')
+            or (root(job) / f'preview-{asset.id}.jpg').is_file()):
+        return True
+    try:
+        raw = fetch(asset.thumbnail, max_bytes=1024 * 1024,
+                    referer='https://civitai.com/', cancel=cancel, timeout=4)
+        _preview(job, asset, raw)
+    except SourceNetworkError as exc:
+        return exc.kind not in ('rate_limit', 'auth', 'storage')
+    except (OSError, HTTPException):
+        return False
+    except (ValueError, SyntaxError, Image.DecompressionBombWarning, Image.DecompressionBombError):
+        pass
+    return True
 
 
 def _archive(job, asset, raw, cancel):
@@ -749,6 +823,8 @@ def payload(job, *, include_assets=False, offset=0, query=''):
                            'pending_download_count', 'ready_import_count'), counts):
         result[key] = value or 0
     if include_assets:
+        if bank := target_bank(job):
+            result['target_name'] = bank.name
         items = Asset.query.filter_by(job_id=job.id)
         if query:
             items = items.filter(Asset.metadata_json.contains(query, autoescape=True))

@@ -550,6 +550,9 @@ _SCHEMA_ADDITIONS = (
     ('image_bank', 'root_only', 'BOOLEAN'),
     ('image_bank', 'keep_separate', 'BOOLEAN'),
     ('image_bank', 'read_only', 'BOOLEAN NOT NULL DEFAULT 0'),
+    ('image_bank', 'source_owned', 'BOOLEAN'),
+    ('image_source_job', 'target_instance_id', 'VARCHAR(32)'),
+    ('image_source_job', 'save_folder', 'TEXT'),
     # When each pass last completed. A bank that predates it keeps NULL and
     # simply reports "never recorded" until its next pass writes a row.
     ('image_bank', 'last_passes', 'TEXT'),
