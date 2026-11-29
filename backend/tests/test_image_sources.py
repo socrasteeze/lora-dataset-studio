@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import socket
+import sys
 import threading
 import zipfile
 
@@ -61,6 +62,82 @@ def cache(job, asset, raw=None):
     asset.metadata_json = json.dumps(meta)
     sources._write(job, asset.local_name, raw)
     db.session.commit()
+
+
+@pytest.mark.parametrize('state', ['queued', 'running'])
+def test_cannot_delete_an_active_job(app, client, state):
+    with app.app_context():
+        job = make_job(state=state)
+        job_id = job.id
+        make_asset(job)
+    assert client.delete(f'/api/image-sources/jobs/{job_id}').status_code == 409
+    assert client.get(f'/api/image-sources/jobs/{job_id}').get_json()['count'] == 1
+
+
+def test_delete_job_trashes_staging_and_preserves_imported_files(app, client, tmp_path, monkeypatch):
+    from app.services import image_bank_service, trash
+
+    folder = tmp_path / 'bank'
+    folder.mkdir()
+    monkeypatch.setitem(sys.modules, 'send2trash', None)
+    with app.app_context():
+        bank, _ = image_bank_service.create_bank(cfg.LOCAL_USER, 'Test Bank', str(folder))
+        bank_id = bank.id
+        job = make_job(target_id=bank_id, state='cancelled')
+        asset = make_asset(job)
+        cache(job, asset)
+        import_job(job, threading.Event())
+        assert asset.imported
+        job_id, staged = job.id, sources.root(job)
+        original = next(folder.glob('*.png'))
+        assert BankImage.query.filter_by(bank_id=bank_id).count() == 1
+
+    assert client.delete(f'/api/image-sources/jobs/{job_id}').status_code == 200
+    assert client.get(f'/api/image-sources/jobs/{job_id}').status_code == 404
+    assert not staged.exists()
+    assert original.read_bytes() == picture()
+    with app.app_context():
+        assert Asset.query.filter_by(job_id=job_id).count() == 0
+        assert BankImage.query.filter_by(bank_id=bank_id).count() == 1
+        trashed = list(trash.trash_root().glob(f'*_image-source-job/{job_id}/*.png'))
+        assert len(trashed) == 1
+        assert trashed[0].read_bytes() == picture()
+
+
+def test_failed_trash_move_preserves_job_and_assets(app, client, monkeypatch):
+    from app.services import trash
+
+    def fail_move(*args, **kwargs):
+        raise PermissionError()
+
+    with app.app_context():
+        job = make_job(state='failed')
+        cache(job, make_asset(job))
+        job_id, staged = job.id, sources.root(job)
+    monkeypatch.setattr(trash, 'send_to_trash', fail_move)
+
+    assert client.delete(f'/api/image-sources/jobs/{job_id}').status_code == 409
+    assert client.get(f'/api/image-sources/jobs/{job_id}').get_json()['count'] == 1
+    assert staged.is_dir()
+
+
+def test_failed_delete_commit_restores_staged_files(source_context, monkeypatch):
+    def fail_commit():
+        raise RuntimeError('Synthetic commit failure')
+
+    job = make_job()
+    asset = make_asset(job)
+    cache(job, asset)
+    path = sources.local_path(job, asset)
+    job_id = job.id
+    monkeypatch.setattr(db.session, 'commit', fail_commit)
+
+    with pytest.raises(RuntimeError, match='Synthetic commit failure'):
+        sources.delete_job(job)
+
+    assert path.read_bytes() == picture()
+    assert db.session.get(Job, job_id) is not None
+    assert Asset.query.filter_by(job_id=job_id).count() == 1
 
 
 @pytest.mark.parametrize('url', [

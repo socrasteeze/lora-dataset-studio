@@ -406,6 +406,71 @@ def test_scan_caches_civitai_thumbnail_before_downloading(app, client, monkeypat
     assert fetched == [thumbnail]
 
 
+def test_legacy_result_fetches_thumbnail_on_request_and_keeps_scan_state(app, client, monkeypatch):
+    url = 'https://image.civitai.com/synthetic/receipt/original=true/image.png'
+    raw = io.BytesIO()
+    Image.new('RGB', (80, 96)).save(raw, 'PNG')
+    fetched = []
+
+    def fetch(preview_url, **kwargs):
+        fetched.append(preview_url)
+        return raw.getvalue()
+
+    monkeypatch.setattr(sources, 'fetch', fetch)
+    with app.app_context():
+        job = Job(user_id=cfg.LOCAL_USER, provider='civitai', url='https://civitai.red/images',
+                  destination='bank', state='cancelled', position=1, options_json='{"auto_import":true}')
+        db.session.add(job)
+        db.session.flush()
+        asset = Asset(job_id=job.id, source_key='synthetic', url=url, kind='image', metadata_json='{}')
+        db.session.add(asset)
+        db.session.commit()
+        job_id, asset_id = job.id, asset.id
+
+    detail_url = f'/api/image-sources/jobs/{job_id}'
+    preview_url = f'{detail_url}/preview/{asset_id}'
+    assert client.get(detail_url).get_json()['items'][0]['preview_available'] is True
+    assert client.get(preview_url).status_code == 404
+    assert not fetched
+    assert client.post(preview_url, json={}).status_code == 200
+    assert client.post(preview_url, json={}).status_code == 200
+    preview = client.get(preview_url)
+    assert preview.status_code == 200
+    assert preview.mimetype == 'image/jpeg'
+    with Image.open(io.BytesIO(preview.data)) as image:
+        assert image.size == (80, 96)
+    assert fetched == [url.replace('/original=true/', '/width=320/')]
+    detail = client.get(detail_url).get_json()
+    assert (detail['state'], detail['phase'], detail['position']) == ('cancelled', 'scan', 1)
+
+
+def test_stopping_civitai_after_worker_eof_is_cancellation(app, monkeypatch):
+    from contextlib import nullcontext
+
+    cancel = threading.Event()
+
+    class StoppedWorker:
+        stdin = io.BytesIO()
+        stdout = io.BytesIO()
+
+        def wait(self, timeout):
+            cancel.set()
+            return 1
+
+        def poll(self):
+            return 1
+
+    monkeypatch.setattr(sources, 'extractor_proxy', lambda: nullcontext('http://127.0.0.1:1'))
+    monkeypatch.setattr(sources.subprocess, 'Popen', lambda *args, **kwargs: StoppedWorker())
+    with app.app_context():
+        job = Job(user_id=cfg.LOCAL_USER, provider='civitai', url='https://civitai.red/images',
+                  destination='bank', options_json='{"auto_import":true,"engine":"gallery-dl"}')
+        db.session.add(job)
+        db.session.commit()
+        with pytest.raises(InterruptedError):
+            list(sources.scan_events(job, cancel, sources.runtime(app)))
+
+
 def test_existing_bank_target_and_reused_id(app, create_source_job, tmp_path):
     folder = tmp_path / 'destination'
     folder.mkdir()

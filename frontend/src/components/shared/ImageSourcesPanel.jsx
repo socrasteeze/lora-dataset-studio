@@ -22,6 +22,40 @@ const CREDENTIAL_FIELDS = [['username', 'Username'], ['password', 'Password'], [
   ['client_secret', 'Client Secret'], ['refresh_token', 'Refresh Token']]
 const emptyCredentials = () => Object.fromEntries(CREDENTIAL_FIELDS.map(([key]) => [key, '']))
 
+function SourceThumbnail({ jobId, item, disabled, onLoad, onOpen }) {
+  const [loading, setLoading] = useState(false)
+  const [failure, setFailure] = useState('')
+  const { width, height } = item.metadata
+  const src = `/api/image-sources/jobs/${jobId}/${item.preview ? `preview/${item.id}` : `file/${item.id}?inline=1`}`
+  const canShow = (item.preview || item.downloaded) && failure !== src
+  if (item.kind !== 'image') return null
+  if (canShow) {
+    return (
+      <button type="button" onClick={onOpen} aria-label="Open Preview"
+        style={{ aspectRatio: width > 0 && height > 0 ? `${width} / ${height}` : '1 / 1' }}
+        className="relative block max-h-48 w-full overflow-hidden bg-surface-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+        <img src={src} alt="" loading="lazy" decoding="async"
+          className="absolute inset-0 h-full w-full object-contain" onError={() => setFailure(src)} />
+        <Expand aria-hidden="true" className="absolute right-2 top-2 h-5 w-5 rounded bg-surface-overlay/90 p-0.5 text-content" />
+      </button>
+    )
+  }
+  if (!item.preview_available || failure === src) return null
+  return (
+    <div className="px-2">
+      <button type="button" className={`${btnClass()} w-full min-w-0 !px-1`} disabled={loading || disabled}
+        onClick={async () => {
+          setLoading(true)
+          setFailure('')
+          try { await onLoad(item.id) }
+          catch (error) { setFailure(error.message) }
+          finally { setLoading(false) }
+        }}>{loading ? 'Loading Preview' : 'Load Preview'}</button>
+      {failure && <p role="alert" className="mt-1 text-xs text-amber-200">{failure}</p>}
+    </div>
+  )
+}
+
 export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], disabled = false, onImported }) {
   const [open, setOpen] = useState(false)
   const [catalog, setCatalog] = useState(null)
@@ -87,9 +121,14 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
   const recoverable = ['failed', 'cancelled', 'interrupted'].includes(job?.state)
   const autoImport = job?.options?.auto_import === true
   const newBank = !datasetId && !target
-  const fieldGrid = 'grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,140px),1fr))] gap-2 sm:grid-cols-2 lg:grid-cols-4'
-  const fieldLabel = 'block min-w-0 space-y-1 whitespace-nowrap text-sm'
+  const fieldGrid = 'grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4'
+  const fieldLabel = 'grid min-w-0 gap-1 text-sm'
   const fieldId = (field) => `image-source-${scope}-${field}`
+  const status = job && [
+    `${jobLabel(job)} ${job.done}/${job.total || job.done}`,
+    ...(!autoImport ? [`${job.selected_count} Selected`] : []),
+    `${job.downloaded_count} Downloaded`, `${job.imported_count} Imported`,
+  ].join(' · ')
 
   const refresh = useCallback(async () => {
     if (fetching.current || changing.current) return
@@ -102,8 +141,8 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
       if (!folderTouched.current) setExtractorsDir(next.settings?.extractors_dir || '')
       const jobs = next.jobs.filter((entry) => datasetId
         ? entry.destination === 'dataset' && entry.target_id === datasetId : entry.destination === 'bank')
-      const selected = jobId || jobs[0]?.id
-      if (!jobId && selected) { setJobId(selected); return }
+      const selected = jobs.find((entry) => entry.id === jobId)?.id || jobs[0]?.id || ''
+      if (selected !== jobId) { setJobId(selected); setJob(null); return }
       if (selected) {
         const query = new URLSearchParams({ offset: String(offset), q: filter })
         const detail = await apiFetch(`/api/image-sources/jobs/${selected}?${query}`, { background: true })
@@ -199,6 +238,20 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
   const run = (action, body = {}) => perform(async () => {
     await postJson(`/api/image-sources/jobs/${jobId}/${action}`, body)
   })
+  const deleteJob = () => {
+    if (!window.confirm('Delete this job and its staged files? Imported images stay in place.')) return
+    return perform(async () => {
+      await apiFetch(`/api/image-sources/jobs/${jobId}`, { method: 'DELETE', replay: false })
+      setCatalog((current) => ({ ...current, jobs: current.jobs.filter((entry) => entry.id !== jobId) }))
+      setJob(null); setJobId(''); setOffset(0); setFilter(''); setPreviewId(null)
+    })
+  }
+  const loadPreview = async (assetId) => {
+    await postJson(`/api/image-sources/jobs/${jobId}/preview/${assetId}`, {})
+    setJob((current) => current?.id === jobId
+      ? { ...current, items: current.items.map((item) => item.id === assetId ? { ...item, preview: true } : item) }
+      : current)
+  }
 
   if (hidden !== false) return null
 
@@ -209,7 +262,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
         <summary className="flex min-h-10 cursor-pointer items-center gap-2 text-base font-semibold lg:min-h-8">
           <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />Image Sources
         </summary>
-        {open && <div className="grid min-w-0 gap-3 pt-3 [&_input]:!text-base [&_select]:!text-base">
+        {open && <div className="grid min-w-0 gap-3 pt-3 [&_input]:!text-base [&_select]:min-w-0 [&_select]:!text-base">
           <div className="min-w-0 space-y-3 empty:hidden">
             {error && <p role="alert" className="break-words text-sm text-red-300">{error}</p>}
             {notice && <p role="status" className="text-sm text-content-muted">{notice}</p>}
@@ -384,9 +437,9 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
             </div>
             <section className="grid min-w-0 gap-3 border-t border-border pt-3" aria-labelledby={fieldId('current-job')}>
               <h3 id={fieldId('current-job')} className="text-sm font-semibold">Current Job</h3>
-              <div className={fieldGrid}>
+              <div className="grid min-w-0 gap-2 lg:grid-cols-3">
                 {jobs.length > 0 && <label htmlFor={fieldId('jobs')} className={fieldLabel}>Jobs
-                  <Select id={fieldId('jobs')} aria-label="Jobs" className="w-full" value={jobId}
+                  <Select id={fieldId('jobs')} aria-label="Jobs" className="w-full truncate" value={jobId}
                     disabled={busy || credentialDirty}
                     onChange={(event) => { setJobId(event.target.value); setJob(null); setOffset(0); setError(''); setNotice(''); if (!folderDirty) setNewScanOpen(false) }}>
                     {jobs.map((entry) => <option key={entry.id} value={entry.id}>{sourceName(entry.provider)} · {entry.name} · {jobLabel(entry)}</option>)}
@@ -394,30 +447,25 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                 </label>}
                 {jobId && !job && <p role="status" className="text-sm text-content-muted">Loading Job...</p>}
                 {job && <>
-                  <label htmlFor={fieldId('job-source')} className={fieldLabel}>Source URL
-                    <Input id={fieldId('job-source')} value={job.url} readOnly className="w-full" />
-                  </label>
-                  <label htmlFor={fieldId('job-destination')} className={fieldLabel}>Import Destination
-                    <Input id={fieldId('job-destination')} value={destination} readOnly className="w-full" />
-                  </label>
-                  <div className={fieldLabel}>
-                    <p>Status</p>
-                    <div role="status" className="grid min-w-0 gap-1">
-                      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-                        <span>{jobLabel(job)}</span><span>{job.done}/{job.total || job.done}</span>
-                      </div>
-                      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-                        {!autoImport && <span>{job.selected_count} Selected</span>}
-                        <span>{job.downloaded_count} Downloaded</span><span>{job.imported_count} Imported</span>
-                      </div>
+                  <dl className="grid min-w-0 items-start gap-2 lg:col-span-2 lg:grid-cols-2">
+                    <div className={fieldLabel}>
+                      <dt>Source URL</dt>
+                      <dd id={fieldId('job-source')} title={job.url} className="min-w-0 truncate text-content-muted">{job.url}</dd>
                     </div>
-                  </div>
+                    <div className={fieldLabel}>
+                      <dt>Import Destination</dt>
+                      <dd id={fieldId('job-destination')} title={destination} className="min-w-0 truncate text-content-muted">{destination}</dd>
+                    </div>
+                  </dl>
                 </>}
                 {!jobId && <p className="text-sm text-content-muted">No jobs yet.</p>}
               </div>
               {job && <>
-                {job.error && <p className="break-words text-sm text-amber-200">{job.error}</p>}
-                <div data-source-actions className={`grid grid-cols-2 gap-2 ${autoImport ? '' : 'sm:grid-cols-3 lg:grid-cols-6'}`}>
+                <p role="status" title={status} className="min-w-0 truncate text-xs tabular-nums text-content-muted">{status}</p>
+                {job.error && job.state !== 'cancelled' && <p className="break-words text-sm text-amber-200">{job.error}</p>}
+                <div data-source-actions className={`grid min-w-0 gap-2 ${autoImport
+                  ? (catalog.job_delete ? 'grid-cols-3' : 'grid-cols-2')
+                  : (catalog.job_delete ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6')}`}>
                   {!autoImport && <button type="button" className={button} disabled={controlsDisabled} onClick={() => run('scan')}>Scan More</button>}
                   <button type="button" className={button} disabled={controlsDisabled} onClick={() => run('rescan')}>Rescan</button>
                   {!autoImport && <>
@@ -429,13 +477,14 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                   {recoverable
                     ? <button type="button" className={button} disabled={controlsDisabled} onClick={() => run('resume')}>Resume</button>
                     : <button type="button" className={button} disabled={busy || !active} onClick={() => run('stop')}>Stop</button>}
+                  {catalog.job_delete && <button type="button"
+                    className={`${btnClass({ variant: 'danger' })} min-w-0 ${autoImport ? '' : 'col-span-2 sm:col-span-1'}`}
+                    disabled={controlsDisabled} onClick={deleteJob}>Delete</button>}
                 </div>
                 <div className={autoImport ? 'min-w-0' : 'grid min-w-0 gap-2 sm:grid-cols-2'}>
-                  <label htmlFor={fieldId('filter')} className="flex min-h-10 min-w-0 items-center gap-3 text-sm lg:min-h-8">
-                    <span className="shrink-0 whitespace-nowrap">Filter Results</span>
-                    <Input id={fieldId('filter')} value={filter} className="min-w-0 flex-1" maxLength="200"
-                      onChange={(event) => { setFilter(event.target.value); setOffset(0) }} />
-                  </label>
+                  <Input id={fieldId('filter')} type="search" aria-label="Filter Results" placeholder="Filter Results"
+                    value={filter} className="min-w-0 w-full" maxLength="200"
+                    onChange={(event) => { setFilter(event.target.value); setOffset(0) }} />
                   {!autoImport && <div className="grid grid-cols-2 items-center gap-2">
                     <button type="button" className={button} disabled={controlsDisabled}
                       onClick={() => select(job.items.filter((item) => item.kind !== 'unsupported').map((item) => item.id), true)}>Select Page</button>
@@ -445,30 +494,22 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
               </>}
             </section>
           </>}
-          <section aria-labelledby={fieldId('results')} className="min-w-0 space-y-3 border-t border-border pt-3">
+          {job && <section aria-labelledby={fieldId('results')} className="min-w-0 space-y-3 border-t border-border pt-3">
             <h3 id={fieldId('results')} className="text-sm font-semibold">Results</h3>
-            {job ? <>
               {job.items.length === 0 && <p className="text-sm text-content-muted">
                 {filter ? 'No results match this filter.' : 'This job has no results yet.'}
               </p>}
-              <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,150px),1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,180px),1fr))]">
-                {job.items.map((item) => <article key={item.id} className="row-span-5 grid min-w-0 grid-rows-subgrid overflow-hidden rounded-lg border border-border bg-surface pb-2">
+              <div className="grid min-w-0 grid-cols-2 items-start gap-2 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
+                {job.items.map((item) => <article key={`${job.id}:${item.id}`} className="grid min-w-0 overflow-hidden rounded-lg border border-border bg-surface pb-2">
                   <label className="flex min-h-10 min-w-0 cursor-pointer items-center gap-2 px-2 text-sm lg:min-h-8">
                     {!autoImport && <input type="checkbox" checked={item.selected} disabled={controlsDisabled || item.kind === 'unsupported'}
                       aria-label={`Select Item ${item.id}`} className="h-5 w-5 shrink-0 accent-primary"
                       onChange={(event) => select([item.id], event.target.checked)} />}
                     <span className="truncate">{({ archive: 'ZIP Archive', unsupported: 'Other Archive', video: 'Video', file: 'File' })[item.kind] || `Post ${item.metadata.post_id || item.id}`}</span>
                   </label>
-                  <button type="button" onClick={() => setPreviewId(item.id)} aria-label={`Preview Image ${item.id}`}
-                    disabled={item.kind !== 'image' || (!item.preview && !item.downloaded)}
-                    className="group relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden bg-surface-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:cursor-default">
-                    {item.kind === 'image' && (item.preview || item.downloaded) ? <img
-                      src={`/api/image-sources/jobs/${job.id}/${item.preview ? `preview/${item.id}` : `file/${item.id}?inline=1`}`} alt="Source preview"
-                      loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span className="px-2 text-center text-sm text-content-muted">No Preview</span>}
-                    {(item.preview || item.downloaded) && item.kind === 'image' && <Expand aria-hidden="true"
-                      className="absolute right-2 top-2 h-5 w-5 rounded bg-surface-overlay/90 p-0.5 text-content" />}
-                  </button>
-                  <div className="min-h-5 px-2 text-xs text-content-muted">{item.imported ? 'Imported' : item.downloaded ? 'Downloaded' : 'Found'}
+                  <SourceThumbnail jobId={job.id} item={item} disabled={controlsDisabled} onLoad={loadPreview}
+                    onOpen={() => setPreviewId(item.id)} />
+                  <div className="min-h-5 px-2 pt-1 text-xs text-content-muted">{item.imported ? 'Imported' : item.downloaded ? 'Downloaded' : 'Found'}
                     {item.metadata.width && item.metadata.height ? ` · ${item.metadata.width}×${item.metadata.height}` : ''}</div>
                   <p className="line-clamp-2 break-words px-2 text-xs text-content-muted" title={sourceTags(item.metadata).join(', ')}>{sourceTags(item.metadata).join(', ')}</p>
                   <div className="space-y-2">
@@ -484,10 +525,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                 <button type="button" className={button} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 24))}>Previous</button>
                 <button type="button" className={button} disabled={offset + 24 >= job.filtered_count} onClick={() => setOffset(offset + 24)}>Next</button>
               </div>
-            </> : <p className="text-sm text-content-muted">
-              {jobId ? 'Loading Job...' : 'Scan a source to see its results.'}
-            </p>}
-          </section>
+          </section>}
         </div>}
       </details>
       <SourceImagePreview jobId={jobId} items={previewItems} itemId={previewId}

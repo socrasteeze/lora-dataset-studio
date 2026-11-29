@@ -1,5 +1,15 @@
 # HANDOFF
 
+## Image Sources job recovery (2026-11-29)
+
+The live layout passed headless Edge checks at 390 and 1440 px. An isolated
+Civitai scan cached four previews. The changed preview route served each as a
+JPEG and filled a legacy row's missing cache on request.
+
+Pending operator restart. The live backend still serves the old job routes.
+After restart, use Current Job to delete the stopped scan. The job has no
+linked Bank, and the Bank API returned no matching entry.
+
 ## Crop editor performance (2026-11-27)
 
 Bank and Dataset use 1024 px upright previews with exact source dimensions.

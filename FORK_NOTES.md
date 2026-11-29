@@ -208,9 +208,10 @@ The core `image_sources` blueprint owns this workflow. The old `scrape` plugin
 and its routes remain excluded. `offline_only()` remains true for every other
 existing caller. Image Sources does not restore publishing or online generation.
 
-Only explicit Scan, Scan More, Rescan, Load Previews, Download and Resume actions
+Only explicit Scan, Scan More, Rescan, Load Previews, Load Preview, Download and Resume actions
 can start source requests. Civitai image scans cache available CDN thumbnails on
-the host during the explicit scan. Civitai image jobs automatically import verified originals
+the host during the explicit scan. Load Preview fills one missing Civitai
+thumbnail from its original CDN URL. Civitai image jobs automatically import verified originals
 into a Bank or Dataset. Import consumes verified local bytes. Boot marks queued
 or running source jobs interrupted without starting them. Status, cached preview
 and selection routes contact no provider. Source credentials are write-only.

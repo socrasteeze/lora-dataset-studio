@@ -12,6 +12,7 @@ import logging
 import os
 from pathlib import Path
 import queue
+import re
 import shutil
 import stat
 import subprocess
@@ -36,6 +37,8 @@ ARCHIVE_BYTES = 256 * 1024 * 1024
 JOB_BYTES = 2 * 1024 * 1024 * 1024
 _SECRET = 'IMAGE_SOURCE_CREDENTIALS'
 _credentials_lock = threading.Lock()
+_ACTIVE_STATES = ('queued', 'running')
+_STOPPED = 'The job stopped. Completed files remain available.'
 
 
 def _kill_process(process):
@@ -74,6 +77,55 @@ def root_for_sources():
 
 def root(job):
     return root_for_sources() / job.id
+
+
+def staging_path(job):
+    """Reject links and anything outside the job's own staging directory."""
+    if not re.fullmatch('[0-9a-f]{32}', job.id):
+        raise ValueError('Invalid cache identifier.')
+    base, path = root_for_sources(), root(job)
+    for directory in (base, path):
+        try:
+            info = directory.lstat()
+        except FileNotFoundError:
+            continue
+        if (not stat.S_ISDIR(info.st_mode)
+                or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                or os.path.ismount(directory)):
+            raise ValueError('The job staging folder is unsafe.')
+    if path.resolve().parent != base.resolve():
+        raise ValueError('The job staging folder is unsafe.')
+    return path
+
+
+def delete_job(job):
+    from . import path_guard, trash
+
+    path = staging_path(job)
+    moved = None
+    if path.is_dir():
+        if (path_guard.dataset_folder_conflict(path)
+                or any(path_guard.relation(path, bank.source_path)
+                       for bank in ImageBank.query.all())):
+            raise ValueError('The job staging folder overlaps a Bank or Dataset.')
+        # Keep the move reversible until the database commit succeeds.
+        moved = trash.send_to_trash(path, context='image-source-job')
+    try:
+        Asset.query.filter_by(job_id=job.id).delete()
+        db.session.delete(job)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        if moved:
+            trash.restore(moved, path)
+        raise
+    if moved:
+        try:
+            from send2trash import send2trash
+            send2trash(moved)
+        except (ImportError, OSError):
+            # The app trash keeps the files recoverable if OS trash is unavailable.
+            pass
 
 
 def require_civitai_drive(path):
@@ -333,7 +385,10 @@ def worker_events(job, cancel, control, extra=None):
                     if auto_import:
                         deadline = time.monotonic() + 900
                     yield event
-            if process.wait(timeout=5) != 0:
+            code = process.wait(timeout=5)
+            if cancel.is_set():
+                raise InterruptedError()
+            if code != 0:
                 raise SourceNetworkError('The source scan failed. Check credentials or retry later.')
         finally:
             stop_reader.set()
@@ -464,26 +519,48 @@ def _preview(job, asset, raw):
 def _civitai_thumbnail(url):
     parts = urlsplit(url)
     prefix, separator, filename = parts.path.rpartition('/original=true/')
-    if parts.scheme == 'https' and parts.netloc == 'image.civitai.com' and separator and filename:
+    if url.startswith('https://image.civitai.com/') and separator and filename:
         return parts._replace(path=f'{prefix}/width=320/{filename}', query='', fragment='').geturl()
     return None
 
 
+def civitai_preview_url(job, asset):
+    if job.provider == 'civitai' and asset.kind == 'image':
+        return _civitai_thumbnail(asset.url)
+    return None
+
+
+def fetch_civitai_preview(url, cancel=None):
+    return fetch(url, max_bytes=1024 * 1024, referer='https://civitai.com/', cancel=cancel, timeout=4)
+
+
+def preview_path(job, asset):
+    path = staging_path(job) / f'preview-{asset.id}.jpg'
+    return path if path.is_file() and not path.is_symlink() else None
+
+
+def save_civitai_preview(job, asset, raw):
+    staging_path(job)
+    try:
+        _preview(job, asset, raw)
+    except (ValueError, OSError, SyntaxError, Image.DecompressionBombWarning, Image.DecompressionBombError) as exc:
+        if isinstance(exc, SourceNetworkError):
+            raise
+        raise ValueError('Civitai returned an unavailable preview.') from None
+
+
 def _cache_scan_preview(job, asset, cancel):
     """Cache a Civitai thumbnail during the explicit scan. Originals can still run."""
-    if (asset.kind != 'image' or asset.local_name or not asset.thumbnail
-            or not asset.thumbnail.startswith('https://image.civitai.com/')
-            or (root(job) / f'preview-{asset.id}.jpg').is_file()):
+    url = civitai_preview_url(job, asset)
+    if not url or asset.local_name or preview_path(job, asset):
         return True
     try:
-        raw = fetch(asset.thumbnail, max_bytes=1024 * 1024,
-                    referer='https://civitai.com/', cancel=cancel, timeout=4)
-        _preview(job, asset, raw)
+        save_civitai_preview(job, asset, fetch_civitai_preview(url, cancel))
     except SourceNetworkError as exc:
         return exc.kind not in ('rate_limit', 'auth', 'storage')
     except (OSError, HTTPException):
         return False
-    except (ValueError, SyntaxError, Image.DecompressionBombWarning, Image.DecompressionBombError):
+    except ValueError:
         pass
     return True
 
@@ -712,17 +789,19 @@ def _drain(app):
             except InterruptedError:
                 db.session.rollback()
                 job = db.session.get(Job, job_id)
-                job.state, job.error = 'cancelled', 'The job stopped. Completed files remain available.'
+                job.state, job.error = 'cancelled', _STOPPED
             except Exception as exc:
                 db.session.rollback()
                 job = db.session.get(Job, job_id)
                 job.state = 'failed'
                 job.error = str(exc) if isinstance(exc, (ValueError, SourceNetworkError)) else 'The job failed. Retry to continue.'
             finally:
-                if cancel.is_set():
-                    job.state = 'cancelled'
-                db.session.commit()
-                db.session.remove()
+                with control['lock']:
+                    if cancel.is_set():
+                        job.state, job.error = 'cancelled', _STOPPED
+                    db.session.commit()
+                    control['active'] = None
+                    db.session.remove()
 
 
 def _run_phases(job, cancel, control):
@@ -758,7 +837,7 @@ def launch(app, job, phase, *, preview_ids=None):
     control = runtime(app)
     with control['lock']:
         db.session.refresh(job)
-        if job.state in ('queued', 'running'):
+        if job.state in _ACTIVE_STATES:
             raise ValueError('This job already has queued or running work.')
         if phase == 'previews' and preview_ids is not None:
             if (not isinstance(preview_ids, list) or not 1 <= len(preview_ids) <= 24
@@ -800,7 +879,7 @@ def stop(app, job):
             if process and process.poll() is None:
                 _kill_process(process)
         elif job.state == 'queued':
-            job.state = 'cancelled'
+            job.state, job.error = 'cancelled', _STOPPED
             db.session.commit()
 
 
@@ -835,5 +914,6 @@ def payload(job, *, include_assets=False, offset=0, query=''):
             'metadata': json.loads(asset.metadata_json), 'downloaded': bool(asset.local_name),
             'imported': asset.imported, 'error': asset.error,
             'preview': (root(job) / f'preview-{asset.id}.jpg').is_file(),
+            'preview_available': bool(civitai_preview_url(job, asset)),
         } for asset in items.order_by(Asset.id).offset(offset).limit(24)]
     return result

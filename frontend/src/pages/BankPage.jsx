@@ -750,28 +750,28 @@ export default function BankPage() {
               onClick={(event) => { event.preventDefault(); document.getElementById(`bank-${field}`)?.focus() }}>{message}</a>)}
         </div>}
         <fieldset disabled={creating} className="space-y-3">
-        <div className={BANK_TOOLBAR_GRID}>
-          <div className="min-w-0">
+        <div className="grid min-w-0 grid-cols-2 items-end gap-2 [&_input]:!text-base sm:grid-cols-4 lg:grid-cols-[minmax(9rem,1fr)_minmax(12rem,2fr)_repeat(4,minmax(0,7rem))]">
+          <div className="col-span-2 min-w-0 lg:col-span-1">
+            <label htmlFor="bank-name" className="mb-1 block text-sm font-medium text-content">Bank Name</label>
             <Input id="bank-name" size="lg" value={name} onChange={(e) => {
               setName(e.target.value); setCreateErrors((errors) => ({ ...errors, name: '' }))
             }} aria-label="Name" aria-invalid={!!createErrors.name} aria-describedby={createErrors.name ? 'bank-name-error' : undefined}
-              placeholder={splitMode ? 'Named per subfolder automatically' : 'Telegram export 07/2026'}
+              placeholder={splitMode ? 'Subfolder Names' : 'Bank Name'}
               required={!splitMode} disabled={splitMode}
               className="w-full" />
             {createErrors.name && <p id="bank-name-error" className="mt-1 text-xs text-rose-200">{createErrors.name}</p>}
           </div>
-          <FolderPickerField inline size="lg" id="bank-folder"
-            fieldClassName="min-w-0"
+          <FolderPickerField inline size="lg" id="bank-folder" label="Folder"
+            fieldClassName="col-span-2 min-w-0 lg:col-span-1"
             browseClassName="min-w-0 w-full !px-1"
             value={folder} onChange={changeImportFolder} required
             inputProps={{ 'aria-label': 'Folder', 'aria-invalid': !!createErrors.folder || !!folderNotice,
               'aria-describedby': [createErrors.folder && 'bank-folder-error', folderNotice && 'bank-folder-notice'].filter(Boolean).join(' ') || undefined }}
             fieldError={createErrors.folder && <p id="bank-folder-error" className="mt-1 text-xs text-rose-200">{createErrors.folder}</p>}
-            placeholder="C:\path\to\unsorted-images (subfolders included)" />
+            placeholder="Folder path" />
           <Button type="button" size="lg" aria-expanded={foldersOpen}
             aria-controls="bank-import-subfolders" aria-label="Choose Subfolders"
             onClick={() => setFoldersOpen((value) => !value)}
-            title="Choose which subfolders to include, with one bank or separate banks."
             className={`min-w-0 w-full !px-1 ${foldersOpen || splitMode || excluded.size ? 'border-primary/60 bg-primary/15 text-content' : ''}`}>
             Subfolders {excluded.size > 0 && <span className="tabular-nums">({excluded.size})</span>}
           </Button>
@@ -781,46 +781,40 @@ export default function BankPage() {
               size="lg" compact />
           )}
           <Button type="submit" size="lg" variant="primary" disabled={creating || !!folderNotice || emptySelection || previewPending || needsImportRestart}
-            className="col-start-2 min-w-0 w-full !px-1 lg:col-start-6"
+            className={`min-w-0 w-full !px-1 ${splitMode ? 'col-span-2 lg:col-span-1 lg:col-start-6' : ''}`}
             title={folderNotice ? 'That folder belongs to a dataset' : undefined}>
             {creating ? 'Inventorying' : (
               <span className="inline-flex items-center gap-1.5"><Plus aria-hidden="true" className="h-4 w-4" />
                 {splitMode ? 'Create Banks' : 'Create Bank'}</span>
             )}
           </Button>
-          <div className="col-span-full flex gap-2 empty:hidden">
-            <HelpBadge topic="bank-split-subfolders" />
-            {!splitMode && <HelpBadge topic="bank-read-only" />}
-          </div>
         </div>
         {foldersOpen && <section id="bank-import-subfolders" aria-label="Import Subfolders" className="space-y-3">
-          <label title="Create one bank per checked subfolder. Source files stay in place."
-            className="flex min-h-10 items-center gap-2 text-sm text-content-muted">
+          <label className="flex min-h-10 items-center gap-2 text-sm text-content-muted">
             <input type="checkbox" checked={splitMode} onChange={(event) => setSplitMode(event.target.checked)} />
             Separate Banks
           </label>
         {splitMode && (
-          <label className="flex items-center gap-1.5 text-sm text-content-muted">
+          <label className="flex min-h-10 items-center gap-2 text-sm text-content-muted">
             <input type="checkbox" checked={includeLoose}
               onChange={(e) => setIncludeLoose(e.target.checked)} />
             Include Loose Images
           </label>
         )}
         {previewError && <p role="alert" className="text-sm text-rose-300">{previewError}</p>}
-        {!previewReady && !previewError && <p role="status" className="text-sm text-content-muted">
-          {folder.trim() ? 'Loading subfolders' : 'Choose a folder to preview its subfolders.'}
+        {!previewReady && !previewError && folder.trim() && <p role="status" className="text-sm text-content-muted">
+          Loading subfolders
         </p>}
         {previewReady && (
           <div className="lds-section py-3 text-sm">
             {preview.subfolders.length === 0 ? (
               <p className="text-content-muted">
-                No subfolders with images here — this will create a single bank
-                {preview.loose_root_count ? ` of ${preview.loose_root_count} image(s)` : ''}.
+                No subfolders with images.
               </p>
             ) : (
               <>
                 <p className="font-semibold text-content">
-                  {splitMode ? <>Will create {splitPlanNow.bankCount} bank(s):</>
+                  {splitMode ? <>{splitPlanNow.bankCount} Banks</>
                     : <>One Bank · {splitPlanNow.imageCount} Images</>}
                 </p>
                 {/* Untick a folder to leave it out of THIS import. It stays on
@@ -830,9 +824,9 @@ export default function BankPage() {
                   {splitPlanNow.rows.map((r) => (
                     <li key={r.name} className={r.excluded ? 'line-through opacity-60' : ''}>
                       {r.kind === 'loose' ? (
-                        <>• {r.name} — {r.imageCount} image(s){r.excluded && ' — skipped'}</>
+                        <>{r.name} · {r.imageCount} Images{r.excluded && ' · Skipped'}</>
                       ) : (
-                        <label className="flex min-h-10 lg:min-h-0 items-center gap-2 py-1">
+                        <label className="flex min-h-10 min-w-0 items-center gap-2 py-1 lg:min-h-0">
                           <input type="checkbox" checked={!r.excluded}
                             onChange={(e) => setExcluded((prev) => {
                               const next = new Set(prev)
@@ -840,7 +834,7 @@ export default function BankPage() {
                               else next.add(r.name)
                               return next
                             })} />
-                          {r.name} — {r.imageCount} image(s){r.excluded && ' — skipped'}
+                          <span className="min-w-0 break-words">{r.name} · {r.imageCount} Images{r.excluded && ' · Skipped'}</span>
                         </label>
                       )}
                     </li>

@@ -106,9 +106,16 @@ Filters change the view. Download and Import Images use selected items across al
 Load Previews uses the visible page, including images that are not selected.
 Import Images is available when selected downloaded images
 remain to import. Advanced holds the scan limit, downloader and media options.
-Previews never substitute for originals. A source without preview metadata
-shows **No Preview** until its image downloads. The results grid displays 24
-items at a time. The saved job list retains the latest 30 jobs in the interface.
+Previews use a separate cache. To fill a missing Civitai thumbnail, select
+**Load Preview** on the result card. The results grid displays 24 items at a
+time. The saved job list shows the latest 30 jobs.
+
+### Delete a source job
+
+Select **Delete** in **Current Job** and confirm. If the job is queued or
+running, select **Stop** and wait for it to stop first. Deleting removes the
+saved query and results and moves the staged files to Trash. The destination
+and imported images stay in place.
 Click an image to open the shared image viewer. Use pinch, wheel or double-tap
 to zoom, and the arrows to move through available images on the current page.
 The viewer shows the cached original after download; otherwise it shows a

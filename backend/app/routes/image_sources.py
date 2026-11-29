@@ -2,6 +2,7 @@
 import json
 import re
 from functools import wraps
+from http.client import HTTPException
 from urllib.parse import parse_qs, parse_qsl, unquote_plus, urlencode, urlsplit
 
 from flask import Blueprint, current_app, jsonify, request, send_file
@@ -53,6 +54,7 @@ def sources():
                                   for key, (name, _) in metadata.PROVIDERS.items()],
                     'civitai_key': bool(service.civitai_key()),
                     'bank_save_folder': True,
+                    'job_delete': True,
                     'max_items': metadata.MAX_ITEMS,
                     'capability': probe_image_source_deps(),
                     'settings': service.settings(),
@@ -178,6 +180,7 @@ def detail(job_id):
 
 
 @bp.post('/jobs/<job_id>/<action>')
+@_locked
 def action(job_id, action):
     job = _job(job_id)
     app = current_app._get_current_object()
@@ -188,6 +191,19 @@ def action(job_id, action):
     else:
         service.launch(app, job, job.phase if action == 'resume' else action)
     return jsonify({'ok': True}), 202
+
+
+@bp.delete('/jobs/<job_id>')
+@_locked
+def delete(job_id):
+    job = _job(job_id)
+    if job.state in ('queued', 'running'):
+        return jsonify({'error': 'Stop this job before deleting it.'}), 409
+    try:
+        service.delete_job(job)
+    except OSError:
+        return jsonify({'error': 'The staging files could not move to Trash. Try again.'}), 409
+    return jsonify({'ok': True})
 
 
 @bp.post('/jobs/<job_id>/selection')
@@ -218,13 +234,40 @@ def selection(job_id):
 @bp.get('/jobs/<job_id>/preview/<int:asset_id>')
 def preview(job_id, asset_id):
     job = _job(job_id)
-    Asset.query.filter_by(job_id=job.id, id=asset_id).first_or_404()
-    if not re.fullmatch('[0-9a-f]{32}', job.id):
-        return jsonify({'error': 'Invalid cache identifier.'}), 400
-    path = service.root(job) / f'preview-{asset_id}.jpg'
-    if not path.is_file() or path.is_symlink():
+    asset = Asset.query.filter_by(job_id=job.id, id=asset_id).first_or_404()
+    path = service.preview_path(job, asset)
+    if path is None:
         return jsonify({'error': 'Load previews or download this image first.'}), 404
     return send_file(path, mimetype='image/jpeg', conditional=True, max_age=0)
+
+
+@bp.post('/jobs/<job_id>/preview/<int:asset_id>')
+def load_preview(job_id, asset_id):
+    app = current_app._get_current_object()
+    lock = service.runtime(app)['lock']
+    with lock:
+        job = _job(job_id)
+        asset = Asset.query.filter_by(job_id=job.id, id=asset_id).first_or_404()
+        if service.preview_path(job, asset):
+            return jsonify({'ok': True})
+        if job.state in ('queued', 'running'):
+            return jsonify({'error': 'Wait for the source job to stop.'}), 409
+        url = service.civitai_preview_url(job, asset)
+        if not url:
+            return jsonify({'error': 'This image has no source preview.'}), 404
+        db.session.rollback()
+    try:
+        raw = service.fetch_civitai_preview(url)
+    except (OSError, HTTPException, service.SourceNetworkError):
+        return jsonify({'error': 'The source preview is unavailable. Try again.'}), 502
+    with lock:
+        job = _job(job_id)
+        asset = Asset.query.filter_by(job_id=job.id, id=asset_id).first_or_404()
+        if not service.preview_path(job, asset):
+            if job.state in ('queued', 'running') or service.civitai_preview_url(job, asset) != url:
+                return jsonify({'error': 'The source job changed. Try again when it is idle.'}), 409
+            service.save_civitai_preview(job, asset, raw)
+    return jsonify({'ok': True})
 
 
 @bp.get('/jobs/<job_id>/file/<int:asset_id>')

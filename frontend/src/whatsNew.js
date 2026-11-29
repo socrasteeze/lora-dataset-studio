@@ -85,6 +85,27 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-11-29-source-results-view',
+    date: '2026-11-29',
+    title: 'Read Image Sources on your phone',
+    blurb: 'Job details and folder import fields stack on narrow screens. Result cards show thumbnails at their original proportions.',
+    to: '/bank',
+  },
+  {
+    id: '2026-11-29-source-results-recovery',
+    date: '2026-11-29',
+    title: 'Open previews from saved Civitai scans',
+    blurb: 'Load missing thumbnails from the result cards. Stopping a scan keeps its results and reports that the scan stopped.',
+    to: '/bank',
+  },
+  {
+    id: '2026-11-29-source-results-delete',
+    date: '2026-11-29',
+    title: 'Remove source jobs you no longer need',
+    blurb: 'Delete a stopped or finished job to clear its results and move staged files to Trash. Imported images stay in place.',
+    to: '/bank',
+  },
+  {
     id: '2026-11-29-source-panel-layout', date: '2026-11-29',
     title: 'Larger Source Previews',
     blurb: 'Results fill the panel width. Civitai thumbnails appear during the scan when available.',

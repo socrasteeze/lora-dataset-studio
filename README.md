@@ -657,7 +657,7 @@ Every threshold behind these flags (sharpness, noise, NSFW, same-person similari
 
 **Image Sources** in Bank and Dataset accepts the gallery-dl and yt-dlp provider catalogs, image boards, nested collections and generic public URLs. A host folder can add your local GDLOPS extractor modules. Paste a URL or use a booru search preset. Inspect cached previews and downloaded originals in the shared image viewer, then import compatible images for review. Source posts, tags, ratings and available dimensions remain attached. ZIP attachments can yield images; other media remains downloadable. Jobs and verified downloads survive a restart; Resume requires an explicit action. Live access depends on the installed extractor and source credentials. [Image Sources guide](docs/guide/using-the-app.md#image-sources)
 
-**Civitai** in Image Sources accepts keyword and prompt searches or pasted image URLs. Each job downloads originals and imports them into a Bank or Dataset with available generation details. Bank also saves JSON sidecars. **New Bank** creates a Bank when the scan starts and lets you choose its save folder. [Civitai image search](docs/guide/using-the-app.md#civitai-image-search)
+**Civitai** in Image Sources accepts keyword and prompt searches or pasted image URLs. Each job downloads originals and imports them into a Bank or Dataset with available generation details. Bank also saves JSON sidecars. **New Bank** creates a Bank when the scan starts and lets you choose its save folder. Use **Delete** to clear a source job and send its staged files to Trash. Imported images stay in place. [Civitai image search](docs/guide/using-the-app.md#civitai-image-search)
 
 ## 3. Curate down to the keepers
 
