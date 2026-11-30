@@ -1,10 +1,8 @@
 """Terminal sink for activity_log — narrate the app's work in the console.
 
-A second consumer of the same events the Activity panel shows, so the two
-surfaces cannot tell different stories. Attaches a dedicated non-propagating
-logger (``lds.activity``) with one StreamHandler: that keeps Werkzeug's
-request-line flood off the console (root already has the RotatingFileHandler)
-and keeps ``data/app.log`` free of job narration.
+A second consumer of the events the Activity panel shows. The dedicated
+non-propagating logger (``lds.activity``) queues console output so a stalled
+console cannot block callers. A full queue drops new console lines.
 
 Levels (``console.level``, overridable by ``LDS_CONSOLE``):
 
@@ -20,13 +18,16 @@ stdout reconfigure in ``run.py``.
 from __future__ import annotations
 
 import logging
+from logging.handlers import QueueHandler, QueueListener
 import os
+import queue
 import sys
 import threading
 import time
 
 LOGGER_NAME = 'lds.activity'
 LEVELS = ('off', 'events', 'heartbeat', 'all')
+_QUEUE_CAPACITY = 1000
 
 _lock = threading.Lock()
 _attached = False
@@ -36,7 +37,36 @@ _stop = threading.Event()
 _last_progress: dict[str, float] = {}
 # job_key -> last (done, total) we printed (skip unchanged)
 _last_progress_state: dict[str, tuple] = {}
-_handler_stream = None  # set by tests to a StringIO / fake stream
+_listener: _ConsoleListener | None = None
+
+
+class _ConsoleQueueHandler(QueueHandler):
+    def enqueue(self, record):
+        try:
+            self.queue.put_nowait(record)
+        except queue.Full:
+            pass
+
+
+class _ConsoleListener(QueueListener):
+    def __init__(self, records, handler):
+        super().__init__(records, handler, respect_handler_level=True)
+        self._stopping = threading.Event()
+
+    def dequeue(self, block):
+        # Drain and exit on an empty queue if the sentinel did not fit.
+        return super().dequeue(block and not self._stopping.is_set())
+
+    def stop(self):
+        self._stopping.set()
+        try:
+            self.enqueue_sentinel()
+        except queue.Full:
+            pass
+        thread = self._thread
+        if thread is not None and thread is not threading.current_thread():
+            thread.join(timeout=0.2)
+        self._thread = None
 
 
 def _cfg_level() -> str:
@@ -115,10 +145,9 @@ def on_record(event: dict) -> None:
         pass
 
 
-def attach(stream=None) -> bool:
-    """Install the non-propagating StreamHandler once. Returns True when newly
-    attached. ``stream`` is for tests (a StringIO); production uses stderr."""
-    global _attached, _handler_stream
+def attach(stream=None, *, nonblocking=False) -> bool:
+    """Attach once. Queue stderr by default and test streams on request."""
+    global _attached, _listener
     with _lock:
         if _attached:
             return False
@@ -129,29 +158,39 @@ def attach(stream=None) -> bool:
         for h in list(log.handlers):
             log.removeHandler(h)
         target = stream if stream is not None else sys.stderr
-        _handler_stream = target
         handler = logging.StreamHandler(target)
         handler.setLevel(logging.INFO)
         handler.setFormatter(logging.Formatter('%(message)s'))
         # errors='replace' on the stream is handled by run.py's reconfigure;
         # StreamHandler itself swallows emit failures.
-        log.addHandler(handler)
+        if stream is None or nonblocking:
+            records = queue.Queue(maxsize=_QUEUE_CAPACITY)
+            _listener = _ConsoleListener(records, handler)
+            _listener.start()
+            queue_handler = _ConsoleQueueHandler(records)
+            queue_handler.setLevel(handler.level)
+            log.addHandler(queue_handler)
+        else:
+            log.addHandler(handler)
         _attached = True
         return True
 
 
 def detach() -> None:
     """Test helper: tear the handler and heartbeat down."""
-    global _attached, _heartbeat, _handler_stream
+    global _attached, _heartbeat, _listener
     _stop.set()
     with _lock:
         log = _logger()
         for h in list(log.handlers):
             log.removeHandler(h)
         _attached = False
-        _handler_stream = None
+        listener = _listener
+        _listener = None
         _last_progress.clear()
         _last_progress_state.clear()
+    if listener is not None:
+        listener.stop()
     t = _heartbeat
     if t is not None and t.is_alive() and t is not threading.current_thread():
         t.join(timeout=1.0)

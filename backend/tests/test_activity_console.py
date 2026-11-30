@@ -5,6 +5,7 @@ crash path (emoji on a cp1252 stream must not raise).
 """
 import io
 import logging
+import threading
 
 import pytest
 
@@ -46,6 +47,74 @@ class _Cp1252Stream(io.TextIOBase):
 
 class _Utf8Capture(io.StringIO):
     encoding = 'utf-8'
+
+
+class _BlockingStream(_Utf8Capture):
+    def __init__(self):
+        super().__init__()
+        self.writing = threading.Event()
+        self.release = threading.Event()
+
+    def write(self, text):
+        self.writing.set()
+        self.release.wait()
+        return super().write(text)
+
+
+def test_on_record_returns_while_console_write_is_blocked():
+    from app.services import activity_console
+
+    stream = _BlockingStream()
+    activity_console.attach(stream=stream, nonblocking=True)
+    caller = threading.Thread(
+        target=activity_console.on_record,
+        args=({'source': 'bank', 'message': 'scan started'},),
+        daemon=True,
+    )
+    caller.start()
+    try:
+        assert stream.writing.wait(1.0)
+        caller.join(timeout=1.0)
+        assert not caller.is_alive()
+        assert stream.getvalue() == ''
+    finally:
+        stream.release.set()
+        activity_console.detach()
+    assert stream.getvalue() == '[i] bank: scan started\n'
+
+
+def test_full_queue_drops_silently_and_detach_returns(monkeypatch, capsys):
+    from app.services import activity_console
+
+    monkeypatch.setattr(activity_console, '_QUEUE_CAPACITY', 1)
+    stream = _BlockingStream()
+    activity_console.attach(stream=stream, nonblocking=True)
+    listener_thread = activity_console._listener._thread
+
+    def emit_backlog():
+        activity_console.on_record({'message': 'first'})
+        if stream.writing.wait(1.0):
+            activity_console.on_record({'message': 'second'})
+            activity_console.on_record({'message': 'third'})
+
+    caller = threading.Thread(target=emit_backlog, daemon=True)
+    detacher = threading.Thread(target=activity_console.detach, daemon=True)
+    caller.start()
+    try:
+        assert stream.writing.wait(1.0)
+        caller.join(timeout=1.0)
+        assert not caller.is_alive()
+        assert capsys.readouterr().err == ''
+        detacher.start()
+        detacher.join(timeout=1.0)
+        assert not detacher.is_alive()
+        assert listener_thread.is_alive()
+    finally:
+        stream.release.set()
+    listener_thread.join(timeout=1.0)
+    assert not listener_thread.is_alive()
+    assert stream.getvalue() == '[i] app: first\n[i] app: second\n'
+    assert activity_console.attach(stream=_Utf8Capture(), nonblocking=True)
 
 
 def test_off_is_silent(monkeypatch):
