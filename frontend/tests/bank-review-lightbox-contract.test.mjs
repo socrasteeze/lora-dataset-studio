@@ -81,6 +81,24 @@ test('the lightbox previews the resolved file, never the grid thumbnail', () => 
   assert.doesNotMatch(lightbox, /\/thumb\//)
 })
 
+test('C on a single Bank grid selection opens Review with crop requested for that id', () => {
+  assert.match(workspace, /useSelectionShortcuts\(\{[\s\S]*?selectedCount: selected\.size,[\s\S]*?onCrop: selected\.size === 1 && !reviewLoading\s*\? \(\) => openReview\(selected\.values\(\)\.next\(\)\.value, \{ startCrop: true \}\) : undefined/)
+  assert.match(workspace, /if \(startCrop && startId != null && !ids\.includes\(startId\)\) ids = \[startId, \.\.\.ids\]/)
+  assert.match(workspace, /setReview\(\{ ids, startId, startCrop \}\)/)
+  assert.match(workspace, /<BankReviewLightbox[^>]+startCrop=\{review\.startCrop\}/)
+})
+
+test('Review starts the crop once when the requested image is ready and still accepts C', () => {
+  const editor = read('src/components/dataset/CropModal.jsx')
+  assert.match(lightbox, /cropKeyAction\(e\) === 'crop' && cropEditor\.current\?\.select\(\)/)
+  assert.match(lightbox, /useState\(startCrop \? startId : null\)/)
+  assert.match(lightbox, /if \(pendingCropId != null && id !== pendingCropId\) setPendingCropId\(null\)/)
+  assert.match(lightbox, /autoSelect=\{id != null && id === pendingCropId && maskId == null && !pluginLayer\}/)
+  assert.match(lightbox, /onAutoSelect=\{\(\) => setPendingCropId\(null\)\}/)
+  assert.match(editor, /const select = useCallback\(\(\) => \{\s*if \(!nat \|\| comparison \|\| busy \|\| box \|\| dragRef\.current\) return false;\s*setBox\(initialBox\(nat\.W, nat\.H, aspect\)\)/)
+  assert.match(editor, /if \(autoSelect && select\(\)\) onAutoSelect\?\.\(\);\s*\}, \[autoSelect, select, onAutoSelect\]\)/)
+})
+
 test('pending Keep saves the crop first and writes the decision for the same image', () => {
   assert.match(lightbox, /hasSelection\(\)\) \{\s*return cropEditor\.current\.confirm\(\(box\) => cropCurrent\(box, true\)\)/)
   const crop = lightbox.match(/const cropCurrent = useCallback\(([\s\S]*?)\n  \}, \[/)[1]

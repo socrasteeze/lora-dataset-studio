@@ -1410,12 +1410,6 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
 
   const keepSelected = () => batchStatus([...selected], 'keep')
   const rejectSelected = () => batchStatus([...selected], 'reject')
-  useSelectionShortcuts({
-    enabled: selected.size > 0,
-    onKeep: keepSelected,
-    onReject: rejectSelected,
-    onError: (error) => toast.error(error?.message || 'Could not save the selection.'),
-  })
 
   // ↩ Put the last bulk decision back. The reply is a ledger, not an "ok": it
   // is reported verbatim, so a restore that only got 340 of 400 rows back says
@@ -1487,6 +1481,15 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   } = useReviewLightbox({
     bankId, filter, filterParams, fetchAllIds, showSelected, selected,
     selectedOrder, setPage, toast, refreshPayload, refreshPayloadSoon, refreshImages,
+  })
+  useSelectionShortcuts({
+    enabled: selected.size > 0,
+    selectedCount: selected.size,
+    onKeep: keepSelected,
+    onReject: rejectSelected,
+    onCrop: selected.size === 1 && !reviewLoading
+      ? () => openReview(selected.values().next().value, { startCrop: true }) : undefined,
+    onError: (error) => toast.error(error?.message || 'Could not save the selection.'),
   })
 
   const openComparison = async (options = {}) => {
@@ -3057,7 +3060,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
 
       {review && (
         <BankReviewLightbox bankId={bankId} ids={review.ids} startId={review.startId}
-          seedImages={page.images} onDecided={onReviewDecided}
+          startCrop={review.startCrop} seedImages={page.images} onDecided={onReviewDecided}
           sourceWriteBlock={payload?.source_write_block}
           onRotated={onReviewRotated} onEdited={onReviewEdited} onClose={closeReview} />
       )}

@@ -402,10 +402,15 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
     try { localStorage.setItem(TILE_SIZE_KEY, tileSize); } catch { /* ignore — private mode */ }
   }, [tileSize]);
 
+  const cropSelection = selected.size === 1 && onCrop && !curationWriteBusy
+    ? images?.find((img) => selected.has(img.id)) : null;
+  const canCropSelection = cropSelection?.filename && improvementStates.get(cropSelection.id) !== 'generating';
   useSelectionShortcuts({
     enabled: !!images?.length && selected.size > 0 && !curationWriteBusy && typeof onBatch === 'function',
+    selectedCount: selected.size,
     onKeep: () => act('keep'),
     onReject: () => act('reject'),
+    onCrop: canCropSelection ? () => onCrop(cropSelection) : undefined,
     onError: (error) => toast.error(error?.message || 'Could not save the selection.'),
   });
 

@@ -38,6 +38,11 @@ export function ownsTypedKeys(target) {
     && !['checkbox', 'radio', 'button', 'submit', 'range'].includes(type);
 }
 
+function isUnhandledKey(event) {
+  return event && !event.defaultPrevented && !event.isComposing
+    && !event.metaKey && !event.ctrlKey && !event.altKey;
+}
+
 /**
  * What this keystroke means for a review surface:
  * 'keep' | 'reject' | 'skip' | 'back' | 'close' | null.
@@ -54,8 +59,7 @@ export function ownsTypedKeys(target) {
  * keys, while full-screen culling maps the arrows to verdicts and Back.
  */
 export function reviewKeyAction(event, { decisionArrows = false } = {}) {
-  if (!event || event.defaultPrevented || event.isComposing) return null;
-  if (event.metaKey || event.ctrlKey || event.altKey) return null;
+  if (!isUnhandledKey(event)) return null;
   if (event.key === 'Escape') return 'close';
   // Holding a key must not decide images the user has not inspected.
   if (event.repeat) return null;
@@ -81,4 +85,15 @@ export function reviewKeyAction(event, { decisionArrows = false } = {}) {
 export function selectionKeyAction(event) {
   const action = reviewKeyAction(event);
   return action === 'keep' || action === 'reject' ? action : null;
+}
+
+export function cropKeyAction(event) {
+  if (!isUnhandledKey(event) || event.repeat || event.shiftKey || ownsTypedKeys(event.target)) return null;
+  return event.key === 'c' || event.key === 'C' ? 'crop' : null;
+}
+
+export function gridKeyAction(event, { selectedCount, cropAvailable }) {
+  if (selectedCount < 1) return null;
+  return selectionKeyAction(event)
+    ?? (selectedCount === 1 && cropAvailable ? cropKeyAction(event) : null);
 }

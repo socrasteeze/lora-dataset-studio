@@ -50,6 +50,15 @@ function ratioBox(cur, ratio, W, H) {
   return clampBox({ x: cx - w / 2, y: cy - h / 2, w, h }, W, H);
 }
 
+function initialBox(W, H, a) {
+  if (a) {
+    let w = W; let h = w / a;
+    if (h > H) { h = H; w = h * a; }
+    return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+  }
+  return clampBox({ x: W * 0.1, y: H * 0.1, w: W * 0.8, h: H * 0.8 }, W, H);
+}
+
 export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
   lockSquare = false, defaultAspect = null, usePreview = false }) {
   return <div role="dialog" aria-modal="true" aria-label="Crop image"
@@ -61,7 +70,8 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
 
 export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
   lockSquare = false, defaultAspect = null, usePreview = false,
-  ref, renderActions, comparison, disabled = false, alt = 'Image to crop' }) {
+  ref, renderActions, comparison, disabled = false, alt = 'Image to crop',
+  autoSelect = false, onAutoSelect }) {
   const inline = Boolean(renderActions);
   const [preview, setPreview] = useState(null);
   const [frame, setFrame] = useState(null);
@@ -243,14 +253,15 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
     if (!inline) setBox(initialBox(W, H, lockSquare ? 1 : defaultAspect));
   };
 
-  function initialBox(W, H, a) {
-    if (a) {
-      let w = W; let h = w / a;
-      if (h > H) { h = H; w = h * a; }
-      return { x: (W - w) / 2, y: (H - h) / 2, w, h };
-    }
-    return clampBox({ x: W * 0.1, y: H * 0.1, w: W * 0.8, h: H * 0.8 }, W, H);
-  }
+  const select = useCallback(() => {
+    if (!nat || comparison || busy || box || dragRef.current) return false;
+    setBox(initialBox(nat.W, nat.H, aspect));
+    return true;
+  }, [nat, comparison, busy, box, aspect]);
+
+  useEffect(() => {
+    if (autoSelect && select()) onAutoSelect?.();
+  }, [autoSelect, select, onAutoSelect]);
 
   const confirm = (action = onConfirm) => {
     if (!nat || !(dragRef.current?.latest ?? box)) return;
@@ -262,11 +273,7 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
     isBusy: () => Boolean(disabled || requestRef.current || savingRef.current),
     cancel,
     confirm,
-    select: () => {
-      if (nat && !comparison && !busy && !box && !dragRef.current) {
-        setBox(initialBox(nat.W, nat.H, aspect));
-      }
-    },
+    select,
   }));
 
   // Escape closes; initial focus on Cancel.

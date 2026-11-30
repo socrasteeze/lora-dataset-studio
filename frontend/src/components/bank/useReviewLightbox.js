@@ -13,7 +13,7 @@ export function useReviewLightbox({
   selectedOrder, setPage, toast, refreshPayload, refreshPayloadSoon, refreshImages,
 }) {
   // ▶ Review — the fast-triage lightbox. `review` holds the SNAPSHOT of ids it
-  // walks ({ids, startId}); null when closed. Snapshotting at open is the whole
+  // walks ({ids, startId, startCrop}); null when closed. Snapshotting at open is the whole
   // point: a decision drops the image out of the current filter, so a live list
   // would reorder under the cursor and make the run skip or loop.
   const [review, setReview] = useState(null)
@@ -22,17 +22,18 @@ export function useReviewLightbox({
   // Open ▶ Review over what the user is actually looking at: the whole current
   // filter (all pages, current sort), or the selection when the "Show selected"
   // view is on. `startId` (the ▶ on a tile) opens on that image.
-  const openReview = async (startId = null) => {
+  const openReview = async (startId = null, { startCrop = false } = {}) => {
     setReviewLoading(true)
     try {
-      const ids = showSelected
+      let ids = showSelected
         ? ((selectedOrder && selectedOrder.length) ? selectedOrder : [...selected])
         : await fetchAllIds(bankId, filterParams(filter))
+      if (startCrop && startId != null && !ids.includes(startId)) ids = [startId, ...ids]
       if (!ids.length) {
         toast.info('Nothing to review — no image matches the current filter.')
         return
       }
-      setReview({ ids, startId })
+      setReview({ ids, startId, startCrop })
     } catch (e) {
       toast.error(e?.message || 'Could not build the review list.')
     } finally {

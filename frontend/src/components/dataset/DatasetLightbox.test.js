@@ -116,6 +116,20 @@ test('the dataset lightbox offers Keep / Reject / Skip on the Bank keys', () => 
   assert.doesNotMatch(lightbox, /REVIEW_SHORTCUT_HINT|K keep · R/);
 });
 
+test('C opens the same crop action as the Dataset lightbox button', () => {
+  assert.match(lightbox, /import \{ cropKeyAction, reviewKeyAction \} from '\.\.\/shared\/reviewShortcuts'/);
+  assert.match(lightbox, /if \(!action\) \{\s*if \(onCrop && img\?\.filename && !pixelEditRefused && cropKeyAction\(e\) === 'crop'\) \{\s*e\.preventDefault\(\);\s*onCrop\(img\);/);
+  assert.match(lightbox, /onClick=\{\(\) => onCrop\(img\)\} disabled=\{pixelEditRefused\}/);
+  const handler = lightbox.slice(lightbox.indexOf('const onKey = (e)'), lightbox.indexOf("window.addEventListener('keydown', onKey)"));
+  assert.match(handler, /if \(repairOpen\) return;[\s\S]*if \(pluginLayer\) return;[\s\S]*if \(improveOpen\) \{[^}]*\{ improveOpen: false \}[^}]*return;\s*\}[\s\S]*cropKeyAction\(e\)/);
+});
+
+test('Dataset grid C reuses the Crop action for one eligible selected image', () => {
+  assert.match(grid, /const cropSelection = selected\.size === 1 && onCrop && !curationWriteBusy\s*\? images\?\.find\(\(img\) => selected\.has\(img\.id\)\)/);
+  assert.match(grid, /const canCropSelection = cropSelection\?\.filename && improvementStates\.get\(cropSelection\.id\) !== 'generating'/);
+  assert.match(grid, /useSelectionShortcuts\(\{[\s\S]*?selectedCount: selected\.size,[\s\S]*?onCrop: canCropSelection \? \(\) => onCrop\(cropSelection\) : undefined/);
+});
+
 test('✦ Repair owns every shortcut while it is open, not just Escape', () => {
   const onKey = lightbox.match(
     /const onKey = \(e\) => \{([\s\S]*?)\};\s*window\.addEventListener\('keydown', onKey\)/,

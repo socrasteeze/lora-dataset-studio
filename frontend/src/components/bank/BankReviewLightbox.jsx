@@ -36,7 +36,7 @@ import SourceAttribution from '../dataset/SourceAttribution'
 import { canEditMask, maskButtonLabel } from './bankWatermarkMask.js'
 import { dupStateSuffix } from './bankDupBadge.js'
 import { bankRotationPatch, cropOutcomeMessage, imageVersionQuery, mergeReviewMetadata } from './bankEdits.js'
-import { ownsTypedKeys, reviewKeyAction } from '../shared/reviewShortcuts.js'
+import { cropKeyAction, ownsTypedKeys, reviewKeyAction } from '../shared/reviewShortcuts.js'
 import ShortcutKey from '../shared/ShortcutKey'
 import BankEditComparison from './BankEditComparison.jsx'
 
@@ -125,9 +125,10 @@ function Facts({ img }) {
 
 export default function BankReviewLightbox({
   bankId, ids, startId = null, seedImages = [], onDecided, onRotated, onEdited, onClose,
-  collectionId = null, sourceWriteBlock = null,
+  collectionId = null, sourceWriteBlock = null, startCrop = false,
 }) {
   const [session, setSession] = useState(() => createSession(ids, { startId }))
+  const [pendingCropId, setPendingCropId] = useState(startCrop ? startId : null)
   const [meta, setMeta] = useState(() => {
     const m = {}
     for (const img of seedImages || []) m[img.id] = img
@@ -173,6 +174,10 @@ export default function BankReviewLightbox({
   // can replace the editor for this ID; incoming facts must keep its box.
   const imageUrl = `/api/bank/${bankId}/file/${id}${imageVersionQuery({ rotationVersion: fileVersion })}`
   const comparing = compareKey === editKey && img?.edit_history_count > 0
+
+  useEffect(() => {
+    if (pendingCropId != null && id !== pendingCropId) setPendingCropId(null)
+  }, [id, pendingCropId])
 
   // Pull metadata for the current image and the ones just behind it, in one
   // request. Ids already asked for are never re-asked (an image deleted from the
@@ -403,7 +408,7 @@ export default function BankReviewLightbox({
       else if (e.key === ']') { e.preventDefault(); rotateCurrent(90) }
       // M edits the watermark mask of the flagged image under the cursor.
       else if (e.key?.toLowerCase() === 'm' && canEditMask(img)) { e.preventDefault(); setMaskId(id) }
-      else if (e.key?.toLowerCase() === 'c' && id != null) { e.preventDefault(); cropEditor.current?.select() }
+      else if (id != null && cropKeyAction(e) === 'crop' && cropEditor.current?.select()) e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -463,6 +468,8 @@ export default function BankReviewLightbox({
       ) : (
         <CropEditor key={imageUrl} ref={cropEditor} usePreview imageUrl={imageUrl}
           alt={img?.name || 'Bank image'} onConfirm={cropCurrent} disabled={busy}
+          autoSelect={id != null && id === pendingCropId && maskId == null && !pluginLayer}
+          onAutoSelect={() => setPendingCropId(null)}
           comparison={comparing ? <BankEditComparison key={imageUrl} bankId={bankId} image={img} /> : null}
           renderActions={({ hasSelection, busy: controlsBusy, cancel, confirm }) => <>
           {error ? <p role="alert" className="text-center text-xs text-rose-300">{error} Try again.</p>

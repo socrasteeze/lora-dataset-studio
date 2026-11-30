@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ownsTypedKeys, reviewKeyAction, selectionKeyAction } from './reviewShortcuts.js';
+import { cropKeyAction, gridKeyAction, ownsTypedKeys, reviewKeyAction, selectionKeyAction } from './reviewShortcuts.js';
 
 const press = (key, extra = {}) => ({ key, target: null, ...extra });
 
@@ -109,7 +109,7 @@ test('culling arrows respect held keys, modifiers and editable fields', () => {
 test('bulk selection accepts only unmodified K and R, never navigation keys', () => {
   for (const key of ['k', 'K']) assert.equal(selectionKeyAction(press(key)), 'keep');
   for (const key of ['r', 'R']) assert.equal(selectionKeyAction(press(key)), 'reject');
-  for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowDown', 's', 'Escape', 'Enter', ' ']) {
+  for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowDown', 's', 'c', 'C', 'Escape', 'Enter', ' ']) {
     assert.equal(selectionKeyAction(press(key)), null);
   }
   for (const key of ['k', 'r']) {
@@ -118,5 +118,41 @@ test('bulk selection accepts only unmodified K and R, never navigation keys', ()
     assert.equal(selectionKeyAction(press(key, { defaultPrevented: true })), null);
     assert.equal(selectionKeyAction(press(key, { isComposing: true })), null);
     assert.equal(selectionKeyAction(press(key, { target: { tagName: 'INPUT', type: 'search' } })), null);
+  }
+});
+
+test('crop accepts plain C without changing the review grammar', () => {
+  for (const key of ['c', 'C']) {
+    assert.equal(cropKeyAction(press(key)), 'crop');
+    assert.equal(reviewKeyAction(press(key)), null);
+  }
+  assert.equal(cropKeyAction(press('k')), null);
+  assert.equal(cropKeyAction(null), null);
+  for (const guard of ['ctrlKey', 'metaKey', 'altKey', 'shiftKey', 'repeat', 'isComposing', 'defaultPrevented']) {
+    assert.equal(cropKeyAction(press('c', { [guard]: true })), null, guard);
+  }
+});
+
+test('crop respects typing and accepts C from non-text controls', () => {
+  for (const target of [
+    { tagName: 'INPUT', type: 'text' }, { tagName: 'TEXTAREA' },
+    { tagName: 'SELECT' }, { tagName: 'DIV', isContentEditable: true },
+  ]) {
+    assert.equal(cropKeyAction(press('c', { target })), null);
+  }
+  for (const type of ['checkbox', 'radio', 'button', 'range']) {
+    assert.equal(cropKeyAction(press('c', { target: { tagName: 'INPUT', type } })), 'crop');
+  }
+  assert.equal(cropKeyAction(press('c', { target: { tagName: 'BUTTON' } })), 'crop');
+});
+
+test('grid crop needs one selected image and an available crop action', () => {
+  for (const selectedCount of [0, 1, 2, 8]) {
+    for (const cropAvailable of [false, true]) {
+      const options = { selectedCount, cropAvailable };
+      assert.equal(gridKeyAction(press('c'), options), selectedCount === 1 && cropAvailable ? 'crop' : null);
+      assert.equal(gridKeyAction(press('k'), options), selectedCount > 0 ? 'keep' : null);
+      assert.equal(gridKeyAction(press('r'), options), selectedCount > 0 ? 'reject' : null);
+    }
   }
 });

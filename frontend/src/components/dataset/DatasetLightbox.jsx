@@ -30,7 +30,7 @@ import SourceAttribution from './SourceAttribution';
 import {
   freshLightboxImageState, lightboxImageState, lightboxNeighbours, stampedPatch,
 } from './lightboxNavigation';
-import { reviewKeyAction } from '../shared/reviewShortcuts';
+import { cropKeyAction, reviewKeyAction } from '../shared/reviewShortcuts';
 import ShortcutKey from '../shared/ShortcutKey';
 import { useReviewImagePreload } from '../shared/useReviewImagePreload.js';
 import { watermarkMaskButtonLabel } from '../../utils/watermarkRegions';
@@ -436,7 +436,13 @@ export default function DatasetLightbox({
         onClose();
         return;
       }
-      if (!action) return;
+      if (!action) {
+        if (onCrop && img?.filename && !pixelEditRefused && cropKeyAction(e) === 'crop') {
+          e.preventDefault();
+          onCrop(img);
+        }
+        return;
+      }
       if (action === 'keep' || action === 'reject') {
         if (!onStatus) return;
         e.preventDefault();
@@ -451,7 +457,8 @@ export default function DatasetLightbox({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, onNavigate, onStatus, decide, prev, nextImage, pluginLayer, panelOpen, closePanel,
+  }, [onClose, onNavigate, onStatus, decide, prev, nextImage, onCrop, img, pixelEditRefused,
+    pluginLayer, panelOpen, closePanel,
     repairOpen, improveOpen, patchImageState]);
   useEffect(() => { closeRef.current?.focus(); }, []);
   /* No "close the comparison when the image changes" effect on purpose: the id
