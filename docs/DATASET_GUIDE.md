@@ -182,16 +182,25 @@ Concretely:
    identity.
 4. **Vary the captions.** Identical captions across images teach nothing;
    captions under ~8 words are too weak to isolate the identity.
-5. **Match the style to the family.** Prose for Z-Image and Krea; booru tags for
-   SDXL booru-native checkpoints. The app blocks a mismatch for a reason —
-   a prose-captioned SDXL LoRA produces disjointed images. **Anima is the
-   exception:** it reads both forms natively, so neither is ever blocked there
-   (see the Anima note above).
+5. **Match the format to the family.** Auto uses Booru for SDXL and Anima,
+   Krea for Krea 2, and Prose for other families. Anima accepts either prose
+   or booru at launch. SDXL booru checkpoints expect tags.
 
    ⚠️ **Concept datasets cannot be captioned in booru tags at all** (the concept
    captioner only writes prose). A Concept dataset on a booru-native SDXL
    checkpoint will therefore always be stopped by the caption-style check: train
    the concept on a prose family instead, or force the launch knowing the cost.
+
+### Caption Format
+
+Open **Captions > Options > Caption Format**. **Auto** shows the format the
+current training family supplies. Choose **Prose**, **Booru**, or **Krea** to
+save a format that stays selected when you change the training family.
+
+Krea writes one sentence. For characters, it covers clothing, pose, setting,
+hairstyle, and whether the person wears glasses. Hair colour and other
+identity traits stay implicit. LDS adds the trigger during export. Krea
+uses its own length and appearance rules.
 
 **Caption length.** ⚙️ *Options* on the Captions panel carries a **Caption length**
 preset — *Standard* (the prompt untouched), *Concise* (aims for one short sentence,
@@ -248,8 +257,8 @@ anything is promoted.
 
 On a dataset, the Lab starts with its saved engine, model, vocabulary, length and
 extra instructions. It uses the dataset's character, style or concept base prompt,
-including body fidelity and appearance rules. The format follows the training family:
-booru for SDXL, prose otherwise. Expand **Prompt sent** under a result to read the
+including body fidelity and appearance rules. Caption Lab shows the effective
+format. Expand **Prompt sent** under a result to read the
 composed instructions used for that candidate. Editing a candidate clears its old
 result; **Make default** saves its options, including extra instructions.
 

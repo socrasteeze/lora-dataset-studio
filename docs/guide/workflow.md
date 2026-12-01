@@ -131,7 +131,7 @@ An upscale candidate is always shown against its original at the same scale. Kle
 
 ## 4. Caption for the model
 
-Captions are the text the trainer actually reads. The target family selects the broad form (prose or booru tags), while the dataset kind decides what must stay implicit.
+Captions are the text the trainer reads. Auto uses Booru for SDXL and Anima, Krea for Krea 2, and Prose for other families. Choose a format in **Captions > Options** to override Auto. The dataset kind still controls what stays implicit.
 
 | Tool | Purpose |
 |---|---|

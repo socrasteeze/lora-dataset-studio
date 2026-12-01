@@ -41,7 +41,7 @@ def test_caption_options_defaults_and_normalization(app):
         # Never set → all-empty (follow the global defaults).
         assert svc.caption_options(ds) == {
             'backend': '', 'ollama_model': '', 'instructions': '', 'vocabulary': '',
-            'length': '', 'appearance': {}, 'signature_tags': []}
+            'length': '', 'format': '', 'appearance': {}, 'signature_tags': []}
 
         # A corrupt blob degrades to defaults, never raises.
         ds.caption_options = '{not json'
@@ -94,7 +94,7 @@ def test_set_caption_options_roundtrip_and_validation(app):
                                        'instructions': 'name the season', 'vocabulary': 'explicit'})
         assert eff == {'backend': 'ollama', 'ollama_model': 'q:8b',
                        'instructions': 'name the season', 'vocabulary': 'explicit',
-                       'length': '', 'appearance': {}, 'signature_tags': []}
+                       'length': '', 'format': '', 'appearance': {}, 'signature_tags': []}
         stored = json.loads(db.session.get(FaceDataset, ds.id).caption_options)
         assert stored == {'backend': 'ollama', 'ollama_model': 'q:8b',
                           'instructions': 'name the season', 'vocabulary': 'explicit'}
@@ -103,7 +103,8 @@ def test_set_caption_options_roundtrip_and_validation(app):
         svc.set_caption_options(LOCAL_USER, ds.id, {'instructions': 'name the outfit'})
         assert svc.caption_options(db.session.get(FaceDataset, ds.id)) == {
             'backend': 'ollama', 'ollama_model': 'q:8b', 'instructions': 'name the outfit',
-            'vocabulary': 'explicit', 'length': '', 'appearance': {}, 'signature_tags': []}
+            'vocabulary': 'explicit', 'length': '', 'format': '',
+            'appearance': {}, 'signature_tags': []}
 
         # Clearing every field stores NULL (identical to never-touched).
         svc.set_caption_options(LOCAL_USER, ds.id,
@@ -209,6 +210,55 @@ def test_caption_run_uses_engine_model_and_instructions(app, client, monkeypatch
         assert (db.session.get(FaceDatasetImage, img_id).caption or '').strip()
 
 
+def test_krea_auto_format_reaches_describe_and_caption_lab(app, client, monkeypatch):
+    from app.services import face_variations, vision_ollama
+
+    with app.app_context():
+        ds = svc.create_dataset(LOCAL_USER, 'Synthetic Dataset', 'ohwx', train_type='krea')
+        svc.set_caption_options(LOCAL_USER, ds.id, {'backend': 'ollama', 'length': 'detailed'})
+        img = _kept_image(ds, 'fixture.png')
+        ds_id, img_id = ds.id, img.id
+
+    prompts = []
+    expected = 'A woman with a ponytail and wearing glasses sits on a bench in a denim jacket.'
+
+    def describe(_data, prompt, **_kwargs):
+        prompts.append(prompt)
+        return expected.replace('a ponytail', 'a brown ponytail') + ' The lighting is soft.'
+
+    monkeypatch.setattr(vision_ollama, 'describe_image_ollama', describe)
+    monkeypatch.setattr(vision_ollama, 'unload_vision_model', lambda *a, **k: True)
+
+    response = client.post(f'/api/dataset/{ds_id}/caption', json={})
+    assert response.status_code == 200 and response.get_json()['captioned'] == 1
+    assert prompts[-1] == face_variations.KREA_CHARACTER_CAPTION_PROMPT
+    with app.app_context():
+        assert db.session.get(FaceDatasetImage, img_id).caption == expected
+
+    preview = client.post(f'/api/dataset/{ds_id}/image/{img_id}/caption/preview',
+                          json={'backend': 'ollama', 'length': 'detailed'})
+    assert preview.status_code == 200 and preview.get_json()['caption'] == expected
+    assert prompts[-1] == face_variations.KREA_CHARACTER_CAPTION_PROMPT
+
+    options_url = f'/api/dataset/{ds_id}/caption/options'
+    saved = client.post(options_url, json={'format': ' Booru '}).get_json()['options']
+    assert saved['format'] == 'booru'
+    options = client.get(options_url).get_json()
+    assert options['default_format'] == 'krea' and options['resolved_format'] == 'booru'
+
+    with app.app_context():
+        assert svc.set_train_type(LOCAL_USER, ds_id, 'flux')
+    options = client.get(options_url).get_json()
+    assert options['default_format'] == 'prose' and options['resolved_format'] == 'booru'
+
+    response = client.post(f'/api/dataset/{ds_id}/caption', json={'force': True, 'mode': 'krea'})
+    assert response.status_code == 200 and response.get_json()['captioned'] == 1
+    assert prompts[-1] == face_variations.KREA_CHARACTER_CAPTION_PROMPT
+    saved = client.post(options_url, json={'format': 'unknown'}).get_json()['options']
+    assert saved['format'] == ''
+    assert client.get(options_url).get_json()['resolved_format'] == 'prose'
+
+
 # --- NSFW vocabulary preset: explicit terms reach the prompt AND survive cleaners ------
 def test_explicit_vocabulary_reaches_prompt_and_survives_cleaners(app, client, monkeypatch):
     """Proof for the NSFW lane: the 'explicit' preset instruction is appended to the caption
@@ -259,7 +309,7 @@ def test_caption_options_routes(app, client):
     assert r.status_code == 200
     assert r.get_json()['options'] == {
         'backend': '', 'ollama_model': '', 'instructions': '', 'vocabulary': '',
-        'length': '', 'appearance': {}, 'signature_tags': []}
+        'length': '', 'format': '', 'appearance': {}, 'signature_tags': []}
 
     r = client.post(f'/api/dataset/{ds_id}/caption/options',
                     json={'backend': 'joycaption', 'instructions': 'be terse'})

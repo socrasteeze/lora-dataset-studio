@@ -1,5 +1,11 @@
 # HANDOFF
 
+## Dataset caption formats (2026-12-01)
+
+- Auto caption format follows the training family: SDXL and Anima booru, Krea 2 one-sentence krea, others prose. A saved per-dataset format overrides it.
+- Targeted backend suite: 463 passed, 1 failure that also fails on the previous main. Targeted frontend: 178 passed.
+- LDS restart needed to load the Python changes.
+
 ## Image Sources job recovery (2026-11-29)
 
 The live layout passed headless Edge checks at 390 and 1440 px. An isolated

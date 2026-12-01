@@ -29,7 +29,7 @@ import KleinCleanOptions from '../shared/KleinCleanOptions';
 import KleinCompareDialog from '../shared/KleinCompareDialog';
 import SmallImageRescueReview from './SmallImageRescueReview';
 import CaptionToolsBar from './CaptionToolsBar';
-import CaptionOptionsPopover from './CaptionOptionsPopover';
+import CaptionOptionsPopover, { CAPTION_FORMAT_LABELS } from './CaptionOptionsPopover';
 import { datasetLabSurface } from './captionLabSurface';
 import { datasetThumbUrl } from '../../utils/datasetThumbUrl.js';
 import { recaptionConfirmation } from './captionCategory';
@@ -67,7 +67,7 @@ import {
 import { useToast } from '../common/Toast';
 import { copyText } from '../../utils/copyText';
 import { FolderBrowserModal } from '../common/FolderPicker';
-import { SEGMENT_CLASS, SEGMENT_GROUP_CLASS, btnClass, btnShape, controlHeight, fieldClass } from '../common/controls';
+import { SEGMENT_CLASS, SEGMENT_GROUP_CLASS, btnClass, btnShape, controlHeight } from '../common/controls';
 import ImportQueuePanel from './ImportQueuePanel';
 import { useCapabilities } from '../../context/CapabilitiesContext';
 import InstallRunner from '../setup/InstallRunner';
@@ -333,7 +333,6 @@ export default function DatasetWorkspace({ ds, onBack }) {
     if (gridBulkBusy) setViewImg(null);
   }, [gridBulkBusy]);
   useEffect(() => { setGridBulkBusy(false); }, [d?.id]);
-  const [captionMode, setCaptionMode] = useState(null);   // null selects the automatic default for train_type.
   const [showLeaks, setShowLeaks] = useState(false);       // Expanded list of captions with leaks.
   const [captionToolsOpen, setCaptionToolsOpen] = useState(false);
   /* 🧪 Caption Lab, opened from the Captions section: which image to bench
@@ -718,10 +717,8 @@ export default function DatasetWorkspace({ ds, onBack }) {
   // would refuse to touch, which detector judged, and how many carry no position.
   const flagged = summarizeFlagged(images);
   const flaggedNote = flaggedSourceNote(flagged);
-  // Caption style defaults to AUTO: booru tags for booru-native SDXL, prose otherwise, unless
-  // overridden by the picker. Anima is HYBRID: both forms are native. Prose is only a starting
-  // point; choosing booru is valid and triggers no launch safeguard.
-  const effCaptionMode = captionMode || (['sdxl', 'anima'].includes(d.train_type) ? 'booru' : 'prose');
+  const captionFormat = d.caption_format || 'prose';
+  const effCaptionMode = captionFormat === 'booru' ? 'booru' : 'prose';
   // ── Grid tag-filter (session-only) ──────────────────────────────────────────
   // A tag is toggled in its list and mutually excluded from the other (a tag can't
   // be both hidden and isolated). Match mode follows the caption style so booru
@@ -817,7 +814,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
   };
   const nextAction = () => {
     if (!nextStep) return;
-    if (nextStep.id === 'caption') { ds.caption(effCaptionMode); return; }
+    if (nextStep.id === 'caption') { ds.caption(); return; }
     if (nextStep.id === 'finish' && !caps.training_visible) { exportZipGuarded(); return; }
     if (nextStep.id === 'studio') { navigate(`/studio?dataset=${d.id}`); return; }
     jumpTo(nextStep);
@@ -1860,24 +1857,16 @@ export default function DatasetWorkspace({ ds, onBack }) {
               )}
               <div id="ds-captions-generate" tabIndex={-1}
                 className="lds-section flex flex-col gap-2 py-2 scroll-mt-20">
-                <div className={`grid grid-cols-2 gap-2 ${isConceptual ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}>
-                {!isConceptual && (
-                  <select value={effCaptionMode} onChange={(e) => setCaptionMode(e.target.value)} disabled={ds.busy}
-                    aria-label="Caption style"
-                    className={`${fieldClass()} min-w-0`}>
-                    <option value="prose">Prose</option>
-                    <option value="booru">Booru tags</option>
-                  </select>
-                )}
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <button type="button" data-workspace-focus
-                  onClick={() => ds.caption(effCaptionMode)} disabled={ds.busy}
+                  onClick={() => ds.caption()} disabled={ds.busy}
                   className={btnClass({ variant: 'primary' })}>
                   <Sparkles aria-hidden="true" className="h-4 w-4" />
                   {ds.captioning ? `${keptCaptioned}/${kept} captioned` : 'Caption kept'}
                 </button>
                 <button type="button" disabled={ds.busy || !recaptionable}
                   onClick={() => {
-                    if (window.confirm(recaptionConfirmation(d.kind || 'character', recaptionable, keptAsserted))) ds.recaption(effCaptionMode);
+                    if (window.confirm(recaptionConfirmation(d.kind || 'character', recaptionable, keptAsserted))) ds.recaption();
                   }}
                   title={keptCaptioned && !recaptionable
                     ? 'Edit or clear handwritten captions in Images.'
@@ -1891,8 +1880,8 @@ export default function DatasetWorkspace({ ds, onBack }) {
                 </button>
                 <button type="button" data-workspace-focus
                   onClick={() => setCaptionOptionsOpen(true)} disabled={ds.busy}
-                  className={`${btnClass()} ${isConceptual ? 'col-span-2 sm:col-span-1' : ''}`}>
-                  <Settings aria-hidden="true" className="h-4 w-4" />Options
+                  className={`${btnClass()} col-span-2 sm:col-span-1`}>
+                  <Settings aria-hidden="true" className="h-4 w-4" />Options · {CAPTION_FORMAT_LABELS[captionFormat]}
                 </button>
                 </div>
                 <div className="flex gap-2 empty:hidden">
@@ -2007,7 +1996,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                             {leakingImages.length > 1 && (
                               <button type="button"
                                 disabled={recaptionLocked}
-                                onClick={() => ds.recaptionImages(leakingImages.map((i) => i.id), effCaptionMode)}
+                                onClick={() => ds.recaptionImages(leakingImages.map((i) => i.id))}
                                 title={isConcept
                                   ? 'Re-generate every leaking caption while keeping the concept unspoken'
                                   : 'Re-generate every leaking caption without describing identity (face/hair)'}
@@ -2048,7 +2037,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                               )}
                               <button type="button"
                                 disabled={recaptionLocked}
-                                onClick={() => ds.recaptionImages([img.id], effCaptionMode)}
+                                onClick={() => ds.recaptionImages([img.id])}
                                 title={isConcept
                                   ? 'Re-generate this caption while keeping the concept unspoken'
                                   : 'Re-generate this caption without describing identity (face/hair)'}
@@ -2399,7 +2388,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
       )}
       {captionOptionsOpen && (
         <CaptionOptionsPopover datasetId={d.id} trainType={d.train_type} kind={d.kind}
-          onClose={() => setCaptionOptionsOpen(false)} />
+          onClose={() => setCaptionOptionsOpen(false)} onSaved={() => ds.refresh(d.id)} />
       )}
       {reviewQueue && reviewQueue.length > 0 && (
         <WatermarkReviewLightbox

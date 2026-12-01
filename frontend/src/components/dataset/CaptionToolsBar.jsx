@@ -32,6 +32,9 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
   const [fileTriggerEdited, setFileTriggerEdited] = useState(false);
   const [writingFiles, setWritingFiles] = useState(false);
   useEffect(() => {
+    setTagMode(mode === 'booru');
+  }, [mode]);
+  useEffect(() => {
     if (!fileTriggerEdited) setFileTrigger(triggerWord);
   }, [triggerWord, fileTriggerEdited]);
   const captioned = useMemo(

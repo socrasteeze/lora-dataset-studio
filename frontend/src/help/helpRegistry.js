@@ -2883,6 +2883,9 @@ const TOPICS = [
      // must land here rather than conclude the app only does one of them.
      'prose', 'booru', 'tags', 'style', 'anima', 'hybrid'],
     '/datasets?section=captions&panel=generate', 'dataset-guide', '3-captions-the-make-or-break-step'),
+  action('action-caption-format', 'Choose Caption Format',
+    ['caption format', 'auto format', 'krea caption', 'booru', 'prose'],
+    '/datasets?section=captions&panel=generate', 'dataset-guide', '3-captions-the-make-or-break-step'),
   action('action-caption-options', 'Caption method options',
     ['caption', 'options', 'engine', 'model', 'ollama', 'pixai', 'pixai tagger', 'wd14', 'wd14 tagger', 'pull', 'instructions', 'prompt',
      'method', 'vocabulary', 'explicit', 'clinical', 'nsfw', 'abliterated', 'uncensored'],

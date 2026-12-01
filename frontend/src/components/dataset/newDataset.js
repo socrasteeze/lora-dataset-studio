@@ -30,7 +30,7 @@ export const TRAIN_TYPE_OPTIONS = [
   ['anima', 'Anima (prose or booru tags)'],
   ['flux', 'FLUX.1 (prose captions)'],
   ['flux2klein', 'FLUX.2 Klein (prose captions)'],
-  ['krea', 'Krea 2 (prose captions)'],
+  ['krea', 'Krea 2 (one-sentence captions)'],
   ['qwenimage21', 'Qwen-Image 2.1 (prose captions)'],
   ['sdxl', 'SDXL (booru-tag captions)'],
   ['zimage', 'Z-Image (prose captions)'],

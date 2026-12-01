@@ -233,7 +233,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
                 </p>
               )}
             </div>}
-            <p className="text-xs text-content-subtle sm:col-span-2">Dataset type controls captions and import. Target model sets the caption style; it and fidelity can be changed later. Folder category only labels the folder.</p>
+            <p className="text-xs text-content-subtle sm:col-span-2">Dataset type controls captions and import. Target model sets the default caption format. You can change the target model and fidelity later. Folder category labels the folder.</p>
           </div>
         ) : toBank ? (
           <div>

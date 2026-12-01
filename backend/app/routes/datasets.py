@@ -1163,7 +1163,7 @@ def dataset_caption(dataset_id):
     if image_ids is not None and not isinstance(image_ids, list):
         return jsonify({'error': "'image_ids' must be a list"}), 400
     force = bool(data.get('force')) or image_ids is not None
-    mode = data.get('mode')  # 'prose' | 'booru' | None (None → auto based on train_type)
+    mode = data.get('mode')  # Optional override for this run.
     # Who WROTE these captions. The default backend ('auto') chains JoyCaption and the
     # Ollama vision model — two engines with visibly different styles — and the app
     # never said which one produced what. Counted where each caption is stored, so it
@@ -1228,14 +1228,16 @@ def dataset_caption_cancel(dataset_id):
 
 @bp.get('/dataset/<int:dataset_id>/caption/options')
 def dataset_caption_options_get(dataset_id):
-    """Per-dataset caption method overrides {backend, ollama_model, vocabulary, length,
-    instructions, appearance} for the ⚙️ Options popover. Empty values mean "follow the
-    global default" (for length, the standard prompt with nothing appended). Empty
-    appearance is the historical identity lock."""
+    """Return saved overrides and the automatic and effective caption formats."""
     ds = svc.get_dataset(LOCAL_USER, dataset_id)
     if not ds:
         return jsonify({'error': 'not found'}), 404
-    return jsonify({'ok': True, 'options': svc.caption_options(ds)})
+    options = svc.caption_options(ds)
+    return jsonify({
+        'ok': True, 'options': options,
+        'default_format': svc.dataset_caption_format(ds, override=''),
+        'resolved_format': svc.dataset_caption_format(ds, override=options['format']),
+    })
 
 
 @bp.post('/dataset/<int:dataset_id>/caption/options')

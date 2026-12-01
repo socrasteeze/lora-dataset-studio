@@ -156,12 +156,9 @@ def concept_refusal(kind) -> str | None:
 
 
 def resolved_mode(train_type, mode=None) -> str:
-    """The dataset caption default: SDXL and Anima are booru, everything else prose."""
-    chosen = (mode or '').strip().lower()
-    if chosen:
-        return chosen
-    family = (train_type or 'zimage').strip().lower()
-    return 'booru' if family in ('sdxl', 'anima') else 'prose'
+    """Compatibility entry point for dataset format resolution."""
+    from .caption_formats import resolve_format
+    return resolve_format(train_type, mode)
 
 
 def include_character_tags(kind) -> bool:

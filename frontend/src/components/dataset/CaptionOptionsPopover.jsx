@@ -39,6 +39,8 @@ export const ENGINE_OPTIONS = [
 // The Ollama model + pull only bite when the resolved engine can use Ollama.
 export const OLLAMA_RELEVANT = new Set(['', 'auto', 'ollama', 'pixai_hybrid']);
 
+export const CAPTION_FORMAT_LABELS = { prose: 'Prose', booru: 'Booru', krea: 'Krea' };
+
 // Optional Krea 2 companion preset. This is deliberately a per-dataset override:
 // the global 8B abliterated default remains the safer NSFW captioning choice.
 export const KREA_2_OLLAMA_MODEL = 'qwen3-vl:4b-instruct';
@@ -84,6 +86,8 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [backend, setBackend] = useState('');
+  const [format, setFormat] = useState(null);
+  const [defaultFormat, setDefaultFormat] = useState('');
   const [ollamaModel, setOllamaModel] = useState('');
   const [vocabulary, setVocabulary] = useState('');
   const [length, setLength] = useState('');
@@ -123,6 +127,8 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
         if (!alive) return;
         const o = opt.options || {};
         setBackend(o.backend || '');
+        setFormat(o.format || '');
+        setDefaultFormat(opt.default_format || '');
         setOllamaModel(o.ollama_model || '');
         setVocabulary(o.vocabulary || '');
         setLength(o.length || '');
@@ -247,6 +253,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
       const payload = {
         backend, ollama_model: ollamaModel, vocabulary, length, instructions,
         signature_tags: signatureTags,
+        ...(format === null ? {} : { format }),
       };
       // Saving vocabulary / length / Extra instructions must not invent a policy.
       if (appearanceDirty) {
@@ -290,7 +297,8 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
     }
     startPullByName(KREA_2_OLLAMA_MODEL, true);
   };
-  const inputCls = `${fieldClass()} w-full min-w-0`;
+  const inputCls = `${fieldClass()} w-full min-w-0 !text-base`;
+  const effectiveFormat = format || defaultFormat;
   const showAppearance = kind !== 'concept' && kind !== 'style';
   const shownAppearance = { ...APPEARANCE_DEFAULTS, ...(appearance || {}) };
   const policyActive = Boolean(appearance && Object.keys(appearance).length);
@@ -316,6 +324,18 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
           <p className="text-content-subtle text-sm py-6 text-center">Loading</p>
         ) : (
           <>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="cap-opt-format" className="text-sm font-medium text-content">Caption Format</label>
+              <select id="cap-opt-format" value={format ?? ''} disabled={format === null}
+                onChange={(e) => setFormat(e.target.value)} className={inputCls}>
+                <option value="">{defaultFormat ? `Auto (${CAPTION_FORMAT_LABELS[defaultFormat]})` : 'Auto'}</option>
+                {Object.entries(CAPTION_FORMAT_LABELS).map(([value, label]) => (
+                  <option key={value} value={value} disabled={kind === 'concept' && value === 'booru'}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
             {/* Engine */}
             <div className="flex flex-col gap-1">
               <label htmlFor="cap-opt-engine" className="text-sm font-medium text-content">Caption engine</label>
@@ -323,8 +343,9 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
                 className={inputCls}>
                 {ENGINE_OPTIONS.map((o) => (
                   <option key={o.id} value={o.id}>
-                    {o.id === 'auto' && trainType === 'anima'
+                    {o.id === 'auto' && trainType === 'anima' && effectiveFormat === 'booru'
                       ? 'Auto · PixAI tags, else Qwen3-VL'
+                      : o.id === 'auto' && trainType === 'anima' ? 'Auto · Qwen3-VL'
                       : o.label}
                   </option>
                 ))}
@@ -410,18 +431,18 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
             </div>
 
             {/* Caption length preset */}
-            <div className="flex flex-col gap-1">
+            {effectiveFormat !== 'krea' && <div className="flex flex-col gap-1">
               <label htmlFor="cap-opt-length" className="text-sm font-medium text-content">Caption length</label>
               <select id="cap-opt-length" title="Length is a target. Standard uses the engine default." value={length} onChange={(e) => setLength(e.target.value)}
                 className={inputCls}>
                 {CAPTION_LENGTH_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
               </select>
-            </div>
+            </div>}
 
             {/* Appearance policy (character only): omit binds to the trigger,
                 describe stays prompt-controllable. Extra instructions cannot
                 move a family between columns — these toggles can. */}
-            {showAppearance && (
+            {showAppearance && effectiveFormat !== 'krea' && (
             <div className="flex flex-col gap-2">
               <span className="text-sm font-medium text-content">Appearance in captions</span>
               {!policyActive && !appearanceDirty && (
@@ -465,7 +486,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
               <textarea id="cap-opt-signatures" value={signatureTags} rows={2}
                 onChange={(e) => setSignatureTags(e.target.value)}
                 placeholder="e.g. tattoo, scar, earring, armor"
-                className="w-full px-2 py-1.5 rounded-lg bg-app/60 border border-border text-content text-sm resize-y" />
+                className="w-full px-2 py-1.5 rounded-lg bg-app/60 border border-border text-content text-base resize-y" />
               <button type="button" onClick={suggestSignatures} disabled={suggesting}
                 className="self-start min-h-10 lg:min-h-0 px-3 py-1.5 rounded-lg bg-surface-raised border border-border text-content text-xs font-semibold disabled:opacity-40 hover:bg-surface">
                 {suggesting ? 'Suggesting' : 'Suggest'}
@@ -480,10 +501,10 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
               <textarea id="cap-opt-instructions" value={instructions} rows={3}
                 onChange={(e) => setInstructions(e.target.value)}
                 placeholder="e.g. Always name the visible clothing colors and the time of day."
-                className="w-full px-2 py-1.5 rounded-lg bg-app/60 border border-border text-content text-sm resize-y" />
+                className="w-full px-2 py-1.5 rounded-lg bg-app/60 border border-border text-content text-base resize-y" />
             </div>
 
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="grid grid-cols-2 gap-2 pt-1">
               <button type="button" onClick={onClose}
                 className="px-3 py-1.5 rounded-lg bg-surface border border-border text-content-muted text-sm">
                 Cancel

@@ -236,8 +236,8 @@ before a dataset is saved. Model file names live under `quick_set` in
    **12 face · 6 bust · 6 body · 1 back**. Watch the face-similarity badges
    (green = strong match, orange = review) to drop off-identity shots before
    they poison training.
-7. **Caption** — one click captions the kept set (prose or booru tags,
-   matched to the target model). The **identity-leak check** flags any caption
+7. **Caption** writes captions for the kept set using the format in **Captions > Options**.
+   Auto follows the training family. The **identity-leak check** flags any caption
    that describes a trait currently set to Omit (face/eyes/skin, and by default
    hair). ⚙️ Options lets you Describe hair, makeup, facial hair or glasses so
    they stay prompt-controllable. Fix every flagged caption. A find/replace +

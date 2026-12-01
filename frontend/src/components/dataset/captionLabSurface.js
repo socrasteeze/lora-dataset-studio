@@ -28,7 +28,6 @@ export function datasetLabSurface({ instanceId, datasetId, imageId, filename }) 
       ? `dataset:${instanceId}:${imageId}:${encodeURIComponent(filename)}`
       : null,
     optionsUrl: `/api/dataset/${datasetId}/caption/options`,
-    promptHelp: 'Uses the saved caption method and the prompt for this dataset type. The caption format follows the training family (booru for SDXL, prose otherwise).',
     preview: (body) => postJson(
       `/api/dataset/${datasetId}/image/${imageId}/caption/preview`, body),
     cancel: () => postJson(`/api/dataset/${datasetId}/caption/cancel`, {}),

@@ -43,6 +43,7 @@ from . import (bank_transfer_metadata, caption_origin, dataset_activity,
                image_encoding, reference_edit_jobs,
                scene_captions, trash)
 from .dataset_storage import dataset_path, ensure_dataset_dir
+from .caption_formats import normalize_format, resolve_format
 from .image_provenance import provenance_metrics
 from .image_quality import ANALYSIS_MAX_SIDE, quality_metrics
 from .pass_scopes import normalize_pass_statuses
@@ -56,6 +57,9 @@ _VISION_BATCH_KEEPALIVE = '5m'
 # `svc.KLEIN_IMAGE_IMPROVE_PROMPT` is what the tests and the improve lane read.
 from .face_variations import KLEIN_IMAGE_IMPROVE_PROMPT  # noqa: F401
 from .face_variations import (DESCRIPTIVE_CAPTION_PROMPT,
+                              KREA_CHARACTER_CAPTION_PROMPT, KREA_SENTENCE_RULE,
+                              clean_krea_character_caption, clean_krea_sentence,
+                              krea_has_identity_leak,
                               CAPTION_REFINE_CONCEPT_PROMPT, CAPTION_LEAK_FIX_PROMPT,
                               EXPAND_CONCEPT_TERMS_PROMPT,
                               CLASSIFY_PROMPT, HEAD_BBOX_PROMPT, WATERMARK_BBOX_PROMPT,
@@ -1074,12 +1078,12 @@ _LENGTH_INSTRUCTION = {
 
 def caption_options(ds) -> dict:
     """Normalized per-dataset caption overrides: {backend, ollama_model, instructions,
-    vocabulary, length, appearance, signature_tags}. Empty strings / empty appearance =
+    vocabulary, length, format, appearance, signature_tags}. Empty strings / empty appearance =
     inherit defaults; effective appearance is resolved separately without saving it.
     Never raises ({} defaults on a
     missing or corrupt blob) so every caption path can read it unconditionally."""
     out = {'backend': '', 'ollama_model': '', 'instructions': '', 'vocabulary': '',
-           'length': '', 'appearance': {}, 'signature_tags': []}
+           'length': '', 'format': '', 'appearance': {}, 'signature_tags': []}
     raw = getattr(ds, 'caption_options', None) if ds else None
     if not raw:
         return out
@@ -1106,9 +1110,18 @@ def caption_options(ds) -> dict:
     length = str(data.get('length') or '').strip().lower()
     if length in _CAPTION_LENGTHS:
         out['length'] = length
+    out['format'] = normalize_format(data.get('format'))
     out['appearance'] = normalize_appearance(data.get('appearance'))
     out['signature_tags'] = normalize_signature_tags(data.get('signature_tags'))
     return out
+
+
+def dataset_caption_format(ds, mode=None, *, override=None) -> str:
+    if override is None:
+        override = caption_options(ds)['format']
+    selected = resolve_format(getattr(ds, 'train_type', None), mode, override)
+    # Concept omission uses prose, even on tag-native training families.
+    return 'prose' if selected == 'booru' and is_concept(ds) else selected
 
 
 def _caption_appearance(ds, appearance=None):
@@ -1164,6 +1177,8 @@ def set_caption_options(user_id, dataset_id, patch) -> dict:
         if ln and ln not in _CAPTION_LENGTHS:
             raise ValueError(f'invalid caption length: {ln}')
         cur['length'] = ln
+    if 'format' in patch:
+        cur['format'] = normalize_format(patch.get('format'))
     if 'appearance' in patch:
         raw_app = patch.get('appearance')
         if raw_app in (None, '', {}):
@@ -5473,7 +5488,9 @@ def dataset_payload(user_id, dataset_id):
     kind_concept = is_concept(ds)
     kind_style = is_style(ds)
     body = is_body_fidelity(ds)
-    appearance = _caption_appearance(ds, caption_options(ds).get('appearance'))
+    opts = caption_options(ds)
+    caption_format = dataset_caption_format(ds, override=opts['format'])
+    appearance = _caption_appearance(ds, opts['appearance'])
     # Cached concept ban-list (JSON on the row) → the concept-leak detector unions it with
     # concept_desc + the derived body/pose field, so the badge and the caption-time
     # enforcement agree on what "leaking" means. Ignored for non-concept kinds.
@@ -5486,12 +5503,15 @@ def dataset_payload(user_id, dataset_id):
             return caption_has_concept_leak(i.caption, ds.concept_desc, _concept_terms)
         if kind_style:
             return False
+        if caption_format == 'krea':
+            return krea_has_identity_leak(i.caption)
         return caption_has_identity_leak(i.caption, body=body, appearance=appearance)
 
     return {
         'id': ds.id, 'instance_id': ds.instance_id, 'identity_revision': identity_revision,
         'name': ds.name, 'trigger_word': ds.trigger_word,
         'train_type': (ds.train_type or 'zimage'),
+        'caption_format': caption_format,
         # Results can load without waiting for trainer/model discovery.
         'train_base_model': ds.train_base_model or '',
         'train_variant': ds.train_variant,
@@ -5622,6 +5642,8 @@ def dataset_payload(user_id, dataset_id):
             # chips instead of a hardcoded set so a Describe family never stays
             # flagged. Concept/style ignore it.
             'watched': ([] if (kind_concept or kind_style)
+                        else ['hair colour', 'eyes', 'skin', 'face', 'makeup',
+                              'facial hair', 'body marks'] if caption_format == 'krea'
                         else identity_leak_chips(appearance, body=body)),
         },
         # Live server-side batch on this dataset (watermark detect/clean, caption/
@@ -7837,7 +7859,7 @@ def _caption_write_blocked(img, *, force, spare_asserted, field='caption'):
 
 
 def _cc_store_joy_drafts(ds, refine_targets, remaining, jc_errors, concept_desc,
-                         force, spare_asserted, token, report, outcome):
+                         force, spare_asserted, token, report, outcome, cleaner):
     """Store mechanically scrubbed Joy drafts and report refused images.
     Live progress belongs to the draft batch; returns the (written,
     vanished, spared) deltas without counting those drafts twice."""
@@ -7868,7 +7890,9 @@ def _cc_store_joy_drafts(ds, refine_targets, remaining, jc_errors, concept_desc,
                 data = fh.read()
         except OSError:
             data = b''
-        final = _enforce_concept_omission(joycap, leak_re, data, concept_desc) or joycap
+        final = cleaner(_enforce_concept_omission(joycap, leak_re, data, concept_desc) or joycap)
+        if not final:
+            continue
         caption_origin.stamp(img, _cap_caption(_with_camera_pose_phrase(img, final)),
                              caption_origin.JOYCAPTION)
         db.session.commit()
@@ -7879,7 +7903,7 @@ def _cc_store_joy_drafts(ds, refine_targets, remaining, jc_errors, concept_desc,
 
 def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
                           concept_desc, extra_instructions, force,
-                          spare_asserted, token, report):
+                          spare_asserted, token, report, cleaner, format_rule):
     """Qwen refine of each Joy draft with the direct-Qwen and Joy-draft
     fallbacks and the ban-list enforcement. Moved verbatim from
     _caption_concept; stops at an image boundary on cancel and returns the
@@ -7902,7 +7926,7 @@ def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
         # with no register directive. Empty extras keep the prompt byte-identical.
         refine_prompt = _with_caption_instructions(
             CAPTION_REFINE_CONCEPT_PROMPT.format(existing=joycap,
-                                                 concept=concept_desc),
+                                                 concept=concept_desc) + format_rule,
             extra_instructions)
         try:
             refined = describe(
@@ -7937,8 +7961,8 @@ def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
             final = alt or joycap
             writer = CAPTION_WRITER_OLLAMA if alt else CAPTION_WRITER_JOYCAPTION
             origin = caption_origin.OLLAMA if alt else caption_origin.JOYCAPTION
-        final = _enforce_concept_omission(final, leak_re, data, concept_desc,
-                                          describe=describe) or final
+        final = cleaner(_enforce_concept_omission(final, leak_re, data, concept_desc,
+                                                 describe=describe) or final)
         # Re-read only now: everything above is model work measured in
         # seconds per image, and the tile can be deleted during it.
         img = _live_image_row(image_id)
@@ -7953,8 +7977,8 @@ def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
         if not _usable_caption(final):
             # Refine AND direct both unusable → fall back to the Joy draft (clean
             # prose), scrubbed of any leak; leave blank if even that fails.
-            final = _enforce_concept_omission(joycap, leak_re, data, concept_desc,
-                                              describe=describe) or joycap
+            final = cleaner(_enforce_concept_omission(joycap, leak_re, data, concept_desc,
+                                                     describe=describe) or joycap)
             writer = CAPTION_WRITER_JOYCAPTION
             origin = caption_origin.JOYCAPTION
             if not _usable_caption(final):
@@ -7979,7 +8003,7 @@ def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
 
 
 def _cc_direct_captions(ds, remaining, describe, leak_re, cap_prompt,
-                        concept_desc, force, spare_asserted, token, report):
+                        concept_desc, force, spare_asserted, token, report, cleaner):
     """Direct-Qwen caption of the images JoyCaption never drafted. Moved
     verbatim from _caption_concept; same cancel/deltas contract as the
     refine loop."""
@@ -7997,8 +8021,8 @@ def _cc_direct_captions(ds, remaining, describe, leak_re, cap_prompt,
             auto_start_local=True, timeout=(10, 300))
         cap = (cap or '').strip().strip('"').strip()
         if cap:
-            cap = _enforce_concept_omission(cap, leak_re, data, concept_desc,
-                                            describe=describe) or cap
+            cap = cleaner(_enforce_concept_omission(cap, leak_re, data, concept_desc,
+                                                   describe=describe) or cap)
         # Re-read after the call, for the same reason as the refine loop.
         img = _live_image_row(image_id)
         if img is None:
@@ -8027,7 +8051,7 @@ def _cc_direct_captions(ds, remaining, describe, leak_re, cap_prompt,
 
 def _caption_concept(ds, force, backend, token=None, image_ids=None,
                      ollama_model=None, extra_instructions='', report=None,
-                     outcome=None):
+                     outcome=None, mode=None):
     """Concept caption pipeline (INVERTED logic): describe everything INCLUDING identity
     but OMIT the recurring act so it binds to the trigger. JoyCaption is literal (it NAMES
     the act/fluids/watermark) -> its drafts are REFINED by Qwen, then every caption passes
@@ -8052,7 +8076,8 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
     # builder folds in a concept-specific negative ("do NOT describe the position of the
     # legs/knees/feet…") that overrides it. Byte-identical to the old prompt for non-body
     # concepts. This is the generation-side half of the leg_behind fix.
-    cap_prompt = caption_prompt_for_concept(concept_desc)
+    cap_prompt, cleaner = _dataset_caption_recipe(ds, {}, mode=mode)
+    format_rule = '\n\n' + KREA_SENTENCE_RULE if mode == 'krea' else ''
     # Extra user instructions apply to the DIRECT-caption prompt (the Qwen refine of a Joy
     # draft is a structured transform left untouched). The concept omission still fronts
     # the prompt and the ban-list enforcement still post-filters every caption.
@@ -8124,7 +8149,7 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
         # freeze was reported on the main lane and fixed there (see caption_images).
         jn, jv, js = _cc_store_joy_drafts(
             ds, refine_targets, remaining, jc_errors, concept_desc, force,
-            spare_asserted, token, report, outcome)
+            spare_asserted, token, report, outcome, cleaner)
         n += jn
         vanished += jv
         spared += js
@@ -8163,13 +8188,13 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
         try:
             rn, rv, rs = _cc_refine_joy_drafts(
                 ds, refine_targets, describe, leak_re, cap_prompt, concept_desc,
-                extra_instructions, force, spare_asserted, token, report)
+                extra_instructions, force, spare_asserted, token, report, cleaner, format_rule)
             n += rn
             vanished += rv
             spared += rs
             dn, dv, ds_ = _cc_direct_captions(
                 ds, remaining, describe, leak_re, cap_prompt, concept_desc,
-                force, spare_asserted, token, report)
+                force, spare_asserted, token, report, cleaner)
             n += dn
             vanished += dv
             spared += ds_
@@ -8195,23 +8220,43 @@ def _anima_auto_pixai(ds, mode) -> bool:
     Without it, Auto keeps the configured vision model and the Anima booru prompt."""
     from . import pixai_tagger
     return (_is_anima_dataset(ds) and not is_concept(ds)
-            and pixai_tagger.resolved_mode(getattr(ds, 'train_type', None), mode) == 'booru'
+            and dataset_caption_format(ds, mode) == 'booru'
             and pixai_tagger.is_installed())
 
 
 def _dataset_caption_recipe(ds, opts, mode=None):
     """Return the base prompt and cleaner shared by batch and preview paths."""
+    mode = dataset_caption_format(ds, mode, override=opts.get('format', ''))
+    trigger = getattr(ds, 'trigger_word', None) or ''
     if is_concept(ds):
-        return (caption_prompt_for_concept((ds.concept_desc or '').strip()),
-                lambda text: text)
-    from . import pixai_tagger
-    train_type = (getattr(ds, 'train_type', None) or 'zimage').lower()
-    mode = pixai_tagger.resolved_mode(train_type, mode)
+        concept_desc = (ds.concept_desc or '').strip()
+        prompt = caption_prompt_for_concept(concept_desc)
+        if mode == 'krea':
+            def clean(text):
+                sentence = clean_krea_sentence(text, trigger)
+                if caption_has_concept_leak(sentence, concept_desc, ds.concept_terms):
+                    return ''
+                return sentence
+
+            return prompt + '\n\n' + KREA_SENTENCE_RULE, clean
+        return prompt, lambda text: text
     if is_style(ds):
+        if mode == 'krea':
+            prompt = caption_prompt_for_style('prose') + '\n\n' + KREA_SENTENCE_RULE
+            return prompt, lambda text: drop_style_lead_in(clean_krea_sentence(text, trigger))
         return caption_prompt_for_style(mode), drop_style_lead_in
+    signatures = opts.get('signature_tags') or []
+    if mode == 'krea':
+        name = getattr(ds, 'name', None) or ''
+
+        def clean(text):
+            return drop_signature_sentences(
+                clean_krea_character_caption(text, trigger, name), signatures)
+
+        return KREA_CHARACTER_CAPTION_PROMPT + signature_omit_rule(signatures), clean
+    train_type = (getattr(ds, 'train_type', None) or 'zimage').lower()
     body = is_body_fidelity(ds)
     appearance = _caption_appearance(ds, opts.get('appearance'))
-    signatures = opts.get('signature_tags') or []
     # Anima keeps count tags (1girl, solo). Other families still drop them.
     keep_counts = train_type == 'anima' and mode == 'booru'
     if mode == 'booru':
@@ -8259,17 +8304,17 @@ def _pixai_source_matches(img, path, image_facts):
             and bank_transfer_metadata.content_fingerprint_path(current) == expected)
 
 
-def _clean_caption_result(ds, text, cleaner):
-    """Anima omission rules must not restore the rejected draft when cleanup is empty."""
+def _clean_caption_result(ds, text, cleaner, mode=None):
+    """Skip rejected drafts for formats with strict omission rules."""
     cleaned = cleaner(text)
-    return cleaned if cleaned or _is_anima_dataset(ds) else text
+    return cleaned if cleaned or mode == 'krea' or _is_anima_dataset(ds) else text
 
 
 def _wd14_caption_refusal(ds, mode=None):
-    from . import pixai_tagger, wd14_tagger
+    from . import wd14_tagger
     if (getattr(ds, 'kind', None) or '').strip().lower() == 'concept':
         return wd14_tagger.CONCEPT_REFUSAL
-    if pixai_tagger.resolved_mode(getattr(ds, 'train_type', None), mode) != 'booru':
+    if dataset_caption_format(ds, mode) != 'booru':
         return wd14_tagger.PROSE_REFUSAL
     if wd14_tagger.missing_model_files() or not wd14_tagger.is_available():
         return wd14_tagger.NOT_INSTALLED
@@ -8441,7 +8486,7 @@ def _preview_pixai_caption(ds, img, path, cleaner):
     refusal = pixai_tagger.concept_refusal(getattr(ds, 'kind', None))
     if refusal:
         raise RuntimeError(refusal)
-    if pixai_tagger.resolved_mode(getattr(ds, 'train_type', None)) != 'booru':
+    if dataset_caption_format(ds) != 'booru':
         raise RuntimeError(pixai_tagger.PROSE_REFUSAL)
     started = time.perf_counter()
     batch = pixai_tagger.caption_images([path])
@@ -8650,6 +8695,9 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
     # instruction appended to the prompt, and the Ollama vision model to run. Each falls
     # back to the global default when the dataset never set it.
     opts = caption_options(ds)
+    mode = dataset_caption_format(ds, mode, override=opts['format'])
+    if mode == 'krea':
+        opts['length'] = ''
     opts['appearance'] = _caption_appearance(ds, opts.get('appearance')) or {}
     backend = (opts.get('backend') or cfg.get('captioning.backend') or 'auto').lower()
     if backend == 'none':
@@ -8665,10 +8713,11 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
         refusal = pixai_tagger.concept_refusal(getattr(ds, 'kind', None))
         if refusal:
             raise RuntimeError(refusal)
+        if backend == 'pixai_hybrid' and mode == 'krea':
+            raise RuntimeError('PixAI tags + VLM cannot write Krea captions. Choose a vision engine.')
         if backend == 'pixai_hybrid' and pixai_tagger.missing_snapshot():
             raise RuntimeError(pixai_tagger.NOT_INSTALLED)
-        if (backend == 'pixai'
-                and pixai_tagger.resolved_mode(getattr(ds, 'train_type', None), mode) != 'booru'):
+        if backend == 'pixai' and mode != 'booru':
             raise RuntimeError(pixai_tagger.PROSE_REFUSAL)
     # Vocabulary preset (NSFW register) + free-text steer, combined into the one block that
     # rides at the end of every prompt this run builds.
@@ -8698,7 +8747,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
             n = _caption_concept(ds, force, backend, token=token, image_ids=ids,
                                  ollama_model=ollama_model,
                                  extra_instructions=extra_instructions, report=report,
-                                 outcome=outcome)
+                                 outcome=outcome, mode=mode)
             logger.info('captioning finished: dataset=%s backend=%s captioned=%s elapsed=%.1fs',
                         dataset_id, backend, n, time.monotonic() - started)
             return n
@@ -8708,12 +8757,6 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
             raise
         finally:
             dataset_activity.end(token)
-    # Style de caption : prose (Z-Image) vs tags booru (SDXL booru-native type bigLove).
-    # Défaut AUTO selon le type entraîné ; un mode explicite (UI) l'emporte — c'est ce
-    # qui rend le captioning « model-matched » réglable sans 2e mécanisme.
-    # Anima est HYBRIDE (booru ET langage naturel sont natifs) : son défaut est
-    # booru, mais mode='prose' est un choix légitime, pas un contournement — le garde
-    # MISMATCH_CAPTION du lancement ne dit rien sur anima (lora_training.assert_trainable).
     cap_prompt, cleaner = _dataset_caption_recipe(ds, opts, mode=mode)
     # Extra user instructions ride at the END of the prompt (both engines) — the kind
     # omission rules stay first, and the cleaner above still post-filters the output.
@@ -8835,7 +8878,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                                               spare_asserted=spare_asserted):
                         spared += 1
                         continue
-                    cleaned = _clean_caption_result(ds, cap, cleaner)
+                    cleaned = _clean_caption_result(ds, cap, cleaner, mode)
                     if not cleaned:
                         still.append((image_id, p))
                         jc_errors[p] = 'No caption content remains after the omission rules.'
@@ -8911,7 +8954,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                             spared += 1
                             dataset_activity.bump(token)
                             continue
-                        cleaned = _clean_caption_result(ds, cap, cleaner)
+                        cleaned = _clean_caption_result(ds, cap, cleaner, mode)
                         if not cleaned:
                             _record_caption_skips(outcome, [(image_id, p)], {
                                 p: 'No caption content remains after the omission rules.'})
@@ -9245,18 +9288,23 @@ def preview_caption(user_id, dataset_id, image_id, *, backend=None,
     if not os.path.isfile(path):
         raise ValueError('image file missing on disk')
     opts = caption_options(ds)
+    mode = dataset_caption_format(ds, override=opts['format'])
+    if mode == 'krea':
+        length = ''
     opts['appearance'] = _caption_appearance(ds, opts.get('appearance')) or {}
-    base_prompt, cleaner = _dataset_caption_recipe(ds, opts)
+    base_prompt, cleaner = _dataset_caption_recipe(ds, opts, mode=mode)
     resolved_backend = (opts.get('backend') if backend is None else backend)
     resolved_backend = (resolved_backend or cfg.get('captioning.backend') or 'auto')
     resolved_backend = str(resolved_backend).strip().lower()
-    if resolved_backend == 'auto' and _anima_auto_pixai(ds, None):
+    if resolved_backend == 'auto' and _anima_auto_pixai(ds, mode):
         resolved_backend = 'pixai'
     if resolved_backend == 'wd14':
         return _preview_wd14_caption(ds, img, path, cleaner)
     if resolved_backend == 'pixai':
         return _preview_pixai_caption(ds, img, path, cleaner)
     if resolved_backend == 'pixai_hybrid':
+        if mode == 'krea':
+            raise RuntimeError('PixAI tags + VLM cannot write Krea captions. Choose a vision engine.')
         return _preview_pixai_hybrid_caption(
             ds, img, path, opts,
             ollama_model=opts['ollama_model'] if ollama_model is _PREVIEW_UNSET else ollama_model,
@@ -9280,9 +9328,9 @@ def preview_caption(user_id, dataset_id, image_id, *, backend=None,
         instructions=opts['instructions'] if instructions is None else instructions,
         prompt=base_prompt, appearance=opts.get('appearance'),
         should_cancel=should_cancel)
-    if result['caption'] and not is_concept(ds):
-        cleaned = _clean_caption_result(ds, result['caption'], cleaner)
-        result['caption'] = _cap_caption(_with_camera_pose_phrase(img, cleaned))
+    if result['caption'] and (mode == 'krea' or not is_concept(ds)):
+        cleaned = _clean_caption_result(ds, result['caption'], cleaner, mode)
+        result['caption'] = _cap_caption(_with_camera_pose_phrase(img, cleaned)) if cleaned else ''
         result['chars'] = len(result['caption'])
     if is_concept(ds):
         result['prompt_note'] = ('This is the first captioning prompt. The concept batch also '
@@ -9350,7 +9398,7 @@ _SHORTEN_BASE = (
     'or add commentary. Reply with ONLY the short caption.\n')
 
 
-def _shorten_prompt(ds, long_caption) -> str:
+def _shorten_prompt(ds, long_caption, mode=None) -> str:
     """Text-only shortening prompt whose kind rule MIRRORS the long-caption omission:
     character omits identity, concept omits the recurring element, style omits the look."""
     if is_style(ds):
@@ -9359,6 +9407,8 @@ def _shorten_prompt(ds, long_caption) -> str:
     elif is_concept(ds):
         rule = (f'Never mention or describe this recurring element: '
                 f'{(ds.concept_desc or "").strip()}. Keep it fully omitted.\n')
+    elif mode == 'krea':
+        rule = 'Keep hairstyle and glasses state. Omit names and permanent identity traits.\n'
     else:
         appearance = _caption_appearance(ds, caption_options(ds).get('appearance'))
         if appearance:
@@ -9377,6 +9427,8 @@ def _scrub_short_like_long(ds, text, mode, *, source_caption=None) -> str:
     t = (text or '').strip().strip('"').strip()
     if not t:
         return ''
+    if mode == 'krea':
+        return _dataset_caption_recipe(ds, caption_options(ds), mode=mode)[1](t)
     if mode == 'booru' and _is_anima_dataset(ds) and source_caption:
         from .anima_booru import count_tags, normalize_anima_tag
         counts = count_tags(source_caption)
@@ -9428,8 +9480,7 @@ def derive_short_captions(user_id, dataset_id, image_ids=None, force=False, mode
     ds = get_dataset(user_id, dataset_id)
     if not ds or not dual_captions_enabled(ds):
         return 0
-    from . import pixai_tagger
-    mode = pixai_tagger.resolved_mode(getattr(ds, 'train_type', None), mode)
+    mode = dataset_caption_format(ds, mode)
     q = FaceDatasetImage.query.filter_by(dataset_id=dataset_id, status='keep')
     if image_ids is not None:
         ids = [int(i) for i in image_ids
@@ -9492,7 +9543,7 @@ def derive_short_captions(user_id, dataset_id, image_ids=None, force=False, mode
             if not (source_caption or '').strip():
                 continue
             short = _scrub_short_like_long(
-                ds, gen(_shorten_prompt(ds, source_caption)), mode,
+                ds, gen(_shorten_prompt(ds, source_caption, mode)), mode,
                 source_caption=source_caption)
             if not short:
                 continue

@@ -85,6 +85,13 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-01-dataset-caption-format',
+    date: '2026-12-01',
+    title: 'Captions follow the training family',
+    blurb: 'Krea 2 gets one-sentence captions that keep hairstyle and glasses state. In Captions > Options, choose Auto or save a format for the dataset.',
+    to: '/datasets?section=captions&panel=generate',
+  },
+  {
     id: '2026-11-29-source-results-view',
     date: '2026-11-29',
     title: 'Read Image Sources on your phone',

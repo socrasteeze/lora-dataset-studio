@@ -227,9 +227,7 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
   const [kind, setKind] = useState('character');
   const [folderCategory, setFolderCategory] = useState(null);
   const [destinationReady, setDestinationReady] = useState(false);
-  // The target model selected at creation sets the caption format immediately (SDXL = booru,
-  // otherwise prose) and the menu group. It remains editable in the training panel. Default:
-  // Anima (DEFAULT_TRAIN_TYPE, shared with Promote).
+  // The target model supplies the default caption format and menu group.
   const [trainType, setTrainType] = useState(DEFAULT_TRAIN_TYPE);
   // Concept only: what the captioner must OMIT from every caption so the concept binds to the
   // trigger, the inverse of a character LoRA. Required for concepts.
@@ -324,13 +322,8 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
           </label>
         )}
       </div>
-      {/*
-       * The target model sets the DEFAULT caption format (SDXL = booru tags; anima = hybrid,
-       * accepting either; otherwise prose) and the menu section. Editable later in the training
-       * panel.
-       */}
       <label className="flex flex-col gap-1 text-xs text-content-muted">
-        Target model <span className="text-content-subtle normal-case">: sets the caption style &amp; groups the menu (changeable later)</span>
+        Target Model
         <select value={trainType} onChange={(e) => setTrainType(e.target.value)}
           className={fieldClass()}>
           {TRAIN_TYPE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}

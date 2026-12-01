@@ -3,7 +3,7 @@ import { apiFetch } from '../../api/fetchClient';
 import { useToast } from '../common/Toast';
 import { modelPickerCopy } from '../../utils/localLlm.js';
 import {
-  CAPTION_LENGTH_OPTIONS, ENGINE_OPTIONS, OLLAMA_RELEVANT, VOCABULARY_OPTIONS,
+  CAPTION_FORMAT_LABELS, CAPTION_LENGTH_OPTIONS, ENGINE_OPTIONS, OLLAMA_RELEVANT, VOCABULARY_OPTIONS,
 } from './CaptionOptionsPopover';
 
 /* 🧪 Caption Lab — try several caption configs on THIS image and compare them side by
@@ -62,6 +62,7 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
   const [configLoading, setConfigLoading] = useState(Boolean(surface.optionsUrl));
   const [configError, setConfigError] = useState('');
   const [configAttempt, setConfigAttempt] = useState(0);
+  const [captionFormat, setCaptionFormat] = useState('');
   const defaultsRef = useRef({});
   const abortRef = useRef(false);
 
@@ -70,8 +71,9 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
     let alive = true;
     setConfigLoading(true);
     setConfigError('');
-    apiFetch(surface.optionsUrl).then(({ options }) => {
+    apiFetch(surface.optionsUrl).then(({ options, resolved_format }) => {
       if (!alive) return;
+      setCaptionFormat(resolved_format || '');
       defaultsRef.current = {
         backend: options.backend === 'none' ? '' : options.backend || '',
         ollamaModel: options.ollama_model || '', vocabulary: options.vocabulary || '',
@@ -180,6 +182,9 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
             </button>
           )}
         </div>
+        {surface.optionsUrl && captionFormat && (
+          <span className="text-sm text-content-muted">Format · {CAPTION_FORMAT_LABELS[captionFormat]}</span>
+        )}
       </div>
 
       {configLoading && <p role="status" className="text-xs text-content-muted">Loading saved caption method</p>}
@@ -225,7 +230,7 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
                   {VOCABULARY_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                 </select>
               </div>
-              <select aria-label="Caption length" value={c.length} disabled={running || configLoading}
+              <select aria-label="Caption length" value={c.length} disabled={running || configLoading || captionFormat === 'krea'}
                 onChange={(e) => editCandidate(c.id, { length: e.target.value })} className={selectCls}>
                 {CAPTION_LENGTH_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
               </select>

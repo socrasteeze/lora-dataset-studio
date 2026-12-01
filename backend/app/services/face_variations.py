@@ -2341,6 +2341,19 @@ CAPTION_PROMPT = (
 # JoyCaption ignored the previous negative instruction.
 JOYCAPTION_PROMPT = CAPTION_PROMPT
 
+KREA_SENTENCE_RULE = (
+    "Write exactly one complete sentence in natural language. Output only the sentence, "
+    "without a preamble, a trigger word, or a comma-separated tag list."
+)
+KREA_CHARACTER_CAPTION_PROMPT = (
+    "Describe the subject's clothing, pose or action, and setting. Work the visible "
+    "hairstyle (such as hair down, a ponytail, or hair tied up) and glasses state "
+    "(wearing glasses or not wearing glasses) into that same sentence. "
+    "Omit hair colour, eye colour, skin tone, face shape, age, ethnicity, facial hair, "
+    "permanent body marks, makeup, lighting, and mood. Use a generic subject such as "
+    "a woman or a person. Leave out all names and visible text. " + KREA_SENTENCE_RULE
+)
+
 
 # Neutral DESCRIPTIVE caption — used by the image bank (and the launch-all pipeline),
 # NOT by dataset training. A bank has no trigger word and nothing to protect, so unlike
@@ -2946,6 +2959,75 @@ STYLE_MEDIUM_HEADS = (
     'photo', 'photos', 'photograph', 'photographs', 'snapshot', 'snapshots',
     'comic', 'cartoon', 'manga', 'anime',
 )
+
+_KREA_HAIR_COLOUR = (
+    r'(?:(?:dark|light|golden|ash|platinum|dirty|jet|strawberry|bleach(?:ed)?|'
+    r'dyed|bright|deep)[- ]+)?(?:black|brown|brunette|blond[e]?|auburn|chestnut|ginger|red|'
+    r'copper|gray|grey|silver|white|pink|blue|green|purple|orange|yellow|burgundy|'
+    r'lavender|magenta|teal|violet|dark|light|golden|dyed|salt[- ]and[- ]pepper|'
+    r'multicolou?red|two[- ]tone[d]?|ombre|ombré)(?:[- ]colou?red)?'
+)
+_KREA_HAIR_COLOURS = rf'{_KREA_HAIR_COLOUR}(?:[- /]+(?:and[- ]+)?{_KREA_HAIR_COLOUR})*'
+_KREA_HAIR_WORD = r'(?:hair|ponytails?|pigtails?|braids?|buns?|updos?|bangs|locks|curls|fringe)'
+_KREA_HAIR_ADJECTIVE = re.compile(
+    rf'\b(?P<article>an\s+)?(?:{_KREA_HAIR_COLOURS}[- ,]+'
+    rf'(?=(?:(?:long|short|curly|straight|wavy|braided|tied|loose|thick)[- ,]+)*'
+    rf'{_KREA_HAIR_WORD}\b(?!\s+(?:clips?|bands?|ribbons?|ties?|bows?|pins?|accessor(?:y|ies))\b))'
+    rf'|{_KREA_HAIR_COLOURS}[- ]haired\s+)', re.I)
+_KREA_HAIR_PREDICATE = re.compile(
+    rf'\b{_KREA_HAIR_WORD}\s+(?:is|are|looks?|appears?|dyed)\s+'
+    rf'{_KREA_HAIR_COLOURS}\b', re.I)
+_KREA_PREAMBLE = re.compile(
+    r'^(?:(?:sure|of course)[,.!:]\s*|'
+    r'here(?: is|[\x27’]s) [^:.!?]{1,100}[:.!]\s*|'
+    r'(?:image )?(?:caption|description)[:.!]\s*|'
+    r'(?:the|this) (?:image|picture|photo) (?:shows|depicts|features)\s+)+', re.I)
+_KREA_OTHER_IDENTITY = re.compile(
+    r'\b(?:named|known as|ethnicity|\d{1,3}[- ]year[- ]old)\b'
+    r'|\b(?:a|an|the) (?:blond[e]?|brunette|redhead)\b', re.I)
+_KREA_FILLER = re.compile(
+    r'\b(?:lighting|ambience|ambiance|mood)\b'
+    r'|\b(?:in|under|with) (?:the )?(?:soft|natural|warm|dramatic|dim|bright|cinematic) light\b',
+    re.I)
+
+
+def clean_krea_sentence(text, trigger='') -> str:
+    """Keep one prose sentence and remove familiar model boilerplate."""
+    text = ' '.join((text or '').split()).strip(' "*`')
+    text = _KREA_PREAMBLE.sub('', text).strip(' "*`')
+    if trigger:
+        text = re.sub(rf'^{re.escape(trigger)}\s*,\s*', '', text, flags=re.I)
+        if re.search(rf'(?<!\w){re.escape(trigger)}(?!\w)', text, re.I):
+            return ''
+    sentence = re.split(r'(?<=[.!?])\s+', text, maxsplit=1)[0].strip(' "*`')
+    if len(sentence.split()) < 3 or caption_style(sentence) == 'booru':
+        return ''
+    return sentence.rstrip('.!?') + '.'
+
+
+def krea_has_identity_leak(text) -> bool:
+    return any(pattern.search(text) for pattern in (
+        _KREA_HAIR_ADJECTIVE, _KREA_HAIR_PREDICATE, _CORE_IDENTITY_LEAK,
+        _KREA_OTHER_IDENTITY, _MAKEUP_LEAK, _FACIAL_HAIR_LEAK, _BODY_LEAK,
+    ))
+
+
+def clean_krea_character_caption(text, trigger='', name='') -> str:
+    sentence = clean_krea_sentence(text, trigger)
+
+    def remove_colour(match):
+        if not match['article']:
+            return ''
+        article = 'an' if sentence[match.end():match.end() + 1].lower() in 'aeiou' else 'a'
+        return (article.capitalize() if match['article'][0].isupper() else article) + ' '
+
+    sentence = _KREA_HAIR_ADJECTIVE.sub(remove_colour, sentence)
+    if (krea_has_identity_leak(sentence) or _KREA_FILLER.search(sentence)
+            or caption_style(sentence) == 'booru'):
+        return ''
+    if name and re.search(rf'(?<!\w){re.escape(name)}(?!\w)', sentence, re.I):
+        return ''
+    return sentence
 
 # Modifiers that may sit between the article and the head noun. A CLOSED list on
 # purpose: allowing "any adjective" would swallow real openers such as "A young
