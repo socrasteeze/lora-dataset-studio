@@ -954,6 +954,15 @@ On 2026-11-29, upstream's default branch was v2 at 6fb95b61a41d9674fc6f89e07166a
 
 Decision: 1 port on `main`, `f3966a005`. Tests were not authorized for this run. Passed: `ruff check` and `py_compile` on `dataset_thumbs.py` and `crop_preview.py`, and a grep showing no test pins the thumbnail byte cap. Not run: pytest, `node --test`, `npm test`, `scripts/gates.ps1`, cloud Gates. No frontend change, so no bundle. Do not merge upstream/v1 or upstream/v2. A later review starts after `6fb95b61a`.
 
+On 2026-12-02, upstream's default branch was v2 at 6a3211e745e004d5e05557927c831e22c2bc8bd5. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after 6fb95b61a on fork `main` at 9cc9a4e7a. The window has 3 commits. Review first, port only what the owner picks.
+
+| Upstream commits | Class and evidence |
+|---|---|
+| 4b86de4a5 | SKIP, owner's decision. `start.sh` launcher for Linux and macOS, its `.gitattributes` LF rule, a `start.sh` branch in `backend/python_floor.py` and its tests. The fork runs on Windows through `start.bat`; nothing here changes Windows behaviour. |
+| 6a3211e74, a2a40a699 | REJECT. `docs/site` platform statements naming `start.sh`, and README member plugins and the 2026.11.30.3 member update (support-wording skip, Divergence 12; `docs/site` is deleted in the fork). |
+
+Decision: no ports; record only. Do not merge upstream/v1 or upstream/v2. A later review starts after `6a3211e74`.
+
 ## Performance: bank navigation speed (added 2026-11-18)
 
 ### Problem
