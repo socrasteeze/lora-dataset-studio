@@ -49,7 +49,7 @@ test('lightbox mirrors without closing and remains touch friendly on mobile', ()
   assert.match(lightbox, /event\.stopPropagation\(\)/);
   // The handler guards on the SAME thing its button's `disabled` reads — the
   // two diverging is what makes a live button that does nothing.
-  assert.match(lightbox, /if \(!onMirror \|\| pixelEditRefused \|\| mirrorBusy\) return/);
+  assert.match(lightbox, /if \(!onMirror \|\| pixelEditRefused \|\| mirrorBusy \|\| decisionInFlight\.current\.has\(imageId\)\) return/);
   assert.match(lightbox, /aria-busy=\{mirrorBusy\}/);
   assert.match(lightbox, /'⇆ Mirroring' : '⇆ Mirror'/);
   assert.match(lightbox, /min-h-9 w-full sm:w-auto/);

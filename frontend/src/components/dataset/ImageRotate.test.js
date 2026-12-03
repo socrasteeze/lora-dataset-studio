@@ -49,7 +49,7 @@ test('the dataset lightbox offers both directions, labelled and keyboard reachab
   assert.match(lightbox, /onRotate,/);
   assert.match(lightbox, /const rotate = \(degrees\) => async \(event\)/);
   // Guarded by the same "an edit is running" flag as the mirror.
-  assert.match(lightbox, /if \(!onRotate \|\| pixelEditRefused \|\| mirrorBusy\) return/);
+  assert.match(lightbox, /if \(!onRotate \|\| pixelEditRefused \|\| mirrorBusy \|\| decisionInFlight\.current\.has\(imageId\)\) return/);
   // Real <button>s (focusable, Enter/Space) with an explicit label — the emoji
   // is decoration, never the accessible name.
   // `pixelEditReason ||` in front: while a dataset pass holds the image — or an

@@ -71,8 +71,8 @@ export default function CropModal({ imageUrl, onCancel, onConfirm, onReset,
 export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
   lockSquare = false, defaultAspect = null, usePreview = false,
   ref, renderActions, comparison, disabled = false, alt = 'Image to crop',
-  autoSelect = false, onAutoSelect }) {
-  const inline = Boolean(renderActions);
+  inline = Boolean(renderActions), autoSelect = false, onAutoSelect,
+  onEditorStateChange, onImageClick, onImageLoad, viewportActions }) {
   const [preview, setPreview] = useState(null);
   const [frame, setFrame] = useState(null);
   const [box, setBox] = useState(null);        // crop box in NATURAL px
@@ -100,6 +100,10 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
   const activePreview = usePreview && preview?.imageUrl === imageUrl ? preview : null;
   const shownUrl = usePreview ? activePreview?.url : imageUrl;
   const nat = frame?.url === shownUrl ? frame?.size : null;
+  const hasSelection = Boolean(box);
+
+  useLayoutEffect(() => { onEditorStateChange?.({ hasSelection, busy }); }, [onEditorStateChange, hasSelection, busy]);
+  useLayoutEffect(() => () => onEditorStateChange?.(null), [onEditorStateChange]);
 
   useEffect(() => {
     if (!usePreview) return;
@@ -225,6 +229,7 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
     const selection = finishDrag() ?? box;
     try {
       if (await action(selection) === false) throw new Error('The crop was not saved. Your selection is still here.');
+      if (inline && mounted.current) setBox(null);
     } catch (failure) {
       if (mounted.current) setError(failure.message || 'The crop was not saved. Your selection is still here.');
     } finally {
@@ -250,6 +255,7 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
   const onImgLoad = (e) => {
     const { W, H } = activePreview?.size ?? { W: e.target.naturalWidth, H: e.target.naturalHeight };
     setFrame({ url: shownUrl, size: { W, H } });
+    onImageLoad?.(W, H);
     if (!inline) setBox(initialBox(W, H, lockSquare ? 1 : defaultAspect));
   };
 
@@ -315,6 +321,7 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
   const onMove = (e) => {
     const drag = dragRef.current;
     if (drag?.pointerId !== e.pointerId) return;
+    e.stopPropagation();
     if (drag.mode === 'draw') {
       if (!drag.latest && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 3) return;
       const firstMove = !drag.latest;
@@ -334,9 +341,14 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
   const endDrag = (e) => {
     const drag = dragRef.current;
     if (drag?.pointerId !== e.pointerId) return;
+    e.stopPropagation();
     if (e.type === 'pointerup' && drag.mode === 'draw') {
       if (drag.latest || Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) >= 3) {
         drag.latest = drawCropBox(drag, e.clientX, e.clientY, nat, aspect);
+      } else {
+        clearDrag();
+        onImageClick?.();
+        return;
       }
     } else if (e.type === 'pointerup' && (e.clientX !== drag.sx || e.clientY !== drag.sy || drag.latest !== drag.start)) {
       drag.latest = dragCropBox(drag, e.clientX, e.clientY, nat, lockSquare ? 1 : aspect);
@@ -358,6 +370,7 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
     <div className={inline ? 'bank-review-editor flex min-h-0 flex-1 flex-col' : 'flex min-h-0 flex-1 flex-col'}>
       <div ref={viewportRef} className={`relative flex-1 min-h-0 min-w-0 w-full mx-auto flex items-center justify-center overflow-hidden ${inline ? 'bank-review-viewport' : 'max-w-4xl'}`}>
         {comparison ?? <div className={`relative inline-block max-h-full max-w-full ${inline ? 'touch-none select-none' : ''}`}
+          onClick={inline ? (e) => e.stopPropagation() : undefined}
           onPointerMove={onMove} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
           style={fit == null ? undefined : { width: nat.W * fit, height: nat.H * fit }}>
           {shownUrl && <img key={shownUrl} ref={imgRef} src={shownUrl} alt={alt} onLoad={onImgLoad}
@@ -386,8 +399,10 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
             </div>
           )}
         </div>}
+        {viewportActions}
       </div>
-      <div className={inline ? 'bank-review-controls min-h-0 min-w-0 space-y-1 overflow-y-auto overscroll-contain bg-black/60 px-3 pt-1'
+      <div onClick={inline ? (e) => e.stopPropagation() : undefined}
+        className={inline ? 'bank-review-controls min-h-0 min-w-0 space-y-1 overflow-y-auto overscroll-contain bg-black/60 px-3 pt-1'
         : 'max-h-[55dvh] shrink-0 w-full max-w-4xl mx-auto mt-3 flex flex-col gap-2 overflow-y-auto overscroll-contain'}>
         {!comparison && <>
         <div className={inline ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}>
@@ -426,7 +441,7 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
           </div>
         )}
         </>}
-        {inline ? renderActions({ hasSelection: Boolean(box), busy, cancel, confirm }) :
+        {inline ? renderActions?.({ hasSelection, busy, cancel, confirm }) :
         <div className="ml-auto grid w-full max-w-sm grid-flow-col auto-cols-fr gap-2">
           {onReset && (
             <button type="button" onClick={() => save(() => onReset())} disabled={busy}

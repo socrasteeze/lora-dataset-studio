@@ -2531,6 +2531,21 @@ walking on with a decision still in flight.
 At the end of the list there is nowhere to advance to, so the picture stays in
 front of you wearing its new chip; the ⟩ arrow already says which end that is.
 
+### Crop During Dataset Review
+
+Drag a box on the fitted image or press **C** to select a starting box.
+Use the ratio buttons to set the shape. **Auto-Crop** saves its result when
+the confidence meets the minimum.
+
+- **Reject** saves the verdict and advances. It discards the box.
+- **Cancel** or **Esc** clears the box and returns to the usual decision buttons.
+- **Crop** saves the crop and stays on the image.
+- **Keep** saves the crop, then saves the verdict and advances.
+
+**S**, **↓**, and the on-screen navigation arrows discard the box when they
+move to another image. Click the fitted image before drawing to zoom to 100%.
+Click again to return to the fitted image.
+
 ## Inspect an image on a phone
 
 Below a phone-sized window the lightbox changes shape, and it is the same
@@ -2540,14 +2555,14 @@ picture, the same actions and the same keys — only their arrangement moves.
 - **Reject, Skip, and Keep stay below the image.** The decision row remains
   visible after each save. Editing and comparison use the **☰ Actions** pill floating at
   the bottom of the picture: compare with the original, compare with the
-  reference, crop, mirror, rotate left and right, improve, upscale, the Klein
+  reference, mirror, rotate left and right, improve, upscale, the Klein
   instruction with its editor and its model, and the links to Settings. Nothing
   is dropped and nothing is renamed. The editing controls keep the same order,
   in a panel instead of a strip.
 - **The panel is a drawer, not a new screen.** It covers the bottom of the
   picture and leaves the top of it visible, so you can see what you are about to
-  rotate. **Esc** peels one layer: it closes the panel first, and the lightbox
-  only once the panel is closed. **Done** and the pill itself close it too.
+  rotate. **Esc** clears a pending crop first. The next press closes the panel
+  or lightbox. **Done** and the pill close the panel.
 - **Asking to compare closes the drawer**, because a comparison is a request to
   *look* at something. The edits (rotate, mirror, improve) leave it open — those
   get chained.

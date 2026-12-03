@@ -94,13 +94,13 @@ test('editing the pixels waits for an upscale of THAT image, and says so', () =>
   // Crop, mirror and rotate read it; keep/reject and captions do not — they
   // touch no pixels.
   assert.match(tile, /disabled=\{pixelEditRefused\}/)
-  assert.match(lightbox, /onClick=\{mirror\} disabled=\{pixelEditRefused \|\| mirrorBusy\}/)
+  assert.match(lightbox, /onClick=\{mirror\} disabled=\{pixelEditRefused \|\| mirrorBusy \|\| deciding\}/)
 })
 
 // H2's trap, on the lightbox this time: a handler cut on a different lock than
 // the button's own `disabled` gives a live button that does nothing.
 test('no lightbox handler guards on a lock its button no longer reads', () => {
-  assert.match(lightbox, /if \(!onMirror \|\| pixelEditRefused \|\| mirrorBusy\) return;/)
-  assert.match(lightbox, /if \(!onRotate \|\| pixelEditRefused \|\| mirrorBusy\) return;/)
+  assert.match(lightbox, /if \(!onMirror \|\| pixelEditRefused \|\| mirrorBusy \|\| decisionInFlight\.current\.has\(imageId\)\) return;/)
+  assert.match(lightbox, /if \(!onRotate \|\| pixelEditRefused \|\| mirrorBusy \|\| decisionInFlight\.current\.has\(imageId\)\) return;/)
   assert.doesNotMatch(lightbox, /if \(!onMirror \|\| busy \|\| mirrorBusy\) return;/)
 })

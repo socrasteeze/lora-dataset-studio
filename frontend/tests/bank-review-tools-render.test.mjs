@@ -35,7 +35,7 @@ test('drawing switches to exactly four equal action buttons and Cancel restores 
   assert.match(reviewSource, /inert=\{hasSelection\}[^\n]*hasSelection \? 'invisible'/)
   assert.match(row, /onClick=\{cancel\}/)
   assert.match(editorSource, /if \(inline\) \{\s*clearDrag\(\);\s*setBox\(null\)/)
-  assert.match(editorSource, /renderActions\(\{ hasSelection: Boolean\(box\)/)
+  assert.match(editorSource, /renderActions\?\.\(\{ hasSelection, busy, cancel, confirm \}\)/)
   assert.match(editorSource, /if \(firstMove\) setBox\(drag\.latest\)/)
   assert.match(editorSource, /touch-none select-none/)
   assert.match(editorSource, /setPointerCapture\(e\.pointerId\)/)

@@ -85,6 +85,11 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-03-z-stay-in-dataset-review', date: '2026-12-03',
+    title: 'Crop While Culling',
+    blurb: 'Drag a crop box or press C in Dataset Review. Use Crop to stay on the image or Keep to save the crop and advance.',
+  },
+  {
     id: '2026-12-03-z-stable-bank-create-form',
     date: '2026-12-03',
     title: 'Create Bank Keeps Controls Aligned',

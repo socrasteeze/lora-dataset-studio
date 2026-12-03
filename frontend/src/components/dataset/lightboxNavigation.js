@@ -81,6 +81,7 @@ export function freshLightboxImageState(imageId) {
     pluginLayer: false,
     improveOpen: false,
     deciding: false,
+    cropRequested: false,
   };
 }
 

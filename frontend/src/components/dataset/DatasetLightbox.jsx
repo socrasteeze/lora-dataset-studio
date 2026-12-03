@@ -10,7 +10,7 @@
  * `lightboxActionPlacement.js` owns the editing placement and its
  * stability guarantees.
  */
-import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Flag as FlagIcon } from 'lucide-react';
 import RepairDialog from '../shared/RepairDialog';
 import ImproveModal from '../shared/ImproveModal';
@@ -34,6 +34,7 @@ import { cropKeyAction, reviewKeyAction } from '../shared/reviewShortcuts';
 import ShortcutKey from '../shared/ShortcutKey';
 import { useReviewImagePreload } from '../shared/useReviewImagePreload.js';
 import { watermarkMaskButtonLabel } from '../../utils/watermarkRegions';
+import { CropEditor } from './CropModal.jsx';
 
 /* The verdict this image currently carries, in the SAME words and the same
    colours as the Bank's review chips: green means kept in both screens, and a
@@ -159,7 +160,7 @@ export default function DatasetLightbox({
   refFilename = '',
   refNonce = 0,
   onClose,
-  onCrop,
+  onApplyCrop,
   onMirror,
   onRotate,
   onImprove,
@@ -216,6 +217,8 @@ export default function DatasetLightbox({
     () => freshLightboxImageState(img?.id ?? null));
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
+  const cropEditor = useRef(null);
+  const [cropState, setCropState] = useState(null);
   const decisionInFlight = useRef(new Set());
   const [decisionError, setDecisionError] = useState(null);
 
@@ -229,14 +232,21 @@ export default function DatasetLightbox({
      The comparison below always uses this image's current original/reference,
      and falls back to the single image when that comparison is unavailable. */
   const {
-    pluginLayer, full, compareMode, improving, actionsOpen, repairOpen, improveOpen, deciding,
+    pluginLayer, full, compareMode, improving, actionsOpen, repairOpen, improveOpen, deciding, cropRequested,
   } = lightboxImageState(storedState, imageId);
   /* Which image is on screen when a setter actually RUNS — a ref, because the
      `finally` of an improve resolves long after the render that created its
      callback and must be compared against the present, not against the past it
      closed over. */
   const currentIdRef = useRef(imageId);
-  useEffect(() => { currentIdRef.current = imageId; }, [imageId]);
+  useLayoutEffect(() => {
+    currentIdRef.current = imageId;
+    // Commit the new stamp so Back cannot revive the previous visit's controls.
+    setStoredState((prev) => prev.imageId === imageId ? prev : {
+      ...lightboxImageState(prev, imageId),
+      deciding: decisionInFlight.current.has(imageId),
+    });
+  }, [imageId]);
   // A save completing after Close must not reopen the lightbox.
   useEffect(() => () => { currentIdRef.current = null; }, []);
   // Stamped with the id of the render that created it, and DROPPED if that is
@@ -279,21 +289,28 @@ export default function DatasetLightbox({
     .filter((image) => image?.filename)
     .map((image) => `/api/dataset/${datasetId}/img/${encodeURIComponent(image.filename)}${
       imageNonces?.[image.id] ? `?v=${imageNonces[image.id]}` : ''}`));
-  const decide = useCallback(async (status) => {
-    if (!onStatus || deciding || (curationBusy ?? busy) || imageId == null
-        || decisionInFlight.current.has(imageId)) return;
+  const decide = useCallback(async (status, box) => {
+    if ((status && !onStatus) || (box && !onApplyCrop) || deciding || (curationBusy ?? busy) || imageId == null
+        || decisionInFlight.current.has(imageId) || (!box && cropEditor.current?.isBusy())) return false;
     const after = nextImage;
     decisionInFlight.current.add(imageId);
     setDecisionError(null);
     patchImageState({ deciding: true });
     let accepted = false;
+    let cropSaved = false;
     const onAccepted = () => {
       if (accepted) return;
       accepted = true;
       // Manual navigation while saving must not be overridden by a late reply.
+      if (status === 'reject' && currentIdRef.current === imageId) cropEditor.current?.cancel();
       if (currentIdRef.current === imageId && after && onNavigate) onNavigate(after);
     };
     try {
+      if (box) {
+        await onApplyCrop(imageId, box);
+        cropSaved = true;
+      }
+      if (!status) return;
       const result = await onStatus(imageId, status, { onAccepted });
       if (result?.ok === false) throw new Error(result.error || 'Could not save this decision.');
       // At the end of the list there is nowhere to go: the picture stays under
@@ -301,18 +318,27 @@ export default function DatasetLightbox({
       // user — the arrows already say which end this is.
       onAccepted();
     } catch (error) {
-      if (!accepted) setDecisionError({ id: imageId, message: error?.message || 'Could not save this decision.' });
+      if (box && !cropSaved) throw error;
+      if (!accepted) setDecisionError({ id: imageId, message: cropSaved
+        ? 'Crop saved. Keep failed.'
+        : error?.message || 'Could not save this decision.' });
     } finally {
       decisionInFlight.current.delete(imageId);
       patchImageState({ deciding: false });
     }
-  }, [onStatus, deciding, busy, curationBusy, imageId, nextImage, onNavigate, patchImageState]);
+  }, [onApplyCrop, onStatus, deciding, busy, curationBusy, imageId, nextImage, onNavigate, patchImageState]);
+  const cropCurrent = (box) => decide(null, box);
+  const keepCurrent = useCallback(() => {
+    if (cropEditor.current?.hasSelection()) {
+      return cropEditor.current.confirm((box) => decide('keep', box));
+    }
+    return decide('keep');
+  }, [decide]);
   // ⏭ Skip is deliberately nothing but "next": the image keeps whatever status
   // it already had. That is the promise that makes walking fast safe.
   const skipImage = useCallback(() => {
     if (nextImage && onNavigate) onNavigate(nextImage);
   }, [nextImage, onNavigate]);
-  // A rail decided mid-rotation would move under the pointer that started it.
   const curationRefused = (curationBusy ?? busy);
   const curationRefusedReason = curationRefused ? busyReason : null;
   // Same one-tile rule as the grid: an upscale of THIS image copied its source
@@ -320,6 +346,7 @@ export default function DatasetLightbox({
   // version from before the edit.
   const upscaleRendering = improvePending && !improveReady;
   const pixelEditRefused = curationRefused || upscaleRendering;
+  const cropAllowed = Boolean(onApplyCrop && onStatus && !pixelEditRefused);
   const pixelEditReason = curationRefusedReason
     || (upscaleRendering
       ? 'An upscale of this image is still rendering · it would come back as an '
@@ -327,7 +354,7 @@ export default function DatasetLightbox({
         + 'again once that result arrives.'
       : null);
   const refused = curationRefusedReason;
-  const actionsLocked = curationRefused || mirrorBusy || improving || improvePending;
+  const actionsLocked = curationRefused || mirrorBusy || improving || improvePending || deciding;
   const [ratio, setRatio] = useState(() => readImageRatio(imageId));
   // Decided for the FIRST painted frame, not corrected by an effect afterwards:
   // with the ratio already known (the grid measured it) there is no frame in
@@ -343,13 +370,16 @@ export default function DatasetLightbox({
   // therefore never replays the bottom→rail commit in front of the user.
   useEffect(() => { setRatio(readImageRatio(imageId)); }, [imageId]);
 
-  const onImageLoad = useCallback((event) => {
-    const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+  const rememberLoadedRatio = useCallback((w, h) => {
     rememberImageRatio(imageId, w, h);
     setRatio((prev) => (prev && prev.imageWidth === w && prev.imageHeight === h
       ? prev
       : { imageWidth: w, imageHeight: h }));
   }, [imageId]);
+  const onImageLoad = (event) => {
+    const { naturalWidth, naturalHeight } = event.currentTarget;
+    rememberLoadedRatio(naturalWidth, naturalHeight);
+  };
 
   useEffect(() => {
     let frame = 0;
@@ -427,26 +457,28 @@ export default function DatasetLightbox({
         return;
       }
       const action = reviewKeyAction(e, { decisionArrows: !!onStatus });
-      /* Escape peels ONE layer: an open actions panel first, the lightbox only
-         once it is closed. Closing everything at once would throw the user out
-         of the image they were about to act on — the panel is a detour, not a
-         second window. */
+      // Escape clears the crop, then closes the actions panel or lightbox.
       if (action === 'close') {
+        if (cropEditor.current?.hasSelection()) { cropEditor.current.cancel(); return; }
         if (panelOpen) { closePanel(); return; }
         onClose();
         return;
       }
       if (!action) {
-        if (onCrop && img?.filename && !pixelEditRefused && cropKeyAction(e) === 'crop') {
-          e.preventDefault();
-          onCrop(img);
+        if (cropAllowed && cropKeyAction(e) === 'crop') {
+          if (cropEditor.current?.select()) e.preventDefault();
+          else if (!cropEditor.current && (full || compareMode !== 'none') && !deciding && !mirrorBusy) {
+            e.preventDefault();
+            patchImageState({ full: false, compareMode: 'none', actionsOpen: false, cropRequested: true });
+          }
         }
         return;
       }
       if (action === 'keep' || action === 'reject') {
         if (!onStatus) return;
         e.preventDefault();
-        decide(action);
+        if (action === 'keep') keepCurrent();
+        else decide('reject');
         return;
       }
       // 'back' and 'skip' move without touching anything.
@@ -457,7 +489,8 @@ export default function DatasetLightbox({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, onNavigate, onStatus, decide, prev, nextImage, onCrop, img, pixelEditRefused,
+  }, [onClose, onNavigate, onStatus, decide, keepCurrent, prev, nextImage, cropAllowed,
+    full, compareMode, deciding, mirrorBusy,
     pluginLayer, panelOpen, closePanel,
     repairOpen, improveOpen, patchImageState]);
   useEffect(() => { closeRef.current?.focus(); }, []);
@@ -484,6 +517,8 @@ export default function DatasetLightbox({
     : (compareMode === 'reference' && canCompareRef) ? refCompare
       : null;
   const inCompare = !!activeCompare;
+  const cropReady = cropAllowed && !full && !inCompare;
+  const reviewBusy = deciding || curationRefused || (cropReady && cropState?.busy);
   // The reference lives beside the images, not among them: its own cache nonce.
   const activeParentNonce = compareMode === 'reference' ? refNonce : parentNonce;
   // Pressing the mode you are in leaves it; pressing the other one SWITCHES,
@@ -544,7 +579,7 @@ export default function DatasetLightbox({
 
   const mirror = async (event) => {
     event.stopPropagation();
-    if (!onMirror || pixelEditRefused || mirrorBusy) return;
+    if (!onMirror || pixelEditRefused || mirrorBusy || decisionInFlight.current.has(imageId)) return;
     await onMirror(img.id);
   };
 
@@ -553,12 +588,26 @@ export default function DatasetLightbox({
   // file, so neither may start while the other is in flight.
   const rotate = (degrees) => async (event) => {
     event.stopPropagation();
-    if (!onRotate || pixelEditRefused || mirrorBusy) return;
+    if (!onRotate || pixelEditRefused || mirrorBusy || decisionInFlight.current.has(imageId)) return;
     await onRotate(img.id, degrees);
   };
 
   const reviewControls = (<>
-        {onStatus && (
+        {cropReady && cropState?.hasSelection ? (
+          <div className={`grid grid-cols-4 gap-1 ${rail || sheet ? 'w-full' : 'w-full sm:w-auto'}`}>
+            <button type="button" onClick={() => decide('reject')} disabled={reviewBusy}
+              aria-keyshortcuts="R ArrowLeft"
+              className="review-decision-button min-h-11 min-w-0 whitespace-nowrap rounded-lg border border-rose-400/60 bg-rose-500/20 px-1 text-xs font-semibold text-rose-100 hover:bg-rose-500/30 disabled:opacity-45 lg:min-h-9">Reject</button>
+            <button type="button" onClick={() => cropEditor.current?.cancel()} disabled={reviewBusy}
+              aria-keyshortcuts="Escape"
+              className="review-decision-button min-h-11 min-w-0 whitespace-nowrap rounded-lg border border-white/25 px-1 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-45 lg:min-h-9">Cancel</button>
+            <button type="button" onClick={() => cropEditor.current?.confirm()} disabled={reviewBusy}
+              className="review-decision-button min-h-11 min-w-0 whitespace-nowrap rounded-lg border border-sky-400/60 bg-sky-500/20 px-1 text-xs font-semibold text-sky-100 hover:bg-sky-500/30 disabled:opacity-45 lg:min-h-9">Crop</button>
+            <button type="button" onClick={keepCurrent} disabled={reviewBusy}
+              aria-keyshortcuts="K ArrowRight"
+              className="review-decision-button min-h-11 min-w-0 whitespace-nowrap rounded-lg border border-emerald-400/60 bg-emerald-500/20 px-1 text-xs font-semibold text-emerald-100 hover:bg-emerald-500/30 disabled:opacity-45 lg:min-h-9">Keep</button>
+          </div>
+        ) : onStatus && (
           /* ✓ Keep / ✕ Reject / ⏭ Skip — the Bank's review bar, in the screen
              where a dataset is actually curated. Same order, same glyphs, same
              colours and same keys, because the two screens ask the user the
@@ -566,7 +615,7 @@ export default function DatasetLightbox({
              one of them. Each verdict then MOVES ON, which is what turns the
              lightbox from a viewer into a way through 300 pictures. */
           <div className={`grid gap-2 ${rail ? 'w-full grid-cols-1' : 'w-full grid-cols-3 sm:w-auto'}`}>
-            <button type="button" onClick={() => decide('reject')} disabled={deciding || curationRefused}
+            <button type="button" onClick={() => decide('reject')} disabled={reviewBusy}
               aria-label={refused || `Reject ${alt} and move to the next image`}
               title={refused || 'Reject (R or ←)'}
               aria-keyshortcuts="R ArrowLeft"
@@ -582,7 +631,7 @@ export default function DatasetLightbox({
               className="review-decision-button min-h-11 min-w-0 whitespace-nowrap rounded-lg border border-white/25 px-2 py-1.5 text-xs font-semibold text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45 lg:min-h-9">
               ⏭ Skip<ShortcutKey>S</ShortcutKey>
             </button>
-            <button type="button" onClick={() => decide('keep')} disabled={deciding || curationRefused}
+            <button type="button" onClick={keepCurrent} disabled={reviewBusy}
               aria-label={refused || `Keep ${alt} and move to the next image`}
               title={refused || 'Keep (K or →)'}
               aria-keyshortcuts="K ArrowRight"
@@ -600,6 +649,29 @@ export default function DatasetLightbox({
               : <p role="status" className="text-white/60">Saving</p>}
           </div>
         )}
+  </>);
+
+  const viewportActions = (<>
+    {canNavigate && (
+      <>
+        <NavArrow side="left" glyph="⟨" label="Previous image"
+          target={nav.prev} reason={nav.prevReason} onNavigate={onNavigate} />
+        <NavArrow side="right" glyph="⟩" label="Next image"
+          target={nav.next} reason={nav.nextReason} onNavigate={onNavigate} />
+      </>
+    )}
+    {sheet && (
+      <button type="button" ref={actionsBtnRef}
+        onClick={(e) => { e.stopPropagation(); patchImageState({ actionsOpen: !actionsOpen }); }}
+        aria-expanded={actionsOpen} aria-controls={panelId}
+        aria-label={`Image actions for ${alt}`}
+        title="Image actions"
+        className="absolute bottom-3 left-1/2 z-20 flex min-h-11 -translate-x-1/2 items-center
+          rounded-full border border-white/25 bg-black/75 px-5 py-2 text-sm font-semibold
+          text-white shadow-lg hover:bg-black/90">
+        <span aria-hidden="true">☰&nbsp;</span>Actions
+      </button>
+    )}
   </>);
 
   return (
@@ -640,6 +712,12 @@ export default function DatasetLightbox({
             onClick={(e) => { e.stopPropagation(); patchImageState({ full: false }); }}
             className="max-w-none cursor-zoom-out select-none" />
         </div>
+      ) : cropReady ? (
+        <CropEditor key={`${imageId}:${url}`} ref={cropEditor} inline usePreview imageUrl={url}
+          alt={alt} onConfirm={cropCurrent} disabled={deciding || mirrorBusy}
+          autoSelect={cropRequested} onAutoSelect={() => patchImageState({ cropRequested: false })}
+          onEditorStateChange={setCropState} onImageLoad={rememberLoadedRatio}
+          onImageClick={() => patchImageState({ full: true })} viewportActions={viewportActions} />
       ) : (
         /* min-w-0 matters only in rail mode: without it this flex child refuses
            to shrink below its content and the rail gets pushed off-screen. */
@@ -649,30 +727,7 @@ export default function DatasetLightbox({
             className="max-h-full max-w-full object-contain cursor-zoom-in select-none" />
         </div>
       )}
-      {canNavigate && (
-        /* Both ends stay VISIBLE and say which end you reached. A button that
-           disappears at the edge of a list moves the other one under the cursor
-           mid-click, and "nothing happened" is indistinguishable from a bug.
-           44 px so a thumb can reach them at 400 px. */
-        <>
-          <NavArrow side="left" glyph="⟨" label="Previous image"
-            target={nav.prev} reason={nav.prevReason} onNavigate={onNavigate} />
-          <NavArrow side="right" glyph="⟩" label="Next image"
-            target={nav.next} reason={nav.nextReason} onNavigate={onNavigate} />
-        </>
-      )}
-      {sheet && (
-        <button type="button" ref={actionsBtnRef}
-          onClick={(e) => { e.stopPropagation(); patchImageState({ actionsOpen: !actionsOpen }); }}
-          aria-expanded={actionsOpen} aria-controls={panelId}
-          aria-label={`Image actions for ${alt}`}
-          title="Image actions"
-          className="absolute bottom-3 left-1/2 z-20 flex min-h-11 -translate-x-1/2 items-center
-            rounded-full border border-white/25 bg-black/75 px-5 py-2 text-sm font-semibold
-            text-white shadow-lg hover:bg-black/90">
-          <span aria-hidden="true">☰&nbsp;</span>Actions
-        </button>
-      )}
+      {!cropReady && viewportActions}
       </div>
 
       {/* DOM order is the SAME in both placements — meta, then compare, crop,
@@ -781,14 +836,6 @@ export default function DatasetLightbox({
             <span aria-hidden>⚠ </span>{compare.reason}
           </span>
         )}
-        {onCrop && (
-          <button type="button" onClick={() => onCrop(img)} disabled={pixelEditRefused}
-            title={pixelEditReason || 'Crop image'}
-            aria-label={pixelEditReason || 'Open the crop editor for this image'}
-            className="min-h-10 lg:min-h-9 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45">
-            ✂ Crop
-          </button>
-        )}
         {/* The answer to a detector MISS. 🚩 Find watermarks is a classifier, and
             a mark it scores under the threshold used to be unanswerable: the mask
             editor only opened on images it had already flagged. Here the gesture
@@ -818,7 +865,7 @@ export default function DatasetLightbox({
           </button>
         )}
         {onMirror && (
-          <button type="button" onClick={mirror} disabled={pixelEditRefused || mirrorBusy}
+          <button type="button" onClick={mirror} disabled={pixelEditRefused || mirrorBusy || deciding}
             aria-busy={mirrorBusy}
             aria-label={pixelEditReason
               || (mirrorBusy ? `Mirroring ${alt} horizontally` : `Mirror ${alt} horizontally`)}
@@ -829,13 +876,13 @@ export default function DatasetLightbox({
         )}
         {onRotate && (
           <div className={`grid grid-cols-2 gap-2 ${rail || sheet ? 'w-full' : 'w-full sm:w-auto'}`}>
-            <button type="button" onClick={rotate(270)} disabled={pixelEditRefused || mirrorBusy}
+            <button type="button" onClick={rotate(270)} disabled={pixelEditRefused || mirrorBusy || deciding}
               aria-busy={mirrorBusy} aria-label={pixelEditReason || `Rotate ${alt} 90 degrees left`}
               title={pixelEditReason || 'Rotate 90° left'}
               className="min-h-11 min-w-0 whitespace-nowrap rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-45 lg:min-h-9">
               <span aria-hidden="true">↺</span> Rotate Left
             </button>
-            <button type="button" onClick={rotate(90)} disabled={pixelEditRefused || mirrorBusy}
+            <button type="button" onClick={rotate(90)} disabled={pixelEditRefused || mirrorBusy || deciding}
               aria-busy={mirrorBusy} aria-label={pixelEditReason || `Rotate ${alt} 90 degrees right`}
               title={pixelEditReason || 'Rotate 90° right'}
               className="min-h-11 min-w-0 whitespace-nowrap rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-45 lg:min-h-9">

@@ -112,7 +112,7 @@ test('navigation keeps comparison but resets controls belonging to the previous 
   // about to repaint a picture that is no longer the one you are looking at.
   const stale = {
     imageId: 11, full: true, compareMode: 'reference', improving: true, actionsOpen: true,
-    repairOpen: true, pluginLayer: true, improveOpen: true, deciding: true,
+    repairOpen: true, pluginLayer: true, improveOpen: true, deciding: true, cropRequested: true,
   }
   const live = lightboxImageState(stale, 22)
   assert.deepEqual(live, {
@@ -122,7 +122,7 @@ test('navigation keeps comparison but resets controls belonging to the previous 
     // that is no longer the one on screen.
     // ✨ The improve modal is the same case again: its settings-then-result
     // panel is about the image it was opened on, never the one ⟩ lands on.
-    repairOpen: false, pluginLayer: false, improveOpen: false, deciding: false,
+    repairOpen: false, pluginLayer: false, improveOpen: false, deciding: false, cropRequested: false,
   })
   // The selected mode travels; DatasetLightbox resolves this image's parent.
   assert.equal(
@@ -258,17 +258,18 @@ test('no shown list, no arrows — nothing is invented for a rescue preview', ()
   }
 })
 
-test('a running pass leaves navigation open — moving is a read', () => {
+test('a running pass leaves navigation open and removes the crop surface', () => {
   // Consistent with the tiles behind the overlay, where inspecting and ticking
   // were deliberately taken back out of the `busy` lock. Nothing about ⟨ / ⟩
   // writes to the dataset.
   const reason = datasetBusyReason({ kind: 'generate', done: 12, total: 64, started_at: 0 })
-  const html = lightbox({ busy: true, busyReason: reason, onCrop: () => {} })
+  const html = lightbox({ busy: true, busyReason: reason, onStatus: () => {}, onApplyCrop: () => {} })
   assert.doesNotMatch(buttonAround(html, 'Previous image (←)'), DISABLED_ATTR)
   assert.doesNotMatch(buttonAround(html, 'Next image (→)'), DISABLED_ATTR)
   // …and the writes in the same bar are still refused, so this is not a test
   // that would pass on a lightbox with no lock at all.
-  assert.match(buttonAround(html, '✂ Crop'), DISABLED_ATTR)
+  assert.doesNotMatch(html, /Auto-Crop|Crop aspect ratio|touch-none/)
+  assert.match(buttonAround(html, '✓ Keep'), DISABLED_ATTR)
 })
 
 test('the lightbox still renders in every view state it has, with arrows on', () => {
@@ -280,10 +281,22 @@ test('the lightbox still renders in every view state it has, with arrows on', ()
   }
   for (const props of [{ compare }, { compare: { available: false, reason: 'no parent' } },
     { improvePending: true }, { improveReady: true }, { mirrorBusy: true },
-    { onCrop: () => {}, onMirror: () => {}, onRotate: () => {}, onImprove: () => {} }]) {
+    { onApplyCrop: () => {}, onStatus: () => {}, onMirror: () => {}, onRotate: () => {}, onImprove: () => {} }]) {
     const html = lightbox(props)
     assert.match(html, /Next image \(→\)/)
   }
+})
+
+test('Dataset cull starts with normal decisions and compact crop tools', () => {
+  const html = lightbox({ onStatus: () => {}, onApplyCrop: () => {} })
+  assert.match(html, /✕ Reject[\s\S]*⏭ Skip[\s\S]*✓ Keep/)
+  assert.match(html, /aria-label="Crop aspect ratio"/)
+  assert.match(html, /<select[^>]*text-base/)
+  assert.match(html, /<input[^>]*type="number"[^>]*text-base/)
+  assert.match(html, /Minimum Confidence/)
+  assert.match(html, />Auto-Crop<\/button>/)
+  assert.doesNotMatch(html, />Cancel<\/button>|>Crop<\/button>|Confidence is uncalibrated|saves immediately|tap Crop first/i)
+  assert.doesNotMatch(lightbox({ onStatus: () => {} }), /Auto-Crop|Crop aspect ratio|touch-none/)
 })
 
 // ── 5b. Judging the picture you are looking at ──────────────────────────────

@@ -202,7 +202,6 @@ test('tab order follows the eye: one DOM order, no CSS reordering', () => {
   const order = [
     'const alt = displayLabel',      // the meta group is first in both modes
     '⧉ Original',
-    '✂ Crop',
     '⇆ Mirror',
     'Rotate Left',
     'Rotate Right',
@@ -220,8 +219,8 @@ test('tab order follows the eye: one DOM order, no CSS reordering', () => {
   assert.ok(!lightbox.includes('flex-col-reverse'));
 });
 
-test('the rail keeps words — these actions rotate, recrop and spend GPU time', () => {
-  for (const label of ['✂ Crop', '⇆ Mirror', 'Rotate Left',
+test('the rail keeps words for pixel edits', () => {
+  for (const label of ['>Crop</button>', '⇆ Mirror', 'Rotate Left',
     'Rotate Right']) {
     assert.ok(lightbox.includes(label), `${label} must stay spelled out`);
   }
@@ -248,6 +247,7 @@ test('the decision is fed the lock and the comparison, not just the geometry', (
 test('the intrinsic size is measured wherever the image already loads', () => {
   // Both zoom branches of the lightbox…
   assert.equal((lightbox.match(/onLoad=\{onImageLoad\}/g) || []).length, 2);
+  assert.match(lightbox, /onImageLoad=\{rememberLoadedRatio\}/);
   // …and the grid tile, which requests the SAME url earlier, so a first open is
   // already decided instead of committing in front of the user.
   assert.match(gridItem, /from '\.\/lightboxActionPlacement\.js'/);

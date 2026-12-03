@@ -2329,9 +2329,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
           busyReason={(ds.busy || gridBulkBusy) ? datasetBusyReason(ds.busy ? act : null) : null}
           kleinAvailable={Boolean(caps.engines?.klein)}
           subjectType={d.subject_type || 'human'}
-          onCrop={viewImgLive._rescueReviewPreview
-            ? undefined
-            : (img) => { setViewImg(null); setCropImg(img); }} />
+          onApplyCrop={viewImgLive._rescueReviewPreview ? undefined : ds.crop} />
       )}
       {settingsOpen && (
         <DatasetSettingsModal d={d} busy={ds.busy}

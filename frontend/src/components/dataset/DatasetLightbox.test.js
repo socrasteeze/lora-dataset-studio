@@ -10,6 +10,7 @@ const hook = readFileSync(new URL('../../hooks/useDataset.js', import.meta.url),
 const grid = readFileSync(new URL('./DatasetGrid.jsx', import.meta.url), 'utf8');
 const attribution = readFileSync(new URL('./PexelsAttribution.jsx', import.meta.url), 'utf8');
 const sourceAttribution = readFileSync(new URL('./SourceAttribution.jsx', import.meta.url), 'utf8');
+const cropEditor = readFileSync(new URL('./CropModal.jsx', import.meta.url), 'utf8');
 
 test('lightbox exposes an accessible responsive image improvement action', () => {
   // ONE button per engine, from the shared pure module — the labels, the
@@ -76,7 +77,7 @@ test('any dataset image can be inspected next to the reference photo', () => {
   // booleans would have allowed two pairs of panes at once. And it lives in the
   // id-stamped slot so late image callbacks cannot change the current view.
   // Navigation preserves the mode and resolves the current image's original.
-  assert.match(lightbox, /pluginLayer, full, compareMode, improving, actionsOpen, repairOpen, improveOpen, deciding,\n  \} = lightboxImageState\(/);
+  assert.match(lightbox, /pluginLayer, full, compareMode, improving, actionsOpen, repairOpen, improveOpen, deciding, cropRequested,\n  \} = lightboxImageState\(/);
   assert.doesNotMatch(lightbox, /useState\((true|false|'none')\)/);
   assert.match(lightbox,
     /patchImageState\(\{\s*full: false,\s*compareMode: compareMode === mode \? 'none' : mode,/);
@@ -108,7 +109,7 @@ test('the dataset lightbox offers Keep / Reject / Skip on the Bank keys', () => 
   assert.match(lightbox, /from '\.\.\/shared\/reviewShortcuts'/);
   assert.match(lightbox, /const action = reviewKeyAction\(e, \{ decisionArrows: !!onStatus \}\)/);
   assert.match(lightbox, /action === 'keep' \|\| action === 'reject'/);
-  assert.match(lightbox, /decide\(action\)/);
+  assert.match(lightbox, /if \(action === 'keep'\) keepCurrent\(\);\s*else decide\('reject'\);/);
   // K/R are the SAME status words the grid tile writes — no second notion of
   // "kept" for captioning, export and training to disagree with.
   assert.match(lightbox, /await onStatus\(imageId, status, \{ onAccepted \}\)/);
@@ -116,12 +117,45 @@ test('the dataset lightbox offers Keep / Reject / Skip on the Bank keys', () => 
   assert.doesNotMatch(lightbox, /REVIEW_SHORTCUT_HINT|K keep · R/);
 });
 
-test('C opens the same crop action as the Dataset lightbox button', () => {
+test('C starts a crop in place and leaves grid crop separate', () => {
   assert.match(lightbox, /import \{ cropKeyAction, reviewKeyAction \} from '\.\.\/shared\/reviewShortcuts'/);
-  assert.match(lightbox, /if \(!action\) \{\s*if \(onCrop && img\?\.filename && !pixelEditRefused && cropKeyAction\(e\) === 'crop'\) \{\s*e\.preventDefault\(\);\s*onCrop\(img\);/);
-  assert.match(lightbox, /onClick=\{\(\) => onCrop\(img\)\} disabled=\{pixelEditRefused\}/);
+  assert.match(lightbox, /if \(cropAllowed && cropKeyAction\(e\) === 'crop'\) \{\s*if \(cropEditor\.current\?\.select\(\)\) e\.preventDefault\(\);/);
+  assert.match(lightbox, /full: false, compareMode: 'none', actionsOpen: false, cropRequested: true/);
+  assert.match(lightbox, /autoSelect=\{cropRequested\}/);
+  assert.doesNotMatch(lightbox, /<CropModal|onCrop\(img\)/);
+  assert.match(workspace, /onApplyCrop=\{viewImgLive\._rescueReviewPreview \? undefined : ds\.crop\}/);
+  assert.doesNotMatch(workspace, /setViewImg\(null\); setCropImg\(/);
   const handler = lightbox.slice(lightbox.indexOf('const onKey = (e)'), lightbox.indexOf("window.addEventListener('keydown', onKey)"));
   assert.match(handler, /if \(repairOpen\) return;[\s\S]*if \(pluginLayer\) return;[\s\S]*if \(improveOpen\) \{[^}]*\{ improveOpen: false \}[^}]*return;\s*\}[\s\S]*cropKeyAction\(e\)/);
+});
+
+test('a crop selection swaps the decision row to four equal buttons', () => {
+  const pending = lightbox.split('{cropReady && cropState?.hasSelection ? (')[1].split(') : onStatus')[0];
+  assert.match(pending, /grid-cols-4/);
+  assert.deepEqual([...pending.matchAll(/min-h-11[^>]*whitespace-nowrap[^>]*>(\w+)<\/button>/g)]
+    .map(([, label]) => label), ['Reject', 'Cancel', 'Crop', 'Keep']);
+  assert.match(pending, /onClick=\{\(\) => decide\('reject'\)\}/);
+  assert.match(pending, /onClick=\{\(\) => cropEditor\.current\?\.cancel\(\)\}/);
+  assert.match(pending, /onClick=\{\(\) => cropEditor\.current\?\.confirm\(\)\}/);
+  assert.match(pending, /onClick=\{keepCurrent\}/);
+  assert.match(cropEditor, /if \(firstMove\) setBox\(drag\.latest\)/);
+  assert.match(cropEditor, /setBox\(initialBox\(nat\.W, nat\.H, aspect\)\)/);
+  assert.match(cropEditor, /onEditorStateChange\?\.\(\{ hasSelection, busy \}\)/);
+});
+
+test('crop only stays, keep saves before the verdict, and cancel discards the box', () => {
+  const cropWrite = lightbox.match(/if \(box\) \{\s*await onApplyCrop[\s\S]*?await onStatus/)[0];
+  assert.match(cropWrite, /await onApplyCrop\(imageId, box\);[\s\S]*if \(!status\) return;[\s\S]*await onStatus/);
+  assert.match(lightbox, /const cropCurrent = \(box\) => decide\(null, box\);/);
+  assert.match(lightbox, /cropEditor\.current\.confirm\(\(box\) => decide\('keep', box\)\)/);
+  assert.match(lightbox, /status === 'reject' && currentIdRef\.current === imageId\) cropEditor\.current\?\.cancel\(\)/);
+  assert.match(cropEditor, /if \(inline\) \{\s*clearDrag\(\);\s*setBox\(null\);/);
+});
+
+test('a pointer release below the crop threshold still zooms the Dataset image', () => {
+  assert.match(cropEditor, /e\.type === 'pointerup' && drag\.mode === 'draw'[\s\S]*Math\.hypot[^\n]*>= 3[\s\S]*else \{\s*clearDrag\(\);\s*onImageClick\?\.\(\);\s*return;/);
+  assert.match(lightbox, /onImageClick=\{\(\) => patchImageState\(\{ full: true \}\)\}/);
+  assert.match(lightbox, /patchImageState\(\{ full: false \}\)[^\n]*\n\s*className="max-w-none cursor-zoom-out/);
 });
 
 test('Dataset grid C reuses the Crop action for one eligible selected image', () => {
