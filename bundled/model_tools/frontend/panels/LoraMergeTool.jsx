@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch } from '@lds/plugin-sdk';
 import { postJsonResult as postJson } from '@lds/plugin-sdk';
 import {
-  HONESTY_NOTE, MERGE_RUNNING_STATES, PRECISION_NOTE, TURBO_NOTE, WEIGHT_MAX,
+  HONESTY_NOTE, MERGE_RUNNING_STATES, WEIGHT_MAX,
   WEIGHT_MIN, canAskPlan, carriedOverNote, clearMergeDraft, emptyMergeDraft,
   fmtDuration, fmtGB, initialMergeBase, loadMergeDraft, loraPayload,
   newLoraRow, pct, planHeadline, saveMergeDraft, weightHint,
@@ -91,7 +91,7 @@ function LoraMergeProgress({ state, onCancel = null }) {
     <div className="mt-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1.5 text-2xs leading-relaxed"
       role="status">
       <p className="m-0">
-        🧬 Merging on the CPU{state.total ? ` — ${state.done}/${state.total} tensors` : ''}
+        🧬 Merging on the CPU{state.total ? ` · ${state.done}/${state.total} tensors` : ''}
       </p>
       <div className="mt-1 h-1.5 w-full overflow-hidden rounded bg-black/30"
         role="progressbar" aria-valuenow={width} aria-valuemin={0} aria-valuemax={100}>
@@ -121,10 +121,10 @@ function LoraMergeOutcome({ state }) {
           {' '}({fmtGB(result?.bytes_after)}) is in
           {' '}<span className="font-mono break-all">{state.destination_dir}</span> and was
           re-opened successfully
-          {result?.merged_tensors ? ` — ${result.merged_tensors} tensors merged` : ''}.
+          {result?.merged_tensors ? ` · ${result.merged_tensors} tensors merged` : ''}.
         </p>
         <p className="m-0 mt-1 opacity-85">
-          It is a merged model, not a trained one — that is recorded in the file itself.
+          {HONESTY_NOTE}
           {' '}Quantize it to fp8 if you want the smaller file ComfyUI loads.
         </p>
       </div>
@@ -267,7 +267,7 @@ export default function LoraMergeTool({
       : 'text-sky-50'}>
       {framed && (
         <>
-          <span className="font-semibold">Merge a LoRA into a base — get a full model</span>
+          <span className="font-semibold">Merge LoRA</span>
           <p className="m-0 mt-1 text-sky-200/75 text-2xs leading-relaxed">
             {HONESTY_NOTE}
           </p>
@@ -277,7 +277,7 @@ export default function LoraMergeTool({
       <div className={framed ? 'mt-2' : ''}>
         <label className="m-0 mb-1 block text-sky-200/75 text-2xs uppercase tracking-wide"
           htmlFor="lora-merge-base">
-          Base checkpoint {baseLabel ? `— ${baseLabel}` : ''}
+          Base Checkpoint {baseLabel ? `· ${baseLabel}` : ''}
         </label>
         <input id="lora-merge-base" type="text" value={basePath}
           onChange={(event) => setBasePath(event.target.value)}
@@ -307,7 +307,7 @@ export default function LoraMergeTool({
             onChange={(event) => setRow(row.id, { weight: event.target.value })}
             disabled={running || disabled}
             aria-label="Weight for this LoRA"
-            title="1.0 applies the LoRA exactly as trained"
+            title="Default weight is 1.0"
             className="min-h-10 lg:min-h-0 w-full sm:w-20 shrink-0 rounded border border-sky-300/40 bg-app/70 px-2 py-1 text-content text-xs disabled:opacity-50" />
           <button type="button" onClick={() => dropRow(row.id)}
             disabled={running || disabled}
@@ -323,20 +323,17 @@ export default function LoraMergeTool({
         </div>
       ))}
 
-      <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="grid grid-cols-2 gap-1">
         <button type="button" onClick={addRow} disabled={running || disabled}
-          className="min-h-10 lg:min-h-0 shrink-0 self-start rounded-md border border-white/30 bg-black/20 px-2.5 py-1 text-xs font-semibold hover:bg-black/30 disabled:opacity-40">
+          className="min-h-10 rounded-md border border-white/30 bg-black/20 px-2.5 py-1 text-xs font-semibold hover:bg-black/30 disabled:opacity-40 lg:min-h-0">
           + Another LoRA
         </button>
         <button type="button" onClick={askPlan}
           disabled={disabled || busy || running || !canAskPlan(basePath, rows)}
-          className="min-h-10 lg:min-h-0 shrink-0 self-start rounded-lg border border-primary/40 bg-primary/20 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40">
+          className="min-h-10 rounded-lg border border-primary/40 bg-primary/20 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40 lg:min-h-0">
           Check this merge
         </button>
       </div>
-
-      <p className="m-0 mt-1.5 text-sky-200/70 text-2xs leading-relaxed">{TURBO_NOTE}</p>
-      <p className="m-0 mt-1 text-sky-200/70 text-2xs leading-relaxed">{PRECISION_NOTE}</p>
 
       {plan && !plan.ok && !running && (
         <p className="m-0 mt-1 text-amber-200 text-2xs" role="alert">⚠ {plan.error}</p>

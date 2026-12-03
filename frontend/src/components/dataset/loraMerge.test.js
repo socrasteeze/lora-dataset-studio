@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   HONESTY_NOTE, MERGE_DRAFT_KEY, MERGE_OPEN_KEY, MERGE_RUNNING_STATES,
-  PRECISION_NOTE, TURBO_NOTE, canAskPlan, carriedOverNote, clearMergeDraft,
+  canAskPlan, carriedOverNote, clearMergeDraft,
   fmtDuration, fmtGB, initialMergeBase, loadMergeDraft, loadMergeOpen,
   loraPayload, newLoraRow, pct, planHeadline, saveMergeDraft, saveMergeOpen,
   weightHint,
@@ -87,8 +87,8 @@ test('the check button stays disabled until there is something to check', () => 
 
 test('sizes read as sizes, and an unknown one is not "0 GB"', () => {
   assert.equal(fmtGB(26.28e9), '26.3 GB');
-  assert.equal(fmtGB(null), '—');
-  assert.equal(fmtGB(0), '—');
+  assert.equal(fmtGB(null), 'Unknown');
+  assert.equal(fmtGB(0), 'Unknown');
 });
 
 test('durations round to something a human acts on', () => {
@@ -134,8 +134,7 @@ test('tensors we do not understand are DISCLOSED by name, not refused', () => {
   }));
   assert.match(note, /2 tensors are not part of the Krea 2 layout/);
   assert.match(note, /last\.down\.weight, last\.up\.weight/);
-  assert.match(note, /copied over unchanged/);
-  assert.match(note, /nothing is dropped/);
+  assert.match(note, /copies these tensors unchanged/);
 });
 
 test('a clean base says nothing at all rather than reassuring at length', () => {
@@ -159,24 +158,9 @@ test('the weight field guides before the server refuses', () => {
 
 // --- the honesty this feature exists to keep ---------------------------------
 
-test('the app never calls a merged model a trained one', () => {
-  // On the model sites this exact object is routinely published as a "finetune".
-  // That is the vocabulary this feature refuses, in the screen AND in the file.
-  assert.match(HONESTY_NOTE, /not a model that was trained/);
-  assert.match(HONESTY_NOTE, /metadata/);
-  for (const text of [HONESTY_NOTE, TURBO_NOTE, PRECISION_NOTE]) {
-    assert.doesNotMatch(text, /\bfinetune\b/i);
-  }
-});
-
-test('the Turbo transplant is offered WITH the reserve we owe it', () => {
-  assert.match(TURBO_NOTE, /have not tested it ourselves/);
-  assert.match(TURBO_NOTE, /approximation/);
-});
-
-test('merging into a quantized file is explained, not just forbidden', () => {
-  assert.match(PRECISION_NOTE, /full-precision \(bf16\)/);
-  assert.match(PRECISION_NOTE, /compounds/);
+test('the merge result identifies the file as a merge', () => {
+  assert.match(HONESTY_NOTE, /metadata identifies the model as a merge/);
+  assert.doesNotMatch(HONESTY_NOTE, /\bfinetune\b/i);
 });
 
 test('only "running" keeps the poller alive', () => {
@@ -339,10 +323,10 @@ test('the merge is a two-step: nothing starts without a plan on screen', () => {
   assert.match(tool, /if \(!plan\?\.ok\) return null;/);
 });
 
-test('the tool survives 400 px: paths wrap, rows stack, nothing scrolls sideways', () => {
+test('the tool lets paths wrap and keeps the action buttons equal width', () => {
   assert.ok(tool.includes('break-all'), 'file names must be allowed to wrap');
-  assert.ok((tool.match(/flex-col gap-1 sm:flex-row|flex-col gap-2 sm:flex-row/g) || []).length >= 2,
-    'the LoRA rows and the action row stack on a phone and go inline from sm up');
+  assert.match(tool, /flex-col gap-1 sm:flex-row/, 'LoRA inputs stack on a phone');
+  assert.match(tool, /grid grid-cols-2 gap-1">\s*<button[^>]+onClick=\{addRow\}[\s\S]*?<button[^>]+onClick=\{askPlan\}/);
   assert.ok((tool.match(/flex-wrap/g) || []).length >= 2);
   assert.ok(!tool.includes('overflow-x-scroll'));
   assert.ok(!tool.includes('whitespace-nowrap'));

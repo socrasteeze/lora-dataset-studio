@@ -257,11 +257,9 @@ export default function BankImportPanel({ datasetId, onImported, disabled = fals
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} disabled={disabled}
-        className="flex w-full items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-left text-content-muted hover:text-content hover:bg-surface-raised transition-colors disabled:opacity-50">
-        <Archive aria-hidden="true" className="h-4 w-4" />
-        <span className="text-sm font-medium lg:text-base">Import from Bank or Dataset</span>
-        <span className="text-content-muted text-2xs lg:text-sm">pick images from a triaged bank or another dataset</span>
-        <span aria-hidden className="ml-auto text-content-subtle">→</span>
+        className="flex min-h-[42px] w-full items-center gap-2 whitespace-nowrap rounded-lg border border-border px-3 py-2 text-left text-sm font-semibold text-content hover:bg-surface-raised disabled:opacity-50 lg:min-h-0">
+        <Archive aria-hidden="true" className="h-4 w-4 shrink-0" />
+        Import from Bank or Dataset
       </button>
     );
   }

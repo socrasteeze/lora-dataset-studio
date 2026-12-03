@@ -15,16 +15,6 @@ export const SUBJECT_TYPE_LABELS = {
   anime: 'Anime',
 };
 
-// One-line hint shown under the selector, per type.
-export const SUBJECT_TYPE_HINTS = {
-  human: 'A person — the default. Face / bust / body / back shots.',
-  animal: 'A pet or animal — head, half-body, full-body and rear shots.',
-  creature: 'A fictional being or character — face, bust, full-body, rear.',
-  object: 'A product or object — front, angle, detail and rear views.',
-  other: 'Anything else — angles, framings and detail shots.',
-  anime: 'A drawn anime or manga character — keeps the art style, hair, eyes and signature outfit.',
-};
-
 const FRAMING_HEADERS = {
   human: { face: 'Face', bust: 'Bust', body: 'Body', back: 'Back' },
   animal: { face: 'Head', bust: 'Half-body', body: 'Full body', back: 'Rear' },

@@ -1409,7 +1409,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
             {bankImport}
             {scrapeLink}
             {!isConceptual && (
-              <details className="rounded-lg border border-border px-3 py-2" open={!!d.ref_filename}>
+              <details className="rounded-lg border border-border px-3 open:pb-2" open={!!d.ref_filename}>
                 <summary className="min-h-10 cursor-pointer py-2 text-sm font-semibold text-content lg:min-h-0">Generate Images</summary>
                 <div id="gf-reference" className="scroll-mt-20">
                   <div id="ds-add-reference" tabIndex={-1} className="scroll-mt-20 flex flex-col gap-1">

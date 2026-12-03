@@ -15,7 +15,7 @@
 export const MERGE_RUNNING_STATES = ['running'];
 
 export const fmtGB = (bytes) => (
-  typeof bytes === 'number' && bytes > 0 ? `${(bytes / 1e9).toFixed(1)} GB` : '—'
+  typeof bytes === 'number' && bytes > 0 ? `${(bytes / 1e9).toFixed(1)} GB` : 'Unknown'
 );
 
 /** "about 4 minutes" — never a false precision on something disk-bound. */
@@ -77,24 +77,11 @@ export function carriedOverNote(plan) {
   const more = rows.length > 4 ? `, and ${rows.length - 4} more` : '';
   return `${rows.length} tensor${rows.length > 1 ? 's are' : ' is'} not part of the `
     + `${plan.family_label || 'model'} layout (${names}${more}, ${fmtGB(plan.carried_over_bytes)}). `
-    + 'They are copied over unchanged — nothing is dropped, but they are not weights we merge into.';
+    + 'The merge copies these tensors unchanged.';
 }
 
 /** Said on the screen, and written into the file's own header. */
-export const HONESTY_NOTE = 'What this produces is a base with LoRAs folded into its '
-  + 'weights — not a model that was trained as a whole. The file records that in its '
-  + 'metadata, so it stays true after the file is renamed or re-uploaded.';
-
-/** The reserve we owe anyone reading about the Turbo transplant. */
-export const TURBO_NOTE = 'Merging a re-distillation LoRA (the one Krea publishes for '
-  + 'Turbo) at 0.8-1.0 into a model trained on Raw is the published route to getting '
-  + 'few-step speed back. We have not tested it ourselves, and it is an approximation '
-  + 'rather than an identity — expect to compare before you publish.';
-
-/** Merging into an already-quantized file is refused, and this says why. */
-export const PRECISION_NOTE = 'Merge into the full-precision (bf16) model, then quantize '
-  + 'the result — quantizing first and merging after loses precision twice, and the loss '
-  + 'compounds every time.';
+export const HONESTY_NOTE = 'The file metadata identifies the model as a merge.';
 
 /** Weight bounds mirrored from the server, so the field can guide before it refuses. */
 export const WEIGHT_MIN = -2;

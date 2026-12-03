@@ -13,7 +13,7 @@ export const QWEN_ENGINE = {
 }
 
 export function qwenUnavailableReason(caps = {}, enabledInSettings = true) {
-  if (!enabledInSettings) return 'Enable Qwen-Image 2.1 in Dataset Forge settings.'
+  if (!enabledInSettings) return 'Disabled'
   if (!caps.comfyui?.reachable) return 'Start ComfyUI and check its connection.'
   const status = caps.qwen_dataset
   if (!status) return 'Check Dataset Forge preparation.'

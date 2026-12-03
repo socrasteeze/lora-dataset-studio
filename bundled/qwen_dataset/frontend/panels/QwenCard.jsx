@@ -16,16 +16,15 @@ export default function QwenCard({ spec, checked, available, generating, onToggl
       <span key="price" className={TAG_CLASS}>No API cost</span>,
       <span key="license" className={TAG_CLASS}>Non-commercial</span>,
     ]}
-    hint={<span className={`text-2xs ${available ? 'text-content-subtle' : 'text-amber-300'}`}>
-      {available ? 'Generate the selected shots from your reference photos. Dataset Forge keeps the usual curation and retry flow.'
-        : qwenUnavailableReason(caps, enabledInSettings)}
-    </span>}
+    hint={!available && (
+      <span className="text-amber-300 text-2xs">{qwenUnavailableReason(caps, enabledInSettings)}</span>
+    )}
     // Keep preparation reachable while the engine checkbox is disabled: inside
     // the card's frame, outside the checkbox.
     footer={<div className="flex min-h-10 items-center px-3 pb-2 lg:min-h-0">
       {enabledInSettings === false
-        ? <SettingsLink pluginId="qwen_dataset" focus="plugin-enabled-engines" tone="warning">Enable this engine</SettingsLink>
+        ? <SettingsLink pluginId="qwen_dataset" focus="plugin-enabled-engines" tone="warning">Enable Engine</SettingsLink>
         : <SettingsLink pluginId="qwen_dataset" focus={available ? undefined : 'qwen-dataset-preparation'}
-          tone={available ? 'subtle' : 'warning'}>Dataset Forge settings &amp; preparation</SettingsLink>}
+          tone={available ? 'subtle' : 'warning'}>Dataset Forge Settings</SettingsLink>}
     </div>} />
 }

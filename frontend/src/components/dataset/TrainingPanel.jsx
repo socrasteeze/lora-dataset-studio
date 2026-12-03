@@ -70,7 +70,7 @@ import {
 } from './trainingFamilyScope.js';
 import { failureView } from './trainingFailure';
 import {
-  MEMORY_KEYS, MEMORY_LABELS, memoryAdviceText, memoryIsOverridden, memoryPatchFor,
+  MEMORY_KEYS, MEMORY_LABELS, memoryIsOverridden, memoryPatchFor,
   memoryRiskLine, memoryStateLabel,
 } from './memorySavingAdvice';
 import SettingsLink from '../common/SettingsLink';
@@ -767,7 +767,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
   const advMemEff = adv?.memory_saving_effective ?? advMemDefault;
   const advMemTouched = memoryIsOverridden(adv?.memory_saving);
   const advMemStateLabel = memoryStateLabel(advMemEff);
-  const advMemAdviceText = memoryAdviceText(adv?.memory_advice);
   // Non-null only when a saver THIS family's recipe relies on is switched off.
   // The server decides (one rule, shared with the preflight); the panel renders.
   const advMemRiskLine = memoryRiskLine(adv?.memory_risk, adv?.family_label);
@@ -807,7 +806,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
   const advSampleGuidanceRange = adv?.sample_guidance_range ?? [1, 20];
   const advSampleQualityOverridden = (adv?.sample_steps_stored != null
                                       || adv?.sample_guidance_stored != null);
-  const advFamilyLabel = adv?.family_label ?? 'this model';
   const advSampleDefault = adv?.sample_prompts_default ?? [];
   const advMaxPrompts = adv?.max_sample_prompts ?? 8;
   const [atkRecipeOpen, setAtkRecipeOpen] = useState(false);
@@ -1495,7 +1493,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
       const d = await postTrain(`/api/dataset/${ds.currentId}/${dep.undeploy.path}`,
                                 dep.undeploy.body);
       if (d.ok === false) toastTrainError(d, 'Undeploy failed');
-      else toast.success(`Undeployed from ComfyUI — the training save is kept, you can deploy it again: ${dep.undeploy.filename}`);
+      else toast.success(`Undeployed ${dep.undeploy.filename}. The training save is still available.`);
     } finally {
       setUndeploying(null);
       loadCheckpoints(checkpointBase, checkpointTrainType, checkpointVariant);
@@ -1671,17 +1669,17 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           reason: 'Full-model training is cloud-only. Switch back to LoRA to continue this local checkpoint.' }
       : caps.aitoolkit?.valid === false
       ? { available: false,
-          reason: 'Local training needs ai-toolkit — set it up in Settings.' }
+          reason: 'Configure ai-toolkit in Settings.' }
       : status.in_progress
         ? { available: false,
-            reason: 'A training is already running on this machine — wait for it to finish.' }
+            reason: 'Local training is in progress.' }
         : { available: true },
     cloud: fullMode
       ? { available: false,
           reason: 'Continuing a full model is not available in this MVP. Switch back to LoRA to continue a LoRA.' }
       : !caps.cloud_training
       ? { available: false,
-          reason: 'This build trains on your own machine only — rented-GPU training was removed.' }
+          reason: 'Local training only.' }
       : { available: true },
   };
   // A plugin's lane (`training.continue.lane`). Listed after the core's; a
@@ -1834,7 +1832,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             <button type="button"
               onClick={() => postTrain(`/api/dataset/${ds.currentId}/train/open-folder`,
                 { target: 'run' })}
-              title="Open the folder of the run that just failed — training.log is in it"
+              title="Open failed run folder"
               className="shrink-0 px-2 py-1 rounded-lg bg-red-500/20 border border-red-400/40 text-red-100 text-2xs font-semibold">
               <FolderOpen aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Open run folder
             </button>
@@ -2216,7 +2214,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             <select value={presetSel} onChange={(e) => setPresetSel(e.target.value)}
               aria-label="Training preset"
               className={fieldClass()}>
-              <option value="">— pick a preset —</option>
+              <option value="">Select Preset</option>
               {/* Built-ins are read-only and versioned with the app. Evidence-backed
                   recipes and source-labelled community starters stay visibly separate;
                   user snapshots follow. */}
@@ -2261,7 +2259,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             </button>
             <button type="button" onClick={() => presetFileRef.current?.click()}
               disabled={presetBusy || trainTypeBusy}
-              title="Import a preset from a JSON file (exported from any app version — unknown options are ignored at apply time)"
+              title="Import JSON preset"
               className={btnClass()}>
               ⬆ Import
             </button>
@@ -2286,14 +2284,13 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               <span role="status" className="text-content-muted text-sm leading-relaxed xl:col-span-2">
                 {selPreset.builtin
                   ? selPreset.community
-                    ? '◌ reported community starting point — not a result guarantee'
+                    ? '◌ Community Preset'
                     : '★ researched recipe'
                   : 'user preset'} · {typeLabel} · {kind}
                 {Array.isArray(selPreset.variants) && selPreset.variants.length
                   ? ` · recipe ${selPreset.variants.join(' / ')}` : ''}
                 {selPreset.builtin && trainingPresetDatasetKind(selPreset) === 'style'
                   ? ' · applying also restores adaptive Style steps' : ''}
-                {selPreset.description ? <>{' — '}{selPreset.description}</> : ''}
               </span>
             )}
           </div>
@@ -2317,9 +2314,9 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 aria-label="Base model"
                 className={fieldClass()}>
                 {(currentBases.length ? currentBases
-                  : [{ value: '', label: trainType === 'sdxl' ? (comfyConfigured ? 'No SDXL checkpoint found' : 'ComfyUI not configured') : trainType === 'krea' ? 'Official — Krea 2' : trainType === 'flux' ? 'Official — FLUX.1-dev' : trainType === 'flux2klein' ? 'Official — FLUX.2 Klein' : trainType === 'anima' ? 'Official — Anima' : trainType === 'qwenimage21' ? 'Official — Qwen-Image 2.1' : 'Official — Z-Image-Turbo' }]).map((b) => (
+                  : [{ value: '', label: trainType === 'sdxl' ? (comfyConfigured ? 'No SDXL checkpoint found' : 'ComfyUI not configured') : trainType === 'krea' ? 'Krea 2 (Official)' : trainType === 'flux' ? 'FLUX.1-dev (Official)' : trainType === 'flux2klein' ? 'FLUX.2 Klein (Official)' : trainType === 'anima' ? 'Anima (Official)' : trainType === 'qwenimage21' ? 'Qwen-Image 2.1 (Official)' : 'Z-Image-Turbo (Official)' }]).map((b) => (
                   <option key={b.value} value={b.value}>
-                    {trainType === 'zimage' && !b.value ? 'Official recipe — selected by variant' : b.label}{b.value && baseInfo?.converted?.[b.value] ? ' ✓' : ''}{baseOptionSuffix(b)}
+                    {trainType === 'zimage' && !b.value ? 'Official Variant' : b.label}{b.value && baseInfo?.converted?.[b.value] ? ' ✓' : ''}{baseOptionSuffix(b)}
                   </option>
                 ))}
                 {/* Local-only: a free path to a .safetensors of the SAME architecture. */}
@@ -2334,7 +2331,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 <select value={variant} onChange={(e) => setVariant(e.target.value)}
                   disabled={trainingModeBusy}
                   aria-label="Z-Image training recipe"
-                  title="Z-Image training recipe — Turbo requires the v2 training adapter; Base and De-Turbo use separate non-distilled repositories without that adapter."
+                  title="Turbo requires the v2 adapter."
                   className={fieldClass({ size: 'sm' })}>
                   <option value="turbo">Turbo · adapter v2</option>
                   <option value="base">Base · non-distilled</option>
@@ -2350,7 +2347,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 <select value={variant} onChange={(e) => setVariant(e.target.value)}
                   disabled={trainingModeBusy}
                   aria-label="Krea 2 training base"
-                  title="Krea 2 training base — Raw is the official recommendation (best quality; the LoRA transfers to Turbo at inference). Turbo+adapter is the VRAM-friendly alternative. First Raw training downloads the Raw weights (~24 GB) and runs longer."
+                  title="Raw requires a 24 GB download."
                   className={fieldClass({ size: 'sm' })}>
                   <option value="base">Raw (recommended)</option>
                   <option value="turbo">Turbo (w/ adapter)</option>
@@ -2363,7 +2360,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 <select value={variant} onChange={(e) => setVariant(e.target.value)}
                   disabled={trainingModeBusy}
                   aria-label="FLUX.2 Klein model size"
-                  title="FLUX.2 Klein model size — 4B fits a 16-24 GB local GPU (recommended); 9B needs 32-48 GB VRAM. Both bases are gated on Hugging Face: accept the license and set a HF token before the first run."
+                  title="4B needs 16–24 GB VRAM. 9B needs 32–48 GB."
                   className={fieldClass({ size: 'sm' })}>
                   <option value="4b">4B (16-24 GB)</option>
                   <option value="9b">9B (32-48 GB)</option>
@@ -2433,11 +2430,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     : `C:\\path\\to\\your-${typeLabel.toLowerCase().replace(/[^a-z0-9]+/g, '')}-model.safetensors`}
                   aria-label="Custom weights path"
                   className={`${fieldClass({ size: 'sm' })} w-full max-w-[520px] font-mono`} />
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  Local path to a <b className="text-content-muted font-medium">{typeLabel}</b> .safetensors
-                  (same architecture). The file is checked at launch (exists, valid, arch signature);
-                  an unrecognized file asks for confirmation. Local training only.
-                </span>
               </div>
             )}
             {/*
@@ -2449,11 +2441,11 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             {!comfyConfigured && !['flux2klein', 'anima', 'qwenimage21'].includes(trainType) && (
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-amber-300 text-2xs">
-                  ⚠️ ComfyUI folder not set — training bases can't be listed{trainType === 'sdxl' ? '' : trainType === 'krea' ? ' (the official Krea 2 base still works)' : ' (the official Z-Image base still works)'}.
+                  ⚠️ ComfyUI folder not set.
                 </span>
                 <a href="#/setup"
                   className="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-2xs font-semibold">
-                  Point the app at ComfyUI →
+                  Configure ComfyUI
                 </a>
               </div>
             )}
@@ -2473,7 +2465,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               </span>
             )}
             {baseConverted && (
-              <span className="text-green-400/80 text-2xs">✓ Base ready — training will produce a LoRA native to this model.</span>
+              <span className="text-green-400/80 text-2xs">✓ Base Ready</span>
             )}
             {convertError && (
               <span className="text-red-300 text-2xs break-words">❌ Conversion failed: {convertError}</span>
@@ -2500,17 +2492,11 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     aria-label="SDXL text encoder path or HF repo"
                     className={`${fieldClass({ size: 'sm' })} w-full max-w-[520px] font-mono`} />
                 </label>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  Leave both empty to use the checkpoint's own VAE/text encoders. A VAE is a local
-                  .safetensors; the text encoder may be a local folder or a Hugging Face repo id.
-                  Checked at launch. These are SDXL-only and for local training.
-                </span>
               </div>
             )}
           </div>
 
-          {/* Model & training knobs — researched defaults (see the Research note),
-              editable per dataset. Each carries a plain-English "why / how". */}
+          {/* Model and training settings, editable per dataset. */}
           <div className="training-option-fields grid grid-cols-1 gap-x-8 gap-y-4 xl:grid-cols-2 [&>*]:min-w-0 [&>div]:border-t [&>div]:border-border [&>div]:pt-3">
             <div className="flex items-center gap-1.5 text-indigo-300/80 text-2xs font-semibold uppercase tracking-wider xl:col-span-2 !border-t-0 !pt-0">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-indigo-400/60" /> Model &amp; training
@@ -2529,9 +2515,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 </select>
                 <span className="text-content-subtle text-2xs tabular-nums">→ rank {advEffRank} / alpha {advEffAlpha}</span>
               </div>
-              <span className="text-content-subtle text-2xs leading-relaxed">
-                Auto follows the family recipe. Higher ranks capture more variation but create larger adapters and can overfit small, repetitive sets.
-              </span>
             </div>)}
 
             <div className="flex flex-col gap-0.5">
@@ -2547,15 +2530,9 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   <option value="768">768 only (low VRAM)</option>
                 </select>
               </div>
-              <span className="text-content-subtle text-2xs leading-relaxed">
-                Resolution is the main VRAM lever. Multi-scale covers close-ups and full-body shots; 768 uses less memory at some cost in fine detail.
-                {sliderOn && (
-                  <span className="block mt-1 text-purple-200/90">
-                    <b className="font-medium">Slider default: 768 only</b> — the slider loss makes several passes per
-                    step, so its VRAM peak is much higher than a normal run. Pick a resolution here to override.
-                  </span>
-                )}
-              </span>
+              {sliderOn && (
+                <span className="text-amber-300 text-2xs">Slider training uses more VRAM.</span>
+              )}
             </div>
 
             <div className="flex flex-col gap-0.5">
@@ -2570,9 +2547,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   <option value="1000">every 1000 steps</option>
                 </select>
               </div>
-              <span className="text-content-subtle text-2xs leading-relaxed">
-                250 keeps more epochs to compare in Studio. Higher intervals save disk.
-              </span>
             </div>
 
             <div className="flex flex-col gap-0.5">
@@ -2589,9 +2563,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   <option value="10">last 10</option>
                 </select>
               </div>
-              <span className="text-content-subtle text-2xs leading-relaxed">
-                ai-toolkit deletes older intermediate saves past this count. Four is usually enough; ten can use about 10 GB per Krea run.
-              </span>
             </div>
 
             <div className="grid grid-cols-1 items-start gap-x-8 gap-y-3 xl:col-span-2 xl:grid-cols-2">
@@ -2641,12 +2612,9 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   )}
                   </div>
                 </div>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  Preview settings do not change training weights. Leave both empty to follow {advFamilyLabel} ({advSampleStepsDefault} steps, CFG {advSampleGuidanceDefault}); distilled bases need fewer steps.
-                </span>
               </div>
               <label className="flex flex-col gap-1 mt-1 xl:col-span-2">
-                <span className="text-content text-xs">Preview Prompts</span>
+                <span className="text-content text-xs">Preview Prompts <span className="text-content-muted">(Max {advMaxPrompts})</span></span>
                 <textarea value={samplePromptsText}
                   onChange={(e) => setSamplePromptsText(e.target.value)}
                   onBlur={saveSamplePrompts}
@@ -2660,15 +2628,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   onPick={applySamplePrompts} />
                 <HelpBadge topic="training.sample_prompts_from_dataset" />
               </div>
-              <span className="text-content-subtle text-2xs leading-relaxed xl:col-span-2">
-                <b className="text-content-muted font-medium">Why:</b> these are the test images ai-toolkit renders
-                during the run so you can watch the LoRA learn (and later pick the best epoch).
-                <b className="text-content-muted font-medium"> How:</b> one prompt per line, up to {advMaxPrompts}. {isStyle
-                  ? 'Style is always-on: prompts stay content-only and no activation trigger is added. Test varied subjects and lighting to reveal content bias.'
-                  : isConcept
-                    ? 'Your concept trigger is added automatically when absent. Leave empty for the concept defaults shown greyed.'
-                    : 'Your character trigger is added automatically when absent. Leave empty for the portrait defaults shown greyed.'}
-              </span>
             </div>
           </div>
 
@@ -2678,8 +2637,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             <summary className="flex items-center gap-2 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden px-2.5 py-2.5 text-2xs font-semibold uppercase tracking-wider text-indigo-100 hover:text-white">
               <span aria-hidden className="text-indigo-300 transition-transform group-open:rotate-90">▸</span>
               <Microscope aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Expert — last-mile levers</span>
-              <span className="ml-auto hidden sm:inline normal-case font-normal tracking-normal text-indigo-300/50">network · alpha · memory{advTimestepSupported ? ' · timestep' : ''} · optimizer · schedule · EMA</span>
+              <span>Expert Options</span>
             </summary>
             <div className="training-option-fields grid grid-cols-1 gap-x-8 gap-y-4 px-2.5 pb-2.5 xl:grid-cols-2 [&>div]:min-w-0 [&>div]:border-t [&>div]:border-indigo-400/10 [&>div]:pt-3">
               {/* Network variant — LoRA (default) or LoKr. LoKr is arch-generic in
@@ -2694,7 +2652,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     {advNetworkChoices.map((n) => <option key={n} value={n}>{n === 'lora' ? 'LoRA (default)' : 'LoKr'}</option>)}
                   </select>
                   {advNetworkType === 'lokr' && !advNetworkSupported && (
-                    <span className="text-amber-300 text-2xs" title={`LoKr isn't supported for ${trainType} — this run would fall back to LoRA.`}>⚠ not supported for {trainType}</span>
+                    <span className="text-amber-300 text-2xs" title="Falls back to LoRA">⚠ not supported for {trainType}</span>
                   )}
                 </div>
                 {advNetworkType === 'lokr' && (
@@ -2711,9 +2669,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     </select>
                   </div>
                 )}
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  Keep LoRA unless you are comparing adapters. The Krea starter uses LoKr factor 16; neither adapter fixes poor images, captions, or step count.
-                </span>
               </div>
               {/* Krea-only fields from the reported Krea Raw LoKr recipe. Kept out of
                   every other family: this is a transparent, testable starting point,
@@ -2722,10 +2677,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-content text-xs w-28 shrink-0 inline-flex items-center gap-1">
-                      Krea community recipe<HelpBadge topic="training.krea_community_recipe" />
-                    </span>
-                    <span className="text-amber-200 text-2xs leading-relaxed">
-                      Community starting point, not a likeness promise — compare your own checkpoints.
+                      Krea Recipe<HelpBadge topic="training.krea_community_recipe" />
                     </span>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
@@ -2759,11 +2711,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                         className={`${fieldClass({ size: 'sm' })} w-16 disabled:cursor-not-allowed`} />
                     </label>
                   </div>
-                  <span className="text-content-subtle text-2xs leading-relaxed">
-                    <b className="text-content-muted font-medium">Reported starter:</b> Balanced plus differential
-                    guidance at scale 3 is what the Krea 2 Raw · LoKr likeness preset applies. Change one variable at a
-                    time and keep the intermediate saves that actually work for your dataset.
-                  </span>
                 </div>
               )}
               {/* EMA — exponential moving average of the weights */}
@@ -2778,9 +2725,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     {advEmaChoices.map((d) => <option key={d} value={String(d)}>{d}</option>)}
                   </select>
                 </div>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  EMA can smooth checkpoints. It is off by default; test it as a separate variable from the Krea starter.
-                </span>
               </div>
               {/* Text embedding cache — visible here, not only inside ATK Recipe. */}
               <div className="flex flex-col gap-0.5">
@@ -2794,10 +2738,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   </label>
                   <HelpBadge topic="training.cache_text_embeddings" />
                 </div>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  Caches captions and unloads the text encoder on families whose preset does this.
-                  Anima and Krea 2 default on. Turn it off to train dual captions on those families.
-                </span>
               </div>
               {/* Dual captions — train each image with a long AND a short caption */}
               <div className="flex flex-col gap-0.5">
@@ -2810,7 +2750,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     <span>Dual Captions</span>
                   </label>
                   <HelpBadge topic="training.dual_captions" />
-                  <span className="text-content-muted text-xs">long + short (local training only)</span>
                 </div>
                 {/* Issue #22 (1Tomber): Krea 2 / Anima cache their text embeddings, so the
                     short caption can never be encoded. Say it here rather than let the user
@@ -2820,13 +2759,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     Ignored here: {dualCaptionsSupport(trainType, { cacheTextEmbeddings: Boolean(advCacheText) }).note}
                   </span>
                 )}
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  <b className="text-content-muted font-medium">Why:</b> trains each image with both a full and a brief
-                  caption (text-side augmentation) so the LoRA leans less on any single wording.
-                  <b className="text-content-muted font-medium"> How:</b> the short variant is derived from the long one
-                  when you (re-)caption — same rules (no trigger, identity/concept/aesthetic kept out); edit it per image in
-                  the ⛶ caption editor. Cloud runs ignore this and train on the long caption only for now.
-                </span>
               </div>
               {/* Concept face masking — teach the act, not the identities (issue #15,
                   reported by shivdbz2010). Renders nothing outside a concept dataset. */}
@@ -2881,9 +2813,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     {adv?.memory_risk?.verdict === 'can_disable' ? '' : '⚠ '}{advMemRiskLine}
                   </span>
                 )}
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  These defaults fit 12B models in 24 GB. Quantisation trades precision for memory; low-VRAM loading trades startup time. {advMemAdviceText}
-                </span>
               </div>
               {/* Speed — the other half of the memory group above. Same shape,
                   same promise: defaults unchanged, the cost of each choice said
@@ -2920,7 +2849,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                         <option value="">Auto ({trainType === 'qwenimage21' ? 'convrot8' : 'qfloat8'})</option>
                       {advQtypeChoices.map((q) => (
                         <option key={q} value={q}>
-                          {q === 'convrot8' ? 'convrot8 — int8, can be faster' : `${q} — weights only`}
+                          {q === 'convrot8' ? 'convrot8 (int8, Ampere+)' : `${q} (weights only)`}
                         </option>
                       ))}
                     </select>
@@ -2945,9 +2874,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     </span>
                   </label>
                 </div>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  Larger batches and disabling checkpointing use more VRAM. Quantisation saves memory; convrot8 needs an Ampere GPU or newer. If a run fails at its first step, disable Compile.
-                </span>
               </div>
               {!fullMode && <div className="flex min-w-0 flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -2955,7 +2881,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   <button type="button" disabled={!adv?.atk_recipe} onClick={() => setAtkRecipeOpen(true)}
                     className={btnClass({ size: 'sm' })}>Edit Recipe</button>
                 </div>
-                <span className="text-2xs text-content-muted">LR limits, layer exclusions, caption dropout, caches and preview settings.</span>
                 {atkRecipeOpen && <AtkRecipeDialog key={`${ds.currentId}:${trainType}`}
                   settings={adv.atk_recipe} optimizer={advOptimizer} instanceId={ds.data?.instance_id}
                   onSave={saveAdv} onClose={() => setAtkRecipeOpen(false)} />}
@@ -2973,12 +2898,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   </select>
                   <span className="text-content-subtle text-2xs tabular-nums">→ scale {(advEffAlpha / Math.max(1, advEffRank)).toFixed(2)}×</span>
                 </div>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  <b className="text-content-muted font-medium">Why:</b> alpha ÷ rank is the LoRA&apos;s effective strength while
-                  training — a soft learning-rate lever that isn&apos;t the LR. <b className="text-content-muted font-medium">How:</b> Auto
-                  ties alpha to rank (scale 1.0); a lower alpha (e.g. ½ rank) softens the fit — a clean way to stop a tiny
-                  (≤20-image) set from memorising without touching LR or rank.
-                </span>
               </div>
               {/* Network dropout */}
               <div className="flex flex-col gap-0.5">
@@ -2992,12 +2911,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     {advDropoutChoices.map((d) => <option key={d} value={String(d)}>{d}</option>)}
                   </select>
                 </div>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  <b className="text-content-muted font-medium">Why:</b> this is <i>network</i> dropout: it randomly drops
-                  adapter updates to reduce memorisation. It is separate from caption dropout. <b className="text-content-muted font-medium">How:</b> follow
-                  the preset; 0.05 is gentle, while larger values can underfit. Krea&apos;s text-embedding cache affects caption
-                  dropout, not this network control.
-                </span>
               </div>
               {/* Timestep weighting — flowmatch families only (SDXL disables it) */}
               {advTimestepSupported && (
@@ -3011,12 +2924,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                       {advTimestepChoices.map((t) => <option key={t} value={t}>{t}</option>)}
                     </select>
                   </div>
-                  <span className="text-content-subtle text-2xs leading-relaxed">
-                    <b className="text-content-muted font-medium">Why:</b> which noise levels the loss emphasises — the
-                    detail-versus-global-structure balance for flow-matching models. <b className="text-content-muted font-medium">How:</b> Auto
-                    uses the family recipe ({advTimestepDefault}); use the researched Style preset unless you are deliberately
-                    testing texture/detail versus composition/structure emphasis.
-                  </span>
                 </div>
               )}
               {/* Optimizer */}
@@ -3029,16 +2936,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     {advOptimizerChoices.map((o) => <option key={o} value={o}>{o}{o === 'adamw8bit' ? ' (default)' : ''}</option>)}
                   </select>
                 </div>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  <b className="text-content-muted font-medium">Why:</b> how the weights are updated — the biggest training
-                  lever after the dataset. <b className="text-content-muted font-medium">How:</b> <i>adamw8bit</i> (default)
-                  is fast and VRAM-light; <i>adafactor</i> uses less memory and auto-scales; <i>automagic</i>/<i>automagic2</i>
-                  use ai-toolkit&apos;s adaptive update rule; <i>automagic3</i>/<i>automagic4</i> adapt too but need gradient
-                  accumulation 1 (raise batch size instead); the Krea community starter still records its reported initial
-                  LR of 1e-4. <i>prodigy</i> also auto-tunes the LR and is popular for tiny sets — but may need
-                  <code className="text-content-muted">pip install prodigyopt</code> in the ai-toolkit venv. Picking an
-                  adaptive optimiser is the &quot;push further without cranking the LR&quot; move.
-                </span>
               </div>
               {/* LR schedule (+ warmup, only for the warmup schedule) */}
               <div className="flex flex-col gap-0.5">
@@ -3057,13 +2954,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     </select>
                   )}
                 </div>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  <b className="text-content-muted font-medium">Why:</b> how the learning rate moves over the run.
-                  <b className="text-content-muted font-medium"> How:</b> <i>Constant</i> (default) holds it flat;
-                  <i> Warmup → constant</i> ramps it up over the first N steps (a gentler start that avoids early
-                  over-commitment on a small set) then holds; <i>Linear</i>/<i>Cosine</i> decay it toward 0 by the end for
-                  cleaner convergence. The warmup-steps box only applies to the warmup schedule.
-                </span>
               </div>
               {/* Gradient accumulation (effective batch) */}
               <div className="flex flex-col gap-0.5">
@@ -3075,31 +2965,18 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     {advGradAccumChoices.map((g) => <option key={g} value={String(g)}>{g === 1 ? '1 (default)' : `${g} × accum`}</option>)}
                   </select>
                 </div>
-                <span className="text-content-subtle text-2xs leading-relaxed">
-                  <b className="text-content-muted font-medium">Why:</b> averages the gradient over N micro-batches before
-                  each update — a larger <i>effective</i> batch with no extra VRAM. <b className="text-content-muted font-medium">How:</b> 1
-                  (default); 2–4 smooths the noisy gradients a tiny dataset produces (steadier training), at the cost of a
-                  bit more time per update. A cheap stabiliser for small sets.
-                </span>
               </div>
             </div>
           </details>)}
 
-          <label className="training-toggle-chip"
-            title={sliderOn
-              ? 'Slider mode ignores masks: the slider loss never reads the masked-loss path, so the server trains unmasked regardless of this toggle.'
-              : isStyle
-              ? 'Keep this OFF for Style: the aesthetic must be learned across the whole frame, including backgrounds. A person mask would discard much of the style signal.'
-              : isConcept
-                ? 'Keep this OFF for a Concept dataset — a person mask could erase the recurring concept you are training.'
-              : 'Masked training: a person mask is generated for every image (rembg, CPU) and the background only weighs 10% of the loss — identity binds to the face, not the room. Uncheck to train the old way.'}>
+          <label className="training-toggle-chip">
             <input type="checkbox" checked={masked && !sliderOn} disabled={sliderOn}
               onChange={(e) => setMasked(e.target.checked)}
               aria-label="Masked training (background at 10%)"
               className="accent-primary w-3.5 h-3.5 disabled:opacity-50" />
             <span className={masked && !sliderOn && !maskedRembgMissing ? 'text-emerald-300' : ''}><Drama aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Masked (bg 10%)</span>
             {sliderOn && (
-              <span className="text-content-subtle" title="The slider loss ignores masks — the server forces unmasked training in slider mode.">
+              <span className="text-content-subtle">
                 off in slider mode
               </span>
             )}
@@ -3110,8 +2987,8 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             )}
             {maskedRembgMissing && (
               <span className="text-amber-300"
-                title="rembg isn't installed, so no person masks can be generated — this run will train UNMASKED (background at full weight), not masked. Install the ML extras from the Setup tab (requirements-ml.txt, Python 3.10–3.12) to enable masked training.">
-                ⚠ rembg missing — will train unmasked
+                title="Install ML extras in Setup.">
+                ⚠ rembg missing. Training runs unmasked.
               </span>
             )}
           </label>
@@ -3162,7 +3039,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           )}
           {zimageTurboLongRun && (
             <p role="status" className="m-0 rounded-md border border-amber-400/35 bg-amber-400/[0.08] px-2 py-1.5 text-amber-200 text-2xs leading-relaxed">
-              ⚠ Turbo long-run warning — the effective target is {effectiveTargetSteps} steps
+              ⚠ Turbo long-run warning. Target is {effectiveTargetSteps} steps
               (over {ZIMAGE_TURBO_LONG_RUN_STEPS}). Turbo is distilled and can degrade or overfit on a long run;
               this does not block launch, but a lower cap plus best-checkpoint selection is safer.
             </p>
@@ -3174,13 +3051,10 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 aria-expanded={showSched}
                 title={baseBlocksTrain
                   ? baseBlockTitle
-                  : 'Schedule this training for a specific day and time — it will queue up if another training is running then'}
+                  : 'Schedule training'}
                 className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-sm font-semibold disabled:opacity-40">
                 {queued ? '✓ Queued' : '⏰ Schedule'}
               </button>
-              <span className="text-content-subtle text-2xs">
-                run this training later, at a day &amp; time you pick
-              </span>
             </div>
           )}
 
@@ -3194,7 +3068,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   className={fieldClass()} />
               </label>
               <span className="text-content-subtle text-2xs">
-                Base “{baseLabel}” — if another training is running at that time, it waits in the queue.
+                Base “{baseLabel}”
               </span>
               <button type="button" onClick={schedule} disabled={!schedAt}
                 className={`ml-auto ${btnClass({ variant: 'primary' })}`}>
@@ -3214,7 +3088,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           <span className="text-content-muted text-2xs uppercase">Training queue ({status.queue.length})</span>
           {status.queue_waiting_for ? (
             <span role="status" className="text-indigo-200/90 text-2xs">
-              Waiting for {status.queue_waiting_for} — the next one starts on its own when the GPU is free.
+              Waiting for {status.queue_waiting_for}.
             </span>
           ) : null}
           {status.queue.map((q, i) => (
@@ -3226,7 +3100,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               {q.steps ? <span className="text-content-subtle">→ {q.steps} steps</span> : null}
               {q.not_before ? (
                 <span className="px-1.5 py-px rounded border border-amber-400/40 bg-amber-400/10 text-amber-300"
-                  title="Scheduled — starts at this time (or right after the training running then)">
+                  title="Earliest start time">
                   ⏰ {String(q.not_before).replace('T', ' ')}
                 </span>
               ) : null}
@@ -3263,13 +3137,13 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
         ? keptCount < TRAIN_MIN_SLIDER[1] && (
           <p className="m-0 text-content-subtle text-2xs">
             Slider mode: minimum {TRAIN_MIN_SLIDER[0]} substrate images,{' '}
-            {TRAIN_MIN_SLIDER[1]}+ varied ones recommended — you have {keptCount}.
+            {TRAIN_MIN_SLIDER[1]}+ recommended. You have {keptCount}.
           </p>
         )
         : keptCount < (TRAIN_MIN[trainType]?.[1] ?? 20) && (
           <p className="m-0 text-content-subtle text-2xs">
             {typeLabel}: minimum {TRAIN_MIN[trainType]?.[0] ?? 12} kept images,{' '}
-            {TRAIN_MIN[trainType]?.[1] ?? 20} recommended — you have {keptCount}.
+            {TRAIN_MIN[trainType]?.[1] ?? 20} recommended. You have {keptCount}.
           </p>
         )}
 
@@ -3448,7 +3322,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                         return tree;
                       }} />
                   : <p className="m-0 text-content-subtle text-xs">
-                      No training runs recorded for this family yet — train once and its runs will appear here.
+                      No runs yet
                     </p>
               )}
             </div>
@@ -3466,7 +3340,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   <div className="flex items-center gap-2 flex-wrap rounded-md border border-violet-500/25 bg-violet-500/5 px-2 py-1">
                     {li && <RunIdChip source={li.source} recordId={li.recordId} cloudId={li.cloudId} />}
                     <span className="text-content-muted text-2xs">
-                      <b className="text-content">Active set</b> — used by Studio / Continue / Import; cloud epochs are mirrored here.
+                      <b className="text-content">Active Set</b>
                     </span>
                     {li && (
                       <Link to={`/cloud#${runRowDomId(li.source, li.id)}`}
@@ -3480,11 +3354,11 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               })()}
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-content-muted text-2xs uppercase">
-                  {checkpointTypeLabel} checkpoints — base “{checkpointBaseLabel}” · {checkpointVariantDisplay} (pick the earliest one that holds the identity)
+                  {checkpointTypeLabel} checkpoints · {checkpointBaseLabel} · {checkpointVariantDisplay}
                 </span>
                 <button type="button" disabled={bestEpochBusy}
                   onClick={findBestEpoch}
-                  title="Scores every training sample vs the reference photo (face similarity, CPU) and recommends the checkpoint that holds the identity best — needs the Quality tools (ML extras)."
+                  title="Face scoring requires ML extras."
                   className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-2xs font-semibold disabled:opacity-40">
                   <Trophy aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{bestEpochBusy ? 'Scoring samples' : 'Find best epoch'}
                 </button>
@@ -3498,8 +3372,8 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   title={!checkpointMatchesTraining
                     ? 'To continue this run, select the same LoRA family, base and variant in Training first'
                     : status.in_progress
-                      ? 'A training is running here — continue this run in the cloud instead'
-                      : 'Resume from any of this run’s checkpoints — pick where it runs, the step count, the checkpoint, and the safe settings'}
+                      ? 'Local training is in progress.'
+                      : 'Resume from a checkpoint'}
                   className="ml-auto px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-2xs font-semibold disabled:opacity-40">
                   ▶ Continue training
                 </button>
@@ -3528,7 +3402,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 <p className="m-0 text-amber-200 text-2xs">
                   <Trophy aria-hidden="true" className="mr-1 inline h-3 w-3 align-[-1px]" />Best identity at <span className="font-semibold">step {bestEpoch.best_step}</span>
                   {' '}({(bestEpoch.steps.find((s) => s.step === bestEpoch.best_step)?.mean_sim ?? 0).toFixed(2)} mean similarity)
-                  {' '}— per step: {bestEpoch.steps.map((s) => `${s.step}:${s.mean_sim.toFixed(2)}`).join(' · ')}
+                  {' '}· Per step: {bestEpoch.steps.map((s) => `${s.step}:${s.mean_sim.toFixed(2)}`).join(' · ')}
                 </p>
               )}
               {checkpoints.map((c) => (
@@ -3538,7 +3412,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   </span>
                   {c.version && (
                     <span className="px-1.5 py-px rounded border border-border bg-surface-raised text-content-subtle"
-                      title={`Trained on dataset version v${c.version}${c.source ? ` (${c.source} run)` : ''}${datasetState?.changed ? ' — the dataset has changed since' : ''}`}>
+                      title={`Dataset v${c.version}${datasetState?.changed ? ' (changed since training)' : ''}`}>
                       v{c.version}{c.source === 'cloud' ? ' (cloud)' : ''}
                     </span>
                   )}
@@ -3586,7 +3460,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     }
                     const removed = checkpoints.filter((c) => !keep.includes(c.filename)).length;
                     if (!removed) return;
-                    if (!window.confirm(`Clean up this run?\n\nKeeps ${keep.length} checkpoint(s) (${keep.join(', ')}) and moves ${removed} to the trash — recoverable until you empty the trash in Settings.`)) return;
+                    if (!window.confirm(`Clean up this run?\n\nKeeps ${keep.length} checkpoint(s) (${keep.join(', ')}) and moves ${removed} to the trash. Recover them in Settings until you empty the trash.`)) return;
                     const d = await postTrain(`/api/dataset/${ds.currentId}/train/checkpoints/cleanup`,
                       { keep_filenames: keep, ...trainingRunSelection(checkpointBase, checkpointTrainType, checkpointVariant) });
                     if (d.ok === false) toastTrainError(d, 'Cleanup failed');
@@ -3597,7 +3471,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   <Eraser aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Clean up this run
                 </button>
                 <span className="text-content-subtle text-2xs">
-                  keeps final{bestEpoch?.available ? ' + best' : ''} — the rest goes to the trash
+                  Keeps final{bestEpoch?.available ? ' + best' : ''}. Moves the rest to trash.
                 </span>
               </div>
             </div>
@@ -3607,7 +3481,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           {cloudGroups.length > 0 && (
             <div className="flex flex-col gap-2">
               <span className="text-content-muted text-2xs uppercase">
-                ☁ Cloud checkpoints (synced locally — every epoch harvested from the pod)
+                ☁ Cloud Checkpoints
               </span>
               {cloudGroups.map((g) => (
                 <div key={`crun${g.run_id ?? 'unknown'}`}
@@ -3653,7 +3527,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                             from the checkpoints it produced. */}
                         <button type="button" data-testid="ckpt-run-details"
                           onClick={() => openRunDetails(g.record_id)}
-                          title="Open this run's full recipe — rank, learning rate, optimizer, resolution, notes"
+                          title="View run recipe"
                           className="min-h-10 lg:min-h-0 rounded border border-white/15 px-1.5 py-0.5 text-2xs font-medium text-content hover:border-white/35">
                           ⚙ Details
                         </button>
@@ -3663,7 +3537,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                         <button type="button" data-testid="ckpt-run-compare"
                           aria-pressed={ckptDiffIds.includes(g.record_id)}
                           onClick={() => toggleRunCompare(g.record_id)}
-                          title="Pick this run for comparison — pick two to see what changed between them (recipe, dataset images and captions, machine)"
+                          title="Select run to compare"
                           className={`min-h-10 lg:min-h-0 rounded border px-1.5 py-0.5 text-2xs font-medium ${ckptDiffIds.includes(g.record_id)
                             ? 'border-indigo-400/70 bg-indigo-500/25 text-indigo-100'
                             : 'border-white/15 text-content hover:border-white/35'}`}>
@@ -3698,7 +3572,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                           loadCheckpoints(checkpointBase, checkpointTrainType, checkpointVariant);
                         },
                         importTitle: c.active
-                          ? 'Import the latest synced save — the run keeps training'
+                          ? 'Import latest synced save'
                           : 'Import this cloud checkpoint into ComfyUI',
                       })}
                       {!c.active && (
@@ -3725,7 +3599,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
 
           {ckLoaded && checkpoints.length === 0 && cloudCkpts.length === 0 && !status.in_progress && (
             <p className="m-0 text-content-subtle text-2xs">
-              No {checkpointTypeLabel} checkpoint for base “{checkpointBaseLabel}” · {checkpointVariantDisplay} — run this exact recipe first.
+              No {checkpointTypeLabel} checkpoints for {checkpointBaseLabel} · {checkpointVariantDisplay}.
             </p>
           )}
 
@@ -3738,9 +3612,8 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               file carrying an arch-mismatch warning (never hidden). */}
           {otherImported.length > 0 && (
             <div className="flex flex-col gap-1">
-              <span className="text-content-muted text-2xs uppercase"
-                title="Deployed LoRAs that none of the checkpoints above accounts for — imported before run tagging, or copied into the folder by hand">
-                Also in ComfyUI ({checkpointLorasLabel}) — not from a checkpoint listed above
+              <span className="text-content-muted text-2xs uppercase">
+                Other ComfyUI LoRAs ({checkpointLorasLabel})
               </span>
               {otherImported.map((c) => (
                 <div key={c.filename} className="flex items-center gap-2 text-2xs">
@@ -3751,7 +3624,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     ? <RunIdChip source={c.run_source} recordId={c.record_id}
                         cloudId={c.run_source === 'cloud' ? c.run_id : null} />
                     : <span className="text-content-subtle text-2xs"
-                        title="Imported before run tagging — its source run is unknown">run ?</span>}
+                        title="Source run unknown">run ?</span>}
                   <span className="text-content break-all">{c.label}</span>
                   {/* A hint, never a verdict: the arch read from the file's header
                       contradicts this folder's family. The read is a best effort
@@ -3768,7 +3641,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                       name: it moves the ComfyUI copy to the trash, it does not
                       destroy anything permanently. */}
                   <button type="button" onClick={() => removeImported(c.filename, c.label)}
-                    title={`Move this LoRA out of ComfyUI's ${checkpointLorasLabel} folder (to the trash — recoverable until you empty it in Settings)`}
+                    title="Move ComfyUI copy to trash"
                     className="ml-auto px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-600/5 text-emerald-200/90 hover:bg-emerald-600/20">
                     ⏏ Undeploy
                   </button>
@@ -3809,7 +3682,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             </h3>
             <p className="m-0 text-content-muted text-xs leading-relaxed">
               Training will <b className="text-content">resume that LoRA</b> from its last
-              checkpoint — anything it learned from images you have since removed stays in
+              checkpoint. Anything it learned from images you have since removed stays in
               its weights. If the dataset changed, start fresh instead: the old run is
               archived (not deleted) and checkpoints already imported into ComfyUI are kept.
             </p>

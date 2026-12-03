@@ -54,7 +54,7 @@ test('Qwen sits beside Klein and Krea — the only two engines this fork ships',
 })
 
 test('unavailable hints distinguish disabled engine, stopped ComfyUI and missing nodes or weights', () => {
-  assert.match(qwenUnavailableReason({}, false), /Enable/)
+  assert.equal(qwenUnavailableReason({}, false), 'Disabled')
   assert.match(qwenUnavailableReason({}), /Start ComfyUI/)
   assert.match(qwenUnavailableReason({ comfyui: { reachable: true }, qwen_dataset: { missing_nodes: ['TextEncodeQwenImage21'] } }), /Update ComfyUI/)
   assert.match(qwenUnavailableReason({ comfyui: { reachable: true }, qwen_dataset: { missing: ['qwen_dataset_model'] } }), /Prepare the Qwen model files/)

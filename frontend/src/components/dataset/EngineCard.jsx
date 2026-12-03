@@ -27,7 +27,7 @@ export default function EngineCard({ id, checked, available, generating, onToggl
       aria-label={engineLabel(id)}
       onClick={() => onToggle(id)}
       disabled={!available || !!generating}
-      title={generating ? 'A generation batch is running — wait for it to finish before changing engines' : undefined}
+      title={generating ? 'Generation in progress' : undefined}
       className={`relative flex items-start gap-3 rounded-xl p-3 text-left transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${footer
         ? `flex-1 ${hover}`
         : `h-full border ${look} ${hover}`}`}>

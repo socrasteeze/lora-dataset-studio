@@ -27,7 +27,7 @@ import {
   applyShotImport, buildShotExport, parseShotImport, promoteCustomShot, MAX_IMPORT_BYTES,
 } from '../../utils/shotImport';
 import {
-  createCustomShot, editCustomShot, customShotDraft, hasDerivedLabel,
+  createCustomShot, editCustomShot, customShotDraft,
 } from '../../utils/customShots';
 import {
   ENGINE_ACCENTS, canonicalEngines, engineBatches,
@@ -60,7 +60,7 @@ import {
 } from '../settings/settingDefaults.js';
 import { kleinUnavailableReason } from '../../utils/localEngineReason.js';
 import {
-  SUBJECT_TYPES, SUBJECT_TYPE_LABELS, SUBJECT_TYPE_HINTS,
+  SUBJECT_TYPES, SUBJECT_TYPE_LABELS,
   normalizeSubjectType, framingLabel, defaultPresetKey,
 } from './subjectTypes.js';
 
@@ -84,12 +84,12 @@ const FRAMING_COLOR = {
 const TARGET = { face: 12, bust: 6, body: 6, back: 1 };
 
 const PRESET_META = [
-  { key: 'balanced_25', name: 'Balanced', hint: 'The all-round default: every framing covered in training proportions.' },
-  { key: 'zimage_12', name: 'Z-Image 12', hint: 'Compact 12-shot set tuned for Z-Image LoRA training.' },
-  { key: 'balanced_multiformat', name: 'Multi-format', hint: 'Balanced set with landscape / vertical / cinema frames mixed in.' },
-  { key: 'face_focused', name: 'Face-focused', hint: 'Face only (close-ups + busts, varied formats, no body shots) — body stays generic.' },
-  { key: 'fullbody_focused', name: 'Full-body', hint: 'Reliable full-body: ~50/50 identity (face+bust) and full-body + back, varied formats. For a character that must hold up full-length without losing the face.' },
-  { key: 'body_emphasis', name: 'Body emphasis', hint: 'Body-fidelity pick: figure-revealing but API-safe outfits (fitted tops, swimwear at the beach/pool, sportswear, bodycon, backlit silhouette) so the body shape is actually visible in the training shots. For explicit content, generate with the local Klein engine instead.' },
+  { key: 'balanced_25', name: 'Balanced' },
+  { key: 'zimage_12', name: 'Z-Image 12' },
+  { key: 'balanced_multiformat', name: 'Multi-format' },
+  { key: 'face_focused', name: 'Face-focused' },
+  { key: 'fullbody_focused', name: 'Full-body' },
+  { key: 'body_emphasis', name: 'Body emphasis' },
 ];
 
 /** Mini stacked bar showing a preset's framing mix (face/bust/body/back). */
@@ -138,10 +138,8 @@ function IdentityFrameIcon({ className }) {
 }
 
 const MODE_CHOICES = [
-  { id: 'split', name: 'Split across engines',
-    desc: 'Each shot goes to ONE engine — same image count and cost as a single engine, but a more varied dataset.' },
-  { id: 'all', name: 'All engines',
-    desc: 'Every engine renders every shot — compare the results side by side, then keep the ones you like. Multiplies the cost.' },
+  { id: 'split', name: 'Split Shots' },
+  { id: 'all', name: 'Repeat Shots' },
 ];
 
 /* One Krea calibration slider, with the same "back to shipped value" affordance
@@ -152,7 +150,7 @@ const MODE_CHOICES = [
    moves. Rendered here rather than importing ResetToDefault.jsx because that
    component speaks the Settings page's (config, setField) vocabulary, and this
    panel holds one value at a time, not an edited config tree. */
-export function KreaDial({ id, label, topic, value, min, max, step, description, defaultValue, onChange, children }) {
+export function KreaDial({ id, label, topic, value, min, max, step, description, defaultValue, onChange }) {
   const canReset = defaultValue !== undefined && !isAtDefault(value, defaultValue);
   return (
     <div className="flex flex-col gap-0.5">
@@ -171,7 +169,6 @@ export function KreaDial({ id, label, topic, value, min, max, step, description,
         className="w-full max-w-sm accent-violet-500"
       />
       <p className="text-content-subtle text-2xs">{description}</p>
-      <p className="text-content-subtle text-2xs">{children}</p>
       {canReset && (
         <div className="max-w-sm flex justify-end">
           <button type="button"
@@ -304,7 +301,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
       const d = await persistImported(next);
       const landed = (d.shots || []).find((s) => s.id === editingShotId);
       if (!landed || landed.prompt !== want.prompt) {
-        toast.error(`“${want.label}” was refused by the app — the card is unchanged.`);
+        toast.error(`Could not save “${want.label}”. The card is unchanged.`);
         setEditBusy(false);
         return;
       }
@@ -430,13 +427,13 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
     try {
       const d = await persistImported(res.importedShots);
       if (!(d.shots || []).some((s) => s.id === res.promoted.id)) {
-        toast.error(`“${shot.label}” was refused by the app — the card is still here.`);
+        toast.error(`Could not keep “${shot.label}”. The card is unchanged.`);
         return;
       }
       setCustomShots(res.customShots);
-      toast.success(`Kept “${shot.label}” — it now lives with the app, not in this browser`);
+      toast.success(`Saved “${shot.label}” to Imported.`);
     } catch {
-      toast.error('Could not keep that shot — the card is still here.');
+      toast.error('Could not keep the shot. The card is unchanged.');
     }
   };
 
@@ -488,7 +485,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
       <div key={c.id} className={`relative flex items-center gap-1.5 px-1.5 py-1 rounded-lg text-2xs border transition-colors ${cls} ${blocked ? 'opacity-40' : ''} ${editing ? 'ring-2 ring-amber-400/70' : ''}`}>
         <button type="button" onClick={() => !blocked && toggle(c.id)} aria-pressed={on}
           disabled={blocked}
-          title={blocked ? 'NSFW shot — check Klein alone to generate it' : c.prompt}
+          title={blocked ? 'NSFW shot. Select Klein only.' : c.prompt}
           className="flex items-center gap-1.5 flex-1 min-w-0 text-left disabled:cursor-not-allowed">
           <ShotIllustration framing={c.framing} label={c.label} className="w-7 h-7 shrink-0" />
           {/* Wraps like a catalog card instead of truncating: an imported label is
@@ -511,7 +508,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           {onKeep && (
             <button type="button" onClick={onKeep}
               aria-label={`Keep the shot ${c.label}`}
-              title="Keep this shot for good — it moves to Imported and is saved with the app, so it survives clearing your browser and shows up on your other devices"
+              title="Save to Imported"
               className="px-1 py-px rounded bg-black/40 text-content-subtle hover:text-emerald-300 text-2xs leading-none">
               Keep
             </button>
@@ -523,7 +520,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
             {onEdit && (
               <button type="button" onClick={onEdit}
                 aria-label={`Edit the shot ${c.label}`}
-                title="Edit this shot — its words come back into the ✨ Custom shot box below, and saving replaces the card in place"
+                title="Edit shot"
                 className="w-4 h-4 grid place-items-center rounded bg-black/40 text-content-subtle hover:text-amber-300 text-2xs leading-none">
                 ✏️
               </button>
@@ -690,7 +687,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
   if (kreaDialSaver.current === null) {
     kreaDialSaver.current = createDialSaver((patch) => {
       putJson('/api/settings', kreaDialPayload(patch)).catch(() => {
-        toast.error('Could not save the Krea tuning — check Settings › Image engines.');
+        toast.error('Could not save Krea tuning. Check Image Engines in Settings.');
       });
     });
   }
@@ -712,7 +709,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
   if (kleinDialSaver.current === null) {
     kleinDialSaver.current = createDialSaver((patch) => {
       putJson('/api/settings', kleinDialPayload(patch)).catch(() => {
-        toast.error('Could not save the Klein tuning — check Settings › Image engines.');
+        toast.error('Could not save Klein tuning. Check Image Engines in Settings.');
       });
     });
   }
@@ -727,7 +724,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
   if (variationSizeSaver.current === null) {
     variationSizeSaver.current = createDialSaver((patch) => {
       putJson('/api/settings', variationOutputSizePayload(patch)).catch(() => {
-        toast.error('Could not save the output size — check Settings › Image engines.');
+        toast.error('Could not save the output size. Check Image Engines in Settings.');
       });
     });
   }
@@ -1017,8 +1014,8 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
       const fresh = variations.length - dupes.length;
       if (!window.confirm(
         `${dupes.length} of the ${variations.length} selected shot(s) already exist in the dataset.\n\n`
-        + `OK — generate everything (including ${dupes.length} duplicate(s))\n`
-        + `Cancel — only generate the ${fresh} new one(s)`)) {
+        + `OK: Generate all, including ${dupes.length} duplicate(s).\n`
+        + `Cancel: Generate ${fresh} new shot(s).`)) {
         toGen = variations.filter((v) => !doneByLabel.get(v.label));
       }
     }
@@ -1048,9 +1045,6 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
       <div className="flex items-center gap-2">
         <Clapperboard aria-hidden="true" className="h-4 w-4" />
         <h2 className="text-content font-semibold text-sm">Generate variations</h2>
-        <span className="text-content-subtle text-2xs">
-          pick the shots to synthesize from the reference photo
-        </span>
       </div>
 
       {/* Subject type — WHAT the reference is. Anything but Human switches the
@@ -1064,7 +1058,6 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
             {SUBJECT_TYPES.map((st) => (
               <button key={st} type="button" role="radio" aria-checked={subject === st}
                 onClick={() => changeSubject(st)} disabled={!!generating}
-                title={SUBJECT_TYPE_HINTS[st]}
                 className={`px-2 py-0.5 rounded-full text-2xs border transition-colors disabled:opacity-50 ${subject === st
                   ? 'border-primary/60 bg-primary/15 text-white ring-1 ring-primary/30'
                   : 'border-border bg-app/40 text-content-muted hover:bg-surface-raised'}`}>
@@ -1074,7 +1067,6 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           </div>
           <HelpBadge topic="subject-type" />
         </div>
-        <span className="text-content-subtle text-2xs">{SUBJECT_TYPE_HINTS[subject]}</span>
       </div>
 
       {/* Engine cards — Klein and Krea 2 Edit (local GPU), then every plugin
@@ -1087,17 +1079,8 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           its own accent colour so a two-engine run stays readable at a glance. */}
       <div className="flex items-center gap-2">
         <span className="text-content-muted text-2xs uppercase">Engine</span>
-        <span className="text-content-subtle text-2xs">
-          where the images are made — pick one or several · they run free on your own GPU
-        </span>
+        <a href="#/settings/engines" className="text-amber-300 text-2xs underline decoration-amber-300/50">Image Engines</a>
       </div>
-      {/* Discoverability: the generation prompt (identity/style directives) is
-          editable, but users don't know where. Point them at it right where the
-          "why is this coming out realistic?" question arises. */}
-      <p className="text-content-subtle text-2xs -mt-1">
-        Not the look you wanted (a stylized reference coming out realistic)? Edit the generation prompt in{' '}
-        <a href="#/settings/engines" className="text-amber-300 underline decoration-amber-300/50">Settings › Image engines →</a>
-      </p>
       {/* A fact an engine's plugin wants next to the choice rides its spec as
           a `note` panel. No cloud engine plugin is ever loaded here, so this
           can only ever surface a note from a local plugin engine. */}
@@ -1123,11 +1106,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
             <span key="gpu" className="px-1.5 py-px rounded-full bg-app/60 border border-border text-content-muted text-2xs">Your GPU</span>,
             <span key="nsfw" className="px-1.5 py-px rounded-full bg-app/60 border border-border text-content-muted text-2xs">NSFW OK</span>,
           ]}
-          hint={klAvailable ? (
-            <span className="text-content-subtle text-2xs">
-              Runs on this machine — slower, tunable face fidelity.
-            </span>
-          ) : (
+          hint={!klAvailable && (
             <a href="#/setup" onClick={(e) => e.stopPropagation()}
               className="text-amber-300 text-2xs underline decoration-amber-300/50">
               {kleinHint}
@@ -1145,15 +1124,9 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
             <span key="gpu" className="px-1.5 py-px rounded-full bg-app/60 border border-border text-content-muted text-2xs">Your GPU</span>,
             <span key="nsfw" className="px-1.5 py-px rounded-full bg-app/60 border border-border text-content-muted text-2xs">NSFW OK</span>,
           ]}
-          hint={krAvailable ? (
-            <span className="text-content-subtle text-2xs">
-              Identity-preserving edit — strongest likeness from a single reference photo.
-              Krea Fit v1.2 honors the selected shot card&rsquo;s framing and aspect ratio.
-              {localQueuesBehindApi(engines) && (
-                <> <span className={ENGINE_ACCENTS.krea.text}>
-                  Its {engineShare('krea')} shot(s) queue on your GPU, one at a time, after the API ones.
-                </span></>
-              )}
+          hint={krAvailable ? localQueuesBehindApi(engines) && (
+            <span className={`text-2xs ${ENGINE_ACCENTS.krea.text}`}>
+              {engineShare('krea')} shot(s) queue after API shots.
             </span>
           ) : (
             <a href="#/setup" onClick={(e) => e.stopPropagation()}
@@ -1182,7 +1155,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           <legend className="px-1 text-content-muted text-2xs uppercase">
             {engines.length} engines selected
           </legend>
-          {MODE_CHOICES.map(({ id, name, desc }) => {
+          {MODE_CHOICES.map(({ id, name }) => {
             const count = totalImages(selected.size, engines, id, multiplier);
             const price = estimateCost(selected.size, engines, id, { multiplier });
             return (
@@ -1198,7 +1171,6 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                       {price > 0 ? ` · ≈ $${price.toFixed(2)}` : ' · free'}
                     </span>
                   </span>
-                  <span className="text-content-subtle text-2xs">{desc}</span>
                 </span>
               </label>
             );
@@ -1225,13 +1197,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
             description={variationSizeDescription(variationMpValue)}
             defaultValue={variationMpDefault}
             onChange={setVariationSize}
-          >
-            How many pixels every generated shot gets, on the shape of its own
-            card. Shared by the local engines so one dataset uses the same pixel
-            budget. Larger costs more VRAM and more time per image, and results
-            can lose coherence at higher sizes — upscale further afterwards with
-            ✨ Upscale &amp; improve instead.
-          </KreaDial>
+          />
         </div>
       )}
 
@@ -1270,11 +1236,6 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                   aria-label="Consistency LoRA strength"
                   className="flex-1 min-w-[120px] accent-indigo-500" />
               </label>
-              <p className="text-content-subtle text-2xs">
-                Anchors the COMPOSITION, not the face — high values suppress pose/framing changes.
-                ~0.5 balanced · 0.2–0.4 for big restagings · 0 = off. Face identity comes from the
-                reference photo(s); add extra references for a stronger identity lock.
-              </p>
             </div>
             {/* Sampler steps — the same GLOBAL klein.generation_steps Settings
                 edits, on the screen where the wait it buys is actually felt.
@@ -1293,12 +1254,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
               defaultValue={kleinStepsDefault}
               onChange={(v) => setKleinDial('generation_steps',
                 clampKleinSteps(v, kleinStepsDefault))}
-            >
-              How many sampler steps each generated image gets. More steps usually
-              render more cleanly and cost proportionally more time — 10 steps is
-              about twice the wait of 5, per image. Separate from ✨ Upscale &amp;
-              improve, which has its own step count.
-            </KreaDial>
+            />
             {/* Optional generation-LoRA preset (Idea by @waltm) — pick one of
                 the named combinations from Settings; its chain (read-only
                 here) applies to every variation of the run. It opens on
@@ -1315,22 +1271,19 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                     <option key={p.name} value={p.name}>{p.name} ({p.loras.length})</option>
                   ))}
                 </select>
-                <span className="text-content-subtle text-2xs">
-                  your own LoRA combos — applies to every shot of this run
-                </span>
               </label>
               {loraPresets.length === 0 && (
                 <p className="text-content-subtle text-2xs">
-                  No presets yet — build combinations of your own LoRA files (texture, anatomy, style) in{' '}
+                  No presets yet.{' '}
                   <a href="#/settings/engines" className="text-amber-300 underline decoration-amber-300/50">
-                    Settings › Image engines
-                  </a>.
+                    Image Engines
+                  </a>
                 </p>
               )}
               {activeLoraPreset && (
                 activeLoraPreset.loras.length === 0 ? (
                   <p className="text-content-subtle text-2xs">
-                    This preset is empty — add LoRA files to it in Settings.
+                    Empty preset.
                   </p>
                 ) : (
                   <ol className="flex flex-col gap-0.5 text-2xs text-content-subtle">
@@ -1384,31 +1337,17 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
             </span>
           </summary>
           <div className="px-2.5 pt-1 flex flex-col gap-1.5">
-            <p className="text-content-subtle text-2xs">
-              Identity comes from the reference photo alone — no character LoRA needed. Extra
-              reference images are not used by this engine. Krea Fit v1.2 honors each selected
-              card&rsquo;s framing and aspect ratio instead of forcing the source photo&rsquo;s shape.
-            </p>
-            <p className="text-content-subtle text-2xs">
-              The engine&rsquo;s <b className="text-content-muted font-semibold">file paths</b> and
-              its LoRA presets are defined in{' '}
-              <SettingsLink section="engines" focus="krea-engine" tone="warning" className="text-2xs">
-                Settings › Image engines
-              </SettingsLink>, which also carries these same four dials — one value either way.
-            </p>
             {/* The base model and all four dials, editable here. They save the
                 GLOBAL setting — the dials debounced through one shared saver, the
                 base model on pick. See the block comment. */}
             <div className="flex flex-col gap-2 pt-1 border-t border-white/10">
               {/* The target is the Krea CARD, not a field: the sentence promises
-                  "the rest of the engine's knobs" — which is exactly that card. */}
+                  the Krea-specific engine settings. */}
               <p className="text-amber-300/90 text-2xs">
-                ⚠ These save straight to your settings: they apply to <b>every</b> Krea
-                run from now on, not just this batch — the same values every other Krea
-                surface reads, and the same ones{' '}
+                ⚠ These settings apply to every Krea run.{' '}
                 <SettingsLink section="engines" focus="krea-engine" tone="warning" className="text-2xs">
-                  Settings › Image engines
-                </SettingsLink>{' '}shows.
+                  Image Engines
+                </SettingsLink>
               </p>
               {/* The base itself, first: it is the coarsest control here, and the
                   one you reach for when the whole run looks wrong rather than
@@ -1433,12 +1372,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                 description={groundingDescription(groundingValue)}
                 defaultValue={kreaGroundingDefault}
                 onChange={(v) => setKreaDial('grounding_px', clampGrounding(v, kreaGroundingDefault))}
-              >
-                The resolution your reference is shown to the vision encoder at — the
-                consistency ↔ prompt dial. Low follows the shot description (more variety
-                in pose, outfit and scene, looser likeness); high resembles the reference
-                more and can copy the very pose and outfit you asked the card to change.
-              </KreaDial>
+              />
               <KreaDial
                 id="krea-steps-dial"
                 label="Sampler steps"
@@ -1450,11 +1384,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                 description={stepsDescription(stepsValue)}
                 defaultValue={kreaStepsDefault}
                 onChange={(v) => setKreaDial('steps', clampSteps(v, kreaStepsDefault))}
-              >
-                How long each shot is sampled for. The default is the value the model&rsquo;s
-                own reference workflow uses; this base is guidance-distilled, so more steps
-                mostly buy waiting. Raise it only if detail looks unfinished.
-              </KreaDial>
+              />
               <KreaDial
                 id="krea-ref-boost-dial"
                 label="Reference pull"
@@ -1466,12 +1396,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                 description={refBoostDescription(refBoostValue)}
                 defaultValue={kreaRefBoostDefault}
                 onChange={(v) => setKreaDial('ref_boost', clampRefBoost(v, kreaRefBoostDefault))}
-              >
-                How hard the source latent is pushed back into the model at every step.
-                Raise it when the subject does not look enough like the reference —
-                but high values also recopy the composition, pose and outfit you asked
-                the shot card to change.
-              </KreaDial>
+              />
               <KreaDial
                 id="krea-identity-lora-strength-dial"
                 label="Identity LoRA strength"
@@ -1484,11 +1409,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                 defaultValue={kreaIdentityDefault}
                 onChange={(v) => setKreaDial('identity_lora_strength',
                   clampIdentityStrength(v, kreaIdentityDefault))}
-              >
-                The weight of the Krea 2 identity-edit LoRA itself — the piece that
-                carries the face across. Below 1 loosens the likeness; above 1 is past
-                what the file was trained for and can posterize.
-              </KreaDial>
+              />
             </div>
             {/* The preset picker. Unlike the two dials above it is genuinely
                 PER-RUN: it does not restate or write a stored value, it NAMES a
@@ -1504,22 +1425,19 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                     <option key={p.name} value={p.name}>{p.name} ({p.loras.length})</option>
                   ))}
                 </select>
-                <span className="text-content-subtle text-2xs">
-                  your own Krea LoRAs — applies to every shot of this run
-                </span>
               </label>
               {kreaLoraPresets.length === 0 && (
                 <p className="text-content-subtle text-2xs">
-                  No presets yet — build combinations of your own Krea 2 LoRA files in{' '}
+                  No presets yet.{' '}
                   <a href="#/settings/engines" className="text-amber-300 underline decoration-amber-300/50">
-                    Settings › Image engines
-                  </a>.
+                    Image Engines
+                  </a>
                 </p>
               )}
               {activeKreaLoraPreset && (
                 activeKreaLoraPreset.loras.length === 0 ? (
                   <p className="text-content-subtle text-2xs">
-                    This preset is empty — add LoRA files to it in Settings.
+                    Empty preset.
                   </p>
                 ) : (
                   <ol className="flex flex-col gap-0.5 text-2xs text-content-subtle">
@@ -1533,10 +1451,6 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                   </ol>
                 )
               )}
-              <p className="text-content-subtle text-2xs">
-                Not applied by the 🔄 single-image regenerate, and only the model side is
-                patched (a LoRA's text-encoder weights are ignored here).
-              </p>
             </div>
           </div>
         </details>
@@ -1560,11 +1474,11 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           </span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
-          {(presetMeta && presetMeta.length ? presetMeta : PRESET_META).map(({ key, name, hint }) => {
+          {(presetMeta && presetMeta.length ? presetMeta : PRESET_META).map(({ key, name }) => {
             const st = presetStats[key];
             const active = activePreset === key;
             return (
-              <button key={key} type="button" onClick={() => applyPreset(key)} title={hint}
+              <button key={key} type="button" onClick={() => applyPreset(key)}
                 aria-pressed={active} disabled={!st?.total}
                 className={`flex flex-col gap-1.5 rounded-lg border p-2 text-left transition-colors disabled:opacity-40 ${active
                   ? 'border-primary/60 bg-primary/15 ring-1 ring-primary/40'
@@ -1615,22 +1529,19 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           separate concern). */}
       <div className="flex items-center gap-2 pt-1">
         <span className="text-content-muted text-2xs uppercase">Shots</span>
-        <span className="text-content-subtle text-2xs">
-          a preset pre-selects a balanced mix — click any card to add or remove it
-        </span>
       </div>
       <div className="flex items-center gap-3 flex-wrap text-2xs text-content-subtle" aria-hidden="true">
         <span className="flex items-center gap-1">
           <span className="w-3 h-3 rounded border border-primary/50 bg-primary/20 ring-1 ring-primary/30" />
-          selected — will be generated
+          Selected
         </span>
         <span className="flex items-center gap-1">
           <span className="w-3 h-3 rounded border border-emerald-500/40 bg-emerald-500/10" />
-          <span className="text-emerald-300">✓×N</span> already in your dataset
+          <span className="text-emerald-300">✓×N</span> In Dataset
         </span>
         <span className="flex items-center gap-1">
           <span className="w-3 h-3 rounded border border-border bg-app/40" />
-          not selected
+          Unselected
         </span>
       </div>
 
@@ -1643,8 +1554,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           const selCount = byFraming[fr].filter((e) => selected.has(e.id)).length;
           return (
             <div key={fr}>
-              <div className="flex items-center gap-2 mb-1"
-                title={`Your dataset contains ${have} "${frLabel(fr)}" image(s). Target for balanced training: ${TARGET[fr]} (this quota does NOT affect the generation selection).`}>
+              <div className="flex items-center gap-2 mb-1">
                 <ShotIllustration framing={fr} label=""
                   className={`w-5 h-5 ${missing ? 'text-amber-300' : 'text-content-subtle'}`} />
                 <span className={`text-2xs uppercase font-semibold ${missing ? 'text-amber-300' : 'text-content-muted'}`}>
@@ -1719,9 +1629,6 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
             <div className="flex items-center gap-2 mb-1">
               <span aria-hidden="true">✨</span>
               <span className="text-2xs uppercase font-semibold text-content-muted">Custom</span>
-              <span className="text-content-subtle text-2xs">
-                your own shots, stored in this browser — ✏️ edits one, Keep saves it for good, ✕ removes it
-              </span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-1.5">
               {customShots.map((c) => renderUserShot(c, {
@@ -1743,7 +1650,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
               <Download aria-hidden="true" className="h-4 w-4" />
               <span className="text-2xs uppercase font-semibold text-content-muted">Imported</span>
               <span className="text-content-subtle text-2xs">
-                {importedShots.length} shot{importedShots.length === 1 ? '' : 's'} from your JSON catalog — ✏️ edits one, saved on this machine, not in the browser
+                {importedShots.length} shot{importedShots.length === 1 ? '' : 's'}
               </span>
               <button type="button" onClick={removeAllImported}
                 className="ml-auto px-1.5 py-px rounded border border-border text-content-subtle hover:text-white text-2xs">
@@ -1777,7 +1684,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
               NSFW mode {nsfwMode ? 'ON' : 'OFF'}
             </span>
             <span className="text-content-subtle text-2xs">
-              uncensored body shots — generated locally by Klein, never sent to an API
+              Klein Only
             </span>
             <span className={`ml-auto w-8 h-4 rounded-full relative transition-colors ${nsfwMode ? 'bg-rose-500/70' : 'bg-app/80 border border-border'}`}
               aria-hidden="true">
@@ -1810,11 +1717,6 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                   );
                 })}
               </div>
-              <p className="text-content-subtle text-2xs">
-                Captions must keep describing the state (nude / lingerie) so it stays
-                promptable and does not bind to the trigger word — the captioner does this
-                automatically. The Custom shot below follows this register while 🔞 is on.
-              </p>
             </>
           )}
         </div>
@@ -1826,18 +1728,14 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           <details> keeps its fields mounted, so drafts survive fold/unfold. */}
       <details ref={customDetailsRef} className="lds-section open:pb-2">
         <summary className="cursor-pointer select-none px-2.5 py-1.5 text-xs text-content font-semibold">
-          {editingShot ? '✏️ Editing a custom shot' : '✨ Custom shot'}
-          <span className="ml-2 font-normal text-content-subtle text-2xs">
-            {editingShot
-              ? 'change the words or the framing, then Save — the card keeps its place'
-              : `write your own prompt — it becomes a reusable card in the Custom group above${nsfwMode && localOnlyRun ? ' — 18+ register active' : ''}`}
-          </span>
+          {editingShot ? '✏️ Edit Shot' : '✨ Custom Shot'}
+          {!editingShot && nsfwMode && localOnlyRun && (
+            <span className="ml-2 font-normal text-content-subtle text-2xs">18+ Active</span>
+          )}
         </summary>
         <div className="px-2.5 pt-1 flex flex-col gap-1">
           <label className="text-content-muted text-2xs" htmlFor="custom-shot-prompt">
-            {editingShot
-              ? `Saving replaces the card in place — it keeps its position and stays selected. Its ✓×N tally starts over, because those images were generated from the words you are replacing.${editingImported ? ' This one is saved on this machine, so the change is written there too.' : ''}${hasDerivedLabel(editingShot) ? '' : ' Its name was written by hand and is kept as it is.'}`
-              : 'Describe outfit, pose and setting, pick a framing, then Add.'}
+            Prompt
           </label>
           <div className="flex gap-1.5 items-start">
             <textarea id="custom-shot-prompt" value={customPrompt} rows={2}
@@ -1855,12 +1753,10 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
               <span className="flex flex-col gap-1">
                 <button type="button" onClick={saveEditCustomShot}
                   disabled={!customPrompt.trim() || editBusy}
-                  title="Replace this card with the words above"
                   className="px-2.5 py-1 rounded-lg bg-gradient-primary text-gray-950 text-2xs font-semibold disabled:opacity-40">
                   {editBusy ? 'Saving' : '✔ Save'}
                 </button>
                 <button type="button" onClick={cancelEditCustomShot} disabled={editBusy}
-                  title="Leave the card as it was"
                   className="px-2.5 py-1 rounded-lg border border-border text-content text-2xs font-semibold hover:bg-surface-raised">
                   Cancel
                 </button>
@@ -1881,26 +1777,17 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           without an example of it. Collapsed by default. */}
       <details className="lds-section open:pb-2">
         <summary className="cursor-pointer select-none px-2.5 py-1.5 text-xs text-content font-semibold">
-          <Download aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Shot catalog (JSON)
-          <span className="ml-2 font-normal text-content-subtle text-2xs">
-            import your own shots — export first to get the format
-          </span>
+          <Download aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Shot Catalog (JSON)
           <HelpBadge topic="shot-catalog-json" />
         </summary>
         <div className="px-2.5 pt-1 flex flex-col gap-1.5">
-          <p className="text-content-muted text-2xs">
-            Export the {SUBJECT_TYPE_LABELS[subject]?.toLowerCase() || 'current'} catalog, ask an LLM
-            for more shots in the same shape, then import the file. Imported shots are saved on this
-            machine (not in the browser), so they follow you from one device to the next.
-          </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
             <button type="button" onClick={() => importFileRef.current?.click()}
-              title={`Import a JSON shot catalog (max ${Math.round(MAX_IMPORT_BYTES / 1024)} KB — nothing is added until you confirm the summary)`}
+              title={`Max ${Math.round(MAX_IMPORT_BYTES / 1024)} KB`}
               className="px-2.5 py-1 rounded-lg border border-border text-content text-2xs font-semibold hover:bg-surface-raised">
               ⬆ Import
             </button>
             <button type="button" onClick={exportShotCatalog}
-              title="Download this subject's catalog as JSON — your own shots, plus a few built-in examples to show the format"
               className="px-2.5 py-1 rounded-lg border border-border text-content text-2xs font-semibold hover:bg-surface-raised">
               ⬇ Export
             </button>
@@ -1937,10 +1824,10 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                   {importReview.result.skippedExamples > 0
                     && `${importReview.result.skippedExamples} built-in example${importReview.result.skippedExamples === 1 ? '' : 's'} ignored. `}
                   {importReview.result.ignoredFields.length > 0
-                    && `Ignored fields: ${importReview.result.ignoredFields.join(', ')} — an imported shot uses its framing's default aspect ratio.`}
+                    && `Ignored fields: ${importReview.result.ignoredFields.join(', ')}. Shots use the default aspect ratio for their framing.`}
                 </p>
               )}
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5">
                 <button type="button" onClick={confirmImport}
                   disabled={importBusy || !importReview.result.accepted.length}
                   className="px-2.5 py-1 rounded-lg bg-gradient-primary text-gray-950 text-2xs font-semibold disabled:opacity-40">
@@ -1964,10 +1851,8 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
       <details className="lds-section open:pb-2"
         open={suffixOpen} onToggle={(e) => setSuffixOpen(e.currentTarget.open)}>
         <summary className="cursor-pointer select-none px-2.5 py-1.5 text-xs text-content font-semibold flex items-center gap-1.5">
-          ✨ Prompt suffixes
-          <span className="font-normal text-content-subtle text-2xs">
-            creative direction added to every generated shot{suffixDirty ? ' · applied when you generate' : ''}
-          </span>
+          ✨ Prompt Suffixes
+          {suffixDirty && <span className="font-normal text-content-subtle text-2xs">Pending</span>}
           <HelpBadge topic="prompt-suffixes" className="ml-1" />
         </summary>
         <div className="px-2.5 pt-1 flex flex-col gap-2">
@@ -1989,24 +1874,18 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
               </label>
             ))}
           </div>
-          <p className="text-content-subtle text-2xs">
-            Free text appended to every <b>generated</b> variation — the identity lock is
-            untouched. A framing suffix applies to that shot type first, then the global one.
-            Saved to the dataset when you generate, and shared with ⚙️ Dataset settings.
-          </p>
         </div>
       </details>
       <div className="flex items-center gap-2 flex-wrap border-t border-border pt-2">
         <span className="text-content-muted text-2xs">{selected.size} selected</span>
         {selected.size > 0 && (
           <button type="button" onClick={() => setSelected(new Set())}
-            className={btnClass({ variant: 'ghost' })}
-            title="Clear the whole selection (presets and shots)">
+            className={btnClass({ variant: 'ghost' })}>
             ✕ Deselect all
           </button>
         )}
         <label className="text-content-muted text-2xs flex items-center"
-          title="Generate each selected shot this many times">×
+          title="Repeats per shot">×
           <select value={multiplier} onChange={(e) => setMultiplier(+e.target.value)}
             aria-label="Variation multiplier"
             className={`${fieldClass()} ml-1`}>

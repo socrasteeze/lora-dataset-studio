@@ -14,5 +14,5 @@ test('continuation uses the preflight lane and the shared confirmation request',
 test('a missing rental plugin keeps the cloud continuation lane closed', () => {
   assert.match(panel, /contributions\('training\.continue\.lane', 'dataset'\)/);
   assert.match(panel, /cloudEnabled = pluginLanes\.some\(\(lane\) => lane\.id === 'cloud'\)/);
-  assert.match(panel, /rented-GPU training was removed/);
+  assert.match(panel, /!caps\.cloud_training\s*\? \{ available: false,\s*reason: 'Local training only\.'/);
 });

@@ -3,17 +3,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SUBJECT_TYPES, SUBJECT_TYPE_LABELS, SUBJECT_TYPE_HINTS,
+  SUBJECT_TYPES, SUBJECT_TYPE_LABELS,
   normalizeSubjectType, framingHeaders, framingLabel, defaultPresetKey,
 } from './subjectTypes.js';
 
-test('the subject types match the backend and all have a label + hint', () => {
+test('the subject types match the backend and all have a label', () => {
   // Order matters as much as membership: these are STORED values and the chip
   // order. 'anime' is appended last (see backend test_anime_subject_type.py).
   assert.deepEqual(SUBJECT_TYPES, ['human', 'animal', 'creature', 'object', 'other', 'anime']);
   for (const st of SUBJECT_TYPES) {
     assert.ok(SUBJECT_TYPE_LABELS[st], `label for ${st}`);
-    assert.ok(SUBJECT_TYPE_HINTS[st], `hint for ${st}`);
   }
 });
 

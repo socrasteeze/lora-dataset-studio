@@ -98,7 +98,7 @@ test('the panel admits the sliders change EVERY future run', () => {
   // only acceptable while it says so. Keep the warning, whatever its wording —
   // but it must not say "two" now that there are four.
   const panel = SRC.slice(SRC.indexOf('Krea 2 Edit tuning'));
-  assert.match(panel, /apply to <b>every<\/b> Krea\s*\n?\s*run/);
+  assert.match(panel, /These settings apply to every Krea run\./);
   assert.doesNotMatch(panel, /These two save straight/);
 });
 

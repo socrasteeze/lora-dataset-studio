@@ -52,7 +52,7 @@ test('the settings link sits inside the card frame, which fills its grid row', (
 test('a disabled engine points to its plugin settings engine toggle', () => {
   const html = card({ enabledInSettings: false })
   assert.match(html, /href="#\/plugins\/qwen_dataset\/settings\?focus=plugin-enabled-engines"/)
-  assert.match(html, /Enable this engine/)
+  assert.match(html, /Enable Engine/)
 })
 
 test('settings render the real namespaced values and sampling controls', () => {
