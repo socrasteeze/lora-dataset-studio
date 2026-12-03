@@ -44,7 +44,7 @@ export default function ReferencePanel({ refFilename, datasetId, onSetRef, onCro
               <button type="button" onClick={onEditRef} disabled={busy}
                 title="Review the edited reference"
                 className={`${btnClass({ size: 'sm' })} max-w-full`}>
-                ✦ <span className="truncate">{waiting}</span>
+                ✦ {waiting}
               </button>
             )}
           </div>
