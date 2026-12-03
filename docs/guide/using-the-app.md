@@ -51,27 +51,25 @@ The existing folder control also works: choose the folder under **Filters > Subf
 
 ## Civitai Image Search
 
-Open **Image Sources > New Scan** on the Bank list or in a Dataset's import
-section. Choose **Civitai** in **Search Preset**. Enter a keyword or prompt in
+Open a Dataset and select **Add Images > Image Sources > New Scan**. Choose
+**Civitai** in **Search Preset**. Enter a keyword or prompt in
 **Query** and set **NSFW**, **Sort** and **Period**. Set **Scan Limit** under
-**Advanced**. On the Bank list, choose an existing Bank or [set up a new Bank](#image-source-save-folder).
-In a Dataset, the current Dataset is the destination.
+**Advanced**. The current Dataset is the destination.
 
 Select **Scan** to search, cache available thumbnails, download originals and
 import them automatically.
 You can also paste a Civitai image search, gallery or image URL in **URL**.
 Track work in **Current Job** and select **Stop** there to cancel it.
-**Hide Image Sources** hides this workflow on both pages.
+**Hide Image Sources** hides this workflow on Datasets.
 
 Add a Civitai API key in Settings to unlock ratings above **None**.
 Reaction and comment sorts rank up to the first 100 relevant matches, or up
-to the selected limit if it is higher. Both destinations retain available
-generation details. Bank also saves JSON sidecars and checks Civitai image IDs
-for duplicates. Both destinations check for exact file matches.
+to the selected limit if it is higher. Dataset imports retain available
+generation details and check for exact file matches.
 
 ## Image Sources
 
-Open **Image Sources** on the Bank list or in a Dataset's import section.
+Open a Dataset and select **Add Images > Image Sources**.
 Use **New Scan** to create a job, or choose a saved job from **Jobs**.
 Each **Current Job** shows its saved source and import destination. Changes in
 New Scan apply only to the next job; they do not redirect an existing import.
@@ -91,16 +89,15 @@ select those results by default. You can also select individual result cards.
 
 **New Scan > Advanced > Extractor Settings** can load your GDLOPS custom modules from a host folder.
 Use the shared folder browser or type the host path, then select **Save Folder**.
-Only trusted local Python modules belong there. The folder stays on the host
-and applies to both Bank and Dataset. GDLOPS private code is not bundled. See
+Only trusted local Python modules belong there. The folder stays on the host.
+GDLOPS private code is not bundled. See
 [Source Extractors](settings-reference.md#image-source-extractors).
 
-1. Choose a destination. Bank can use a [new Bank with its own folder](#image-source-save-folder) or an existing Bank.
-2. Select **Scan**. The default limit is 200 media entries; each pass permits 1-1000.
-3. Use **Load Previews** to cache image previews for the visible page, up to 24 items. This does not change selection.
-4. Use **Clear All**, a results filter, and **Select Page** to narrow a selection.
-5. Select **Download** to fetch the selected originals.
-6. Select **Import Images** to add compatible verified images for review.
+1. Select **Scan**. The default limit is 200 media entries and each pass permits 1-1000.
+2. Use **Load Previews** to cache image previews for the visible page, up to 24 items. This does not change selection.
+3. Use **Clear All**, a results filter, and **Select Page** to narrow a selection.
+4. Select **Download** to fetch the selected originals.
+5. Select **Import Images** to add compatible verified images to the current Dataset for review.
 
 Filters change the view. Download and Import Images use selected items across all result pages.
 Load Previews uses the visible page, including images that are not selected.
@@ -162,15 +159,9 @@ and publishing remain outside this workflow.
 
 ### Image Source Save Folder
 
-Choose **New Bank** in **Destination**. Enter a **Bank Name** or leave it blank
-to use the job name. Select **Scan** to create the Bank and link it to the job.
-**Import Destination** shows the linked Bank.
-
-Use **Browse** or type an absolute host path in **Save Folder**. Choose a new
-or empty folder outside the C: drive. On Windows, Civitai requires D:.
-Leave **Save Folder** blank to use the default Bank Sources location.
-Deleting the Bank keeps a folder you chose and its files. LDS sends its own
-default folders to Trash when you delete the Bank.
+Image Sources imports into the current Dataset. **Import Destination** shows
+which Dataset will receive the images. Existing Bank source jobs and their
+files remain stored.
 
 The workspace is a **guided flow**: each stage stays folded until the one
 before it is done, and the progress rail on the left tells you where you are

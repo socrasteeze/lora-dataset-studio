@@ -20,8 +20,8 @@ does not load a repository `.env` through Flask on startup.
 
 ## Preparation
 
-Image Sources is a narrow operator-started acquisition exception. Bank and
-Dataset expose the same controls for gallery-dl, yt-dlp, image boards and generic
+Image Sources is a narrow operator-started acquisition exception. The Dataset
+Add Images section supports gallery-dl, yt-dlp, image boards and generic
 public URLs. A configured host folder can add local GDLOPS extractor modules.
 Scan, Scan More, Rescan, Load Previews, Download and Resume can contact sources.
 Import uses verified local files. Page loads and cached previews stay local.

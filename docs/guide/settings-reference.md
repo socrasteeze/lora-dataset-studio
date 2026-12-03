@@ -4,7 +4,7 @@ This fork uses local tools and private-network API targets. Image Sources is an 
 
 ## Image Source Credentials
 
-Open **Image Sources > Credentials** on the Bank list or in Dataset imports.
+In the Dataset's **Add Images** section, open **Image Sources > Credentials**.
 For a saved job, credentials follow that job's source. With New Scan open,
 enter a URL or choose a search preset; the URL takes priority. The source label
 identifies which credentials will change. Username,
@@ -37,7 +37,7 @@ and the local media tool. It does not install or replace a GPU runtime.
 
 ## Image Source Extractors
 
-Open **Image Sources > New Scan > Advanced > Extractor Settings** on either surface. **Extractor
+In the Dataset's **Add Images** section, open **Image Sources > New Scan > Advanced > Extractor Settings**. **Extractor
 Folder** stores `image_sources.extractors_dir` in the host configuration. Choose
 a directory with 1-200 Python extractor modules. Use **Browse** to navigate
 host drives from any client, or type its host path. **Save Folder** validates
@@ -624,7 +624,7 @@ It is also the fastest way to answer "why did it do *that*": read the prompt, fi
 
 **Settings > Shared Service Access** stores the Civitai key for model downloads in Setup and image jobs in Image Sources.
 
-- **Hide Image Sources** → `image_sources.hidden`. Default **off**. When on, it hides Image Sources and its Civitai preset on Bank and Dataset pages. The app keeps saved jobs, credentials and the extractor folder. Reload an open Bank or Dataset page after you save.
+- **Hide Image Sources** → `image_sources.hidden`. Default **off**. When on, it hides Image Sources and its Civitai preset on Datasets. The app keeps saved jobs, credentials and the extractor folder. Reload an open Dataset page after you save.
 
 ## Local tools
 
@@ -1814,7 +1814,7 @@ A flat cheat-sheet of the main `config.json` keys, for quick lookup or hand-edit
 | `dataset_import.encoding` | How an un-cropped imported image is written: `preserve` (default; original JPG/JPEG, PNG, WebP or BMP bytes with the matching extension, HEIC/HEIF and static AVIF as a lossless PNG), or the opt-in WebP modes `standard` (q92), `high` (q100), and `lossless`. Auto head-crop is always a derived WebP. The `image_input.*` budget applies to every mode. Editable in Settings → Captioning & quality. |
 | `image_input.max_pixels` | Largest source image any lane may decode, in pixels (default `67108864` = 64 Mi-pixels; `0` = no limit). A memory budget: ~3 bytes per decoded RGB pixel, and an edit or analysis pass can hold a second copy. Read by dataset import, ZIP/scrape ingest, Bank scan and thumbnails, edits, ComfyUI staging, Ollama vision and watermark detection. Inference workers use a fixed 16 Mi-pixel guard unless their launcher forwards the configured budget. Editable in Settings → Captioning & quality. |
 | `image_input.max_side` | Largest side of a source image, in px (default `16384`; `0` = no limit). Separate from `max_pixels` because a wide panorama can sit inside the pixel budget and still exceed a side limit. Editable in Settings → Captioning & quality. |
-| `image_sources.hidden` | **Hide Image Sources** (default `false`). While `true`, the Bank and dataset pages do not show the Image Sources panel. Jobs, credentials and `image_sources.extractors_dir` are kept. Editable in Settings → Shared Service Access. |
+| `image_sources.hidden` | **Hide Image Sources** (default `false`). Set to `true` to hide the Image Sources panel on Datasets. The app keeps jobs, credentials and `image_sources.extractors_dir`. Editable in Settings → Shared Service Access. |
 | `comfyui.api_url` | Base URL of your ComfyUI instance (default `http://127.0.0.1:8188`). |
 | `comfyui.ignored` | **Ignore ComfyUI** (default `false`). While `true`, LDS sends no request to `comfyui.api_url`, reports ComfyUI as ignored (treated as offline), and refuses local generation at once. The URL is kept. Remote backends under `cluster.backends` are not affected. Editable in Settings → Local tools. |
 | `comfyui.base_dir` | ComfyUI install directory, used to derive `output`/`input`/`models`/`loras` dirs if those aren't set explicitly. |

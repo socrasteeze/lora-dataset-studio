@@ -44,7 +44,7 @@ Core tools are prepared in **Setup**. Optional features that ship with the app a
 | Video Bank — reading and triaging | `backend/requirements-ml.txt` (PyAV). Shot detection additionally needs `transnetv2-pytorch` (weights bundled, nothing to download), which rides the bank-scoring environment because it pulls torch. The three pieces install and fail **apart**, and Setup reports them as three separate rows |
 | Video Bank — cutting clips into a dataset | An ffmpeg binary: `imageio-ffmpeg` ships one, or any ffmpeg on PATH. Needed **only to promote** — without it you can still scan, detect shots, watch and triage a whole bank |
 | Video Bank — shot captions and scene search | The Bank scoring extra's environment (torch + `transformers` ≥ 4.57) plus a Qwen3-VL checkpoint downloaded at first use; the model is a setting, and the same environment serves ✨ Score, SigLIP 2 and the watermark detector |
-| Civitai image search | Use Image Sources in Bank or Dataset. A saved `CIVITAI_API_KEY` unlocks ratings above **None** |
+| Civitai image search | Use Image Sources in a Dataset's Add Images section. A saved `CIVITAI_API_KEY` unlocks ratings above **None** |
 | 🌐 Civitai top prompts (Studio/Canvas) | **Not in this fork.** Browsing is refused |
 | 📷 Camera angles | ComfyUI reachable + the Qwen-Image-Edit stack Setup's Camera card downloads (the VAE is shared with Krea 2 Edit) |
 | 🔤 Find text (bank & dataset) | The same small CPU OCR package the Video Bank's text pass uses, installed from Setup |
