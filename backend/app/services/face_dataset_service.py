@@ -5504,7 +5504,7 @@ def dataset_payload(user_id, dataset_id):
         if kind_style:
             return False
         if caption_format == 'krea':
-            return krea_has_identity_leak(i.caption)
+            return krea_has_identity_leak(i.caption, ds.name)
         return caption_has_identity_leak(i.caption, body=body, appearance=appearance)
 
     return {
@@ -5642,8 +5642,8 @@ def dataset_payload(user_id, dataset_id):
             # chips instead of a hardcoded set so a Describe family never stays
             # flagged. Concept/style ignore it.
             'watched': ([] if (kind_concept or kind_style)
-                        else ['hair colour', 'eyes', 'skin', 'face', 'makeup',
-                              'facial hair', 'body marks'] if caption_format == 'krea'
+                        else ['hair colour', 'eyes', 'skin', 'face', 'facial hair']
+                        if caption_format == 'krea'
                         else identity_leak_chips(appearance, body=body)),
         },
         # Live server-side batch on this dataset (watermark detect/clean, caption/

@@ -49,7 +49,7 @@ def test_krea_colour_cleanup_keeps_hairstyle(hair, expected):
             'sits on a bench in a blue jacket. The lighting is soft.')
     cleaned = fv.clean_krea_character_caption(text, trigger='ohwx')
     assert cleaned == (f'a woman with {expected} and not wearing glasses '
-                       'sits on a bench in a blue jacket.')
+                       'sits on a bench in a blue jacket. The lighting is soft.')
     assert not fv.krea_has_identity_leak(cleaned)
     assert fv.caption_style(cleaned) == 'prose'
 
@@ -61,17 +61,108 @@ def test_krea_colour_cleanup_keeps_the_article_grammatical():
 
 
 @pytest.mark.parametrize('draft', [
-    'A person whose hair is brown sits on a bench.',
-    'A person with blue eyes sits on a bench.',
-    'A person with lipstick sits on a bench.',
-    'A person sits on a bench in soft lighting.',
     'The ohwx subject sits on a bench.',
+    'A person sits on a bench. The ohwx subject smiles.',
     'person, jacket, reading, bench',
+    'person, jacket, reading, bench. A woman smiles.',
+    'Eyes closed.',
+    'Eyes closed. Mouth open.',
 ])
 def test_krea_rejected_draft_stays_rejected(draft):
     ds = SimpleNamespace(train_type='krea', trigger_word='ohwx')
     _, clean = svc._dataset_caption_recipe(ds, {})
     assert svc._clean_caption_result(ds, draft, clean, 'krea') == ''
+
+
+@pytest.mark.parametrize(('draft', 'expected'), [
+    ('A person whose hair is brown sits on a bench.', 'A person sits on a bench.'),
+    ('A person with blue eyes sits on a bench.', 'A person with eyes sits on a bench.'),
+    ('A person with lipstick sits on a bench.', 'A person with lipstick sits on a bench.'),
+    ('A person sits on a bench in soft lighting.', 'A person sits on a bench in soft lighting.'),
+])
+def test_krea_recipe_preserves_usable_drafts(draft, expected):
+    ds = SimpleNamespace(train_type='krea', trigger_word='ohwx')
+    _, clean = svc._dataset_caption_recipe(ds, {})
+    assert svc._clean_caption_result(ds, draft, clean, 'krea') == expected
+
+
+@pytest.mark.parametrize(('draft', 'expected'), [
+    ('A woman smiles', 'A woman smiles.'),
+    ('A woman smiles. She wears glasses', 'A woman smiles. She wears glasses.'),
+    ('A woman smiles. She wears glasses! The ohwx subject waves.',
+     'A woman smiles. She wears glasses.'),
+    ('A woman smiles! She wears glasses?', 'A woman smiles! She wears glasses.'),
+    ('A woman wears orange, hair in a bun and glasses.',
+     'A woman wears orange, hair in a bun and glasses.'),
+    ('A woman is wearing orange, hair in a bun and glasses.',
+     'A woman is wearing orange, hair in a bun and glasses.'),
+    ('She lies with her dark eyes closed.', 'She lies with her eyes closed.'),
+    ('A woman with pale skin stands by the window.', 'A woman stands by the window.'),
+    ('A woman with pale skin and glasses stands by the window.',
+     'A woman with glasses stands by the window.'),
+    ('A woman smiles at the camera, with pale skin, and waves.',
+     'A woman smiles at the camera and waves.'),
+    ('Her hair is brown and tied up. A woman smiles.',
+     'Her hair is tied up. A woman smiles.'),
+    ('A woman with hair dyed brown and glasses smiles.', 'A woman with glasses smiles.'),
+    ('A woman with a black updo smiles.', 'A woman with an updo smiles.'),
+    ('With pale skin. A woman stands by the window.', 'A woman stands by the window.'),
+    ('A woman stands by the window. Pale skin visible.', 'A woman stands by the window.'),
+    ('A 25-year-old woman named OHWXABC smiles.', 'A woman smiles.'),
+    ('An 18-year-old woman known as OHWXABC smiles.', 'A woman smiles.'),
+    ('A brunette raises her eyebrows.', 'A woman raises her eyebrows.'),
+    ('A blonde woman stands by the window.', 'A woman stands by the window.'),
+])
+def test_krea_character_caption_cleanup(draft, expected):
+    assert fv.clean_krea_character_caption(draft, trigger='ohwx') == expected
+
+
+@pytest.mark.parametrize('caption', [
+    'A woman poses in a skin-tight black dress.',
+    'A woman wears a blush pink blouse.',
+    'She raises her eyebrows in a playful mood.',
+    'She wears light pink lipstick with natural lighting from the left.',
+    'She rests an elbow on a stone foundation.',
+    'She wears a small ear piercing and closes her eyes.',
+    'She has a mole, a tattoo and a scar on bare skin.',
+])
+def test_krea_preserves_description_without_badge(caption):
+    assert fv.clean_krea_character_caption(caption) == caption
+    assert not fv.krea_has_identity_leak(caption)
+
+
+@pytest.mark.parametrize('caption', [
+    'A woman with brown hair waves.',
+    'Her hair is brown and tied up.',
+    'She lies with her dark eyes closed.',
+    'She poses with pale skin.',
+    'She smiles under an overlay showing skin tone.',
+    'A person named OHWXABC waves.',
+    'A person known as OHWXABC waves.',
+    'A 25-year-old woman waves.',
+    'Her ethnicity is mentioned.',
+    'A redhead waves at the camera.',
+])
+def test_krea_flags_identity_descriptions(caption):
+    assert fv.krea_has_identity_leak(caption)
+
+
+def test_krea_substitutes_dataset_name_and_name_parts():
+    name = 'OHWXABC OHWXDEF'
+    draft = 'OHWXABC OHWXDEF smiles at the camera. A person waves to OHWXDEF and OHWXABC.'
+    assert fv.clean_krea_character_caption(draft, name=name) == (
+        'The subject smiles at the camera. A person waves to the subject and the subject.')
+    assert fv.krea_has_identity_leak(draft, name=name)
+    assert fv.krea_has_identity_leak('A person waves to OHWXDEF.', name=name)
+
+
+def test_krea_character_prompt_and_signature_cleanup():
+    ds = SimpleNamespace(train_type='krea', kind='character')
+    prompt, clean = svc._dataset_caption_recipe(ds, {'signature_tags': ['scar']})
+    assert fv.KREA_CHARACTER_SENTENCE_RULE in prompt
+    assert 'one or two complete sentences' in prompt
+    assert clean('A woman has a scar on her shoulder. She stands in natural lighting.') == (
+        'She stands in natural lighting.')
 
 
 def test_krea_style_and_concept_keep_omission_rules():

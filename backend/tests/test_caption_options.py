@@ -220,11 +220,12 @@ def test_krea_auto_format_reaches_describe_and_caption_lab(app, client, monkeypa
         ds_id, img_id = ds.id, img.id
 
     prompts = []
-    expected = 'A woman with a ponytail and wearing glasses sits on a bench in a denim jacket.'
+    expected = ('A woman with a ponytail and wearing glasses sits on a bench in a denim jacket. '
+                'The lighting is soft.')
 
     def describe(_data, prompt, **_kwargs):
         prompts.append(prompt)
-        return expected.replace('a ponytail', 'a brown ponytail') + ' The lighting is soft.'
+        return expected.replace('a ponytail', 'a brown ponytail')
 
     monkeypatch.setattr(vision_ollama, 'describe_image_ollama', describe)
     monkeypatch.setattr(vision_ollama, 'unload_vision_model', lambda *a, **k: True)

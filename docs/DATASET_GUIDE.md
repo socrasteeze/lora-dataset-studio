@@ -197,10 +197,12 @@ Open **Captions > Options > Caption Format**. **Auto** shows the format the
 current training family supplies. Choose **Prose**, **Booru**, or **Krea** to
 save a format that stays selected when you change the training family.
 
-Krea writes one sentence. For characters, it covers clothing, pose, setting,
-hairstyle, and whether the person wears glasses. Hair colour and other
-identity traits stay implicit. LDS adds the trigger during export. Krea
-uses its own length and appearance rules.
+Krea writes one or two sentences for characters and one sentence for styles
+and concepts. Character captions describe expression, gaze, pose, clothing and
+accessory colours, visible makeup, setting, background, framing, lighting, mood,
+hairstyle, and whether the person wears glasses. Hair colour and other identity
+traits stay implicit. LDS adds the trigger during export. Krea uses its own
+length and appearance rules.
 
 **Caption length.** ⚙️ *Options* on the Captions panel carries a **Caption length**
 preset — *Standard* (the prompt untouched), *Concise* (aims for one short sentence,

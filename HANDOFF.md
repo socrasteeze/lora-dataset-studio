@@ -2,7 +2,7 @@
 
 ## Dataset caption formats (2026-12-01)
 
-- Auto caption format follows the training family: SDXL and Anima booru, Krea 2 one-sentence krea, others prose. A saved per-dataset format overrides it.
+- Auto caption format follows the training family: SDXL and Anima booru, Krea 2 krea, others prose. Krea uses one or two sentences for characters and one sentence for styles and concepts. A saved per-dataset format overrides it.
 - Targeted backend suite: 463 passed, 1 failure that also fails on the previous main. Targeted frontend: 178 passed.
 - LDS restart needed to load the Python changes.
 
