@@ -1,4 +1,5 @@
 import { btnClass } from '../common/controls';
+import SettingsLink from '../common/SettingsLink';
 
 export default function ImportQueuePanel({ queue }) {
   if (!queue) return null;
@@ -12,7 +13,7 @@ export default function ImportQueuePanel({ queue }) {
   const small = session?.items.reduce((n, item) => n + (item.result?.small || 0), 0) || 0;
   const complete = total > 0 && done === total;
   const button = btnClass({ size: 'sm' });
-  return <section aria-label="Photo import" className="lds-section py-3">
+  return <section aria-label="Photo import" className="lds-section py-2">
     <p role="status" className="text-sm font-semibold text-content">
       {running ? (session ? 'Importing' : 'Preparing Upload') : complete ? 'Import Complete' : 'Import Paused'}
       {session && ` · ${done}/${total} processed · ${imported} imported`}
@@ -22,6 +23,7 @@ export default function ImportQueuePanel({ queue }) {
     {!complete && !running && session && <p className="text-xs text-content-muted">Resume to upload pending files from this browser.</p>}
     {failed > 0 && <p className="text-sm text-amber-300">
       {failed} refused. Use JPEG, PNG, WebP, BMP, HEIC or AVIF. Resize large files or raise the Image size budget.
+      {' '}<SettingsLink section="captioning" focus="image-input-max-pixels" showArrow={false}>Size Limit</SettingsLink>
     </p>}
     {failed > 0 && <ul aria-label="Refused files" className="max-h-32 overflow-auto text-xs text-amber-300">
       {session.items.filter((item) => item.result?.failed).map((item) => <li key={item.key}>{item.name}</li>)}

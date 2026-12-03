@@ -28,28 +28,27 @@ export default function ReferencePanel({ refFilename, datasetId, onSetRef, onCro
   // paid result would sit unannounced until the TTL deleted it.
   const waiting = onEditRef ? pendingEditNote(referenceEdit) : null;
   return (
-    <div className="lds-section flex flex-col gap-2 py-3">
-      <div className="flex items-center gap-3">
+    <div className="lds-section flex flex-col gap-2 py-2">
+      <div className="flex items-center gap-2">
         <div className="w-20 h-20 rounded-lg bg-black overflow-hidden shrink-0 flex items-center justify-center">
           {refFilename
             ? <img src={imgUrl(refFilename)} alt="ref" className="w-full h-full object-cover" />
             : <span className="text-content-subtle text-xs">none</span>}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-content text-sm font-medium">Reference photo</span>
+          <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+            <span className="text-content text-sm font-medium">Reference Photo</span>
             {waiting && (
               // A button, not a label: the whole point is to lead somewhere, and
               // the modal it opens is where Keep and Discard live.
               <button type="button" onClick={onEditRef} disabled={busy}
-                title="Open the edit to compare it with the current reference, then Keep or Discard"
-                className="px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/10
-                           text-amber-300 text-2xs font-medium disabled:opacity-40">
-                ✦ {waiting} →
+                title="Review the edited reference"
+                className={`${btnClass({ size: 'sm' })} max-w-full`}>
+                ✦ <span className="truncate">{waiting}</span>
               </button>
             )}
           </div>
-          <div className={`grid items-center gap-1.5 ${refFilename ? (onEditRef ? 'grid-cols-3' : 'grid-cols-2') : 'grid-cols-1'}`}>
+          <div className={`grid min-w-0 items-center gap-2 ${refFilename ? (onEditRef ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2') : 'grid-cols-1'}`}>
             <button type="button" onClick={() => inp.current?.click()} disabled={importBusy}
               className={btnClass({ size: 'sm' })}>
               {refFilename ? 'Change' : 'Set Reference'}
@@ -61,13 +60,13 @@ export default function ReferencePanel({ refFilename, datasetId, onSetRef, onCro
             {refFilename && onEditRef && (
               <button type="button" onClick={onEditRef} disabled={busy}
                 title={`Edit with ${editEngineNames()}.`}
-                className={btnClass({ size: 'sm' })}>✦ Edit</button>
+                className={`${btnClass({ size: 'sm' })} col-span-full sm:col-span-1`}>✦ Edit</button>
             )}
             <label className="col-span-full flex min-h-10 items-center gap-1 text-xs text-content-muted cursor-pointer lg:min-h-0"
               title={visionBusy ? 'Unavailable during generation.' : 'Crop around the face. Pauses ComfyUI.'}>
               <input type="checkbox" checked={autoCrop} disabled={visionBusy} onChange={(e) => setAutoCrop(e.target.checked)}
                 className="accent-indigo-500 w-3 h-3" />
-              ✂ Auto head-crop{visionBusy ? ' (generation active)' : ''}
+              ✂ Auto Head Crop{visionBusy ? ' (Paused)' : ''}
             </label>
           </div>
           <input ref={inp} type="file" accept="image/*" className="hidden" disabled={importBusy}
@@ -115,7 +114,7 @@ export default function ReferencePanel({ refFilename, datasetId, onSetRef, onCro
           <button type="button" onClick={() => setPromptModal(true)}
             aria-label="Edit the identity instruction used with multiple references"
             title="Edit identity instructions."
-            className="w-6 h-6 rounded-lg border border-border-strong text-content-muted text-xs leading-none hover:bg-surface-raised">
+            className={btnClass({ size: 'sm' })}>
             ✎
           </button>
           <input ref={inpExtra} type="file" accept="image/*" className="hidden" disabled={importBusy}

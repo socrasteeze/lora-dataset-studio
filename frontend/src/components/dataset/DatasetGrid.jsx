@@ -113,7 +113,7 @@ function AutoTriageBar({ images, allImages, datasetId, faceThresholds, onBatch, 
     const empty = autoTriageEmptyReason(images, allImages);
     if (!empty) return null;
     return (
-      <div className="lds-section flex items-center gap-2 flex-wrap py-2">
+      <div className="lds-section grid min-w-0 items-center gap-2 py-2 sm:grid-cols-[auto_minmax(0,1fr)]">
         <span className="inline-flex items-center gap-1.5 text-content-muted text-sm font-semibold shrink-0"><Target aria-hidden="true" className="h-4 w-4" /> Auto-triage</span>
         <span role="status" className="text-xs text-content-subtle">{empty.message}</span>
       </div>
@@ -563,7 +563,7 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
                   {bulkActionMessage(bulkAction)}
                 </span>
               )}
-              <div className="grid w-full auto-rows-fr grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2">
+              <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 max-sm:[&>button:last-child:nth-child(odd)]:col-span-full">
               <button type="button" disabled={curationWriteBusy} onClick={() => act('reject')}
                 title="Reject the selected images (R)" aria-keyshortcuts="R"
                 className={`${batchBtn} bg-red-600/80 text-white`}>✕ Reject<ShortcutKey>R</ShortcutKey></button>
@@ -574,11 +574,11 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
                 title="Back to undecided" className={`${batchBtn} bg-surface text-content border border-border`}>↺ Undecide</button>
               <button type="button" disabled={curationWriteBusy} onClick={() => act('clear_caption')}
                 title="Clear captions on selected images."
-                className={`${batchBtn} bg-surface text-content border border-border`}>🧹 Clear captions</button>
+                className={`${batchBtn} bg-surface text-content border border-border`}>🧹 Clear Captions</button>
               {onAddTag && (
                 <button type="button" disabled={curationWriteBusy} onClick={addTag}
                   title="Add a tag to selected captions."
-                  className={`${batchBtn} bg-surface text-content border border-border`}>🏷️ Add tag</button>
+                  className={`${batchBtn} bg-surface text-content border border-border`}>🏷️ Add Tag</button>
               )}
               {/* One button per engine that can actually run, because the two
                   passes are a CHOICE, not two qualities of the same thing:

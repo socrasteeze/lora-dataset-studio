@@ -6,7 +6,7 @@ import { openCollapsedAncestors } from '../src/help/revealTarget.js'
 
 const source = readFileSync(new URL('../src/components/dataset/DatasetWorkspace.jsx', import.meta.url), 'utf8')
 
-// The "More ways out" disclosure hides Import to bank / Backup / Hugging Face,
+// The "More Exports" disclosure hides Import to bank / Backup / Hugging Face,
 // which the Import & export sidebar links jump to. Without this the link is
 // selected and the button stays invisible inside the collapsed <details>.
 test('the workspace landing opens collapsed disclosures around its target', () => {
@@ -37,9 +37,9 @@ test('a target nested in a collapsed disclosure is revealed', () => {
 
 // The disclosure must stay uncontrolled, otherwise opening it from the DOM is
 // undone by React's next render.
-test('the "More ways out" disclosure stays uncontrolled', () => {
-  const summary = source.indexOf('More ways out')
-  assert.notEqual(summary, -1, '"More ways out" disclosure not found')
+test('the "More Exports" disclosure stays uncontrolled', () => {
+  const summary = source.indexOf('More Exports')
+  assert.notEqual(summary, -1, '"More Exports" disclosure not found')
   const block = source.slice(source.lastIndexOf('<details', summary), summary)
   assert.doesNotMatch(block, /\bopen=\{/)
 })

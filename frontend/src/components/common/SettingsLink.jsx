@@ -32,7 +32,7 @@ const TONES = {
   warning: 'text-amber-300 underline decoration-amber-300/50',
 };
 
-export default function SettingsLink({ section, pluginId, focus, children, tone = 'subtle', className = '' }) {
+export default function SettingsLink({ section, pluginId, focus, children, tone = 'subtle', className = '', showArrow = true }) {
   return (
     <a
       href={settingsLinkHref(section, focus, pluginId)}
@@ -41,7 +41,7 @@ export default function SettingsLink({ section, pluginId, focus, children, tone 
       // toggles a tile or starts a job — these links live on top of active surfaces.
       onClick={(e) => e.stopPropagation()}
     >
-      {children} →
+      {children}{showArrow && ' →'}
     </a>
   );
 }

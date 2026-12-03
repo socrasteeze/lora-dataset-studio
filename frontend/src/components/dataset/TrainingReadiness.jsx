@@ -73,10 +73,10 @@ export default function TrainingReadiness({ datasetId, trainType, variant, refre
   return (
     <div className={`rounded-lg border ${v.cls}`}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className="w-full flex items-center gap-2 px-3 py-2 text-left">
+        className="flex min-h-10 w-full items-center gap-2 px-3 py-2 text-left lg:min-h-0">
         <v.icon aria-hidden="true" className={`h-4 w-4 shrink-0 ${v.iconCls}`} />
         <span className="text-content text-sm font-semibold">{v.label}</span>
-        <span className="text-content-subtle text-xs">{subtitle}</span>
+        <span className="min-w-0 truncate text-xs text-content-subtle" title={subtitle}>{subtitle}</span>
         <span aria-hidden className="ml-auto text-content-subtle text-xs">{open ? '▾' : '▸'}</span>
       </button>
       {open && (
@@ -96,7 +96,7 @@ export default function TrainingReadiness({ datasetId, trainType, variant, refre
                     onReviewDuplicates(data);
                   } else onJump?.(c.target);
                 }}>
-                  {c.id === 'duplicates' && onReviewDuplicates && data.dup_pairs?.length ? 'Review Pairs' : 'Fix →'}
+                  {c.id === 'duplicates' && onReviewDuplicates && data.dup_pairs?.length ? 'Review Pairs' : 'Fix'}
                 </Button>
               )}
             </li>
@@ -110,13 +110,13 @@ export default function TrainingReadiness({ datasetId, trainType, variant, refre
        * collapsed details while a bypassable blocker exists.
        */}
       {data.can_override && (
-        <div className="flex items-start gap-1 px-3 pb-2.5 pt-1 text-xs">
+        <div className="flex items-start gap-2 px-3 pb-2 text-xs">
           <label className="flex items-start gap-2 cursor-pointer">
             <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)}
               className="accent-red-400 w-3.5 h-3.5 mt-0.5 shrink-0" />
             <span className="flex flex-col gap-0.5">
               <span className="text-content font-medium">
-                Continue anyway — train with these issues unresolved
+                Train with unresolved issues
               </span>
               {data.override_hint && (
                 <span className="text-content-subtle">{data.override_hint}</span>

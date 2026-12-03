@@ -244,14 +244,17 @@ const PAGES = {
     prime: ['[aria-label^="Open the dataset"]:visible'],
     states: [
       { name: 'resting', open: [] },
-      { name: 'more', open: ['summary:has-text("More")'] },
+      { name: 'more', open: ['[data-probe-chrome="header"] summary:has-text("More")'] },
+      { name: 'add', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Add Images")'] },
       // Two navs carry this label (the phone chip rail and the desktop rail);
       // `:visible` picks whichever this viewport shows.
       // `text=Images` is a SUBSTRING match and lands on "Add images" first; the
       // button is named exactly, and the hidden twin rail is excluded by :visible.
       { name: 'images', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Images"):not(:has-text("Add"))'] },
+      { name: 'curation', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Curation")'] },
+      { name: 'export', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Import & export")'] },
       { name: 'folder-browser', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Import & export")',
-        'button:has-text("Import from folder")'] },
+        '#ds-export-import button:has-text("Import Folder")'] },
       { name: 'caption-editor', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Images"):not(:has-text("Add"))',
         { hover: '.dataset-grid-item:visible', click: '[aria-label="Expand caption editor"]:visible' }] },
       { name: 'crop-editor', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Images"):not(:has-text("Add"))',
@@ -268,6 +271,10 @@ const PAGES = {
       // reaches it: the section, then the button, then the first image — which
       // is also what proves the entry point is really there.
       { name: 'captions', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Captions")'] },
+      { name: 'caption-tools', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Captions")',
+        '#ds-captions-tools button:has-text("Caption Tools")'] },
+      { name: 'caption-leaks', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Captions")',
+        '#ds-captions-leak-review'] },
       { name: 'caption-lab-picker', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Captions")',
         '[aria-label="Open the Caption Lab"]:visible'] },
       { name: 'caption-lab', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Captions")',
@@ -285,6 +292,7 @@ const PAGES = {
       // provenance record exists (the actions only render for one).
       { name: 'checkpoints', open: ['button:visible:has-text("Checkpoints & LoRAs")',
         'button:visible:has-text("☰ List")'] },
+      { name: 'studio', open: ['nav[aria-label="Dataset sections"]:visible >> button:has-text("Studio")'] },
     ],
   },
   '#/gallery': {

@@ -2,7 +2,11 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { FolderOpen } from 'lucide-react';
 import { captionCategoryCopy, captionFrequencyEntries } from './captionCategory';
 import SettingsLink from '../common/SettingsLink';
-import { btnClass, fieldClass } from '../common/controls';
+import { btnClass, controlHeight, fieldClass } from '../common/controls';
+
+const TOOL_ROW = 'grid min-w-0 grid-cols-2 items-center gap-2 sm:grid-cols-4';
+const TOOL_FIELD = `${fieldClass()} min-w-0 w-full`;
+const TOOL_BUTTON = `${btnClass()} min-w-0`;
 
 /* Bulk caption tools (collapsible): find/replace across the kept images'
    captions + a category-aware frequency panel. Booru counts exact comma tags;
@@ -78,18 +82,18 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
         <div className="mt-2 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <span className="text-content-muted text-xs font-medium">Find &amp; Replace</span>
-            <SettingsLink section="captioning" focus="captioning-backend">Settings</SettingsLink>
+            <SettingsLink section="captioning" focus="captioning-backend" showArrow={false}>Settings</SettingsLink>
           </div>
-          <div className="grid grid-cols-2 items-center gap-2 sm:grid-cols-4">
+          <div className={TOOL_ROW}>
             <input value={find} onChange={(e) => setFind(e.target.value)}
               placeholder={tagMode ? 'Find tag' : 'Find text'}
               aria-label="Find in captions"
-              className={`${fieldClass({ size: 'sm' })} min-w-0 w-full`} />
+              className={TOOL_FIELD} />
             <input value={replace} onChange={(e) => setReplace(e.target.value)}
               placeholder="Replace with"
               aria-label="Replace with"
-              className={`${fieldClass({ size: 'sm' })} min-w-0 w-full`} />
-            <label className="flex items-center gap-1 text-xs text-content-muted"
+              className={TOOL_FIELD} />
+            <label className={`${controlHeight()} flex min-w-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border bg-surface px-2 text-sm text-content-muted`}
               title="Match whole comma-separated tags.">
               <input type="checkbox" checked={tagMode} onChange={(e) => setTagMode(e.target.checked)}
                 className="accent-indigo-500" />
@@ -98,7 +102,7 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
             <button type="button" onClick={apply} disabled={busy || !find.trim()}
               title={`Apply to ${captioned.length} kept caption${captioned.length === 1 ? '' : 's'}`}
               aria-label={`Apply to ${captioned.length} kept caption${captioned.length === 1 ? '' : 's'}`}
-              className={btnClass({ size: 'sm' })}>
+              className={TOOL_BUTTON}>
               Apply
             </button>
           </div>
@@ -108,21 +112,21 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
               active filters show as loud chips above the grid. Session-only (they
               reset on reload / dataset switch — a transient view, not dataset state). */}
           <span className="text-content-muted text-xs font-medium">Filter Grid</span>
-          <div className={`grid gap-2 ${onInclude ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
+          <div className={TOOL_ROW}>
             <input value={filterInput} onChange={(e) => setFilterInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submitFilter(onExclude); } }}
               placeholder={categoryCopy.filterPlaceholder}
               aria-label={`${categoryCopy.frequencyItem} to filter the grid by`}
-              className={`${fieldClass({ size: 'sm' })} min-w-0 w-full ${onInclude ? 'col-span-2 sm:col-span-1' : ''} `} />
+              className={`${TOOL_FIELD} ${onInclude ? 'col-span-2' : 'sm:col-span-2'}`} />
             <button type="button" onClick={() => submitFilter(onExclude)} disabled={!onExclude || !filterInput.trim()}
               title="Hide images with this tag."
-              className={`${btnClass({ size: 'sm' })} hover:bg-rose-500/15 hover:border-rose-400/50`}>
+              className={`${TOOL_BUTTON} ${onInclude ? '' : 'sm:col-span-2'} hover:bg-rose-500/15 hover:border-rose-400/50`}>
               ⊘ Exclude
             </button>
             {onInclude && (
               <button type="button" onClick={() => submitFilter(onInclude)} disabled={!filterInput.trim()}
                 title="Show images with this tag."
-                className={`${btnClass({ size: 'sm' })} hover:bg-indigo-500/15 hover:border-indigo-400/50`}>
+                className={`${TOOL_BUTTON} hover:bg-indigo-500/15 hover:border-indigo-400/50`}>
                 ◉ Only With
               </button>
             )}
@@ -138,12 +142,12 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
                   const isIncluded = includes.includes(tag);
                   return (
                     <span key={tag}
-                      className={`inline-flex items-stretch rounded border overflow-hidden ${
+                      className={`inline-flex max-w-full items-stretch rounded border overflow-hidden ${
                         isExcluded ? 'border-rose-400/60' : isIncluded ? 'border-indigo-400/60' : 'border-border'}`}>
                       <button type="button"
                         onClick={() => { setFind(tag); setTagMode(mode === 'booru'); }}
                         title={`"${tag}" appears in ${n} captions. Fill Find (${mode === 'booru' ? 'tag' : 'text'} mode)`}
-                        className="px-1.5 py-0.5 bg-app/60 text-2xs text-content-muted hover:text-content hover:bg-surface-raised">
+                        className="min-h-10 min-w-0 truncate bg-app/60 px-2 text-xs text-content-muted hover:bg-surface-raised hover:text-content lg:min-h-0 lg:py-0.5">
                         {tag} <span className="text-content-subtle">×{n}</span>
                       </button>
                       {onExclude && (
@@ -154,7 +158,7 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
                           title={isExcluded
                             ? `Hiding images tagged "${tag}". Click to show them`
                             : `Hide images already tagged "${tag}" from the grid`}
-                          className={`px-1.5 border-l text-2xs ${
+                          className={`min-w-10 shrink-0 border-l px-1.5 text-xs lg:min-w-0 ${
                             isExcluded ? 'bg-rose-500/25 border-rose-400/50 text-rose-200'
                               : 'bg-app/40 border-border text-content-subtle hover:text-rose-200 hover:bg-rose-500/15'}`}>
                           ⊘
@@ -171,32 +175,28 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
               straight from the dataset folder — no ZIP download needed. */}
           {onWriteFiles && (
             <div className="flex flex-col gap-1">
-              <span className="text-content-muted text-xs font-medium">Caption Files</span>
-              <div className={`grid items-end gap-2 ${onOpenFolder ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
-                <label htmlFor={triggerInputId} className={`flex min-w-0 flex-col gap-1 ${onOpenFolder ? 'col-span-2 sm:col-span-1' : ''}`}>
-                  <span className="text-xs text-content-muted">Trigger Word</span>
-                  <input id={triggerInputId} value={fileTrigger}
-                    onChange={(event) => { setFileTriggerEdited(true); setFileTrigger(event.target.value); }}
-                    disabled={busy || writingFiles} placeholder="e.g. @exampleartist"
-                    className={`${fieldClass({ size: 'sm' })} w-full`} />
-                </label>
+              <div className="flex items-center gap-2">
+                <span className="text-content-muted text-xs font-medium">Caption Files</span>
+                <label htmlFor={triggerInputId} className="text-xs text-content-subtle">Trigger Word</label>
+              </div>
+              <div className={TOOL_ROW}>
+                <input id={triggerInputId} value={fileTrigger}
+                  onChange={(event) => { setFileTriggerEdited(true); setFileTrigger(event.target.value); }}
+                  disabled={busy || writingFiles} placeholder="Trigger word"
+                  className={`${TOOL_FIELD} ${onOpenFolder ? 'col-span-2' : 'sm:col-span-2'}`} />
                 <button type="button" onClick={writeFiles} disabled={busy || writingFiles || !fileTrigger.trim()}
                   aria-busy={writingFiles}
-                  title="Overwrites existing TXT files."
-                  className={btnClass({ size: 'sm' })}>
+                  className={`${TOOL_BUTTON} ${onOpenFolder ? '' : 'sm:col-span-2'}`}>
                   💾 {writingFiles ? 'Writing' : 'Write TXT'}
                 </button>
                 {onOpenFolder && (
                   <button type="button" onClick={onOpenFolder}
                     title="Open the dataset folder in the file explorer"
                     aria-label="Open the dataset folder"
-                    className={btnClass({ size: 'sm' })}>
+                    className={TOOL_BUTTON}>
                     <FolderOpen aria-hidden="true" className="h-3.5 w-3.5" />Open Folder
                   </button>
                 )}
-                <span className="col-span-full text-content-muted text-xs">
-                  Overwrites existing TXT files.
-                </span>
               </div>
             </div>
           )}

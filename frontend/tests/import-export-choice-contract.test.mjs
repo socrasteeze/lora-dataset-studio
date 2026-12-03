@@ -48,22 +48,13 @@ test('a missing policy degrades to preserving originals, never to a stale WebP c
     'stored byte-for-byte in the original file and format (input limit: 64 Mi-pixels and 16384 px per side)');
 });
 
-test('the dropzone reads the live policy, filters exactly the supported formats, and explains a rejection', () => {
-  assert.ok(!dropzone.includes('(normalized to 1024, kept)'),
-    'the hardcoded "normalized to 1024" claim must be gone from the UI text');
-  assert.ok(dropzone.includes('importPolicyLine(importPolicy)'),
-    'the line must be built from the live policy');
+test('the dropzone forwards the live policy and filters exactly the supported formats', () => {
+  assert.match(dropzone, /policy: importPolicy/);
   assert.ok(dropzone.includes('accept={IMPORT_IMAGE_ACCEPT}'),
     'the picker must use the exact static-image accept list');
   assert.ok(!dropzone.includes('accept="image/*"'),
     'the picker must not advertise unsupported image types');
-  assert.match(dropzone, /Rejects files over \{inputLimit\}\./,
-    'a size rejection must say how to remedy it — including the budget it can raise');
-  assert.ok(dropzone.includes('focus="image-input-max-pixels"'),
-    'the rejection hint must reach the budget that caused it');
-  // and it points at the setting that changes it
-  assert.ok(dropzone.includes('focus="dataset-import-encoding"'),
-    'the hint must link to the setting it describes');
+  assert.doesNotMatch(dropzone, /importPolicyLine|Rejects files over|convert to PNG/);
 });
 
 test('manual import reports every refused file and keeps the size budget actionable', () => {
@@ -73,6 +64,7 @@ test('manual import reports every refused file and keeps the size budget actiona
   assert.match(panel, /JPEG, PNG, WebP, BMP, HEIC or AVIF/);
   assert.match(panel, /Image size budget/);
   assert.match(panel, /Resize large files or raise/);
+  assert.match(panel, /focus="image-input-max-pixels"/);
   assert.match(policy, /select JPEG, PNG, WebP, BMP, HEIC or AVIF/);
   assert.match(datasetHook, /const importFiles = importQueue.start/);
 });

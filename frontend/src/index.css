@@ -122,9 +122,6 @@
   max-width: 100%;
   flex-wrap: wrap;
 }
-.training-controls .training-launch-bar {
-  padding-inline: 0.75rem;
-}
 .training-preset-actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));

@@ -13,5 +13,5 @@ test('appearance toggles are character-only and do not save until a row is flipp
   assert.match(popover, /if \(appearanceDirty\) \{/);
   assert.match(popover, /payload\.appearance = \{ \.\.\.APPEARANCE_DEFAULTS/);
   assert.match(workspace, /kind=\{d\.kind\}/);
-  assert.match(workspace, /d\.caption_leak\?\.watched/);
+  assert.doesNotMatch(workspace, /Words watched for:|d\.caption_leak\?\.watched/);
 });

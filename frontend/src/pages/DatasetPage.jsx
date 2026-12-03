@@ -11,14 +11,14 @@ import PluginSlot from '../plugins/PluginSlot.jsx';
 export default function DatasetPage() {
   const ds = useDataset();
   return (
-    <div className="mx-auto w-full">
+    <div className="mx-auto w-full min-w-0">
       {ds.currentId ? (
         <DatasetWorkspace ds={ds} onBack={() => ds.setCurrentId(null)} />
       ) : (
         /* Full page width: the library is a desktop-first
            browsing surface — more columns beat a narrower reading measure.
            The empty-state hero and the creation form re-cap themselves. */
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-3">
           {/* onRename is the fork's and upstream's call site does not pass it —
               taking their side verbatim would silently remove dataset renaming
               while leaving renameDataset live in useDataset. */}

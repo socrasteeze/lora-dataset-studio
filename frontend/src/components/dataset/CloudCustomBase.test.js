@@ -23,6 +23,6 @@ test('TrainingPanel has no remote rental launch dialog or custom-base push gate'
 });
 
 test('TrainingPanel still trains locally via ai-toolkit', () => {
-  assert.match(panel, /Train the LoRA/);
+  assert.match(panel, /Train LoRA/);
   assert.ok(panel.includes('ds.train(') || panel.includes('await ds.train'));
 });

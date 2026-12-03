@@ -92,6 +92,12 @@ export const WHATS_NEW = [
     to: '/datasets?section=add',
   },
   {
+    id: '2026-12-03-tighter-dataset-layout',
+    date: '2026-12-03',
+    title: 'More Room on the Dataset Page',
+    blurb: 'Next Step fits on one desktop row. Caption controls align, phone buttons stack in rows, and extra help text is gone.',
+  },
+  {
     id: '2026-12-03-shared-training-triggers',
     date: '2026-12-03',
     title: 'Share a Trigger Word Across Datasets',

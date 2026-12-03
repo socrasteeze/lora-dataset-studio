@@ -47,7 +47,7 @@ test('the training Stop button says in its title what is KEPT, ComfyUI coming se
   const title = block.match(/title="([^"]+)"/);
   assert.ok(title, 'the training Stop button has no title');
   assert.match(title[1], /^Stops/, 'the title must lead with the stop, not the release');
-  assert.match(title[1], /Checkpoints already saved are kept/);
+  assert.match(title[1], /Saved checkpoints are kept/);
   assert.match(title[1], /ComfyUI/);
   assert.ok(title[1].indexOf('kept') < title[1].indexOf('ComfyUI'),
     'what is kept must come before the ComfyUI side effect');

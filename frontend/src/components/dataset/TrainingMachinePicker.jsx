@@ -74,9 +74,7 @@ export default function TrainingMachinePicker({ value, onChange, onConfigured,
         disabled={disabled || offered.length === 0}
         onChange={(e) => onChange?.(e.target.value)}
         aria-label="Machine to train on"
-        title={'A run sent to another machine starts fresh there — this app does not '
-          + 'send previous checkpoints. Its log, samples and checkpoints are mirrored '
-          + 'back here as it goes.'}
+        title="Remote training starts a fresh run. Logs, samples and checkpoints sync back here."
         className={`${fieldClass({ size: 'md' })} max-w-[14rem]`}>
         <option value={LOCAL_MACHINE}>This machine</option>
         {offered.map((m) => {

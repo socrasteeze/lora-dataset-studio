@@ -3300,9 +3300,7 @@ else keeps working, so you can finish triaging. When you are ready, either
 **📦 Move folder** to point the bank at a folder of its own, or remove the bank
 (removing a bank never touches files).
 
-The dataset's own folder is shown at the top of the dataset, with a **⧉ Copy**
-button, so you never have to go hunting for it in a file manager — which is how
-this trap was found in the first place.
+In the dataset, open **More** and select **Copy Folder Path**.
 
 
 ## Manage several banks

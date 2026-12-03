@@ -13,7 +13,6 @@ import ImportDropzone from './ImportDropzone';
 import PluginSlot, { hasContributions } from '../../plugins/PluginSlot.jsx';
 import BankImportPanel from './BankImportPanel';
 import ImageSourcesPanel from '../shared/ImageSourcesPanel';
-import DatasetFolderNote from './DatasetFolderNote';
 import { isDatasetImportBlocked, isStopGenerationBlocked } from './activityGates.js';
 import { holdsLocalGpu } from '../../utils/activityLanes.js';
 import { IMPROVE_DERIVATION } from './improveCandidates.js';
@@ -1067,7 +1066,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
   // state. TrainingPanel's 10-second poll ADVANCES the server training queue and must keep running
   // while viewing the grid. Grid selection, expanded panels and the variation catalog also survive
   // switches.
-  const sectionCls = (id) => (section === id ? 'flex flex-col gap-3' : 'hidden');
+  const sectionCls = (id) => (section === id ? 'flex min-w-0 flex-col gap-2' : 'hidden');
 
   // Discreet entry point kept in "Add images" after the scraper moved to its own
   // 🕸 Scrape destination — preserves the build-flow's discoverability without the
@@ -1110,25 +1109,25 @@ export default function DatasetWorkspace({ ds, onBack }) {
             className={`${btnShape({ noShrink: true })} border border-border bg-surface text-content-muted hover:text-content hover:bg-surface-raised`}>
             <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Datasets
           </button>
-          <h1 className="min-w-0 break-words text-xl font-semibold text-content">{d.name}</h1>
+          <h1 title={d.name} className="min-w-0 truncate text-xl font-semibold text-content">{d.name}</h1>
         </div>
         <div className="flex min-w-0 flex-col gap-2 sm:ml-auto sm:min-w-[22rem] sm:flex-1 sm:flex-row sm:items-center">
           {isStyle ? (
-            <span title="This Style LoRA is always active when loaded; adjust its LoRA weight to control the effect."
+            <span title="Adjust the LoRA weight to control the effect."
               className={`${controlHeight()} min-w-0 max-w-full inline-flex items-center gap-1 px-2 rounded-md border border-cyan-400/40 bg-cyan-500/10 text-cyan-200 text-2xs sm:flex-1 lg:max-w-sm`}>
               always-on style · no trigger
             </span>
           ) : (
             <button type="button"
               onClick={async () => { const res = await copyText(d.trigger_word || ''); if (!res.ok) toast.error(`Could not copy trigger: ${res.reason}.`); }}
-              title="Copy the trigger word (to put in your prompts)"
+              title="Copy the trigger word"
               className={`${controlHeight()} min-w-0 max-w-full inline-flex items-center gap-1 px-2 rounded-md border border-indigo-400/40 bg-indigo-500/10 text-2xs lg:text-sm sm:flex-1 lg:max-w-sm`}>
               <span className="shrink-0 text-content-subtle">trigger:</span>
               <code title={d.trigger_word || undefined} className="min-w-0 truncate text-indigo-300 font-semibold">{d.trigger_word || 'Unset'}</code>
               <Copy aria-hidden="true" className="h-3 w-3 shrink-0 text-content-subtle" />
             </button>
           )}
-          <div className="grid grid-cols-2 gap-2 sm:ml-auto sm:flex sm:shrink-0 sm:items-center">
+          <div className="grid grid-cols-2 gap-2 sm:ml-auto sm:shrink-0">
             <button type="button" disabled={!kept} onClick={exportZipGuarded}
               className={btnClass({ variant: 'primary' })}>
               <Download aria-hidden="true" className="h-4 w-4" />Export ZIP ({kept})
@@ -1140,16 +1139,25 @@ export default function DatasetWorkspace({ ds, onBack }) {
             <details className="relative">
               <summary
                 title="Dataset actions"
-                className={`${btnShape()} w-full border border-border bg-surface text-content-muted hover:text-content hover:bg-surface-raised cursor-pointer select-none sm:w-auto`}>
+                className={`${btnShape()} w-full border border-border bg-surface text-content-muted hover:text-content hover:bg-surface-raised cursor-pointer select-none`}>
                 ⋯ More
               </summary>
               <div data-probe-chrome="more-menu" data-probe-panel="more-menu"
                 className="absolute right-0 top-full mt-1 z-20 w-72 rounded-lg border border-border bg-surface-overlay shadow-xl p-1.5 flex flex-col gap-0.5">
                 <button type="button" onClick={() => setSettingsOpen(true)}
-                  title={isStyle ? 'Edit the Style dataset name and review its always-on behavior.' : 'Edit the dataset name, trigger word, and (for concept datasets) the concept description that drives the caption avoid-list.'}
+                  title="Edit dataset settings"
                   className={MENU_ITEM}>
-                  <Settings aria-hidden="true" className="h-4 w-4" /> Edit settings
+                  <Settings aria-hidden="true" className="h-4 w-4" /> Edit Settings
                 </button>
+                {d.storage_path && (
+                  <button type="button" title={d.storage_path} onClick={async () => {
+                    const result = await copyText(d.storage_path);
+                    if (result.ok) toast.success('Folder path copied.');
+                    else toast.error('Could not copy the folder path.');
+                  }} aria-label="Copy the dataset's images folder path" className={MENU_ITEM}>
+                    <Copy aria-hidden="true" className="h-4 w-4" /> Copy Folder Path
+                  </button>
+                )}
                 {!isConceptual && (
                   <button type="button" disabled={ds.busy}
                     onClick={() => ds.setDatasetFidelity?.(bodyFid ? 'face' : 'body')}
@@ -1157,7 +1165,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                       ? 'Body fidelity ON: captions also omit tattoos/scars/marks (they bind to the trigger), composition targets more bust/body shots, imports keep the full frame by default. Click to go back to face-only.'
                       : 'Face-only fidelity (default): the LoRA learns the face; body shape follows the prompt. Click for FULL-BODY fidelity (body shape & marks bind to the trigger too).'}
                     className={`${MENU_ITEM} ${bodyFid ? 'text-emerald-300' : ''}`}>
-                    <PersonStanding aria-hidden="true" className="h-4 w-4" /> Body fidelity
+                  <PersonStanding aria-hidden="true" className="h-4 w-4" /> Body Fidelity
                     <span className={`ml-auto text-2xs ${bodyFid ? 'text-emerald-300 font-semibold' : 'text-content-subtle'}`}>
                       {bodyFid ? '✓ on' : 'off'}
                     </span>
@@ -1168,12 +1176,6 @@ export default function DatasetWorkspace({ ds, onBack }) {
           </div>
         </div>
       </div>
-
-      {/* Where the images actually are. Shown here, at the top, because the
-          question "where is this on disk?" is asked before anything else — and
-          because the answer used to be findable only by hand, which is how a
-          dataset folder ended up pasted into a bank. */}
-      <DatasetFolderNote path={d.storage_path} />
 
       {/* Two-column workspace: the persistent section sidebar on the left (with the
           guided Progress checklist below it for character datasets), the ACTIVE
@@ -1212,7 +1214,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
             </ul>
           </nav>
           <details className="lg:hidden">
-            <summary className="min-h-11 cursor-pointer py-3 text-sm text-content-muted">Dataset Progress</summary>
+            <summary className="min-h-10 cursor-pointer py-2 text-sm text-content-muted">Dataset Progress</summary>
             <GuidedChecklist steps={steps} currentId={nextStep ? nextStep.id : null} onJump={jumpTo} />
           </details>
           {/* Desktop: sticky rail + guided progress below it */}
@@ -1358,7 +1360,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
               {filtersActive && gridImages.length === 0 ? (
                 // Filtered down to nothing: say so plainly (the grid's own "no images"
                 // empty-state would read as "everything's gone", which would be a lie).
-                <p className="rounded-lg border border-border bg-surface px-3 py-4 text-center text-content-subtle text-sm">
+                <p className="rounded-lg border border-border bg-surface px-3 py-2 text-content-subtle text-sm">
                   No matches.{' '}
                   <button type="button" onClick={clearFilters} className="underline hover:text-content">Clear filters</button>
                 </p>
@@ -1394,12 +1396,11 @@ export default function DatasetWorkspace({ ds, onBack }) {
            */}
           <div className={sectionCls('add')}>
             {heading('add')}
-            <div id="ds-add-import" tabIndex={-1} className="scroll-mt-20">
+            <div id="ds-add-import" tabIndex={-1} className="min-w-0 scroll-mt-20">
               <ImportDropzone key={d.id} onImport={(f, o) => ds.importFiles(f, o)}
-                busy={importBusy} visionBusy={visionImportBusy} cropOption={!isConceptual} />
-              <Button size="md" className="mt-2 min-h-10 w-full sm:w-auto" onClick={() => setQuickSet(true)}>
-                Quick Set
-              </Button>
+                busy={importBusy} visionBusy={visionImportBusy} cropOption={!isConceptual}>
+                <Button onClick={() => setQuickSet(true)}>Quick Set</Button>
+              </ImportDropzone>
             </div>
             {quickSet && (
               <QuickSetDialog onClose={() => setQuickSet(false)} onOpen={ds.open}
@@ -1408,8 +1409,8 @@ export default function DatasetWorkspace({ ds, onBack }) {
             {bankImport}
             {scrapeLink}
             {!isConceptual && (
-              <details className="rounded-lg border border-border p-3" open={!!d.ref_filename}>
-                <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-content">Generate Images</summary>
+              <details className="rounded-lg border border-border px-3 py-2" open={!!d.ref_filename}>
+                <summary className="min-h-10 cursor-pointer py-2 text-sm font-semibold text-content lg:min-h-0">Generate Images</summary>
                 <div id="gf-reference" className="scroll-mt-20">
                   <div id="ds-add-reference" tabIndex={-1} className="scroll-mt-20 flex flex-col gap-1">
                     <ReferencePanel refFilename={d.ref_filename} datasetId={d.id} onSetRef={ds.setRef}
@@ -1496,12 +1497,12 @@ export default function DatasetWorkspace({ ds, onBack }) {
                 onResolve={ds.resolveSmallImageRescue}
                 onPreview={(image) => setViewImg({ ...image, _rescueReviewPreview: true })}
                 nonces={ds.nonces} />
-              <div className="lds-section flex items-center gap-2 flex-wrap py-2">
+              <div className="lds-section flex flex-col gap-2 py-2">
                 {!isConceptual && (
                   <button id="ds-curation-face-analysis" type="button" data-workspace-focus
                     onClick={ds.analyzeFaces} disabled={faceAnalysis.disabled}
                     title={faceAnalysis.title}
-                    className={`${btnClass()} w-full scroll-mt-20 sm:w-auto`}>
+                    className={`${btnClass()} w-full scroll-mt-20`}>
                     <Drama aria-hidden="true" className="h-4 w-4" />
                     {ds.analyzing
                       ? `Analyzing${act?.kind === 'analyze_faces' && act.total ? ` ${act.done}/${act.total}` : ''}`
@@ -1513,7 +1514,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                     When the reason is a missing install, the sentence is also the
                     way OUT: a link to the Setup step that installs it. */}
                 {!isConceptual && faceAnalysis.blocked && (
-                  <p className="m-0 basis-full text-sky-300/90 text-2xs">
+                  <p className="m-0 text-sky-300/90 text-xs">
                     ℹ {faceAnalysis.reason}
                     {faceAnalysis.setupRoute && (
                       <>{' '}<a href={faceAnalysis.setupRoute} className="underline">Open Setup</a></>
@@ -1521,7 +1522,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   </p>
                 )}
                 <div id="ds-curation-watermarks" tabIndex={-1}
-                  className="grid w-full min-w-0 grid-cols-2 items-start gap-2 scroll-mt-20 sm:grid-cols-3">
+                  className="grid w-full min-w-0 grid-cols-2 items-start gap-2 scroll-mt-20">
                 {/* Watermark auto-correction (V1): find overlaid site logos/URLs/usernames on
                     the kept images, then Clean them (border → crop, small off-center → LaMa
                     inpaint, on-subject → manual review). Applies to any dataset kind. */}
@@ -1605,7 +1606,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                       Klein is greyed until ComfyUI + the Klein models are ready
                       (caps.watermark_klein). */}
                   <div role="group" aria-label="Watermark inpaint method"
-                    className={SEGMENT_GROUP_CLASS}>
+                    className={`${SEGMENT_GROUP_CLASS} col-span-full`}>
                     <button type="button" aria-pressed={watermarkMethod === 'lama'}
                       onClick={() => setWatermarkMethod('lama')} disabled={ds.busy}
                       title="Repaint small marks with LaMa."
@@ -1655,7 +1656,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                       changeable here. basis-full: its own row rather than a squeezed
                       column at 400 px. */}
                   {watermarkMethod === 'klein' && !caps.watermark_clean_custom && (
-                    <div className="col-span-full grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    <div className={`col-span-full grid gap-2 ${cleanTargetCount > 0 ? 'sm:grid-cols-2' : ''}`}>
                       <KleinModelSetting datasetId={d.id} className="min-w-0 flex-1" />
                       {/* ⚖ The judging half: try the candidates on ONE flagged image
                           (same zones, same seed) before the batch overwrites all of
@@ -1720,7 +1721,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                     disabled={ds.busy}
                     onClick={() => setReviewQueue(images.filter((i) => i.watermark_state === 'detected'))}
                     title="Review flagged images."
-                    className={`${btnClass()} scroll-mt-20`}>
+                    className={`${btnClass()} scroll-mt-20 ${flagged.rejectable > 0 ? '' : 'col-span-full'}`}>
                     <Search aria-hidden="true" className="h-4 w-4" />Review ({watermarkDetected})
                   </button>
                 )}
@@ -1776,7 +1777,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   <button type="button" disabled={ds.busy}
                     onClick={() => ds.findWatermarks({ includeDismissed: true })}
                     title="Scan again, including dismissed marks."
-                    className={`${btnShape()} bg-surface border border-dashed border-border text-content-subtle hover:text-content`}>
+                    className={`${btnShape()} bg-surface border border-dashed border-border text-content-subtle hover:text-content ${caps.watermark_inpaint ? 'col-span-full' : ''}`}>
                     ⟲ Rescan ({flagged.dismissed})
                   </button>
                 )}
@@ -1790,7 +1791,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   <button type="button" onClick={() => setInstallInpaintOpen((v) => !v)}
                     aria-expanded={installInpaintOpen}
                     title="Install LaMa for inpainting."
-                    className={`${btnShape()} border border-dashed border-amber-400/50 bg-amber-500/5 text-amber-200/90 hover:bg-amber-500/10`}>
+                    className={`${btnShape()} border border-dashed border-amber-400/50 bg-amber-500/5 text-amber-200/90 hover:bg-amber-500/10 ${flagged.dismissed > 0 ? '' : 'col-span-full'}`}>
                     <Download aria-hidden="true" className="h-4 w-4" /> Install LaMa
                     <span aria-hidden className="text-content-subtle text-xs">{installInpaintOpen ? '▴' : '▾'}</span>
                   </button>
@@ -1804,7 +1805,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   restart or the 600 s probe TTL (the backend drops the import cache on
                   success), and the affordance above unmounts on its own. */}
               {installInpaintOpen && !caps.watermark_inpaint && (
-                <div className="rounded-lg border border-amber-400/40 bg-amber-500/5 p-3 flex flex-col gap-2">
+                <div className="rounded-lg border border-amber-400/40 bg-amber-500/5 px-3 py-2 flex flex-col gap-2">
                   <div className="flex items-start gap-2">
                     <Eraser aria-hidden="true" className="h-5 w-5 shrink-0 text-amber-300" />
                     <div className="flex flex-col">
@@ -1825,13 +1826,13 @@ export default function DatasetWorkspace({ ds, onBack }) {
                */}
               {unused > 0 && (
                 <div id="ds-curation-rejected-cleanup" tabIndex={-1}
-                  className="lds-section flex items-center gap-2 flex-wrap py-2 scroll-mt-20">
+                  className="lds-section py-2 scroll-mt-20">
                   <button type="button" data-workspace-focus disabled={ds.busy}
                     onClick={() => {
                       if (window.confirm(`Permanently delete the ${unused} rejected/failed image(s) (files included)?`)) ds.purgeUnused();
                     }}
                     title="Permanently delete rejected and failed images"
-                    className={`${btnShape()} w-full border border-red-500/30 bg-red-500/10 text-red-300 sm:w-auto`}>
+                    className={`${btnShape()} w-full border border-red-500/30 bg-red-500/10 text-red-300`}>
                     <Trash2 aria-hidden="true" className="h-4 w-4" />Purge Unused ({unused})
                   </button>
                 </div>
@@ -1862,7 +1863,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   onClick={() => ds.caption()} disabled={ds.busy}
                   className={btnClass({ variant: 'primary' })}>
                   <Sparkles aria-hidden="true" className="h-4 w-4" />
-                  {ds.captioning ? `${keptCaptioned}/${kept} captioned` : 'Caption kept'}
+                  {ds.captioning ? `${keptCaptioned}/${kept} captioned` : 'Caption Kept'}
                 </button>
                 <button type="button" disabled={ds.busy || !recaptionable}
                   onClick={() => {
@@ -1906,79 +1907,41 @@ export default function DatasetWorkspace({ ds, onBack }) {
                       onClick={toggleLeakReview}
                       aria-expanded={showLeaks}
                       title="Review leaks"
-                      className={`${controlHeight()} inline-flex items-center self-start whitespace-nowrap text-xs underline decoration-dashed scroll-mt-20 ${
+                      className="inline-flex min-h-10 max-w-full items-center gap-1 self-start scroll-mt-20 lg:min-h-0">
+                      <span className={`min-w-0 truncate text-xs underline decoration-dashed ${
                         d.caption_leak.leaking === 0
                           ? 'text-emerald-400 decoration-emerald-400/40'
                           : 'text-amber-400 decoration-amber-400/50'}`}>
-                      {d.caption_leak.leaking === 0
-                        ? `0 ${isConcept ? 'concept' : 'identity'} leaks · ${d.caption_leak.captioned} captions checked`
-                        : `${d.caption_leak.leaking}/${d.caption_leak.captioned} captions leak ${isConcept ? 'the concept' : 'identity'}`}
-                      {' '}{showLeaks ? '▴' : '▾'}
+                        {d.caption_leak.leaking} {isConcept ? 'concept' : 'identity'} {d.caption_leak.leaking === 1 ? 'leak' : 'leaks'} · {d.caption_leak.captioned} checked
+                      </span>
+                      <span aria-hidden className="shrink-0 text-content-subtle">{showLeaks ? '▴' : '▾'}</span>
                     </button>
                   ) : kept > 0 ? (
                     <button id="ds-captions-leak-review" type="button" data-workspace-focus
                       onClick={toggleLeakReview}
                       aria-expanded={showLeaks}
                       title="Review leaks"
-                      className={`${controlHeight()} inline-flex items-center self-start whitespace-nowrap text-content-subtle text-xs underline decoration-dashed decoration-border scroll-mt-20`}>
-                      {isConcept ? 'concept' : 'identity'}-leak scan: no captions yet {showLeaks ? '▴' : '▾'}
+                      className="inline-flex min-h-10 items-center gap-1 self-start whitespace-nowrap text-content-subtle text-xs underline decoration-dashed decoration-border scroll-mt-20 lg:min-h-0">
+                      No captions to check <span aria-hidden>{showLeaks ? '▴' : '▾'}</span>
                     </button>
                   ) : null
                 )}
               </div>
 
-              {/* Caption-leak explainer + triage. Opened from the badge in EITHER state:
-                  it says what a leak is (kind-specific: identity vs the concept itself),
-                  WHAT was checked (so a green 0 is a real result, not a check that never
-                  ran), why 0 is normal — and, when there ARE leaks, the offending captions
-                  editable IN PLACE (saves on blur, like the grid). Style sets have no leak
-                  concept, so the panel only opens for character/concept. */}
+              {/* Review and edit leaking captions in place. */}
               {showLeaks && !isStyle && (
-                <div className="lds-section py-3 flex flex-col gap-3 text-xs">
-                  <div className="flex items-start gap-2">
-                    <Drama aria-hidden="true" className="h-5 w-5 shrink-0 text-content-muted" />
-                    <div className="flex flex-col gap-1">
-                      <span className="text-content font-semibold text-sm">{isConcept ? 'Concept-leak check' : 'Identity-leak check'}</span>
-                    </div>
-                    <button type="button" onClick={toggleLeakReview}
-                      className="ml-auto shrink-0 text-content-subtle hover:text-content text-sm" aria-label="Close"><X aria-hidden="true" className="h-4 w-4" /></button>
-                  </div>
-
-                  {/* What was checked — the numbers behind the badge. */}
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-content-subtle tabular-nums">
-                    <span><strong className="text-content-muted">{d.caption_leak?.captioned ?? 0}</strong> captions checked</span>
-                    <span className={d.caption_leak?.leaking ? 'text-amber-300' : 'text-emerald-400'}>
-                      <strong>{d.caption_leak?.leaking ?? 0}</strong> leaking
-                    </span>
-                  </div>
-
-                  {/* Words the detector watches. Concept: derived from the description
-                      (its words + their basic lexical field); character: the fixed regex. */}
-                  <div className="flex flex-col gap-1">
-                    <span className="text-content-subtle">Words watched for:</span>
-                    {isConcept ? (
-                      <span className="text-content-muted">{d.concept_desc || 'Concept description'}</span>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {(d.caption_leak?.watched?.length
-                          ? d.caption_leak.watched
-                          : ['hair', 'eye colour', 'skin · complexion · freckles',
-                             'jawline · eyebrows · facial features', 'face shape',
-                             ...(bodyFid ? ['tattoos · scars · piercings (body fidelity)'] : [])]
-                        ).map((c) => (
-                          <span key={c} className="rounded-full bg-surface border border-border px-2 py-0.5 text-content-muted text-2xs">{c}</span>
-                        ))}
-                      </div>
+                <div className="lds-section flex min-w-0 flex-col gap-2 py-2 text-xs">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <Drama aria-hidden="true" className="h-4 w-4 shrink-0 text-content-muted" />
+                    <span className="min-w-0 truncate text-sm font-semibold text-content">{isConcept ? 'Concept Leak Check' : 'Identity Leak Check'}</span>
+                    {d.caption_leak?.captioned > 0 && d.caption_leak?.leaking === 0 && (
+                      <CheckCircle2 aria-label="No leaks found" role="img" className="h-4 w-4 shrink-0 text-emerald-400" />
                     )}
+                    <button type="button" onClick={toggleLeakReview}
+                      className={`${btnClass({ variant: 'ghost' })} ml-auto shrink-0`} aria-label="Close"><X aria-hidden="true" className="h-4 w-4" /></button>
                   </div>
 
-                  {d.caption_leak?.captioned === 0 ? (
-                    <p className="m-0 text-content-subtle">No captions to check.</p>
-                  ) : d.caption_leak?.leaking === 0 ? (
-                    <p className="m-0 text-emerald-400/90">
-                      <CheckCircle2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />No leaks found.
-                    </p>
-                  ) : (
+                  {d.caption_leak?.leaking > 0 && (
                     <div className="rounded-lg border border-amber-400/40 bg-amber-500/5 p-2.5 flex flex-col gap-2">
                       {/* Targeted re-caption is scoped, so it stays disabled only while a
                           full batch/other vision pass is running (ds.captioning) or another
@@ -1986,7 +1949,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                       {(() => {
                         const recaptionLocked = ds.busy || ds.captioning || ds.recaptioningIds.size > 0;
                         return (
-                          <div className="flex items-start justify-between gap-2 flex-wrap">
+                          <div className="grid min-w-0 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                             <span className="text-amber-300 text-xs font-semibold">
                               {isConcept
                                 ? <>Concept leaks ({d.caption_leak?.leaking})</>
@@ -2000,8 +1963,8 @@ export default function DatasetWorkspace({ ds, onBack }) {
                                 title={isConcept
                                   ? 'Re-generate every leaking caption while keeping the concept unspoken'
                                   : 'Re-generate every leaking caption without describing identity (face/hair)'}
-                                className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-200 text-xs font-semibold border border-amber-400/40 hover:bg-amber-500/25 disabled:opacity-40">
-                                <RefreshCw aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Re-caption all ({leakingImages.length})
+                                className={btnClass()}>
+                                <RefreshCw aria-hidden="true" className="h-4 w-4" />Re-caption All ({leakingImages.length})
                               </button>
                             )}
                           </div>
@@ -2041,7 +2004,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                                 title={isConcept
                                   ? 'Re-generate this caption while keeping the concept unspoken'
                                   : 'Re-generate this caption without describing identity (face/hair)'}
-                                className="self-start px-2 py-0.5 rounded-lg bg-surface text-content text-2xs border border-border hover:bg-surface-raised disabled:opacity-40">
+                                className={`${btnClass()} sm:self-start`}>
                                 {rowBusy
                                   ? <><Loader2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px] animate-spin" />Re-captioning</>
                                   : <><RefreshCw aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Re-caption</>}
@@ -2065,12 +2028,12 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   screen that had no way in. The bench runs on one image, so the button
                   opens a picker rather than guessing which one. */}
               <div id="ds-captions-lab" tabIndex={-1}
-                className="lds-section flex items-center gap-2 flex-wrap py-2 scroll-mt-20">
+                className="lds-section flex items-center gap-2 py-2 scroll-mt-20">
                 <button type="button" data-workspace-focus
                   onClick={() => setLabPickerOpen(true)} disabled={ds.busy || kept === 0}
                   aria-label="Open the Caption Lab"
                   title={kept ? 'Compare caption settings.' : 'Keep an image first.'}
-                  className={btnClass()}>
+                  className={`${btnClass()} min-w-0 flex-1`}>
                   🧪 Caption Lab
                 </button>
                 <HelpBadge topic="action-caption-lab" />
@@ -2128,10 +2091,10 @@ export default function DatasetWorkspace({ ds, onBack }) {
 
               <div className="lds-section flex flex-col gap-2 py-2">
                 <div id="ds-export-training-zip" tabIndex={-1}
-                  className="flex items-center gap-2 flex-wrap scroll-mt-20">
+                  className="scroll-mt-20">
                   <button type="button" data-workspace-focus={kept ? '' : undefined}
                     disabled={!kept} onClick={exportZipGuarded}
-                    className={btnClass({ variant: 'primary' })}>
+                    className={`${btnClass({ variant: 'primary' })} w-full`}>
                     <Download aria-hidden="true" className="h-4 w-4" />Export ZIP ({kept})
                   </button>
                 </div>
@@ -2144,10 +2107,10 @@ export default function DatasetWorkspace({ ds, onBack }) {
                     plugin's row keep working. Do NOT make this a controlled
                     <details> without teaching `land` about it. */}
                 <details className="lds-section">
-                  <summary className="flex min-h-10 items-center gap-2 px-2.5 py-1.5 text-xs text-content-muted hover:text-content cursor-pointer select-none lg:min-h-0">
-                    More ways out
+                  <summary className="min-h-10 cursor-pointer select-none py-2 text-sm text-content-muted hover:text-content lg:min-h-0">
+                    More Exports
                   </summary>
-                  <div className="grid grid-cols-2 gap-2 px-2.5 pb-2.5 pt-1">
+                  <div className="grid grid-cols-2 gap-2 pb-2">
                     <div id="ds-export-to-bank" tabIndex={-1}
                       className="min-w-0 scroll-mt-20">
                       <button type="button" data-workspace-focus disabled={!kept}
@@ -2228,22 +2191,19 @@ export default function DatasetWorkspace({ ds, onBack }) {
               {caps.studio_visible ? (
                 <button id="ds-studio-launcher" type="button" data-workspace-focus
                   onClick={() => navigate(`/studio?dataset=${d.id}`)}
-                  className="flex items-center gap-2 rounded-lg border border-purple-500/30 bg-purple-500/5 px-3 py-2.5 text-left hover:bg-purple-500/10 transition-colors scroll-mt-20">
-                  <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />
-                  <span className="text-content font-semibold text-sm">LoRA testing studio</span>
+                  className={`${btnClass({ variant: 'primary' })} w-full scroll-mt-20`}>
+                  <SlidersHorizontal aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  Open Studio
                   {d.best_settings && (
-                    <span className="text-amber-300 text-2xs" title="Saved winning settings">
+                    <span className="text-xs" title="Saved strength">
                       ★ {fmt(d.best_settings.strength)}
                     </span>
                   )}
-                  <span className="ml-auto px-3 py-1.5 rounded-lg bg-gradient-primary text-gray-950 text-xs font-semibold">
-                    ⤢ Open Studio
-                  </span>
                 </button>
               ) : (
                 <p className="m-0 rounded-lg border border-border bg-surface px-3 py-2 text-content-muted text-sm">
-                  Connect ComfyUI to use the LoRA testing Studio.{' '}
-                  <SettingsLink section="local-tools" focus="comfyui-api-url">Configure ComfyUI address</SettingsLink>
+                  ComfyUI connection required.{' '}
+                  <SettingsLink section="local-tools" focus="comfyui-api-url" showArrow={false}>ComfyUI Settings</SettingsLink>
                 </p>
               )}
               <div><HelpBadge topic="action-studio-open" /></div>

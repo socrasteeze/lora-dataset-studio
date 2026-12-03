@@ -74,7 +74,7 @@ import {
   memoryRiskLine, memoryStateLabel,
 } from './memorySavingAdvice';
 import SettingsLink from '../common/SettingsLink';
-import { btnClass, btnShape, fieldClass } from '../common/controls';
+import { SEGMENT_GROUP_CLASS, btnClass, btnShape, fieldClass } from '../common/controls';
 import HuggingFaceTokenSetup from '../common/HuggingFaceTokenSetup.jsx';
 import { DatasetVersionChip, RunIdChip } from './RunIdentityBadges';
 import {
@@ -98,11 +98,11 @@ const TRAIN_MIN_SLIDER = [4, 12];
 // slider run (ai-toolkit's concept_slider trainer has no per-arch gating), but
 // only community results back some of them; the notes say exactly what is known.
 const SLIDER_FAMILY_NOTES = {
-  krea: 'Krea 2 — reference family for sliders: the strongest-rated community sliders on Civitai are Krea-based, and the Turbo de-distillation adapter is already wired here. Still Beta: our own pipeline is untested.',
-  zimage: 'Z-Image — experimental: ai-toolkit has known upstream issues on this slider path (issue #554). The community workaround (batch 1, no embedding cache) is applied automatically, but the run may still fail.',
-  flux2klein: 'FLUX.2 Klein — experimental: BFL ships an undistilled Base checkpoint made for training, which is structurally promising for sliders, but nobody has verified this trainer path yet.',
-  flux: 'FLUX.1 — experimental: the slider method\'s own authors describe FLUX support as experimental.',
-  sdxl: 'SDXL — experimental, ironically: sliders were born on SDXL, but ai-toolkit\'s modern slider trainer routes SDXL through its legacy model class — signature-compatible, unproven.',
+  krea: 'Krea 2 slider training is in beta. It uses the Turbo de-distillation adapter.',
+  zimage: 'Z-Image uses batch size 1 and skips embedding caching. The run can still fail.',
+  flux2klein: 'FLUX.2 Klein slider training is unverified.',
+  flux: 'FLUX.1 slider training is experimental.',
+  sdxl: 'SDXL uses AI Toolkit’s legacy model class. Slider training is unverified.',
 };
 
 // « Custom weights… » : valeur-sentinelle de l'entrée du sélecteur de base qui
@@ -272,7 +272,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
   // 409 {'error','hint'} (or any other refusal) → toast, hint appended when present.
   const toastTrainError = (d, fallback) => {
     const msg = (d && d.error) || fallback;
-    toast.error(d && d.hint ? `${msg} — ${d.hint}` : msg);
+    toast.error(d && d.hint ? `${msg} · ${d.hint}` : msg);
   };
   const [status, setStatus] = useState({ in_progress: false, installed: true, queue: [], current: null });
   const [statusLoaded, setStatusLoaded] = useState(false);
@@ -578,7 +578,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
   // The button tooltips used to state one cause only ("convert the base"), which
   // would now be wrong half the time.
   const baseBlockTitle = baseNotTrainable
-    ? 'This checkpoint cannot be loaded for training — pick the bf16/fp16 version of it'
+    ? 'Choose the bf16 or fp16 checkpoint for training.'
     : 'Convert the custom base first';
   const sdxlNeedsBase = trainType === 'sdxl' && !base;
   // Changing type resets the base because lists differ (SDXL selects the first real base) and
@@ -1710,33 +1710,33 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
   };
 
   return (
-    <div className="training-controls flex flex-col gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3">
+    <div className="training-controls flex min-w-0 flex-col gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/5 px-3 py-2">
       {caps.training_visible ? <>
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-content font-semibold text-sm">
-          <GraduationCap aria-hidden="true" className="h-4 w-4" /> {fullMode ? 'Full-model training' : 'LoRA Training'} ({typeLabel})
+      <div className="grid min-w-0 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-content">
+          <GraduationCap aria-hidden="true" className="h-4 w-4 shrink-0" /> {fullMode ? 'Full-Model Training' : 'LoRA Training'} ({typeLabel})
         </span>
         {!status.installed && (
-          <span className="text-amber-300 text-2xs">
-            ai-toolkit not ready — check its{' '}
-            <SettingsLink section="local-tools" focus="aitoolkit-dir" tone="warning">installation folder</SettingsLink>
+          <span className="text-xs text-amber-300 sm:col-start-1 sm:row-start-2">
+            AI Toolkit unavailable. Check the{' '}
+            <SettingsLink section="local-tools" focus="aitoolkit-dir" tone="warning" showArrow={false}>Install Folder</SettingsLink>
             {' '}and{' '}
-            <SettingsLink section="local-tools" focus="aitoolkit-python" tone="warning">Python interpreter</SettingsLink>.
+            <SettingsLink section="local-tools" focus="aitoolkit-python" tone="warning" showArrow={false}>Python Interpreter</SettingsLink>.
           </span>
         )}
         {status.in_progress
-          ? <span className="ml-auto flex items-center gap-2">
+          ? <span className="flex min-w-0 items-center gap-2 sm:col-start-2 sm:row-start-1">
               <span aria-live="polite" className="text-indigo-300 text-2xs">
-                <span aria-hidden>⏳</span> {status.current?.name ? `“${status.current.name}” running` : 'running'} — ComfyUI paused
+                <span aria-hidden>⏳</span> {status.current?.name ? `“${status.current.name}” running` : 'Training'} · ComfyUI paused
               </span>
               {/* Full progress bar, loss curve and samples live on the Runs hub —
                   this panel's own TrainingProgress only covers THIS dataset. */}
-              <Link to="/cloud" title="Open the Runs page — full progress, loss curve and samples"
-                className="min-h-10 lg:min-h-0 inline-flex items-center px-1 py-0.5 text-indigo-300 hover:text-indigo-200 text-2xs font-medium underline decoration-indigo-300/40">
-                View in Runs ↗
+              <Link to="/cloud" title="View progress, loss and samples"
+                className="min-h-10 lg:min-h-0 inline-flex shrink-0 items-center whitespace-nowrap px-1 py-0.5 text-indigo-300 hover:text-indigo-200 text-2xs font-medium underline decoration-indigo-300/40">
+                Open Runs ↗
               </Link>
             </span>
-          : <span aria-live="polite" className="ml-auto text-content-subtle text-2xs">{keptCount} image(s) kept</span>}
+          : <span aria-live="polite" className="text-xs text-content-subtle sm:col-start-2 sm:row-start-1">{keptCount} kept</span>}
       </div>
 
       <div className="contents" ref={setCloudProgressHost} />
@@ -1805,8 +1805,8 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               <div className="font-semibold">{view.hfGated.title}</div>
               <p className="m-0 mt-0.5 break-words text-amber-200/90">{view.hfGated.message}</p>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <SettingsLink section="local-tools" focus="HF_TOKEN" tone="warning">
-                  Configure Hugging Face token
+                <SettingsLink section="local-tools" focus="HF_TOKEN" tone="warning" showArrow={false}>
+                  Hugging Face Token
                 </SettingsLink>
                 {view.hfGated.repo && (
                   <a href={view.hfGated.url} target="_blank" rel="noreferrer"
@@ -1843,8 +1843,8 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           {view.causes && <div className="mt-1 text-red-300/80">{view.causes}</div>}
           {view.checkToolkit && (
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-              <SettingsLink section="local-tools" focus="aitoolkit-python" tone="warning">Check AI Toolkit Python</SettingsLink>
-              {!view.excerpt && <SettingsLink section="local-tools" focus="aitoolkit-dir" tone="warning">Check AI Toolkit folder</SettingsLink>}
+              <SettingsLink section="local-tools" focus="aitoolkit-python" tone="warning" showArrow={false}>Python Interpreter</SettingsLink>
+              {!view.excerpt && <SettingsLink section="local-tools" focus="aitoolkit-dir" tone="warning" showArrow={false}>Install Folder</SettingsLink>}
             </div>
           )}
         </div>
@@ -1864,12 +1864,12 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
        * Essential path: choose the LoRA type and launch. Base/variant, masking, step cap and
        * scheduling stay in Advanced options below, collapsed by default but one click away.
        */}
-      <div className="training-launch-bar lds-section flex items-center gap-2 flex-wrap py-2">
-        <span className="w-full shrink-0 text-sm text-content-muted sm:w-36">Model Family</span>
+      <div className="lds-section flex min-w-0 flex-col gap-2 py-2">
+        <span className="text-sm text-content-muted">Model Family</span>
+        <div className="grid min-w-0 gap-2 sm:grid-cols-2 [&>select]:w-full [&>select:only-child]:col-span-full">
         <select value={trainType} onChange={(e) => onTypeChange(e.target.value)}
           disabled={trainTypeBusy || presetBusy || trainingModeBusy}
           aria-label="Training model family"
-          title="Z-Image (prose, Qwen3 encoder) ~20 img · SDXL (ComfyUI checkpoints) ~30 img · Krea 2 (prose, fixed Turbo base) ~20 img · FLUX.1-dev (prose, gated HF, local-only) ~20 img · FLUX.2 Klein (prose, gated HF, 4B local / 9B cloud) ~20 img · Anima (prose OR booru tags — both native, Qwen LLM encoder, anime, public base, local-only) ~20 img"
           className={fieldClass()}>
           <option value="zimage">Z-Image (~20 img)</option>
           <option value="sdxl">SDXL (~30 img)</option>
@@ -1888,7 +1888,9 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             launch row stands at one control height. */}
         {!fullMode && <TrainingMachinePicker value={machineId} onChange={onMachineChange}
           onConfigured={setPeerConfigured} disabled={peerActive}
-          className="[&_select]:min-h-10 lg:[&_select]:min-h-0 lg:[&_select]:h-8" />}
+          className="min-w-0 [&_select]:w-full [&_select]:max-w-full" />}
+        </div>
+        <div className="grid grid-cols-2 gap-2 empty:hidden sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none [&>*]:min-w-0 max-sm:[&>*:last-child:nth-child(odd)]:col-span-full">
         {!fullMode && <button type="button" aria-busy={launchPending} disabled={!status.installed || belowFloor || status.in_progress || peerActive || baseBlocksTrain || sdxlNeedsBase || customWeightsEmpty || sliderPromptsMissing || launchPending}
           title={baseBlocksTrain ? baseBlockTitle
             : customWeightsEmpty ? 'Enter the path to your custom weights .safetensors'
@@ -1897,8 +1899,8 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             : peerActive ? 'This dataset is already training on another machine'
             : belowFloor
               ? (sliderOn
-                ? `${keptCount} kept image(s) — slider training still needs ${trainMinFloor}+ images as a denoising substrate`
-                : `${keptCount} kept image(s) — the minimum for ${typeLabel} is ${trainMinFloor}`)
+                ? `Slider training requires at least ${trainMinFloor} kept images. Current count: ${keptCount}.`
+                : `${typeLabel} requires at least ${trainMinFloor} kept images. Current count: ${keptCount}.`)
               : undefined}
           onClick={() => launchOnce.current(async () => {
             setLaunchPending(true);
@@ -1959,14 +1961,9 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               setLaunchPending(false);
             }
           })}
-          className={`${btnClass({ variant: 'primary' })} min-w-36`}>
-          <Rocket aria-hidden="true" className="h-4 w-4" /> {launchPending ? 'Preparing training' : 'Train the LoRA'}
+          className={btnClass({ variant: 'primary' })}>
+          <Rocket aria-hidden="true" className="h-4 w-4 shrink-0" /> {launchPending ? 'Preparing' : 'Train LoRA'}
         </button>}
-        {!fullMode && <HelpBadge topic="action-training-launch" />}
-        <PluginSlot slot="training.launch" surface="dataset"
-          ds={ds} form={cloudForm} preflightOk={preflightOk} toastTrainError={toastTrainError}
-          progressHost={cloudProgressHost} noticeHost={cloudNoticeHost} budgetHost={cloudBudgetHost}
-          onStateChange={setCloudRunView} />
         {/* ⏹ Stop = the DESTRUCTIVE action, named after what it does. Its old
             label named only the SIDE EFFECT (the GPU going back to ComfyUI) and
             read like housekeeping — users lost hours-long runs to one click, and
@@ -1977,7 +1974,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
         {status.in_progress && (
           <>
             <button type="button"
-              title="Stops this training run. Checkpoints already saved are kept — ComfyUI gets the GPU back."
+              title="Stops training. Saved checkpoints are kept. ComfyUI gets the GPU back."
               onClick={async () => {
                 const who = status.current?.name ? `“${status.current.name}”` : 'this dataset';
                 if (!window.confirm(`Stop the training run for ${who}?\n\n`
@@ -1986,10 +1983,9 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 await ds.stopTraining();
                 refreshStatus();
               }}
-              className={`${btnClass({ variant: 'danger' })} min-w-36`}>
+              className={btnClass({ variant: 'danger' })}>
               ⏹ Stop Training
             </button>
-            <HelpBadge topic="action-training-stop" />
           </>
         )}
         {!fullMode && status.in_progress && status.installed && (keptCount >= trainMinFloor || allowNotReady) && !sliderPromptsMissing && (
@@ -1998,19 +1994,28 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               ? baseBlockTitle
               : `Train THIS dataset on “${baseLabel}” once the current training finishes`}
             className={`${btnShape()} bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-semibold`}>
-            {queued ? '✓ Queued' : `➕ Add to queue (${baseLabel})`}
+            {queued ? '✓ Queued' : '➕ Queue Training'}
           </button>
         )}
-        <SettingsLink section="training" focus="training-default-family"
+        <SettingsLink section="training" focus="training-default-family" showArrow={false}
           className={`${btnClass()} !text-sm !text-content no-underline`}>
           Training Defaults
         </SettingsLink>
+        </div>
+        <div className="flex items-center gap-2 empty:hidden">
+          {!fullMode && <HelpBadge topic="action-training-launch" />}
+          {status.in_progress && <HelpBadge topic="action-training-stop" />}
+        </div>
+        <PluginSlot slot="training.launch" surface="dataset"
+          ds={ds} form={cloudForm} preflightOk={preflightOk} toastTrainError={toastTrainError}
+          progressHost={cloudProgressHost} noticeHost={cloudNoticeHost} budgetHost={cloudBudgetHost}
+          onStateChange={setCloudRunView} />
         {/*
          * Readable summary of the next run's configuration; the editable settings live in Advanced
          * options.
          */}
         <span className="basis-full min-w-0 break-words text-sm leading-relaxed text-content-muted"
-          title="The configuration the next run will use — change it in Advanced options below">
+          title="Edit the next run in Advanced Options">
           {fullMode ? (
             <>Full model · official Krea 2 Raw · cloud · {stepsOverride.trim() ? `${stepsN} steps` : 'adaptive steps'}</>
           ) : (<>
@@ -2046,14 +2051,14 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
        */}
       {!fullMode && (<div id="ds-training-slider" className={`rounded-lg border px-3 py-2 flex flex-col gap-2 ${
         sliderOn ? 'border-purple-400/50 bg-purple-500/5' : 'border-border bg-surface'}`}>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex min-w-0 items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-content"><SlidersHorizontal aria-hidden="true" className="h-4 w-4" /> Slider LoRA</span>
           <span className="px-1.5 py-0.5 rounded border border-amber-400/50 bg-amber-500/10 text-amber-300 text-2xs font-semibold uppercase tracking-wide">Beta</span>
           <button type="button" role="switch" aria-checked={sliderOn}
             disabled={sliderBusy || status.in_progress}
             onClick={toggleSliderMode}
             title={status.in_progress ? 'Wait for the current training to finish'
-              : sliderOn ? 'Turn slider mode off — back to normal LoRA training'
+              : sliderOn ? 'Turn slider mode off'
                 : 'Turn slider mode on for this dataset'}
             className={`ml-auto ${btnShape({ size: 'sm' })} border text-xs font-semibold disabled:opacity-50 ${
               sliderOn ? 'border-purple-400/60 bg-purple-500/20 text-purple-200'
@@ -2061,11 +2066,9 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             {sliderOn ? 'ON' : 'OFF'}
           </button>
         </div>
-        <p className="m-0 text-content-subtle text-2xs">
-          Trains a bipolar concept slider from a prompt pair. Captions and masks are not used. Experimental.
-        </p>
         {sliderOn && (
           <>
+            <p className="m-0 text-xs text-content-subtle">Slider training uses the two prompts and skips captions and masks.</p>
             <div className="grid gap-2 sm:grid-cols-2">
               <label className="flex flex-col gap-1">
                 <span className="text-content-muted text-xs font-medium">Positive Prompt *</span>
@@ -2082,7 +2085,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   onChange={(e) => setSliderDraft((d) => ({ ...d, negative: e.target.value }))}
                   onBlur={saveSliderField('negative')}
                   placeholder="e.g. skinny, frail body, thin arms"
-                  title="The polar opposite of the positive prompt — what −strength amplifies."
+                  title="The opposite of the positive prompt. Negative strength amplifies this prompt."
                   className={fieldClass({ size: 'md' })} />
               </label>
               <label className="flex flex-col gap-1">
@@ -2090,7 +2093,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 <input type="text" value={sliderDraft.target_class}
                   onChange={(e) => setSliderDraft((d) => ({ ...d, target_class: e.target.value }))}
                   onBlur={saveSliderField('target_class')}
-                  placeholder="e.g. person — empty affects everything"
+                  placeholder="Optional target class"
                   title="The base concept whose representation slides (e.g. 'person'). Leave empty for a global slider (detail, lighting)."
                   className={fieldClass({ size: 'md' })} />
               </label>
@@ -2099,13 +2102,13 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 <input type="text" value={sliderDraft.anchor}
                   onChange={(e) => setSliderDraft((d) => ({ ...d, anchor: e.target.value }))}
                   onBlur={saveSliderField('anchor')}
-                  placeholder="optional — e.g. a photo of a person"
-                  title="A nearby concept held in place while training — the paper's fix against the slider bleeding into everything. Empty = no anchor (faster, less protected)."
+                  placeholder="Optional anchor prompt"
+                  title="Preserve a related concept during training."
                   className={fieldClass({ size: 'md' })} />
               </label>
             </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <label className="flex items-center gap-1.5 text-xs text-content-muted"
+            <div className="grid min-w-0 grid-cols-2 items-end gap-2 [&_select]:w-full">
+              <label className="flex min-w-0 flex-col gap-1 text-xs text-content-muted"
                 title="How hard the training pushes along the positive↔negative direction (trainer default 3). Higher = stronger effect per strength unit, higher collapse risk.">
                 Guidance
                 <select value={String(slider?.guidance ?? 3)} disabled={sliderBusy}
@@ -2116,7 +2119,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   ))}
                 </select>
               </label>
-              <label className="flex items-center gap-1.5 text-xs text-content-muted"
+              <label className="flex min-w-0 flex-col gap-1 text-xs text-content-muted"
                 title="Weight of the anchor loss (trainer default 1). Only used when an anchor prompt is set.">
                 Anchor
                 <select value={String(slider?.anchor_strength ?? 1)} disabled={sliderBusy || !(slider?.anchor || '').trim()}
@@ -2127,19 +2130,18 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   ))}
                 </select>
               </label>
-              <span className="text-content-subtle text-2xs"
-                title="Slider defaults: low rank (public sliders ship at rank 4-8) and a fixed step target — both editable in Advanced options.">
+              <span className="col-span-full text-content-subtle text-2xs" title="Edit the rank and steps in Advanced Options">
                 rank {advEffRank} · ~{stepsInfo?.steps ?? 1000} steps · previews at −2/−1/+1/+2
               </span>
             </div>
             {sliderPromptsMissing && (
               <p className="m-0 text-amber-300 text-2xs">
-                ⚠ Both prompts are required — they define the two ends of the slider.
+                ⚠ Both slider prompts are required.
               </p>
             )}
             <p className="m-0 text-content-subtle text-2xs">
               {SLIDER_FAMILY_NOTES[trainType] || ''}
-              {trainType !== 'krea' ? ' Krea 2 is the reference family for sliders — switch the LoRA type above to start there.' : ''}
+              {trainType !== 'krea' ? ' Krea 2 is the reference family for slider training.' : ''}
             </p>
           </>
         )}
@@ -2166,20 +2168,20 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
       {(baseBlocksTrain || sdxlNeedsBase) && (
         <p className="m-0 text-amber-300 text-2xs">
           ⚠ {baseNotTrainable
-            ? 'The selected base cannot be loaded for training — open Advanced options below to pick another one.'
+            ? 'Choose a trainable base in Advanced Options.'
             : sdxlNeedsBase
-            ? 'SDXL needs a base checkpoint — pick one in Advanced options below.'
+            ? 'Choose an SDXL base checkpoint in Advanced Options.'
             : convertRunning
-              ? 'The selected base is being converted — training unlocks when it finishes (details in Advanced options).'
-              : 'The selected custom base must be converted once before training — open Advanced options below.'}
+              ? 'Training is blocked until base conversion completes.'
+              : 'Convert the custom base in Advanced Options before training.'}
         </p>
       )}
 
       <details id="ds-training-advanced" open={advancedOpen}
-        className="lds-section open:pb-2.5 scroll-mt-20 [&_.text-2xs]:text-xs [&_.text-xs]:text-sm [&_.w-28]:w-full sm:[&_.w-28]:w-36 [&_select]:max-w-full">
+        className="lds-section open:pb-2 scroll-mt-20 [&_.text-2xs]:text-xs [&_.text-xs]:text-sm [&_.w-28]:w-full sm:[&_.w-28]:w-36 [&_select]:max-w-full">
         <summary data-workspace-focus
           onClick={togglePanel('advanced', advancedOpen, setAdvancedOpen)}
-          className="cursor-pointer select-none px-3 py-2 text-sm text-content font-semibold">
+          className="min-h-10 cursor-pointer select-none py-2 text-sm font-semibold text-content lg:min-h-0">
           {fullMode ? (
             <>
               ⚙️ Locked full-model recipe · steps
@@ -2189,10 +2191,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             </>
           ) : (
             <>
-              ⚙️ Advanced options
-              <span className="ml-2 font-normal text-content-subtle text-2xs">
-                base &amp; variant · rank · resolution · masked · steps · scheduling · presets
-              </span>
+              ⚙️ Advanced Options
             </>
           )}
         </summary>
@@ -3274,10 +3273,10 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           </p>
         )}
 
-      </> : <div className="lds-section flex items-start gap-2 py-3 text-content-muted text-sm">
+      </> : <div className="lds-section flex items-center gap-2 py-2 text-content-muted text-sm">
         <GraduationCap aria-hidden="true" className="h-4 w-4 shrink-0" />
         <div className="min-w-0 space-y-2">
-          <p>To train on this computer, <a href="#/settings/local-tools?focus=aitoolkit-python" className="text-accent underline">set up ai-toolkit</a>.</p>
+          <p>AI Toolkit required. <SettingsLink section="local-tools" focus="aitoolkit-python" showArrow={false}>AI Toolkit Settings</SettingsLink></p>
         </div>
       </div>}
 
@@ -3287,25 +3286,24 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
        */}
       <CheckpointPortal host={checkpointHost}>
       <details id="ds-training-checkpoints" data-probe-content="checkpoints" open={Boolean(checkpointHost) || checkpointsOpen}
-        className="lds-section open:pb-2.5 scroll-mt-20 [&_button]:min-h-10 lg:[&_button]:min-h-0 [&_summary]:min-h-10 lg:[&_summary]:min-h-0 [&_select]:min-h-10 lg:[&_select]:min-h-0 [&_input]:min-h-10 lg:[&_input]:min-h-0">
+        className="lds-section open:pb-2 scroll-mt-20 [&_button]:min-h-10 lg:[&_button]:min-h-0 [&_summary]:min-h-10 lg:[&_summary]:min-h-0 [&_select]:min-h-10 lg:[&_select]:min-h-0 [&_input]:min-h-10 lg:[&_input]:min-h-0">
         <summary data-workspace-focus
           onClick={checkpointHost
             ? (event) => event.preventDefault()
             : togglePanel('checkpoints', checkpointsOpen, setCheckpointsOpen)}
-          className="cursor-pointer select-none px-3 py-2 text-sm text-content font-semibold">
-          <Package aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Checkpoints &amp; trained LoRAs
-          <span className="ml-2 font-normal text-content-subtle text-2xs">
+          className="cursor-pointer select-none py-2 text-sm font-semibold text-content">
+          <Package aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Results
+          <span className="ml-2 font-normal text-content-subtle text-xs">
             {ckLoaded
-              ? `${checkpoints.length} checkpoint(s) · ${imported.length} in ComfyUI${diskUsage?.total_bytes ? ` · ${fmtBytes(diskUsage.total_bytes)} on disk` : ''}`
-              : 'the files your training runs produce'}
+              ? `${checkpoints.length} saved · ${imported.length} in ComfyUI${diskUsage?.total_bytes ? ` · ${fmtBytes(diskUsage.total_bytes)} on disk` : ''}`
+              : 'Loading'}
           </span>
         </summary>
-        <div className="px-3 pt-1 flex flex-col gap-2">
-          <div className="lds-section flex items-center gap-2 py-2 flex-wrap">
-            <span className="text-content-muted text-2xs uppercase">Browse results</span>
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="lds-section grid min-w-0 grid-cols-2 items-center gap-2 py-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none [&>select]:w-full max-sm:[&>*:last-child:nth-child(odd)]:col-span-full">
             <select value={checkpointTrainType} onChange={(event) => onCheckpointTypeChange(event.target.value)}
               aria-label="LoRA family to browse"
-              className={fieldClass({ size: 'sm' })}>
+              className={`${fieldClass()} min-w-0`}>
               <option value="zimage">Z-Image</option>
               <option value="sdxl">SDXL</option>
               <option value="krea">Krea 2</option>
@@ -3317,27 +3315,24 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             {checkpointBaseOptions.length > 0 ? (
               <select value={checkpointBase} onChange={(event) => setCheckpointBase(event.target.value)}
                 aria-label="Training base to browse"
-                className={`${fieldClass({ size: 'sm' })} min-w-0 max-w-full`}>
+                className={`${fieldClass()} min-w-0`}>
                 {checkpointBaseOptions.map((item) => (
                   <option key={`${checkpointTrainType}-${item.value}`} value={item.value}>{item.label}</option>
                 ))}
               </select>
             ) : (
-              <span className="text-content text-xs">{checkpointBaseLabel}</span>
+              <span title={checkpointBaseLabel} className="min-w-0 truncate text-xs text-content">{checkpointBaseLabel}</span>
             )}
             {checkpointVariants.length > 1 && (
               <select value={checkpointVariant}
                 onChange={(event) => setCheckpointVariant(event.target.value)}
                 aria-label="Training variant to browse"
-                className={`${fieldClass({ size: 'sm' })} min-w-0 max-w-full`}>
+                className={`${fieldClass()} min-w-0`}>
                 {checkpointVariants.map((item) => (
                   <option key={`${checkpointTrainType}-${item.value}`} value={item.value}>{item.label}</option>
                 ))}
               </select>
             )}
-            <span className="ml-auto text-content-subtle text-2xs">
-              Independent from the next Training configuration
-            </span>
           </div>
           {/*
            * Dataset provenance: current version and a warning if it changed since the last
@@ -3358,30 +3353,30 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   )
                 </>
               )}
-              {' '}— these checkpoints reflect the old state; the next training becomes <b>v{datasetState.version + 1}</b>.
+              . Next run: <b>v{datasetState.version + 1}</b>.
             </p>
           ) : (
             <p className="m-0 text-content-subtle text-2xs">
-              Dataset version: <span className="text-content font-semibold">v{datasetState.version}</span> — unchanged since the last training.
+              Dataset version: <span className="text-content font-semibold">v{datasetState.version}</span> · unchanged since training
             </p>
           ))}
           <PluginSlot slot="training.tool" surface="dataset" family={checkpointTrainType} />
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 [&>*]:min-w-0">
             {/* The handler reloads both views without passing the click event as a base. */}
             <button type="button" onClick={refreshCheckpoints}
               title="Reload checkpoints and the visible run graph for this results filter"
-              className={btnClass({ size: 'sm' })}>
-              ↻ Refresh checkpoints
+              className={`${btnClass()} col-span-full sm:col-span-1`}>
+              ↻ Refresh
             </button>
             {/* Graph ↔ List. The graph is the flagship surface, so ◉ Graph wears
                 the accent style when active (not a bare grey button) to signal
                 it's THE view; ☰ List stays available for the flat step list. */}
             <div role="group" aria-label="Checkpoints view"
-              className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-app p-0.5">
+              className={`${SEGMENT_GROUP_CLASS} col-span-full sm:col-span-1`}>
               <button type="button" onClick={() => setCkView('graph')}
                 aria-pressed={checkpointsView === 'graph'}
-                title="See this dataset's runs and their checkpoints as a graph — continuations shown, import / generate / download / continue from any checkpoint"
-                className={`${btnShape({ size: 'sm' })} rounded-md font-semibold `
+                title="View runs and checkpoints as a graph"
+                className={`${btnShape()} min-w-0 font-semibold `
                   + (checkpointsView === 'graph'
                     ? 'bg-indigo-500 text-gray-950 shadow-sm '
                     : 'text-content-muted hover:text-content ')}>
@@ -3390,7 +3385,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               <button type="button" onClick={() => setCkView('list')}
                 aria-pressed={checkpointsView === 'list'}
                 title="Flat list of this run's steps"
-                className={`${btnShape({ size: 'sm' })} rounded-md font-semibold `
+                className={`${btnShape()} min-w-0 font-semibold `
                   + (checkpointsView === 'list'
                     ? 'bg-surface-raised text-content shadow-sm '
                     : 'text-content-muted hover:text-content ')}>
@@ -3403,19 +3398,16 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               onClick={() => postTrain(`/api/dataset/${ds.currentId}/train/open-folder`,
                 { target: 'loras', ...trainingRunSelection(undefined, checkpointTrainType, checkpointVariant) })}
               title={`Open the ComfyUI folder where imported ${checkpointTypeLabel} LoRAs live`}
-              className={btnClass({ size: 'sm' })}>
-              <FolderOpen aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />LoRA folder
+              className={btnClass()}>
+              <FolderOpen aria-hidden="true" className="h-4 w-4 shrink-0" />LoRA Folder
             </button>
             <button type="button"
               onClick={() => postTrain(`/api/dataset/${ds.currentId}/train/open-folder`,
                 { target: 'run', ...trainingRunSelection(checkpointBase, checkpointTrainType, checkpointVariant) })}
               title="Open this run's output folder (raw checkpoints, samples, training log)"
-              className={btnClass({ size: 'sm' })}>
-              <FolderOpen aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Run folder
+              className={btnClass()}>
+              <FolderOpen aria-hidden="true" className="h-4 w-4 shrink-0" />Run Folder
             </button>
-            <span className="text-content-subtle text-2xs">
-              import the checkpoint you like into ComfyUI to use (and test) the LoRA
-            </span>
           </div>
 
           {/* ◉ Graph — the DEFAULT view: the dataset's runs + their checkpoints as
