@@ -121,7 +121,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
   const recoverable = ['failed', 'cancelled', 'interrupted'].includes(job?.state)
   const autoImport = job?.options?.auto_import === true
   const newBank = !datasetId && !target
-  const fieldGrid = 'grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4'
+  const fieldGrid = 'grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2'
   const fieldLabel = 'grid min-w-0 gap-1 text-sm'
   const fieldId = (field) => `image-source-${scope}-${field}`
   const status = job && [
@@ -295,7 +295,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                     <Input id={fieldId('url')} value={url} disabled={busy || credentialDirty} autoComplete="off"
                       onChange={(event) => setUrl(event.target.value)} placeholder="https://" className="w-full" />
                   </label>
-                  {civitaiPreset && <>
+                  {civitaiPreset && <div className={`${fieldGrid} col-span-full lg:grid-cols-4`}>
                     <label htmlFor={fieldId('query')} className={fieldLabel}>Query
                       <Input id={fieldId('query')} value={query} disabled={busy} maxLength={500} autoComplete="off"
                         onChange={(event) => setQuery(event.target.value)} className="w-full" />
@@ -309,8 +309,8 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                         </Select>
                       </label>
                     })}
-                  </>}
-                  {provider && provider !== 'pawchive' && !scanUrl && !civitaiPreset && <label htmlFor={fieldId('tags')} className={fieldLabel}>Tag Query
+                  </div>}
+                  {provider && provider !== 'pawchive' && !scanUrl && !civitaiPreset && <label htmlFor={fieldId('tags')} className={`${fieldLabel} col-span-full`}>Tag Query
                     <Input id={fieldId('tags')} value={tags} disabled={busy}
                       onChange={(event) => setTags(event.target.value)} className="w-full" />
                   </label>}
@@ -327,7 +327,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                         <Input id={fieldId('name')} value={name} maxLength="100" disabled={busy}
                           onChange={(event) => setName(event.target.value)} className="w-full" />
                       </label>
-                      {canSetSaveFolder && <fieldset disabled={busy} className="col-span-full min-w-0 lg:col-span-2">
+                      {canSetSaveFolder && <fieldset disabled={busy} className="col-span-full min-w-0">
                         <FolderPickerField id={fieldId('save-folder')} label="Save Folder" value={saveFolder}
                           onChange={setSaveFolder} inputProps={{ autoComplete: 'off' }} />
                       </fieldset>}
@@ -357,7 +357,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
                     <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180" />Advanced
                   </summary>
                   <div className="min-w-0 space-y-3 pt-2">
-                    <div className={fieldGrid}>
+                    <div className={`grid min-w-0 gap-2 ${civitaiScan ? 'lg:max-w-sm' : 'lg:grid-cols-3'}`}>
                       <label htmlFor={fieldId('limit')} className={fieldLabel}>Scan Limit
                         <Input id={fieldId('limit')} type="number" min="1" max={catalog.max_items ?? 1000} value={limit} disabled={busy}
                           onChange={(event) => setLimit(event.target.value)} className="w-full" />

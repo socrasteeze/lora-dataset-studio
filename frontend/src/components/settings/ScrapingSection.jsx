@@ -24,8 +24,7 @@ export default function ScrapingSection(props) {
           <span>
             <span className="font-medium">Hide Image Sources</span>
             <span className="block text-xs text-content-muted">
-              Remove the Image Sources panel from the Bank and dataset pages.
-              Saved jobs and credentials are kept.
+              Hide on Datasets. Keep jobs and credentials.
             </span>
           </span>
         </label>

@@ -85,6 +85,13 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-03-z-image-sources-datasets',
+    date: '2026-12-03',
+    title: 'Find Image Sources in Add Images',
+    blurb: 'Open Image Sources from Datasets. Scan fields share the desktop width and stack on narrow screens.',
+    to: '/datasets?section=add',
+  },
+  {
     id: '2026-12-03-shared-training-triggers',
     date: '2026-12-03',
     title: 'Share a Trigger Word Across Datasets',
@@ -103,39 +110,38 @@ export const WHATS_NEW = [
     date: '2026-11-29',
     title: 'Read Image Sources on your phone',
     blurb: 'Job details and folder import fields stack on narrow screens. Result cards show thumbnails at their original proportions.',
-    to: '/bank',
+    to: '/datasets?section=add',
   },
   {
     id: '2026-11-29-source-results-recovery',
     date: '2026-11-29',
     title: 'Open previews from saved Civitai scans',
     blurb: 'Load missing thumbnails from the result cards. Stopping a scan keeps its results and reports that the scan stopped.',
-    to: '/bank',
+    to: '/datasets?section=add',
   },
   {
     id: '2026-11-29-source-results-delete',
     date: '2026-11-29',
     title: 'Remove source jobs you no longer need',
     blurb: 'Delete a stopped or finished job to clear its results and move staged files to Trash. Imported images stay in place.',
-    to: '/bank',
+    to: '/datasets?section=add',
   },
   {
     id: '2026-11-29-source-panel-layout', date: '2026-11-29',
     title: 'Larger Source Previews',
     blurb: 'Results fill the panel width. Civitai thumbnails appear during the scan when available.',
-    to: '/bank',
+    to: '/datasets?section=add',
   },
   {
     id: '2026-11-29-source-bank-folder', date: '2026-11-29',
     title: 'A Bank for Each Scan',
     blurb: 'Choose New Bank to create and link a Bank when you scan. Use Save Folder to pick where its files go.',
-    to: '/bank',
   },
   {
     id: '2026-11-29-civitai-image-search', date: '2026-11-29',
     title: 'Queue Civitai Images',
     blurb: 'Import Civitai images with generation details from Image Sources.',
-    to: '/bank',
+    to: '/datasets?section=add',
   },
   {
     id: '2026-11-29-bank-review-crop-rotate', date: '2026-11-29',
@@ -933,7 +939,7 @@ export const WHATS_NEW = [
   {
     id: '2026-10-19-source-review', date: '2026-10-19', title: 'Inspect Source Images',
     blurb: 'Source images open in the shared viewer with zoom and navigation. Page previews, visible job destinations and safe credential updates make imports easier to review.',
-    to: '/bank',
+    to: '/datasets?section=add',
   },
   {
     id: '2026-10-19-bank-review-viewport', date: '2026-10-19', title: 'Reach Review Controls',
@@ -979,7 +985,7 @@ export const WHATS_NEW = [
   {
     id: '2026-10-18-image-sources', date: '2026-10-18', title: 'Collect Original Images',
     blurb: 'Collect originals through gallery-dl, yt-dlp and your local GDLOPS extractors. Resume interrupted jobs and import compatible images with source tags into Bank or Dataset. Other media remains downloadable. Sources run only from your actions.',
-    to: '/bank',
+    to: '/datasets?section=add',
   },
   {
     id: '2026-10-18-identity-learning',

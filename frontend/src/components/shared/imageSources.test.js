@@ -45,12 +45,13 @@ test('Civitai image URLs use the preset extractor while other URLs keep their so
   }
 })
 
-test('Bank and Dataset share the hidden panel and the Civitai scan form', () => {
+test('Datasets owns the hidden panel and the Civitai scan form', () => {
   const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
   const panel = read('./ImageSourcesPanel.jsx')
   const bank = read('../../pages/BankPage.jsx')
   const dataset = read('../dataset/DatasetWorkspace.jsx')
-  assert.match(bank, /<ImageSourcesPanel banks=/)
+  // Keep Image Sources off the Banks page.
+  assert.doesNotMatch(bank, /\bImageSourcesPanel\b/)
   assert.doesNotMatch(bank, /CivitaiPanel/)
   assert.match(dataset, /<ImageSourcesPanel datasetId=/)
   assert.match(panel, /setHidden\(data\.config\?\.image_sources\?\.hidden === true\)/)
