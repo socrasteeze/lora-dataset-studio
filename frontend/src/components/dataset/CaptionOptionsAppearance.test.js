@@ -10,6 +10,7 @@ test('appearance toggles are character-only and do not save until a row is flipp
   assert.match(popover, /makeup: 'describe'/);
   assert.match(popover, /onClick=\{\(\) => flipAppearance\(fam\.id, state\)\}/);
   assert.match(popover, /kind !== 'concept' && kind !== 'style'/);
+  assert.match(popover, /\{showAppearance && \(\s*<div[^>]*>\s*<span[^>]*>Appearance in captions<\/span>/);
   assert.match(popover, /if \(appearanceDirty\) \{/);
   assert.match(popover, /payload\.appearance = \{ \.\.\.APPEARANCE_DEFAULTS/);
   assert.match(workspace, /kind=\{d\.kind\}/);

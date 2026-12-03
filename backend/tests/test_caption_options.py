@@ -220,28 +220,31 @@ def test_krea_auto_format_reaches_describe_and_caption_lab(app, client, monkeypa
         ds_id, img_id = ds.id, img.id
 
     prompts = []
-    expected = ('A woman with a ponytail and wearing glasses sits on a bench in a denim jacket. '
-                'The lighting is soft.')
+    scene = 'sits on a bench in a denim jacket. The lighting is soft.'
 
     def describe(_data, prompt, **_kwargs):
         prompts.append(prompt)
-        return expected.replace('a ponytail', 'a brown ponytail')
+        return f'A woman with a brown ponytail and wearing glasses {scene}'
 
     monkeypatch.setattr(vision_ollama, 'describe_image_ollama', describe)
     monkeypatch.setattr(vision_ollama, 'unload_vision_model', lambda *a, **k: True)
 
     response = client.post(f'/api/dataset/{ds_id}/caption', json={})
     assert response.status_code == 200 and response.get_json()['captioned'] == 1
-    assert prompts[-1] == face_variations.KREA_CHARACTER_CAPTION_PROMPT
+    default_prompt = face_variations.krea_character_caption_prompt(face_variations.APPEARANCE_DEFAULTS)
+    assert prompts[-1] == default_prompt
     with app.app_context():
-        assert db.session.get(FaceDatasetImage, img_id).caption == expected
-
-    preview = client.post(f'/api/dataset/{ds_id}/image/{img_id}/caption/preview',
-                          json={'backend': 'ollama', 'length': 'detailed'})
-    assert preview.status_code == 200 and preview.get_json()['caption'] == expected
-    assert prompts[-1] == face_variations.KREA_CHARACTER_CAPTION_PROMPT
+        assert db.session.get(FaceDatasetImage, img_id).caption == f'A woman wearing glasses {scene}'
 
     options_url = f'/api/dataset/{ds_id}/caption/options'
+    saved = client.post(options_url, json={'appearance': {'hair': 'describe'}}).get_json()['options']
+    saved_prompt = face_variations.krea_character_caption_prompt(saved['appearance'])
+    preview = client.post(f'/api/dataset/{ds_id}/image/{img_id}/caption/preview',
+                          json={'backend': 'ollama', 'length': 'detailed'})
+    assert preview.status_code == 200
+    assert preview.get_json()['caption'] == f'A woman with a ponytail and wearing glasses {scene}'
+    assert prompts[-1] == saved_prompt
+
     saved = client.post(options_url, json={'format': ' Booru '}).get_json()['options']
     assert saved['format'] == 'booru'
     options = client.get(options_url).get_json()
@@ -254,7 +257,7 @@ def test_krea_auto_format_reaches_describe_and_caption_lab(app, client, monkeypa
 
     response = client.post(f'/api/dataset/{ds_id}/caption', json={'force': True, 'mode': 'krea'})
     assert response.status_code == 200 and response.get_json()['captioned'] == 1
-    assert prompts[-1] == face_variations.KREA_CHARACTER_CAPTION_PROMPT
+    assert prompts[-1] == saved_prompt
     saved = client.post(options_url, json={'format': 'unknown'}).get_json()['options']
     assert saved['format'] == ''
     assert client.get(options_url).get_json()['resolved_format'] == 'prose'

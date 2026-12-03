@@ -161,8 +161,123 @@ def test_krea_character_prompt_and_signature_cleanup():
     prompt, clean = svc._dataset_caption_recipe(ds, {'signature_tags': ['scar']})
     assert fv.KREA_CHARACTER_SENTENCE_RULE in prompt
     assert 'one or two complete sentences' in prompt
+    assert prompt.endswith(fv.signature_omit_rule(['scar']))
     assert clean('A woman has a scar on her shoulder. She stands in natural lighting.') == (
         'She stands in natural lighting.')
+
+
+@pytest.mark.parametrize('saved', [{}, {'appearance': {}}])
+def test_krea_character_uses_default_appearance(saved):
+    ds = SimpleNamespace(train_type='krea', kind='character')
+    prompt, clean = svc._dataset_caption_recipe(ds, saved)
+    assert 'Omit hairstyle, hair length, and how hair falls.' in prompt
+    assert 'Describe any visible makeup' in prompt
+    assert 'Only name clearly visible products.' in prompt
+    assert 'Omit facial hair' in prompt
+    assert 'wearing glasses or not wearing glasses' in prompt
+    assert 'a woman or a person' in prompt
+    assert clean('A woman with long dark brown hair tied up and glasses sits in a blue jacket.') == (
+        'A woman with glasses sits in a blue jacket.')
+
+
+def test_krea_character_uses_saved_appearance_in_prompt_and_cleaner():
+    ds = SimpleNamespace(train_type='krea', kind='character')
+    prompt, clean = svc._dataset_caption_recipe(ds, {'appearance': {
+        'hair': 'describe', 'makeup': 'omit', 'facial_hair': 'describe', 'glasses': 'omit',
+    }})
+    assert 'Work the visible hairstyle into the caption' in prompt
+    assert 'Omit hair colour, eye colour, skin tone, face shape, age, ethnicity, names' in prompt
+    assert 'Omit glasses and sunglasses' in prompt
+    assert 'Omit makeup and nails.' in prompt
+    assert 'beard, stubble, or a clean-shaven face' in prompt
+    assert 'wearing glasses or not wearing glasses' not in prompt
+    assert 'Describe any visible makeup' not in prompt
+    assert clean(
+        'A person with long dark brown hair tied up, wearing lipstick and glasses, sits in a coat.'
+    ) == 'A person with long hair tied up sits in a coat.'
+    assert clean('A person with stubble and sunglasses wears a coat.') == (
+        'A person with stubble wears a coat.')
+
+
+@pytest.mark.parametrize(('appearance', 'draft', 'expected'), [
+    ({'hair': 'describe'}, 'An Asian woman named SAMPLE123 with long dark brown hair tied up '
+     'wears a coat. A 24-year-old woman with pale skin sits by the window.',
+     'A woman with long hair tied up wears a coat. A woman sits by the window.'),
+    ({'hair': 'omit'}, 'A woman with bangs and a red hair clip sits under soft light.',
+     'A woman with a red hair clip sits under soft light.'),
+    ({'hair': 'omit'}, 'A woman wears a blue bow in her hair.',
+     'A woman wears a blue bow in her hair.'),
+    ({'hair': 'omit'}, 'A woman sits in a coat, her hair is tied up with a blue ribbon.',
+     'A woman sits in a coat with a blue ribbon.'),
+    ({'hair': 'omit'}, 'A woman with her hair tied into a bun sits on a bench.',
+     'A woman sits on a bench.'),
+    ({'hair': 'omit'}, 'Her hair is tied up with a red ribbon. A woman sits on a bench.',
+     'She wears a red ribbon. A woman sits on a bench.'),
+    ({'hair': 'omit'}, 'A woman wears glasses. Her hair falls around her shoulders.',
+     'A woman wears glasses.'),
+    ({'hair': 'omit'}, 'A woman with long hair. She waves.',
+     'She waves.'),
+    ({'hair': 'omit'}, 'A woman with hair down sits and reads in soft light.',
+     'A woman sits and reads in soft light.'),
+    ({'glasses': 'omit'}, 'A woman wearing glasses and a blue coat sits at a station.',
+     'A woman wearing a blue coat sits at a station.'),
+    ({'glasses': 'omit'}, 'A woman is not wearing glasses and sits at a station.',
+     'A woman sits at a station.'),
+    ({'glasses': 'omit'}, "A woman isn't wearing glasses and sits at a station.",
+     'A woman sits at a station.'),
+    ({'glasses': 'omit'}, 'She wears sunglasses under soft light.',
+     'She is under soft light.'),
+    ({'glasses': 'omit'}, 'She is wearing glasses while reading on a bench.',
+     'She is reading on a bench.'),
+    ({'makeup': 'omit'}, 'A woman with red lipstick and painted nails poses in a blue coat.',
+     'A woman poses in a blue coat.'),
+    ({'makeup': 'omit'}, 'A woman wears lipstick, a blue coat, and jeans at a station.',
+     'A woman wears a blue coat, and jeans at a station.'),
+    ({'makeup': 'omit'}, 'A woman wears a blush pink blouse and rests on a stone foundation.',
+     'A woman wears a blush pink blouse and rests on a stone foundation.'),
+    ({'facial_hair': 'omit'}, 'A clean-shaven man in a red jacket reads on a bench.',
+     'A man in a red jacket reads on a bench.'),
+    ({'facial_hair': 'omit'}, 'A man with a full beard sits in a black coat.',
+     'A man sits in a black coat.'),
+])
+def test_krea_appearance_cleanup_preserves_the_scene(appearance, draft, expected):
+    assert fv.clean_krea_character_caption(draft, appearance=appearance) == expected
+    assert not fv.krea_has_identity_leak(expected, appearance=appearance)
+
+
+@pytest.mark.parametrize(('family', 'caption'), [
+    ('hair', 'A person with a ponytail poses in a skin-tight dress.'),
+    ('makeup', 'A person wearing mascara poses in a blush pink blouse.'),
+    ('facial_hair', 'A person with a beard poses in a jacket.'),
+    ('glasses', 'A person wearing sunglasses poses on a bench.'),
+])
+def test_krea_leak_detector_watches_only_omitted_families(family, caption):
+    assert fv.krea_has_identity_leak(caption, appearance={family: 'omit'})
+    assert not fv.krea_has_identity_leak(caption, appearance={family: 'describe'})
+    assert not fv.krea_has_identity_leak(caption)
+
+
+def test_krea_leak_detector_keeps_its_locked_rules_with_appearance():
+    appearance = {'hair': 'describe'}
+    assert fv.krea_has_identity_leak('A woman with brown hair waves.', appearance=appearance)
+    assert fv.krea_has_identity_leak('A woman with blue eyes waves.', appearance=appearance)
+    assert fv.krea_has_identity_leak('A woman with pale skin waves.', appearance=appearance)
+    assert fv.krea_has_identity_leak('A 24-year-old woman waves.', appearance=appearance)
+    assert fv.krea_has_identity_leak('An Asian woman waves.', appearance=appearance)
+    assert fv.krea_has_identity_leak('A woman named SAMPLE123 waves.', appearance=appearance)
+    assert fv.krea_has_identity_leak('FIXTURE123 waves.', name='FIXTURE123', appearance=appearance)
+    assert not fv.krea_has_identity_leak(
+        'A woman with long hair wears a blush pink blouse. Her sleeves expose bare skin.',
+        appearance=appearance)
+
+
+def test_krea_short_caption_uses_the_saved_appearance_policy():
+    ds = SimpleNamespace(train_type='krea', kind='character', caption_options=json.dumps({
+        'appearance': {'hair': 'describe', 'glasses': 'omit'},
+    }))
+    draft = 'A person with long brown hair and glasses reads on a bench.'
+    assert svc._scrub_short_like_long(ds, draft, 'krea') == (
+        'A person with long hair reads on a bench.')
 
 
 def test_krea_style_and_concept_keep_omission_rules():

@@ -56,10 +56,9 @@ _VISION_BATCH_KEEPALIVE = '5m'
 # Re-exported on purpose (not used here): face_variations.py says so, and
 # `svc.KLEIN_IMAGE_IMPROVE_PROMPT` is what the tests and the improve lane read.
 from .face_variations import KLEIN_IMAGE_IMPROVE_PROMPT  # noqa: F401
-from .face_variations import (DESCRIPTIVE_CAPTION_PROMPT,
-                              KREA_CHARACTER_CAPTION_PROMPT, KREA_SENTENCE_RULE,
+from .face_variations import (DESCRIPTIVE_CAPTION_PROMPT, KREA_SENTENCE_RULE,
                               clean_krea_character_caption, clean_krea_sentence,
-                              krea_has_identity_leak,
+                              krea_character_caption_prompt, krea_has_identity_leak,
                               CAPTION_REFINE_CONCEPT_PROMPT, CAPTION_LEAK_FIX_PROMPT,
                               EXPAND_CONCEPT_TERMS_PROMPT,
                               CLASSIFY_PROMPT, HEAD_BBOX_PROMPT, WATERMARK_BBOX_PROMPT,
@@ -5559,7 +5558,7 @@ def dataset_payload(user_id, dataset_id):
         if kind_style:
             return False
         if caption_format == 'krea':
-            return krea_has_identity_leak(i.caption, ds.name)
+            return krea_has_identity_leak(i.caption, ds.name, appearance=appearance)
         return caption_has_identity_leak(i.caption, body=body, appearance=appearance)
 
     return {
@@ -5696,10 +5695,8 @@ def dataset_payload(user_id, dataset_id):
             # active appearance policy). The Identity-leak panel renders these
             # chips instead of a hardcoded set so a Describe family never stays
             # flagged. Concept/style ignore it.
-            'watched': ([] if (kind_concept or kind_style)
-                        else ['hair colour', 'eyes', 'skin', 'face', 'facial hair']
-                        if caption_format == 'krea'
-                        else identity_leak_chips(appearance, body=body)),
+            'watched': ([] if (kind_concept or kind_style) else identity_leak_chips(
+                appearance, body=body, krea=caption_format == 'krea')),
         },
         # Live server-side batch on this dataset (watermark detect/clean, caption/
         # re-caption, face analysis, framing classify) as {kind, done, total,
@@ -8301,17 +8298,18 @@ def _dataset_caption_recipe(ds, opts, mode=None):
             return prompt, lambda text: drop_style_lead_in(clean_krea_sentence(text, trigger))
         return caption_prompt_for_style(mode), drop_style_lead_in
     signatures = opts.get('signature_tags') or []
+    appearance = _caption_appearance(ds, opts.get('appearance'))
     if mode == 'krea':
         name = getattr(ds, 'name', None) or ''
 
         def clean(text):
             return drop_signature_sentences(
-                clean_krea_character_caption(text, trigger, name), signatures)
+                clean_krea_character_caption(text, trigger, name, appearance=appearance),
+                signatures)
 
-        return KREA_CHARACTER_CAPTION_PROMPT + signature_omit_rule(signatures), clean
+        return krea_character_caption_prompt(appearance) + signature_omit_rule(signatures), clean
     train_type = (getattr(ds, 'train_type', None) or 'zimage').lower()
     body = is_body_fidelity(ds)
-    appearance = _caption_appearance(ds, opts.get('appearance'))
     # Anima keeps count tags (1girl, solo). Other families still drop them.
     keep_counts = train_type == 'anima' and mode == 'booru'
     if mode == 'booru':
@@ -9463,7 +9461,7 @@ def _shorten_prompt(ds, long_caption, mode=None) -> str:
         rule = (f'Never mention or describe this recurring element: '
                 f'{(ds.concept_desc or "").strip()}. Keep it fully omitted.\n')
     elif mode == 'krea':
-        rule = 'Keep hairstyle and glasses state. Omit names and permanent identity traits.\n'
+        rule = 'Keep the appearance details already present. Omit names and permanent identity traits.\n'
     else:
         appearance = _caption_appearance(ds, caption_options(ds).get('appearance'))
         if appearance:

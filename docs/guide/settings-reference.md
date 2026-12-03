@@ -861,6 +861,14 @@ still apply. Changed bytes, weights or preprocessing invalidate reuse. See
 `captioning.anima_auto_model` defaults to `huihui_ai/qwen3-vl-abliterated:8b-instruct`.
 A blank value uses `ollama.vision_model`. A per-dataset vision model still wins.
 
+**Appearance in captions** (Captions ▸ Options, character datasets) applies to
+Prose, Booru and Krea. Hair and Facial Hair default to Omit. Makeup and Glasses
+default to Describe. Hair accessories stay captioned unless a signature rule
+omits them. Saved choices override the defaults.
+
+Krea character captions use one or two sentences. With Hair set to Describe,
+Krea includes the hairstyle and still omits hair colour.
+
 **Signature traits** (Captions ▸ ⚙️ Options, character datasets) → `caption_options.signature_tags`
 on the dataset. A comma-separated list of the marks, gear and outfit the character always
 wears. Every caption drops tags (or, in prose, sentences) that name one, and the prompt is
@@ -915,12 +923,6 @@ Batch captioning, Caption Lab, the tag half of PixAI + VLM and external caption
 exports use this same policy. Character appearance and signature omission rules
 still apply. Hair-style aliases and skin-colour tags cannot bypass those rules.
 An empty Anima cleanup result no longer restores the rejected draft.
-
-Untouched Anima Character options use the defaults displayed in Options: Hair
-and Facial Hair use Omit; Makeup and Glasses use Describe. Hair accessories stay
-captioned unless a signature rule omits them. This effective policy does not
-write appearance overrides into a dataset when options are read. Explicit
-operator choices still win. Other model families retain their legacy defaults.
 
 Anima booru short captions retain any subject counts present in the long caption
 instead of replacing them with model-generated counts. They use the same appearance,

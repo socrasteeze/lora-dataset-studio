@@ -281,6 +281,25 @@ def test_leak_badge_and_preflight_honour_the_policy(app):
         assert len(report['leak_images']) == 2
 
 
+def test_krea_leak_badge_uses_saved_appearance(app):
+    with app.app_context():
+        ds = svc.create_dataset(LOCAL_USER, 'Synthetic Dataset', 'ohwx', train_type='krea')
+        _kept_image(ds, 'a.png', caption='A person with a ponytail wears a skin-tight dress.')
+        _kept_image(ds, 'b.png', caption='A person wearing glasses poses in a blush pink blouse.')
+        _kept_image(ds, 'c.png', caption='A person with blue eyes sits under soft light.')
+        assert svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']['leaking'] == 2
+
+        svc.set_caption_options(LOCAL_USER, ds.id, {'appearance': {'hair': 'describe'}})
+        assert svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']['leaking'] == 1
+
+        svc.set_caption_options(
+            LOCAL_USER, ds.id, {'appearance': {'hair': 'describe', 'glasses': 'omit'}})
+        badge = svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']
+        assert badge['leaking'] == 2
+        assert 'glasses' in badge['watched'] and 'hair colour' in badge['watched']
+        assert 'hair' not in badge['watched']
+
+
 def test_concise_length_names_describe_families(app, client, monkeypatch):
     from app.services import vision_ollama
     with app.app_context():

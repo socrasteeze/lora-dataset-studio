@@ -27,3 +27,7 @@ test('workspace leaves resolution to the backend and Lab displays the resolved f
   assert.match(workspace, /ds\.recaption\(\)/);
   assert.match(lab, /setCaptionFormat\(resolved_format \|\| ''\)/);
 });
+
+test('Krea hides the caption length control', () => {
+  assert.match(popover, /\{effectiveFormat !== 'krea' && <div[^>]*>\s*<label htmlFor="cap-opt-length"/);
+});

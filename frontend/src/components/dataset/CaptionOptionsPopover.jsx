@@ -442,7 +442,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
             {/* Appearance policy (character only): omit binds to the trigger,
                 describe stays prompt-controllable. Extra instructions cannot
                 move a family between columns — these toggles can. */}
-            {showAppearance && effectiveFormat !== 'krea' && (
+            {showAppearance && (
             <div className="flex flex-col gap-2">
               <span className="text-sm font-medium text-content">Appearance in captions</span>
               {!policyActive && !appearanceDirty && (
