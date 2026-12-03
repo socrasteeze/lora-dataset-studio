@@ -487,6 +487,20 @@ export default function BankPage() {
   const previewPending = foldersOpen && (!previewReady || !!previewError)
   const needsImportRestart = !splitMode && excluded.size > 0 && !preview?.single_bank_exclusions
 
+  const resetCreateForm = () => {
+    setName('')
+    setFolder('')
+    setPreview(null)
+    setPreviewError('')
+    setReadOnly(false)
+    setSplitMode(false)
+    setIncludeLoose(true)
+    setExcluded(new Set())
+    setFoldersOpen(false)
+    setCreateErrors({})
+    setCreateError('')
+  }
+
   const create = async (e) => {
     e.preventDefault()
     // A bank over a dataset's folder would share the dataset's LIVE files; the
@@ -514,7 +528,7 @@ export default function BankPage() {
         toast.success(reused
           ? `${made} bank(s) created, ${reused} already existed and were refreshed.`
           : `${made} bank(s) created from subfolders.`)
-        setName(''); setFolder(''); setPreview(null)
+        resetCreateForm()
         refresh()
       } else {
         const d = await postJson('/api/bank/create', {
@@ -526,13 +540,13 @@ export default function BankPage() {
           ? (d.reused ? 'Bank refreshed. Selected exclusions saved; existing exclusions kept.'
             : 'One bank created with the selected folder exclusions.')
           : d.reused
-          ? `That folder is already the bank “${d.name}” — refreshed, ${d.added} new image(s).`
-          : `Bank created — ${d.added} image(s) inventoried.`)
+          ? `Refreshed “${d.name}”. Added ${d.added} new image(s).`
+          : `Bank created with ${d.added} image(s).`)
         // Nested folders mean two banks over the same files. Harmless while
         // triaging, destructive at Delete rejected — said once, up front.
         const overlap = overlapNotice(d.overlaps)
         if (overlap) toast.warning(overlap, 12000)
-        setName(''); setFolder(''); setReadOnly(false)
+        resetCreateForm()
         open(d.id)
       }
     } catch (err) {
@@ -741,7 +755,7 @@ export default function BankPage() {
 
       <form onSubmit={create} noValidate aria-busy={creating}
         className="space-y-3">
-        {createError && <div ref={createErrorRef} tabIndex={-1} role="alert"
+        {createError && <div id="bank-create-error" ref={createErrorRef} tabIndex={-1} role="alert"
           className="rounded-md border border-rose-500/50 p-3 text-sm text-rose-200">
           <p>{createError}</p>
           {Object.entries(createErrors).filter(([, message]) => message).map(([field, message]) =>
@@ -754,19 +768,17 @@ export default function BankPage() {
             <label htmlFor="bank-name" className="mb-1 block text-sm font-medium text-content">Bank Name</label>
             <Input id="bank-name" size="lg" value={name} onChange={(e) => {
               setName(e.target.value); setCreateErrors((errors) => ({ ...errors, name: '' }))
-            }} aria-label="Name" aria-invalid={!!createErrors.name} aria-describedby={createErrors.name ? 'bank-name-error' : undefined}
+            }} aria-label="Name" aria-invalid={!!createErrors.name} aria-describedby={createErrors.name ? 'bank-create-error' : undefined}
               placeholder={splitMode ? 'Subfolder Names' : 'Bank Name'}
               required={!splitMode} disabled={splitMode}
               className="w-full" />
-            {createErrors.name && <p id="bank-name-error" className="mt-1 text-xs text-rose-200">{createErrors.name}</p>}
           </div>
           <FolderPickerField inline size="lg" id="bank-folder" label="Folder"
             fieldClassName="col-span-2 min-w-0 lg:col-span-1"
             browseClassName="min-w-0 w-full !px-1"
             value={folder} onChange={changeImportFolder} required
             inputProps={{ 'aria-label': 'Folder', 'aria-invalid': !!createErrors.folder || !!folderNotice,
-              'aria-describedby': [createErrors.folder && 'bank-folder-error', folderNotice && 'bank-folder-notice'].filter(Boolean).join(' ') || undefined }}
-            fieldError={createErrors.folder && <p id="bank-folder-error" className="mt-1 text-xs text-rose-200">{createErrors.folder}</p>}
+              'aria-describedby': [createErrors.folder && 'bank-create-error', folderNotice && 'bank-folder-notice'].filter(Boolean).join(' ') || undefined }}
             placeholder="Folder path" />
           <Button type="button" size="lg" aria-expanded={foldersOpen}
             aria-controls="bank-import-subfolders" aria-label="Choose Subfolders"
@@ -774,13 +786,10 @@ export default function BankPage() {
             className={`min-w-0 w-full !px-1 ${foldersOpen || splitMode || excluded.size ? 'border-primary/60 bg-primary/15 text-content' : ''}`}>
             Subfolders {excluded.size > 0 && <span className="tabular-nums">({excluded.size})</span>}
           </Button>
-          {/* One bank per subfolder does not carry protection; set it per bank after the split. */}
-          {!splitMode && (
-            <BankReadOnlyToggle checked={readOnly} onChange={setReadOnly} disabled={creating}
-              size="lg" compact />
-          )}
+          <BankReadOnlyToggle checked={!splitMode && readOnly} onChange={setReadOnly} disabled={creating || splitMode}
+            title={splitMode ? 'Set per bank after create.' : 'Protect source files.'} size="lg" compact />
           <Button type="submit" size="lg" variant="primary" disabled={creating || !!folderNotice || emptySelection || previewPending || needsImportRestart}
-            className={`min-w-0 w-full !px-1 ${splitMode ? 'col-span-2 lg:col-span-1 lg:col-start-6' : ''}`}
+            className="min-w-0 w-full !px-1"
             title={folderNotice ? 'That folder belongs to a dataset' : undefined}>
             {creating ? 'Inventorying' : (
               <span className="inline-flex items-center gap-1.5"><Plus aria-hidden="true" className="h-4 w-4" />

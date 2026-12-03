@@ -5,6 +5,7 @@ import test from 'node:test';
 const dialog = fs.readFileSync(new URL('./LaunchAllDialog.jsx', import.meta.url), 'utf8');
 const page = fs.readFileSync(new URL('../../pages/BankPage.jsx', import.meta.url), 'utf8');
 const panel = fs.readFileSync(new URL('./BankQueuePanel.jsx', import.meta.url), 'utf8');
+const createForm = page.match(/<form onSubmit=\{create\}[\s\S]*?<\/form>/)?.[0] ?? '';
 
 // --- Launch-all dialog: the new "Add to queue" action ------------------------
 test('the launch dialog exposes an onQueue action alongside Run now', () => {
@@ -71,6 +72,36 @@ test('split mode previews and creates one bank per subfolder', () => {
     'Subfolders stays between Browse and Create in the creation row');
 });
 
+test('both create modes keep Read-Only and Create in the same grid cells', () => {
+  assert.match(createForm, /<\/Button>\s*<BankReadOnlyToggle[^>]*disabled=\{creating \|\| splitMode\}[^>]*size="lg" compact \/>\s*<Button type="submit"/);
+  const submit = createForm.match(/<Button type="submit"[^>]*>/)?.[0] ?? '';
+  assert.match(submit, /className="[^"]*\bw-full\b/);
+  assert.doesNotMatch(submit, /splitMode|col-start-6|col-span-2/);
+});
+
+test('both successful create paths reset the entire form', () => {
+  assert.match(page, /if \(splitMode\) \{\s*const d = await postJson\('\/api\/bank\/split',[\s\S]*?resetCreateForm\(\)\s*refresh\(\)\s*\} else \{/);
+  assert.match(page, /else \{\s*const d = await postJson\('\/api\/bank\/create',[\s\S]*?resetCreateForm\(\)\s*open\(d\.id\)/);
+  const reset = page.match(/const resetCreateForm = \(\) => \{([\s\S]*?)\n  \}/)?.[1] ?? '';
+  for (const setter of [
+    "setName('')", "setFolder('')", 'setPreview(null)', "setPreviewError('')",
+    'setReadOnly(false)', 'setSplitMode(false)', 'setIncludeLoose(true)',
+    'setExcluded(new Set())', 'setFoldersOpen(false)', 'setCreateErrors({})', "setCreateError('')",
+  ]) {
+    assert.ok(reset.includes(setter), `resetCreateForm must call ${setter}`);
+  }
+});
+
+test('create field errors use the linked alert without inline error rows', () => {
+  assert.match(createForm, /\{createError && <div id="bank-create-error"[^>]*role="alert"/);
+  assert.match(createForm, /Object\.entries\(createErrors\)/);
+  assert.match(createForm, /href=\{\x60#bank-\$\{field\}\x60\}/);
+  assert.match(createForm, /aria-invalid=\{!!createErrors\.name\} aria-describedby=\{createErrors\.name \? 'bank-create-error'/);
+  assert.match(createForm, /'aria-invalid': !!createErrors\.folder \|\| !!folderNotice,\s*'aria-describedby': \[createErrors\.folder && 'bank-create-error'/);
+  assert.doesNotMatch(createForm, /\{createErrors\.name\s*&&|\bfieldError=|bank-(?:name|folder)-error/);
+  assert.match(page, /if \(err\?\.status === 400\) setCreateErrors\(\{ folder: message \}\)\s*setCreateError\(message\)/);
+});
+
 test('the bank list sort keeps its accessible name without a visible prefix', () => {
   assert.match(page, /<Select size="md" value=\{sort\}[\s\S]{0,120}aria-label="Sort the banks"/);
   assert.doesNotMatch(page, />\s*Sort\s*<Select/);
@@ -81,7 +112,7 @@ test('the split preview lists every folder, striking out the excluded ones', () 
   // vanished is indistinguishable from one the walk never found.
   assert.match(page, /splitPlanNow\.rows\.map/);
   assert.match(page, /r\.excluded \? 'line-through opacity-60' : ''/);
-  assert.match(page, /Will create \{splitPlanNow\.bankCount\} bank\(s\)/);
+  assert.match(page, /splitMode \? <>\{splitPlanNow\.bankCount\} Banks<\/>/);
 });
 
 test('exclusions reset when the folder changes', () => {

@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-03-z-stable-bank-create-form',
+    date: '2026-12-03',
+    title: 'Create Bank Keeps Controls Aligned',
+    blurb: 'Field errors stay above the inputs. After a single or batch create, the form resets for the next bank.',
+  },
+  {
     id: '2026-12-03-z-image-sources-datasets',
     date: '2026-12-03',
     title: 'Find Image Sources in Add Images',
