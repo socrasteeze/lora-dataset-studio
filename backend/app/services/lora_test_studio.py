@@ -13,8 +13,7 @@ not an enforced limit.
 
 Workflow paths resolve under cfg.BACKEND_DIR/workflows; ComfyUI output uses a
 live accessor. This single-user app omits the original project's ownership and
-gallery-history subsystems. Exact dataset trigger boundaries identify deployed
-checkpoints, and every test-image row belongs to the local user."""
+gallery-history subsystems. Dataset ownership identifies deployed checkpoints, and every test-image row belongs to the local user."""
 from __future__ import annotations
 from ..utils.timestamps import naive_utcnow
 
@@ -659,42 +658,18 @@ def _pool_for_family(family: str) -> list[dict]:
     return []
 
 
-def _trigger_token_match(norm: str, trigger: str) -> bool:
-    """Match a trigger followed by '_'/'-' or the end of the normalized name.
-
-    Require a complete token so a short trigger cannot claim checkpoints belonging
-    to a longer trigger that shares its prefix."""
-    if not norm.startswith(trigger):
-        return False
-    rest = norm[len(trigger):]
-    return rest == '' or rest[0] in ('_', '-')
-
-
 def _trigger_match_checkpoints(ds, family=None) -> list[dict]:
-    """List checkpoints matching the dataset's exact canonical trigger boundary.
-
-    Support both legacy <trigger>-<step> and ai-toolkit lora_<trigger>_<step> names,
-    case-insensitively. The selected family chooses the pool; otherwise use the
-    dataset's train_type. Return [{filename, label}] in LoraLoader form.
-    Canonicalize with lt._safe_trigger, exactly as training/deployment do, so
-    multiword triggers match underscore-normalized filenames. Never independently
-    reimplement this slugging rule."""
-    trigger = lt._safe_trigger(ds).lower()
-    if not trigger:
-        return []
+    """Find the selected family's installed checkpoints owned by this dataset."""
     fam = (family or getattr(ds, 'train_type', None) or 'zimage').lower()
+    owns_checkpoint = lt._deployed_lora_matcher(ds, family=fam, studio=True)
     pool = _pool_for_family(fam)
     from instance_profiles import lora_belongs_to_profile
     out = []
     for lora in pool:
         if not lora_belongs_to_profile(lora['filename']):
             continue
-        base = _basename(lora['filename'])
-        stem = base.rsplit('.', 1)[0]
-        norm = stem.lower()
-        if norm.startswith('lora_'):  # accept ai-toolkit's raw prefix
-            norm = norm[len('lora_'):]
-        if _trigger_token_match(norm, trigger):
+        stem = _basename(lora['filename']).rsplit('.', 1)[0]
+        if owns_checkpoint(lora['filename']):
             # Pass the dataset's REAL trigger (not the safe/lowercased match form) so
             # a multi-token trigger like `leg_behind` labels faithfully instead of
             # splitting into `leg · behind` (the deployed filename can't disambiguate
@@ -3242,13 +3217,21 @@ def _base_model_family(checkpoint):
 
 
 def _base_model_dataset(user_id, family):
-    """Normal, visible dataset holding Studio images for this model family."""
+    """Reuse the same owned dataset for base-only Studio generations."""
+    key = f'studio-base-dataset:{user_id}:{family}'
+    instance = queue_manager._get_system_state(key)
+    if instance:
+        dataset = FaceDataset.query.filter_by(user_id=str(user_id), instance_id=instance).one_or_none()
+        if dataset is not None:
+            return dataset
     trigger = f'studio_base_only_{family}'
-    dataset = FaceDataset.query.filter_by(user_id=str(user_id), trigger_word=trigger).first()
-    if dataset is None:
-        dataset = fds.create_dataset(
-            user_id, f"Test Studio · {_MODE_LABEL_BY_FAMILY.get(family, family)} (base model)",
-            trigger, train_type=family, folder_category='miscellaneous')
+    name = f"Test Studio · {_MODE_LABEL_BY_FAMILY.get(family, family)} (base model)"
+    history = (FaceDataset.query.join(LoraTestImage)
+               .filter(FaceDataset.user_id == str(user_id),
+                       LoraTestImage.checkpoint == f'base-model-only/{family}').all())
+    dataset = history[0] if len(history) == 1 else fds.create_dataset(
+        user_id, name, trigger, train_type=family, folder_category='miscellaneous')
+    queue_manager._set_system_state(key, dataset.instance_id)
     return dataset
 
 

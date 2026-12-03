@@ -427,13 +427,15 @@ def test_training_artifact_purge_moves_matches_to_trash(app, tmp_path, monkeypat
         sibling.write_text('{}', encoding='utf-8')
 
         calls = _trash_spy(monkeypatch)
-        removed = training.purge_training_artifacts('local', 'TrashMe')
+        from app.services import face_dataset_service as fds
+        ds = fds.create_dataset('local', 'Fixture', 'TrashMe')
+        removed = training.purge_training_artifacts(ds)
 
         assert set(removed) == {str(run_output), str(run_dataset), str(job)}
         assert not run_output.exists() and not run_dataset.exists() and not job.exists()
         assert sibling.exists()
         assert len(calls) == 3
-        assert all(context == 'training-TrashMe'
+        assert all(context == f'training-ds{ds.id}'
                    for _src, context, _destination in calls)
 
 

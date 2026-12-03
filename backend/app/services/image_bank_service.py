@@ -17145,15 +17145,7 @@ def start_new_dataset_promote(app, user_id, bank_id, ids, name, trigger_word, *,
 def _discard_new_dataset(user_id, dataset_id):
     """Unmake a dataset that never received anything.
 
-    ⚠ Deliberately NOT delete_dataset. That calls
-    lora_training.purge_training_artifacts(user, TRIGGER), which sweeps deployed
-    ComfyUI LoRAs, the ai-toolkit run folder, the export folder and the job
-    config keyed on the trigger — NOT on the dataset id. Two datasets are allowed
-    to share a trigger (the collision the app really refuses is trigger + base +
-    recipe), so discarding a phantom here with delete_dataset would silently
-    destroy a REAL dataset's artifacts, on a path the user never sees.
-
-    Nothing needs it. At this point the row has no images, no runs and nothing on
+    At this point the row has no images, no runs and nothing on
     disk except an optional empty flat-folder reservation. Remove only that
     empty directory, then the row. Never call the training-artifact cleanup.
     Both row membership and directory emptiness are checked before discarding.

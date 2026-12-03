@@ -25,6 +25,55 @@ def test_create_returns_ok_envelope(client):
     assert full['name'] == 'Lola' and full['trigger_word'] == 'lola'
 
 
+def test_create_and_settings_allow_shared_trigger_on_same_base(app, client):
+    from app.services import face_dataset_service as fds, lora_training as lt
+
+    def create(name, trigger):
+        response = client.post('/api/dataset/create', json={
+            'name': name, 'trigger_word': trigger, 'train_type': 'zimage',
+        })
+        assert response.status_code == 200
+        return response.get_json()['id']
+
+    first = create('First', 'shared')
+    second = create('Second', 'shared')
+    third = create('Third', 'different')
+    for dataset_id in (second, third):
+        result = client.post(f'/api/dataset/{dataset_id}/settings',
+                             json={'trigger_word': 'shared'})
+        assert result.status_code == 200 and result.get_json()['ok']
+    with app.app_context():
+        rows = [fds.get_dataset('local', dataset_id) for dataset_id in (first, second, third)]
+        assert {(ds.trigger_word, ds.train_type, ds.train_base_model) for ds in rows} == {
+            ('shared', 'zimage', rows[0].train_base_model),
+        }
+        assert len({lt._run_name(ds) for ds in rows}) == 3
+
+
+def test_training_artifact_metadata_migrates_without_rewriting_triggers(app):
+    from sqlalchemy import inspect, text
+    from app import _apply_additive_migrations
+    from app.extensions import db
+    from app.services import face_dataset_service as fds
+
+    with app.app_context():
+        first = fds.create_dataset('local', 'First', 'shared')
+        second = fds.create_dataset('local', 'Second', 'shared')
+        ids = first.id, second.id
+        db.session.execute(text('ALTER TABLE face_dataset DROP COLUMN scoped_training_artifacts'))
+        db.session.execute(text('ALTER TABLE training_run_record DROP COLUMN local_run_name'))
+        db.session.commit()
+        _apply_additive_migrations()
+        _apply_additive_migrations()
+        schema = inspect(db.engine)
+        uniques = schema.get_unique_constraints('face_dataset')
+        uniques.extend(index for index in schema.get_indexes('face_dataset') if index['unique'])
+        assert all('trigger_word' not in constraint['column_names'] for constraint in uniques)
+        assert all(fds.get_dataset('local', row_id).trigger_word == 'shared' for row_id in ids)
+        assert all(fds.get_dataset('local', row_id).scoped_training_artifacts is None for row_id in ids)
+        assert 'local_run_name' in {column['name'] for column in schema.get_columns('training_run_record')}
+
+
 def test_cancel_forwards_every_recovery_count(client, monkeypatch):
     """The cancel route must forward what ComfyUI never confirmed stopping —
     dropping it would let the UI claim a clean stop while a render keeps going

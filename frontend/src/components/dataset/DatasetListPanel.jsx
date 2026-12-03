@@ -302,21 +302,21 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
           {concept ? 'Concept name' : style ? 'Style name' : 'Character name'}
           <input id="new-dataset-name" value={name} onChange={(e) => setName(e.target.value)}
             placeholder={concept ? 'e.g. cim' : style ? 'e.g. ink-wash' : 'e.g. Emma'}
-            className={fieldClass()} />
+            className={`${fieldClass()} !text-base`} />
         </label>
         {!style && (
           <label className="flex flex-col gap-1 text-xs text-content-muted">
-            Trigger word
+            Trigger Word
             <input value={trigger} onChange={(e) => setTrigger(e.target.value)}
               placeholder={concept ? 'e.g. cim_act' : 'e.g. zchar_emma'}
-              className={fieldClass()} />
+              className={`${fieldClass()} !text-base`} />
             {/* Guard-rail: a plain short word ("emma", "girl") collides with the base
                 model's existing vocabulary — the identity bleeds into that word
                 everywhere. A unique token (prefix/underscore/digits) binds cleanly. */}
             {trigger.trim() && /^[a-z]{1,7}$/i.test(trigger.trim()) && (
               <span className="text-amber-300 text-2xs">
                 <AlertTriangle aria-hidden="true" className="mr-0.5 inline h-3 w-3 align-[-1px]" />“{trigger.trim()}” looks like a common word · the base model already has a meaning
-                for it. Prefer a unique token like <span className="font-mono">zchar_{trigger.trim().toLowerCase()}</span>.
+                for it.
               </span>
             )}
           </label>
@@ -369,7 +369,7 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
             ? 'The trigger word is the token you type to summon this concept. Import raw images of it, then caption and train.'
             : style
               ? 'Always-on Style: import varied images, then caption every kept image with content only (subject, action, setting) while leaving the aesthetic unspoken. Combine it with a character LoRA by adjusting each LoRA weight.'
-              : 'The trigger word is the unique token you will type in prompts to summon this character.'}
+              : 'Use this trigger word in prompts.'}
         </p>
         <button type="button"
           onClick={() => canCreate && onCreate(name.trim(), trigger.trim(), kind, conceptDesc.trim(), trainType,

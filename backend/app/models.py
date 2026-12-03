@@ -153,6 +153,8 @@ class FaceDataset(db.Model):
     user_id = db.Column(String(36), nullable=False, index=True, default='local')
     name = db.Column(String(100), nullable=False)
     trigger_word = db.Column(String(60), nullable=False)
+    # NULL preserves the legacy artifact namespace for existing datasets.
+    scoped_training_artifacts = db.Column(db.Boolean, nullable=True)
     ref_filename = db.Column(String(255), nullable=True)
     # Original full-frame reference, aspect preserved and capped near 2048,
     # kept so manual cropping can widen a previous crop. ref_filename is
@@ -1465,6 +1467,7 @@ class TrainingRunRecord(db.Model):
     __tablename__ = 'training_run_record'
     id = db.Column(db.Integer, primary_key=True)
     dataset_id = db.Column(db.Integer, nullable=False, index=True)
+    local_run_name = db.Column(db.Text)
     family = db.Column(db.String(16), nullable=False)
     source = db.Column(db.String(8), nullable=False)        # 'local' | 'cloud'
     cloud_run_id = db.Column(db.Integer)                    # FK-ish, cloud only

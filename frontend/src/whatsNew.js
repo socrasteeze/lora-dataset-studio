@@ -85,6 +85,13 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-03-shared-training-triggers',
+    date: '2026-12-03',
+    title: 'Share a Trigger Word Across Datasets',
+    blurb: 'Train datasets that share a trigger word on the same base model. Each dataset keeps its own training files and LoRAs.',
+    to: '/datasets',
+  },
+  {
     id: '2026-12-01-dataset-caption-format',
     date: '2026-12-01',
     title: 'Captions follow the training family',

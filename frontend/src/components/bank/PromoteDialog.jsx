@@ -5,7 +5,7 @@ import {
   PROMOTE_DESTINATIONS, canStartPromote, promoteButtonLabel, promoteSummary,
   weightNotice,
 } from './bankPromote.js'
-import { DEFAULT_TRAIN_TYPE, TRAIN_TYPE_OPTIONS, triggerWarning } from '../dataset/newDataset.js'
+import { DEFAULT_TRAIN_TYPE, TRAIN_TYPE_OPTIONS } from '../dataset/newDataset.js'
 import FolderCategoryFields from '../dataset/FolderCategoryFields.jsx'
 import { categoryForKind } from '../common/folderNaming.js'
 import { settingsLinkHref } from '../common/settingsLinkHref'
@@ -189,7 +189,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
               <input id="promote-new-dataset-name" type="text" value={newDsName} autoFocus
                 onChange={(e) => setNewDsName(e.target.value)}
                 placeholder="Emma"
-                className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-sm text-content" />
+                className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-base text-content" />
             </div>
             <label className="flex flex-col gap-1 text-sm sm:col-start-1">Dataset Type
               <select value={newDsKind} onChange={(event) => setNewDsKind(event.target.value)} disabled={busy}
@@ -217,21 +217,12 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
               onChange={setFolderCategory} onReady={setDestinationReady} disabled={busy} />
             {newDsKind !== 'style' && <div className="sm:col-start-2 sm:row-start-1">
               <label htmlFor="promote-new-dataset-trigger" className="block text-sm font-medium text-content">
-                Trigger word
+                Trigger Word
               </label>
               <input id="promote-new-dataset-trigger" type="text" value={newDsTrigger}
                 onChange={(e) => setNewDsTrigger(e.target.value)}
                 placeholder="zchar_emma"
-                className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 font-mono text-sm text-content" />
-              {/* Advisory, never blocking: two datasets MAY share a trigger — the
-                  collision the app refuses is trigger + base model + recipe, and
-                  it is only checked when training is queued. Saying it now is
-                  cheap; discovering it after a LoRA is deployed is not. */}
-              {triggerWarning(newDsTrigger, datasets) && (
-                <p className="mt-1 text-xs text-amber-300">
-                  {triggerWarning(newDsTrigger, datasets)}
-                </p>
-              )}
+                className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 font-mono text-base text-content" />
             </div>}
             <p className="text-xs text-content-subtle sm:col-span-2">Dataset type controls captions and import. Target model sets the default caption format. You can change the target model and fidelity later. Folder category labels the folder.</p>
           </div>
@@ -285,9 +276,9 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
           </p>
         )}
 
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={onClose}
-            className="rounded-md border border-border px-3 py-1.5 text-sm text-content hover:bg-surface-raised">
+            className="min-h-10 whitespace-nowrap rounded-md border border-border px-3 py-1.5 text-sm text-content hover:bg-surface-raised">
             Cancel
           </button>
           <button type="button" onClick={start}
@@ -296,7 +287,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
               datasetName: newDsName, datasetTrigger: newDsTrigger,
                 datasetKind: newDsKind, conceptDesc, destinationReady,
             })}
-            className="rounded-md bg-gradient-primary px-4 py-1.5 text-sm font-semibold text-gray-950 disabled:opacity-50">
+            className="min-h-10 whitespace-nowrap rounded-md bg-gradient-primary px-3 py-1.5 text-sm font-semibold text-gray-950 disabled:opacity-50">
             {promoteButtonLabel({ destination, busy })}
           </button>
         </div>

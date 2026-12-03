@@ -1929,6 +1929,12 @@ def _parse_trained_stem(filename: str, trigger: str | None = None):
     if not stem.lower().startswith('lora_'):
         return None
     body = stem[len('lora_'):]
+    from ..services.lora_training import DATASET_ARTIFACT_MARKER
+    marker = DATASET_ARTIFACT_MARKER.search(body)
+    if marker:
+        encoded = body[:marker.start()]
+        actual = trigger if trigger and _safe_trigger_token(trigger).casefold() == encoded.casefold() else encoded
+        return _finish_parse(actual, [t for t in body[marker.end():].split('_') if t])
     tokens = [t for t in body.split('_') if t]
     if not tokens:
         return None
@@ -1982,6 +1988,10 @@ def trained_lora_group(filename: str, family: str | None = None,
     group = f'{trigger} · {base}' if base else trigger
     if run_tag:
         group = f'{group} · {run_tag}'
+    from ..services.lora_training import DATASET_ARTIFACT_MARKER
+    marker = DATASET_ARTIFACT_MARKER.search(os.path.basename(filename))
+    if marker:
+        group = f'{group} · #{marker.group(1)}'
     return group, step
 
 

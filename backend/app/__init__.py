@@ -337,6 +337,7 @@ _SCHEMA_ADDITIONS = (
     ('face_dataset', 'ref_original_filename', 'VARCHAR(255)'),
     ('face_dataset', 'fidelity', 'VARCHAR(8)'),
     ('face_dataset', 'train_settings', 'TEXT'),
+    ('face_dataset', 'scoped_training_artifacts', 'BOOLEAN'),
     ('face_dataset', 'train_slider', 'TEXT'),
     # Historical rows are LoRA runs. A non-null server default makes the ALTER
     # safe on populated SQLite databases and keeps raw SQL readers truthful.
@@ -396,6 +397,7 @@ _SCHEMA_ADDITIONS = (
     ('face_dataset_image', 'bank_analysis_snapshot', 'TEXT'),
     ('face_dataset_image', 'transfer_metadata', 'TEXT'),
     ('training_run_record', 'settings', 'TEXT'),
+    ('training_run_record', 'local_run_name', 'TEXT'),
     # Full launch freeze: caption text, per-image content hashes, environment.
     # NULL on every run recorded before it existed — the compare panel says so.
     ('training_run_record', 'snapshot', 'TEXT'),

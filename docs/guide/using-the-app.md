@@ -2161,12 +2161,9 @@ fix is the 🎚 threshold, not 3 000 stored verdicts.
   Give it a name and a trigger word and it is created on the spot, then filled.
   It is a **character** dataset with the usual defaults; concept or style, the
   target model and the fidelity all live in the dataset's own settings
-  afterwards, so nothing is locked in by creating it here. If the trigger word
-  is already used by another dataset you are told, but not stopped — two
-  datasets may share one, and the app only refuses when both would train on the
-  same base model. It is worth knowing early: that refusal arrives when you
-  queue training, and renaming a trigger by then also renames its deployed LoRA
-  and run folder.
+  afterwards, so nothing is locked in by creating it here.
+  Datasets can share a trigger word and train on the same base. Each dataset
+  uses its own training files and deployed LoRAs.
 - **🗃 A new image bank** — for when you are not there yet. A 9 000-image dump,
   200 candidates isolated out of it, and you want to keep working on those 200
   apart: give the new bank a name and the selection lands in it, **un-triaged**,

@@ -151,8 +151,7 @@ test('the dialog renders its tabs FROM the constant, and posts the third route',
   // Both gate call sites must carry the new fields, or the button and the
   // handler disagree about whether the form is complete.
   assert.equal(src.match(/datasetName: newDsName, datasetTrigger: newDsTrigger/g).length, 2)
-  // The warning is advisory: it renders, but nothing about it disables anything.
-  assert.match(src, /triggerWarning\(newDsTrigger, datasets\)/)
+  assert.doesNotMatch(src, /triggerWarning|triggerAlreadyUsed/)
   // The dead-end note now points at the tab, not at another page.
   assert.match(src, /pick New dataset above/)
   assert.doesNotMatch(src, /create one on the Datasets page first/)

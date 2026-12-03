@@ -910,7 +910,14 @@ def _restore_loras(user_id, z, manifest, id_map, entry_infos, budget):
             skipped.append({'name': str(name),
                             'reason': 'ComfyUI not configured on this machine'})
             continue
-        dest = os.path.join(dest_dir, os.path.basename(str(name)))
+        ds = svc.get_dataset(user_id, new_id)
+        target_name = os.path.basename(str(name))
+        if (ds.scoped_training_artifacts or lt.DATASET_ARTIFACT_MARKER.search(target_name)
+                or lt.parse_deployed_run(target_name)[0]):
+            # Keep the source runs distinct without treating their IDs as local.
+            target_name = re.sub(r'_r([cl]\d+)(?=_v\d+\.|\.)', r'_source-r\1', target_name)
+            target_name = lt._scoped_lora_name(ds, target_name)
+        dest = os.path.join(dest_dir, target_name)
         if os.path.isfile(dest):
             skipped.append({'name': str(name), 'reason': 'already present'})
             continue
@@ -922,6 +929,13 @@ def _restore_loras(user_id, z, manifest, id_map, entry_infos, budget):
                     src, out, entry=entry, maximum=_MAX_MASTER_LORA_BYTES,
                     budget=budget)
             os.replace(tmp, dest)
+            if target_name != name:
+                settings = svc._safe_json(ds.best_settings)
+                filename = settings.get('lora_filename') if isinstance(settings, dict) else None
+                if filename and filename.replace('\\', '/').rsplit('/', 1)[-1] == name:
+                    settings['lora_filename'] = filename[:-len(name)] + target_name
+                    ds.best_settings = json.dumps(settings)
+                    db.session.commit()
             restored += 1
         except _MasterExtractionLimitError:
             try:

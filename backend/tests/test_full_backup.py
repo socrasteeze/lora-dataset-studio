@@ -655,6 +655,46 @@ def test_include_loras_bundles_and_restores_the_file(app, tmp_path):
                                            f'lora_{new.trigger_word}.safetensors'))
 
 
+def test_restore_rebinds_a_shared_trigger_lora_to_the_restored_dataset(app, tmp_path):
+    from pathlib import Path
+    from app import config as cfg
+    from app.services import face_dataset_service as svc, full_backup as fb, lora_training as lt
+
+    loras_root = tmp_path / 'comfy_loras'
+    with app.app_context():
+        cfg.save_config({'comfyui': {'loras_dir': str(loras_root)}})
+        first = _dataset_with_image(svc, 'local', 'First', 'shared')
+        second = _dataset_with_image(svc, 'local', 'Second', 'shared')
+        _register_run('local', first.id)
+        _register_run('local', second.id)
+        family = loras_root / 'sdxl'
+        family.mkdir(parents=True)
+        legacy = family / 'lora_shared.safetensors'
+        scoped = family / lt._scoped_lora_name(second, 'lora_shared_rl1.safetensors')
+        scoped_again = family / lt._scoped_lora_name(second, 'lora_shared_rl2.safetensors')
+        legacy.write_bytes(b'legacy fixture')
+        scoped.write_bytes(b'scoped fixture')
+        scoped_again.write_bytes(b'scoped result from another run')
+        bundle = str(tmp_path / 'master.zip')
+        assert fb.build_full_backup('local', bundle, include_loras=True)['loras_total'] == 3
+
+        report = fb.restore_full_backup('local', bundle)
+        assert report['loras_restored'] == 3
+        assert legacy.read_bytes() == b'legacy fixture'
+        assert scoped.read_bytes() == b'scoped fixture'
+        assert scoped_again.read_bytes() == b'scoped result from another run'
+        copies = [ds for ds in svc.list_datasets('local') if ds.id not in (first.id, second.id)]
+        assert len(copies) == 2
+        for ds in copies:
+            paths = list(map(Path, lt.deployed_lora_paths('local', ds.id, family='sdxl')))
+            assert all(lt.DATASET_ARTIFACT_MARKER.search(path.name).group(2) == ds.instance_id
+                       for path in paths)
+            assert all(lt.parse_deployed_run(path.name) == (None, None) for path in paths)
+            assert {path.read_bytes() for path in paths} == (
+                {b'legacy fixture'} if ds.name.startswith('First')
+                else {b'scoped fixture', b'scoped result from another run'})
+
+
 def test_missing_comfyui_skips_lora_without_losing_trained(app, tmp_path, monkeypatch):
     """A LoRA-bearing backup restored on a machine with ComfyUI unconfigured:
     the file is reported skipped, but the run (and thus 'Trained') survives."""

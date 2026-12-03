@@ -37,6 +37,7 @@ from .. import config as cfg
 from ..extensions import db
 from ..models import FaceDataset, PeerTrainingRun
 from ..utils.dbbusy import write_with_retry
+from .lora_training import _serial_local_launch
 
 logger = logging.getLogger(__name__)
 
@@ -337,6 +338,7 @@ def _assert_reachable_dataset(dataset_folder: str) -> None:
         'folder in Settings ▸ Local tools.')
 
 
+@_serial_local_launch
 def launch(user_id, dataset_id, *, gpu_ids: str, steps=None, base_model=None,
            variant=None, train_type=None, masked=None,
            allow_caption_mismatch=False, allow_uncaptioned=False,
@@ -391,14 +393,9 @@ def launch(user_id, dataset_id, *, gpu_ids: str, steps=None, base_model=None,
                         allow_not_ready=bool(allow_not_ready),
                         variant=variant)
 
-    # The run name carries no dataset id, so two datasets with one trigger and
-    # base resolve to the same remote job, log and save folder.
     run_name = lt._run_name(ds, base_model=base_model, family=fam, variant=variant)
-    if any(r.run_name == run_name for r in active_runs()):
-        raise ValueError(
-            'Another dataset with the same trigger and base is already '
-            'training on another machine — stop that run first, or change '
-            'one trigger word.')
+    if any((r.run_name or '').casefold() == run_name.casefold() for r in active_runs()):
+        raise ValueError('Another active run uses this training path.')
 
     if steps is None:
         steps = lt.recommended_steps(int(dataset_id), train_type=fam, variant=variant)

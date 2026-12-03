@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  DEFAULT_TRAIN_TYPE, TRAIN_TYPE_OPTIONS, canCreateDataset, triggerAlreadyUsed, triggerWarning,
+  DEFAULT_TRAIN_TYPE, TRAIN_TYPE_OPTIONS, canCreateDataset,
 } from './newDataset.js';
 
 test('the target model list is alphabetical and starts on Anima', () => {
@@ -59,38 +59,4 @@ test('it answers a strict boolean, and never throws on junk', () => {
   assert.strictEqual(canCreateDataset({ name: '', trigger: '' }), false);
   assert.strictEqual(canCreateDataset({}), false);
   assert.strictEqual(canCreateDataset(), false);
-});
-
-/* ── the advisory trigger collision ────────────────────────────────────────── */
-
-const DATASETS = [
-  { id: 3, name: 'Emma', trigger_word: 'zchar_emma' },
-  { id: 7, name: 'Ink wash', trigger_word: 'zsty_7' },
-];
-
-test('a taken trigger is found, trimmed and case-insensitively', () => {
-  assert.equal(triggerAlreadyUsed('zchar_emma', DATASETS).id, 3);
-  assert.equal(triggerAlreadyUsed('  ZCHAR_EMMA  ', DATASETS).id, 3);
-});
-
-test('a free trigger, a blank one and a missing list are all null', () => {
-  assert.equal(triggerAlreadyUsed('zchar_nobody', DATASETS), null);
-  assert.equal(triggerAlreadyUsed('', DATASETS), null);
-  assert.equal(triggerAlreadyUsed('   ', DATASETS), null);
-  assert.equal(triggerAlreadyUsed('zchar_emma', null), null);
-  assert.equal(triggerAlreadyUsed('zchar_emma', []), null);
-});
-
-test('a row with no trigger never matches a blank-ish query', () => {
-  assert.equal(triggerAlreadyUsed('x', [{ id: 1, name: 'A' }]), null);
-});
-
-test('the warning names the clash but does NOT claim training will fail', () => {
-  // It is an exact-string match over a compound key (trigger + base + recipe),
-  // so overclaiming would be wrong — two datasets on different bases are legal.
-  const w = triggerWarning('zchar_emma', DATASETS);
-  assert.match(w, /already the trigger of “Emma”/);
-  assert.match(w, /AND the same base model/);
-  assert.match(w, /change it later/);
-  assert.equal(triggerWarning('zchar_free', DATASETS), null);
 });

@@ -28,6 +28,17 @@ pytestmark = pytest.mark.plugins('canvas')
 _ST = (b'\x08\x00\x00\x00\x00\x00\x00\x00{"__metadata__":{}}'.ljust(32, b'\x00'))
 
 
+def test_base_only_studio_uses_persisted_dataset_identity(app):
+    from app.services import face_dataset_service as fds, lora_test_studio as studio
+
+    with app.app_context():
+        ordinary = fds.create_dataset('local', 'Ordinary Dataset', 'studio_base_only_zimage')
+        storage = studio._base_model_dataset('local', 'zimage')
+        assert storage.id != ordinary.id and storage.trigger_word == ordinary.trigger_word
+        fds.update_dataset_settings('local', storage.id, trigger_word='renamed')
+        assert studio._base_model_dataset('local', 'zimage').id == storage.id
+
+
 def _tree_with_two_bases(tmp_path, monkeypatch, loras):
     """A ComfyUI tree carrying TWO Z-Image bases, so the axis has something to
     sweep. Everything else matches the other studio fixtures."""

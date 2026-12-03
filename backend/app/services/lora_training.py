@@ -27,6 +27,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from flask import has_app_context
 from PIL import Image, ImageOps
 
 from .. import config as cfg
@@ -4524,21 +4525,158 @@ def parse_deployed_run(filename):
     return ('cloud' if m.group(1) == 'c' else 'local'), int(m.group(2))
 
 
+DATASET_ARTIFACT_MARKER = re.compile(r'\.ds(\d+)\.([0-9a-f]{32})-', re.IGNORECASE)
+
+
+def _artifact_marker(ds) -> str:
+    # Instance IDs survive trigger edits and cannot be recycled like SQLite row IDs.
+    # The dot cannot appear in a sanitized trigger or base tag.
+    return f'.ds{ds.id}.{ds.instance_id}-'
+
+
+def trigger_has_dataset(ds, token):
+    for row in fds.list_datasets(ds.user_id):
+        if row.id == ds.id:
+            continue
+        other = _safe_trigger(row)
+        if (_trigger_boundary(token, other, separators='_')
+                or _trigger_boundary(other, token, separators='_')):
+            return True
+    return False
+
+
+def _run_suffix(ds, base_model=_PERSISTED, family=None, variant=_PERSISTED):
+    tag = _dest_base_tag(ds, base_model, family, variant)
+    slider = '_slider' if slider_mode_enabled(ds) else ''
+    return tag + slider
+
+
+def _legacy_artifact_datasets(ds, safe=None):
+    """Legacy filename candidates, using this dataset's pre-edit trigger if supplied."""
+    rows = fds.list_datasets(getattr(ds, 'user_id', 'local')) if has_app_context() else []
+    return [(row, _safe_trigger(row)) for row in rows
+            if row.id != getattr(ds, 'id', None) and not row.scoped_training_artifacts] + (
+        [] if getattr(ds, 'scoped_training_artifacts', False)
+        else [(ds, safe if safe is not None else _safe_trigger(ds))])
+
+
+def _legacy_candidates(name, datasets, *, run=False):
+    """Find all legacy datasets whose token could have produced this name."""
+    matches = []
+    for row, token in datasets:
+        prefix = f'u{row.user_id}_{token}' if run else token
+        if _trigger_boundary(name, prefix, separators='_' if run else '_-.'):
+            matches.append((row, prefix))
+    return matches
+
+
+def _ambiguous_trigger_key(ds, safe):
+    key = f'{ds.user_id}\n{safe.casefold()}'.encode('utf-8')
+    return 'ambiguous-legacy-trigger:' + hashlib.sha256(key).hexdigest()[:32]
+
+
+def _legacy_trigger_was_shared(ds, safe):
+    from ..models import SystemState
+    return (has_app_context() and getattr(ds, 'user_id', None) is not None
+            and db.session.get(SystemState, _ambiguous_trigger_key(ds, safe)) is not None)
+
+
+def remember_shared_legacy_trigger(ds, safe):
+    """Keep unknown legacy artifacts ambiguous even after a dataset leaves."""
+    from ..models import SystemState
+    candidates = _legacy_artifact_datasets(ds, safe)
+    if getattr(ds, 'scoped_training_artifacts', False):
+        return
+    related = [(row, token) for row, token in candidates
+               if _trigger_boundary(token, safe, separators='_')
+               or _trigger_boundary(safe, token, separators='_')]
+    if len(related) > 1:
+        for row, token in related:
+            db.session.merge(SystemState(key=_ambiguous_trigger_key(row, token)))
+
+
+def _legacy_run_history(row, prefix, family=None):
+    from ..models import PeerTrainingRun, TrainingRunRecord
+    names = set()
+    records = TrainingRunRecord.query.filter_by(dataset_id=row.id, source='local')
+    if family:
+        records = records.filter_by(family=family)
+    for rec in records:
+        if rec.local_run_name:
+            if not DATASET_ARTIFACT_MARKER.search(rec.local_run_name):
+                names.add(rec.local_run_name)
+        else:
+            names.add(prefix + _run_suffix(row, rec.base_model or '', rec.family,
+                                           rec.variant or _default_variant_for(rec.family)))
+    for rec in PeerTrainingRun.query.filter_by(dataset_id=row.id):
+        params = fds._safe_json(rec.train_params)
+        if family and (not isinstance(params, dict) or params.get('train_type') != family):
+            continue
+        if rec.run_name and not DATASET_ARTIFACT_MARKER.search(rec.run_name):
+            names.add(rec.run_name)
+    return names
+
+
+_RUN_ARTIFACT_TAIL = re.compile(
+    r'_(?:archived|superseded)_(?:\d{8}-\d{6}(?:_[0-9a-f]{8})?|[0-9a-f]{32})$|_masks$')
+
+
+def _legacy_run_owner(name, datasets, *, requested_id=None):
+    lane = _RUN_ARTIFACT_TAIL.sub('', name)
+    candidates = _legacy_candidates(lane, datasets, run=True)
+    if len(candidates) > 1:
+        known = [row.id for row, prefix in candidates
+                 if lane.casefold() in {n.casefold() for n in _legacy_run_history(row, prefix)}]
+        return known[0] if len(known) == 1 else None
+    if not candidates:
+        return None
+    row, prefix = candidates[0]
+    if _legacy_trigger_was_shared(row, prefix[len(f'u{row.user_id}_'):]):
+        known = _legacy_run_history(row, prefix)
+        return row.id if lane.casefold() in {n.casefold() for n in known} else None
+    if row.id == requested_id:
+        return row.id
+    suffixes = {'', _run_suffix(row)}
+    suffixes.update(_run_suffix(row, base, family, variant)
+                    for family, (base, variant) in (
+                        (fam, fds.remembered_family_base(row, fam)) for fam in _FAMILY_SUBDIR)
+                    if base is not None)
+    # Official lanes predate the launch registry. Custom historical lanes need
+    # their saved recipe or recorded history to establish ownership.
+    suffixes.update(_run_suffix(row, '', family, variant)
+                    for family, variants in _LEGACY_OFFICIAL_VARIANTS.items()
+                    for variant in variants)
+    names = {prefix + suffix for suffix in suffixes}
+    names.update(prefix + suffix + '_slider' for suffix in suffixes)
+    if has_app_context():
+        names.update(_legacy_run_history(row, prefix))
+    return row.id if lane.casefold() in {n.casefold() for n in names} else None
+
+
+_LEGACY_OFFICIAL_VARIANTS = {
+    'zimage': ('turbo', 'base', 'deturbo'), 'krea': ('raw', 'turbo'),
+    'flux2klein': ('4b', '9b'), 'flux': (None,), 'sdxl': (None,),
+    'anima': (None,), 'qwenimage21': (None,),
+}
+
+
 def _run_name(ds, base_model=_PERSISTED, family=None,
               variant=_PERSISTED) -> str:
-    """Return a run folder unique to user, trigger, base, family and recipe.
-
-    An omitted base_model uses the persisted base; an explicit value, including an
-    empty string, selects that base. _dest_base_tag supplies Krea's _Krea-2-Turbo
-    suffix, preventing collisions with official Z-Image runs. Z-Image also includes
-    Turbo/Base/De-Turbo so incompatible base/adapter recipes cannot auto-resume
-    one another's weights."""
-    tag = _dest_base_tag(ds, base_model, family, variant)
-    # Slider mode gets its own run folder: ai-toolkit AUTO-RESUMES from the
-    # training_folder, so a slider run sharing the normal run's folder would
-    # resume subject-LoRA weights into slider training (and vice versa).
-    slider = '_slider' if slider_mode_enabled(ds) else ''
-    return f'u{ds.user_id}_{_safe_trigger(ds)}{tag}{slider}'
+    """Resolve one recipe lane without exposing another dataset's resume state."""
+    prefix = f'u{ds.user_id}_{_safe_trigger(ds)}'
+    suffix = _run_suffix(ds, base_model, family, variant)
+    if not getattr(ds, 'instance_id', None):
+        return prefix + suffix
+    scoped = prefix + _artifact_marker(ds) + suffix
+    if ds.scoped_training_artifacts:
+        return scoped
+    # Keep a scoped lane selected even if the other legacy dataset later leaves.
+    if any((root / (scoped + ext)).exists() for root, ext in _training_artifact_roots()):
+        return scoped
+    legacy = prefix + suffix
+    if _legacy_run_owner(legacy, _legacy_artifact_datasets(ds), requested_id=ds.id) == ds.id:
+        return legacy
+    return scoped
 
 
 def find_run_collision(user_id, dataset_id, base_model=_PERSISTED,
@@ -4561,7 +4699,7 @@ def find_run_collision(user_id, dataset_id, base_model=_PERSISTED,
     # source means a future listing rule (hidden/archived rows) is honoured here
     # for free instead of being a second place someone must remember.
     for o in fds.list_datasets(ds.user_id):
-        if int(o.id) != int(ds.id) and _run_name(o) == target:
+        if int(o.id) != int(ds.id) and _run_name(o).casefold() == target.casefold():
             return o
     return None
 
@@ -6151,6 +6289,7 @@ def checkpoint_file_path(user_id, dataset_id, filename, base_model=_PERSISTED,
     return path if os.path.isfile(path) else None
 
 
+@_serial_local_launch
 def import_checkpoint(user_id, dataset_id, filename, base_model=_PERSISTED, family=None,
                       src_dir=None, version=None, variant=_PERSISTED,
                       run_id=None, run_source=None, return_meta=False):
@@ -6252,7 +6391,11 @@ def import_checkpoint(user_id, dataset_id, filename, base_model=_PERSISTED, fami
     # existing `_v\d+$` strip in list_imported_checkpoints still finds it.
     runtag = _run_tag(run_tag_source, run_tag_id)
     suffix = f'{tag}{runtag}' + (f'_v{int(version)}' if version else '')
-    dest_name = f'{stem}{suffix}{ext}' if suffix else filename
+    dest_name = f'{stem}{suffix}{ext}'
+    if getattr(ds, 'scoped_training_artifacts', False) or (
+            getattr(ds, 'instance_id', None)
+            and not _deployed_lora_matcher(ds, family=fam_target)(dest_name)):
+        dest_name = _scoped_lora_name(ds, dest_name)
     dest = os.path.join(dest_dir, dest_name)
     src_path = os.path.join(run_dir, filename)
     # Last-resort anti-clobber: the run tag already keeps distinct runs apart, so
@@ -6289,19 +6432,98 @@ def _same_file(a, b) -> bool:
         return False
 
 
+def _scoped_lora_name(ds, filename):
+    """Bind an import or restored checkpoint to the destination dataset."""
+    stem, ext = os.path.splitext(filename)
+    prefix = f'lora_{_safe_trigger(ds)}'
+    marker = DATASET_ARTIFACT_MARKER.search(stem)
+    if marker:
+        tail = stem[marker.end():]
+    elif _trigger_boundary(stem, prefix):
+        tail = stem[len(prefix):]
+    else:
+        tail = '_' + stem
+    return prefix + _artifact_marker(ds) + tail + ext
+
+
+def _deployed_lora_matcher(ds, safe=None, *, family=None, studio=False):
+    """Match durable ownership first, then an unambiguous legacy trigger."""
+    from ..models import CloudTrainingRun, TrainingRunRecord
+
+    legacy = ([] if getattr(ds, 'scoped_training_artifacts', False)
+              else _legacy_artifact_datasets(ds, safe))
+    instance_id = getattr(ds, 'instance_id', None)
+
+    @functools.lru_cache(maxsize=None)
+    def owns_run(source, run_id):
+        if not has_app_context():
+            return None
+        if source == 'cloud':
+            run = db.session.get(CloudTrainingRun, run_id)
+            return _crd.owns(run, ds.id) if run else None
+        rec = db.session.get(TrainingRunRecord, run_id)
+        return rec.dataset_id == ds.id and rec.source != 'cloud' if rec else None
+
+    @functools.lru_cache(maxsize=1)
+    def cloud_checkpoints():
+        by_name = {}
+        for run in CloudTrainingRun.query.filter(CloudTrainingRun.checkpoint_local_path.isnot(None)):
+            basename = str(run.checkpoint_local_path).replace('\\', '/').rsplit('/', 1)[-1]
+            by_name.setdefault(basename.casefold(), []).append(run)
+        return by_name
+
+    def matches(filename):
+        name = str(filename).replace('\\', '/').rsplit('/', 1)[-1]
+        marker = DATASET_ARTIFACT_MARKER.search(name)
+        if marker:
+            return marker.group(2).lower() == instance_id
+        source, run_id = parse_deployed_run(name)
+        job = re.match(r'^lds(\d+)_', name)
+        if job:
+            source, run_id = 'cloud', int(job.group(1))
+        if source:
+            owned = owns_run(source, run_id)
+            if owned is not None:
+                return owned
+        if job and has_app_context():
+            runs = cloud_checkpoints().get(name.casefold(), ())
+            if runs:
+                return all(_crd.owns(run, ds.id) for run in runs)
+        if name.lower().startswith('lora_'):
+            name = name[5:]
+        elif not studio:
+            return False
+        owners = _legacy_candidates(name, legacy)
+        if len(owners) == 1 and not _legacy_trigger_was_shared(*owners[0]):
+            return owners[0][0] is ds
+        if not family or not has_app_context():
+            return False
+        stem = os.path.splitext(name)[0]
+        exact = []
+        for row, token in owners:
+            prefix = f'u{row.user_id}_{token}'
+            runs = _legacy_run_history(row, prefix, family)
+            tags = {run[len(prefix):].removesuffix('_slider') for run in runs
+                    if _trigger_boundary(run, prefix, separators='_')}
+            if any(re.fullmatch(
+                    r'(?:_\d{6,10})?' + re.escape(tag) + r'(?:_\d{6,10})?(?:_v\d+)?(?:_\d+)?',
+                    stem[len(token):], re.IGNORECASE) for tag in tags):
+                exact.append(row)
+        return len(exact) == 1 and exact[0] is ds
+
+    return matches
+
+
 def list_imported_checkpoints(user_id, dataset_id, family=None) -> list[dict]:
     """List this dataset's deployed LoRAs in the selected family as [{filename, label}].
 
-    The UI family override takes precedence over persisted train_type. In this
-    single-user app, scan the family's deployment folder and match the exact
-    trigger boundary rather than consulting an ownership database.
+    The UI family override takes precedence over persisted train_type.
     Return filename in LoraLoader form (family-subfolder\name.safetensors), matching
     delete_imported_checkpoint's path resolution."""
     ds = fds.get_dataset(user_id, dataset_id)
     if not ds:
         return []
     fam = _train_type(ds, family)
-    prefix = f'lora_{_safe_trigger(ds)}'
     # EVERY loras root, not just the deploy one: a LoRA deployed before the app
     # learned to read extra_model_paths.yaml (GitHub #25) sits in the old default
     # folder, and dropping it from this list would make an existing file
@@ -6310,27 +6532,7 @@ def list_imported_checkpoints(user_id, dataset_id, family=None) -> list[dict]:
     if not dirs:
         return []
     from ..utils.comfyui import format_trained_lora_label
-    # Cloud-trained checkpoints are auto-imported into the same folder but
-    # named after the pod job (`lds<N>_<run>…`), not `lora_<trigger>…` — the
-    # prefix filter alone hid them from the "IN COMFYUI" list even though the
-    # files were right there (user-observed 2026-07-13). Accept any filename
-    # that IS a known cloud checkpoint of THIS dataset.
-    cloud_names = set()
-    cloud_prefixes = set()
-    try:
-        from ..models import CloudTrainingRun
-        for r in CloudTrainingRun.query.filter_by(dataset_id=dataset_id).all():
-            if r.checkpoint_local_path:
-                cloud_names.add(os.path.basename(r.checkpoint_local_path))
-            # Every staging file of this run starts with its pod-job prefix
-            # (`lds<id>_…`, see cloud_training job_name). Matching on the prefix
-            # covers EVERY harvested epoch AND survives the `_<base_tag>` +
-            # `_v<N>` suffixes import_checkpoint appends to the deployed name —
-            # the exact-basename match above misses both (user-observed
-            # 2026-07-13: imports succeeded but "in ComfyUI" stayed at 0).
-            cloud_prefixes.add(f'lds{r.id}_')
-    except Exception:
-        pass   # best-effort prefix harvest: one broken row must not hide the others
+    owns_deployment = _deployed_lora_matcher(ds, family=fam)
     subfolder = _profile_lora_subfolder(_FAMILY_SUBDIR.get(fam, 'z image'))
     out, seen = [], set()
     for dest_dir, fn in sorted(((d, fn) for d in dirs for fn in os.listdir(d)),
@@ -6342,12 +6544,7 @@ def list_imported_checkpoints(user_id, dataset_id, family=None) -> list[dict]:
         if fn in seen:
             continue
         seen.add(fn)
-        # deployed cloud names may carry the _v<N> dataset-version suffix —
-        # strip it before matching against the staging basenames
-        stem = re.sub(r'_v\d+(?=\.safetensors$)', '', fn)
-        if not _trigger_boundary(fn, prefix) \
-                and fn not in cloud_names and stem not in cloud_names \
-                and not any(fn.startswith(p) for p in cloud_prefixes):
+        if not owns_deployment(fn):
             continue
         # Pass the dataset's real trigger so a multi-token trigger (`leg_behind`)
         # labels faithfully rather than truncating to `leg` and leaking `behind`
@@ -6402,8 +6599,7 @@ def list_all_deployed_checkpoints(user_id) -> list[dict]:
 
     WHY IT DELEGATES INSTEAD OF SCANNING THE FOLDERS ITSELF, which would be a
     dozen lines shorter: `list_imported_checkpoints` is the one place that knows
-    which file in `loras/<family>/` BELONGS TO THIS APP — the `lora_<trigger>`
-    boundary plus the cloud runs' own staging prefixes. A plain directory scan
+    which file in `loras/<family>/` belongs to a dataset. A plain directory scan
     would also return the LoRA the user downloaded from Civitai and dropped in
     the same folder, and this list feeds a DELETE button. Offering someone their
     own files to remove, in a screen labelled "undeploy what the app deployed",
@@ -6432,10 +6628,7 @@ def list_all_deployed_checkpoints(user_id) -> list[dict]:
                                  ds.id, fam)
                 continue
             for row in rows:
-                # ONE row per file on disk. Two datasets sharing a trigger word
-                # both claim the same deployed file (the boundary match is on the
-                # name, and the name is all there is); listing it twice would
-                # offer the same removal twice and fail the second click.
+                # Offer one removal per physical deployment.
                 key = (fam, os.path.normcase(row.get('filename') or ''))
                 if key in seen:
                     continue
@@ -6615,219 +6808,164 @@ def dataset_disk_usage(user_id, dataset_id, base_model=_PERSISTED, family=None,
     return out
 
 
-def _trigger_boundary(name: str, prefix: str) -> bool:
-    """Match an exact trigger prefix followed by nothing, '_' or '.'.
-    Do not let a trigger match another whose next character is a letter or digit."""
-    if not name.startswith(prefix):
-        return False
-    rest = name[len(prefix):]
-    return rest == '' or rest[0] in '_.'
+def _trigger_boundary(name: str, prefix: str, *, separators='_.') -> bool:
+    """Match a full encoded trigger, case-insensitively for shared filesystems."""
+    return (name[:len(prefix)].casefold() == prefix.casefold()
+            and (len(name) == len(prefix) or name[len(prefix)] in separators))
 
 
-def purge_training_artifacts(user_id, trigger_safe) -> list[str]:
-    """Remove training artifacts for a user/trigger when deleting its dataset.
-
-    Cover deployed ComfyUI LoRAs, ai-toolkit output, exported datasets and generated
-    job configs. Match exact trigger boundaries; use bare directory-listing names
-    for traversal safety. An empty trigger is a no-op. Return removed paths;
-    repeated calls are harmless. Probe each backend independently so an
-    unconfigured one cannot abort the remaining best-effort cleanup."""
-    trigger_safe = (trigger_safe or '').strip()
-    if not trigger_safe or user_id in (None, ''):
-        return []
-    removed: list[str] = []
-    run_prefix = f'u{user_id}_{trigger_safe}'
-    lora_prefix = f'lora_{trigger_safe}'
-    # 1) Remove deployed LoRAs from every family and every LoRA root, including
-    # older default folders used before the shared-path fix.
-    lora_roots = []
-    for fam in _FAMILY_SUBDIR:
-        lora_roots += _lora_family_dirs(fam)
-    for root in lora_roots:
-        if not os.path.isdir(root):
-            continue
-        for fn in os.listdir(root):
-            p = os.path.join(root, fn)
-            if fn.endswith('.safetensors') and _trigger_boundary(fn, lora_prefix) and os.path.isfile(p):
-                try:
-                    trash.send_to_trash(p, context=f'training-{trigger_safe}')
-                    removed.append(p)
-                except OSError as e:
-                    logger.warning('purge: trash %s failed: %s', p, e)
-    # 2) run output + 3) export datasets (dossiers entiers)
-    output_datasets_roots = []
-    for accessor in (_output_dir, _datasets_dir):
+def _training_artifact_roots():
+    for accessor, ext in ((_output_dir, ''), (_datasets_dir, ''),
+                          (lambda: cfg.aitoolkit_path('jobs'), '.json')):
         try:
-            output_datasets_roots.append(str(accessor()))
+            root = accessor()
+            if root is not None:
+                yield Path(root), ext
         except RuntimeError:
-            pass   # an unconfigured root is simply not a candidate
-    for root in output_datasets_roots:
-        if not os.path.isdir(root):
+            pass  # An unconfigured backend has no artifacts to inspect.
+
+
+def training_artifact_paths(ds, safe=None):
+    """Find this dataset's deployed weights, run/export folders and job configs."""
+    token = _safe_trigger(ds) if safe is None else safe
+    legacy = _legacy_artifact_datasets(ds, token)
+    roots = {Path(root): family for family in _FAMILY_SUBDIR
+             for root in _lora_family_dirs(family)}
+    for root, family in roots.items():
+        if root.is_dir():
+            owns_lora = _deployed_lora_matcher(ds, token, family=family)
+            yield from (path for path in root.iterdir()
+                        if path.is_file() and path.suffix.lower() == '.safetensors'
+                        and owns_lora(path.name))
+
+    marker = DATASET_ARTIFACT_MARKER
+    instance = getattr(ds, 'instance_id', None)
+    prefix = f'u{ds.user_id}_{token}'
+    for root, ext in _training_artifact_roots():
+        if not root.is_dir():
             continue
-        for name in os.listdir(root):
-            p = os.path.join(root, name)
-            if _trigger_boundary(name, run_prefix) and os.path.isdir(p):
-                try:
-                    trash.send_to_trash(p, context=f'training-{trigger_safe}')
-                    removed.append(p)
-                except OSError as e:
-                    logger.warning('purge: trash %s failed: %s', p, e)
-    # 4) Generated configs use run names containing base/family. Remove every
-    #    config stem on this exact trigger boundary, as with run/export folders.
-    try:
-        jobs_dir = str(_jobs_dir())
-    except RuntimeError:
-        jobs_dir = None
-    if jobs_dir and os.path.isdir(jobs_dir):
-        for fn in os.listdir(jobs_dir):
-            if not fn.endswith('.json'):
+        for path in root.iterdir():
+            if ext:
+                if path.suffix != ext or not path.is_file():
+                    continue
+                name = path.stem
+            else:
+                if not path.is_dir():
+                    continue
+                name = path.name
+            if not _trigger_boundary(name, prefix):
                 continue
-            p = os.path.join(jobs_dir, fn)
-            if _trigger_boundary(fn[:-len('.json')], run_prefix) and os.path.isfile(p):
-                try:
-                    trash.send_to_trash(p, context=f'training-{trigger_safe}')
-                    removed.append(p)
-                except OSError as e:
-                    logger.warning('purge: trash %s failed: %s', p, e)
-    logger.info('purge_training_artifacts u%s/%s: %d artifact(s) removed',
-                user_id, trigger_safe, len(removed))
+            scoped = marker.search(name)
+            if (scoped.group(2).lower() == instance if scoped
+                    else _legacy_run_owner(name, legacy) == ds.id):
+                yield path
+
+
+def purge_training_artifacts(ds, *, paths=None) -> list[str]:
+    """Trash only the artifacts identified while the dataset still owns them."""
+    removed = []
+    for path in training_artifact_paths(ds) if paths is None else paths:
+        try:
+            trash.send_to_trash(str(path), context=f'training-ds{ds.id}')
+            removed.append(str(path))
+        except OSError as e:
+            logger.warning('purge: trash %s failed: %s', path, e)
     return removed
 
 
-def _rename_plan(root, old_prefix, new_prefix, *, want_dir=False, suffix=None) -> list:
-    """Entries of `root` on the EXACT boundary of old_prefix, paired with their
-    renamed path. `suffix` restricts to one extension and is stripped before the
-    boundary test (a job config's boundary lives in its stem, not in '.json')."""
-    out = []
-    if not os.path.isdir(root):
-        return out
-    for name in os.listdir(root):
-        if suffix and not name.endswith(suffix):
+def _rename_inside_run(run_dir, old_safe, new_safe):
+    """Plan moves of the trainer's save root and weights before moving the run."""
+    old, new = f'lora_{old_safe}', f'lora_{new_safe}'
+    for path in sorted(run_dir.iterdir()):
+        if not _trigger_boundary(path.name, old):
             continue
-        src = os.path.join(root, name)
-        if os.path.isdir(src) != want_dir:
-            continue
-        stem = name[:-len(suffix)] if suffix else name
-        if not _trigger_boundary(stem, old_prefix):
-            continue
-        out.append((src, os.path.join(root, new_prefix + name[len(old_prefix):])))
-    return out
+        if _owned_directory(path):
+            yield from _rename_inside_run(path, old_safe, new_safe)
+        yield path, path.with_name(new + path.name[len(old):])
 
 
-def _rename_inside_run(run_dir, old_trigger_safe, new_trigger_safe) -> list:
-    """Rename the `lora_<trigger>` subfolder and every `lora_<trigger>*` weights file
-    INSIDE a run folder that was just renamed.
+def _owned_directory(path):
+    info = path.lstat()
+    return (stat.S_ISDIR(info.st_mode)
+            and not getattr(info, 'st_file_attributes', 0) & _REPARSE_POINT)
 
-    ai-toolkit stamps the trigger at three levels, not one:
-        ulocal_<trigger>_<base>/ lora_<trigger>/ lora_<trigger>_000000250.safetensors
-    Moving only the outer folder therefore fixed nothing the user could see: importing
-    a checkpoint deploys it under the SOURCE FILE's stem (`import_checkpoint`), so the
-    LoRA still landed in ComfyUI under the old trigger. Reported after renaming a
-    style dataset — the label changed, the deployed name did not.
 
-    Best-effort per entry: a locked file is skipped, not fatal. Depth 1 is deliberate
-    — that is the exact shape ai-toolkit writes, and walking deeper would risk
-    renaming unrelated payloads (samples, optimizer state) that merely share a prefix."""
+def rollback_training_artifact_rename(moved):
+    for src, dest in reversed(moved):
+        try:
+            os.rename(dest, src)
+        except OSError:
+            logger.exception('Training artifact rename rollback failed')
+
+
+def rename_training_artifacts(ds, old_safe, new_safe) -> dict:
+    """Move only owned artifacts, using an ID-scoped destination on a collision."""
+    result = {'renamed': [], 'conflicts': [], 'ok': True, 'scoped': False}
+    if not old_safe or not new_safe or old_safe == new_safe:
+        return result
+    try:
+        paths = sorted(set(training_artifact_paths(ds, old_safe)))
+    except OSError:
+        logger.exception('Cannot inspect training artifacts for dataset %s', ds.id)
+        return {**result, 'ok': False}
+    old_run, new_run = f'u{ds.user_id}_{old_safe}', f'u{ds.user_id}_{new_safe}'
+    old_lora, new_lora = f'lora_{old_safe}', f'lora_{new_safe}'
+    scoped = (getattr(ds, 'scoped_training_artifacts', False) or trigger_has_dataset(ds, new_safe)
+              or _legacy_trigger_was_shared(ds, new_safe))
+
+    def make_plan(force_scope):
+        plan = []
+        for path in paths:
+            prefix, dest_prefix = ((old_lora, new_lora) if path.suffix.lower() == '.safetensors'
+                                   else (old_run, new_run))
+            if not _trigger_boundary(path.name, prefix):
+                continue   # Legacy cloud job filenames keep their remote identity.
+            tail = path.name[len(prefix):]
+            marker = DATASET_ARTIFACT_MARKER.match(tail)
+            if marker:
+                tail = tail[marker.end():]
+            if marker or force_scope:
+                dest_prefix += _artifact_marker(ds)
+            if _owned_directory(path):
+                plan.extend(_rename_inside_run(path, old_safe, new_safe))
+            plan.append((path, path.with_name(dest_prefix + tail)))
+        return plan
+
+    def conflicts(plan):
+        seen, blocked = set(), []
+        for src, dest in plan:
+            key = str(dest).casefold()
+            if (key in seen or (dest.exists()
+                    and os.path.normcase(src) != os.path.normcase(dest))):
+                blocked.append(str(dest))
+            seen.add(key)
+        return blocked
+
+    try:
+        plan = make_plan(scoped)
+        blocked = conflicts(plan)
+        if blocked and not scoped:
+            scoped = True
+            plan = make_plan(scoped)
+            blocked = conflicts(plan)
+    except OSError:
+        logger.exception('Cannot plan training artifact rename for dataset %s', ds.id)
+        return {**result, 'ok': False}
+    if blocked:
+        return {**result, 'ok': False, 'conflicts': blocked}
+
     moved = []
     try:
-        entries = sorted(os.listdir(run_dir))
-    except OSError:
-        return moved
-    for name in entries:
-        if not _trigger_boundary(os.path.splitext(name)[0], f'lora_{old_trigger_safe}'):
-            continue
-        src = os.path.join(run_dir, name)
-        dest = os.path.join(run_dir, f'lora_{new_trigger_safe}'
-                            + name[len(f'lora_{old_trigger_safe}'):])
-        if os.path.exists(dest):
-            logger.warning('rename: %s already exists — left in place', dest)
-            continue
-        try:
+        for src, dest in plan:
             os.rename(src, dest)
             moved.append((src, dest))
-            if os.path.isdir(dest):        # the lora_<trigger>/ folder: its files too
-                moved += _rename_inside_run(dest, old_trigger_safe, new_trigger_safe)
-        except OSError as e:
-            logger.warning('rename: %s -> %s failed: %s', src, dest, e)
-    return moved
+    except OSError as error:
+        logger.warning('Dataset %s artifact rename failed: %s', ds.id, error)
+        rollback_training_artifact_rename(moved)
+        return {**result, 'ok': False}
 
-
-def rename_training_artifacts(user_id, old_trigger_safe, new_trigger_safe) -> dict:
-    """Rename every training artefact of a (user, trigger) onto a NEW trigger —
-    the mirror of purge_training_artifacts, for an edit instead of a delete.
-
-    Without this, changing a dataset's trigger word orphaned everything it had
-    already produced: the deployed LoRA, the ai-toolkit run folder, the export and
-    the job config all keep the OLD trigger in their name, so they no longer match
-    the dataset that made them (and a later run under the new trigger starts from
-    an empty folder while the old one lingers as dead weight).
-
-    Covers the same four backends as the purge: deployed LoRAs (all five family
-    dirs), run output/, export datasets/, and config/generated/. Same safety
-    rules too — exact trigger-boundary matching (never a sibling: Lola vs Lola2),
-    bare os.listdir names (no path traversal), empty trigger is a no-op.
-
-    PLANNED IN FULL, THEN EXECUTED: a half-renamed set is worse than none at all
-    (artefacts split across two triggers with no record of the split), so any
-    destination that already exists aborts the whole rename and nothing is moved.
-    Returns {'renamed': [(src, dest)], 'conflicts': [dest], 'ok': bool}; ok is
-    False only when a conflict blocked it. Idempotent: a second call finds
-    nothing left under the old trigger and is a successful no-op.
-
-    Each backend is probed independently — an unconfigured one (no ComfyUI dir
-    yet) simply yields no roots to sweep instead of aborting the rename."""
-    old_trigger_safe = (old_trigger_safe or '').strip()
-    new_trigger_safe = (new_trigger_safe or '').strip()
-    if (not old_trigger_safe or not new_trigger_safe
-            or old_trigger_safe == new_trigger_safe or user_id in (None, '')):
-        return {'renamed': [], 'conflicts': [], 'ok': True}
-
-    old_run, new_run = f'u{user_id}_{old_trigger_safe}', f'u{user_id}_{new_trigger_safe}'
-    old_lora, new_lora = f'lora_{old_trigger_safe}', f'lora_{new_trigger_safe}'
-
-    def _roots(accessors):
-        roots = []
-        for accessor in accessors:
-            try:
-                roots.append(str(accessor()))
-            except RuntimeError:
-                pass                      # backend not configured yet -> nothing to sweep
-        return roots
-
-    plan = []
-    # 1) deployed LoRAs in ComfyUI (zimage + sdxl + krea + flux + flux2klein + anima),
-    # in every loras root — see purge_training_artifacts.
-    for fam in _FAMILY_SUBDIR:
-        for root in _lora_family_dirs(fam):
-            plan += _rename_plan(root, old_lora, new_lora, suffix='.safetensors')
-    # 2) run output + 3) export datasets (whole folders)
-    for root in _roots((_output_dir, _datasets_dir)):
-        plan += _rename_plan(root, old_run, new_run, want_dir=True)
-    # 4) job configs, keyed by run name (one trigger can have several families)
-    for root in _roots((_jobs_dir,)):
-        plan += _rename_plan(root, old_run, new_run, suffix='.json')
-
-    conflicts = [dest for _, dest in plan if os.path.exists(dest)]
-    if conflicts:
-        logger.warning('rename_training_artifacts u%s %s->%s : abandon, %d collision(s)',
-                       user_id, old_trigger_safe, new_trigger_safe, len(conflicts))
-        return {'renamed': [], 'conflicts': conflicts, 'ok': False}
-
-    renamed = []
-    for src, dest in plan:
-        try:
-            os.rename(src, dest)
-            renamed.append((src, dest))
-            if os.path.isdir(dest):
-                renamed += _rename_inside_run(dest, old_trigger_safe, new_trigger_safe)
-        except OSError as e:
-            # Best-effort like the purge: a locked file (an open LoRA, a folder held
-            # by a viewer) is logged and skipped rather than aborting mid-way, which
-            # would leave the set split with no way to tell which half moved.
-            logger.warning('rename: %s -> %s failed: %s', src, dest, e)
-    logger.info('rename_training_artifacts u%s %s->%s: %d artifact(s) renamed',
-                user_id, old_trigger_safe, new_trigger_safe, len(renamed))
-    return {'renamed': renamed, 'conflicts': [], 'ok': True}
+    return {**result, 'scoped': scoped,
+            'renamed': [(str(src), str(dest)) for src, dest in moved]}
 
 
 def _configure_exact_state_dataloaders(job_cfg):
@@ -8150,15 +8288,12 @@ def _lt_refuse_or_resolve(user_id, dataset_id, train_type, variant,
         raise ValueError(
             "ai-toolkit doesn't ship the concept_slider trainer - "
             "update it (git pull) before training a Slider LoRA.")
-    # Reject another dataset with the same trigger/base/recipe run folder before
-    # persisting or launching. Name the conflict so the user can change a trigger.
+    # Reject a remaining path collision before persisting or launching.
     clash = find_run_collision(user_id, dataset_id, base_model=base_model,
                                variant=variant)
     if clash:
         raise ValueError(
-            f"training collision: dataset '{clash.name}' (#{clash.id}) already uses "
-            f"the same trigger '{ds.trigger_word}' on the same base - they would write "
-            f"to the same folder. Change the trigger_word of one of the two before training.")
+            f"Training path collision with dataset '{clash.name}' (#{clash.id}).")
     return ds, base_model, variant, launch_fam, recipe, launch_view, eff_vae, eff_te
 
 
@@ -8457,6 +8592,7 @@ def _lt_spawn_transaction(ds, user_id, dataset_id, steps, masked, launch_fam,
             user_id, dataset_id, family=launch_fam, source='local',
             base_model=base_model or '', variant=variant, masked=bool(masked),
             steps=int(steps), settings=_launch_settings, prepared=_prepared,
+            local_run_name=Path(log_path).parent.name,
             parent_record_id=parent_record_id, resumed_from=resumed_from)
         if _run_record is None:
             raise RuntimeError(
@@ -10479,11 +10615,10 @@ def enqueue_training(user_id, dataset_id, extra_steps=None,
         raise ValueError(
             f"ai-toolkit doesn't support {_queue_opt.capitalize()} yet - update it "
             "(git pull) or choose another optimizer before queuing.")
-    # Reject queued jobs that would share another dataset's trigger/base/recipe run directory.
+    # Keep the final path collision check before enqueue.
     clash = find_run_collision(user_id, dataset_id, base_model=base, variant=var)
     if clash:
-        raise ValueError(f"training collision with '{clash.name}' (#{clash.id}): "
-                         f"same trigger + same base. Change the trigger_word before queuing.")
+        raise ValueError(f"Training path collision with dataset '{clash.name}' (#{clash.id}).")
     # Snapshot the selected base/variant/type for delayed launch. not_before is
     # an ISO timestamp in server-local time; jobs remain queued until due, then
     # wait their turn if training is active. Store an absolute step target;

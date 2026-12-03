@@ -3,8 +3,6 @@ import pytest
 
 from test_public_backend_mount import factory  # noqa: F401
 from test_public_cloud_local_continuation import history  # noqa: F401
-from app.extensions import db
-from app.models import FaceDataset
 from app.services import lora_training as lt
 
 REAL_RUN_ROOT = lt._run_root
@@ -25,22 +23,22 @@ def resume():
                                 variant='base', from_step=100, expected_record_id=11)
 
 
-def test_collision_refusal_preserves_other_dataset_lane_byte_for_byte(ready_local, monkeypatch, tmp_path):
+def test_shared_trigger_keeps_other_dataset_lane_byte_for_byte(ready_local, monkeypatch, tmp_path):
+    from app.services import cloud_local_continuation as continuation
+    from app.services import face_dataset_service as fds
+
     monkeypatch.setattr(lt, '_run_root', REAL_RUN_ROOT)
     monkeypatch.setattr(lt, '_output_dir', lambda: tmp_path / 'output')
-    other = FaceDataset(id=4, user_id='local', name='Other dataset', trigger_word='fixture',
-                        train_type='krea', train_variant='base')
-    db.session.add(other)
-    db.session.commit()
+    other = fds.create_dataset('local', 'Other dataset', 'fixture', train_type='krea')
     lane = lt._run_root(other, '', 'krea', 'base')
-    assert lane == lt._run_root(ready_local.dataset, '', 'krea', 'base')
+    assert lane != lt._run_root(ready_local.dataset, '', 'krea', 'base')
     file = lane / 'lora_fixture/lora_fixture_000000100.safetensors'
     file.parent.mkdir(parents=True)
     original = b'OTHER-DATASET-LOCAL-CHECKPOINT'
     file.write_bytes(original)
-    assert lt.find_run_collision('local', 3, base_model='', variant='base').id == 4
-    with pytest.raises(ValueError, match='training collision'):
-        resume()
+    assert lt.find_run_collision('local', 3, base_model='', variant='base') is None
+    chosen = continuation.resolve_cloud_checkpoint('local', 3, 'krea', '', 'base', 11, 100)
+    continuation.seed_cloud_checkpoint('local', 3, 'krea', '', 'base', chosen)
     assert file.read_bytes() == original
     assert list(lane.parent.glob(lane.name + '_superseded_*')) == []
     assert ready_local.source.read_bytes() == b'PUBLIC-CLOUD-CHECKPOINT-100'

@@ -1,23 +1,14 @@
-"""Renaming a dataset's trigger word must carry its ALREADY PRODUCED artefacts
-along. The trigger is the on-disk naming key (`u{user}_{trigger}` run folders,
-`lora_{trigger}` deployed files), so before rename_training_artifacts a rename
-left every past LoRA, run folder, export and job config under the old name —
-orphaned from the dataset that made them, while the next run started from an
-empty folder. This is the mirror of purge_training_artifacts (delete), and it
-inherits the same guards: exact trigger boundary (never a sibling), and a
-no-op on an empty trigger."""
+"""Dataset-scoped training artifact rename and settings coverage."""
 import json
 import os
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 
 
-def _ds(train_type='zimage', trigger='Lola69382'):
-    return SimpleNamespace(id=1, user_id='local', trigger_word=trigger,
-                           train_type=train_type, train_base_model=None,
-                           train_variant=None)
+def _ds(trigger='Lola69382', train_type='zimage'):
+    from app.services import face_dataset_service as fds
+    return fds.create_dataset('local', 'Fixture', trigger, train_type=train_type)
 
 
 @pytest.fixture()
@@ -51,8 +42,9 @@ def _seed(lt, aitk, loras, trigger='Lola69382'):
 
 def test_rename_moves_every_backend(training):
     lt, aitk, loras = training
+    ds = _ds()
     old_run, old_lora = _seed(lt, aitk, loras)
-    out = lt.rename_training_artifacts('local', 'Lola69382', 'LolaV2')
+    out = lt.rename_training_artifacts(ds, 'Lola69382', 'LolaV2')
     assert out['ok'] and not out['conflicts']
     new_run = 'ulocal_LolaV2_Z-Image-Turbo'
     # run folder, export folder and job config all followed the trigger...
@@ -71,32 +63,157 @@ def test_rename_respects_the_trigger_boundary(training):
     """The guard that matters: a sibling trigger sharing a prefix (Lola vs Lola2)
     must not be dragged along — the same boundary rule the purge uses."""
     lt, aitk, loras = training
+    ds = _ds('Lola')
     _seed(lt, aitk, loras, trigger='Lola')
     sibling_dir = aitk / 'output' / 'ulocal_Lola2_Z-Image-Turbo'
     sibling_dir.mkdir()
     sibling_lora = loras / 'lora_Lola2_Z-Image-Turbo_000002500.safetensors'
     sibling_lora.write_text('w')
 
-    out = lt.rename_training_artifacts('local', 'Lola', 'Renamed')
+    out = lt.rename_training_artifacts(ds, 'Lola', 'Renamed')
     assert out['ok']
     assert sibling_dir.is_dir() and sibling_lora.is_file()   # untouched
     assert (aitk / 'output' / 'ulocal_Renamed_Z-Image-Turbo').is_dir()
 
 
-def test_rename_aborts_whole_plan_on_a_collision(training):
-    """A half-renamed set is worse than none: artefacts split across two triggers
-    with no record of the split. One existing destination cancels everything."""
-    lt, aitk, loras = training
-    _seed(lt, aitk, loras)
-    # the target trigger already has a run folder (another dataset uses it)
-    (aitk / 'output' / 'ulocal_Taken_Z-Image-Turbo').mkdir()
+def test_shared_trigger_rename_leaves_both_other_datasets_in_place(training, monkeypatch):
+    from app.services import face_dataset_service as fds, lora_test_studio as studio
+    from app.utils.comfyui import _trained_lora_trigger, trained_lora_group
 
-    out = lt.rename_training_artifacts('local', 'Lola69382', 'Taken')
-    assert not out['ok'] and out['conflicts'] and out['renamed'] == []
-    # NOTHING moved — not even the artefacts that had no conflict of their own
-    assert (aitk / 'output' / 'ulocal_Lola69382_Z-Image-Turbo').is_dir()
-    assert (loras / 'lora_Lola69382_Z-Image-Turbo_000002500.safetensors').is_file()
-    assert not (aitk / 'config' / 'generated' / 'ulocal_Taken_Z-Image-Turbo.json').exists()
+    lt, aitk, loras = training
+    historical = _ds('Shared')
+    historical_run, historical_lora = _seed(lt, aitk, loras, 'Shared')
+    moving = _ds('Shared')
+    target = _ds('Taken')
+    target_run, target_lora = _seed(lt, aitk, loras, 'Taken')
+    assert historical_run == lt._run_name(historical)
+    assert target_run == lt._run_name(target)
+
+    moving_run = lt._run_root(moving)
+    weights = moving_run / 'lora_Shared'
+    weights.mkdir(parents=True)
+    name = 'lora_Shared_000002500.safetensors'
+    (weights / name).write_bytes(b'moving only')
+    deployed = lt.import_checkpoint('local', moving.id, name)
+    assert lt.DATASET_ARTIFACT_MARKER.search(deployed).group(2) == moving.instance_id
+
+    def pool(_family):
+        return [{'filename': f'z image/{path.name}'} for path in loras.glob('*.safetensors')]
+    monkeypatch.setattr(studio, '_pool_for_family', pool)
+    monkeypatch.setattr(studio, '_resolve_lora_abs_path', lambda _name: None)
+    assert [x['filename'] for x in studio.list_test_checkpoints(historical)] == [
+        f'z image/{historical_lora.name}']
+    assert len(studio.list_test_checkpoints(moving)) == 1
+
+    res = fds.update_dataset_settings('local', moving.id, trigger_word='Taken')
+    assert res['ok'] and res['trigger_rename']['ok']
+    new_run = lt._run_root(moving)
+    assert new_run.name != target_run and new_run.name != historical_run
+    assert (new_run / 'lora_Taken' / name.replace('Shared', 'Taken')).read_bytes() == b'moving only'
+    imported = lt.list_imported_checkpoints('local', moving.id)
+    assert len(imported) == 1
+    new_lora = loras / imported[0]['filename'].replace('\\', '/').rsplit('/', 1)[-1]
+    assert new_lora.read_bytes() == b'moving only'
+    assert _trained_lora_trigger(new_lora.name) == 'Taken'
+    assert trained_lora_group(new_lora.name)[0] != trained_lora_group(target_lora.name)[0]
+    assert (aitk / 'output' / historical_run).is_dir()
+    assert (aitk / 'output' / target_run).is_dir()
+    assert historical_lora.read_text() == target_lora.read_text() == 'w'
+    assert new_lora not in (historical_lora, target_lora)
+
+
+def test_legacy_rename_uses_scope_when_an_unclaimed_destination_exists(training):
+    from app.services import face_dataset_service as fds
+
+    lt, aitk, loras = training
+    ds = _ds()
+    _seed(lt, aitk, loras)
+    foreign_run = aitk / 'output' / 'ulocal_Taken_Z-Image-Turbo'
+    foreign_run.mkdir()
+
+    res = fds.update_dataset_settings('local', ds.id, trigger_word='Taken')
+    assert res['trigger_rename']['ok']
+    assert foreign_run.is_dir() and foreign_run != lt._run_root(ds)
+    assert lt._run_root(ds).is_dir()
+    assert len(lt.list_imported_checkpoints('local', ds.id)) == 1
+
+
+def test_ambiguous_legacy_artifacts_stay_unclaimed_after_one_dataset_renames(training):
+    from app.extensions import db
+    from app.models import FaceDataset
+    from app.services import face_dataset_service as fds
+
+    lt, aitk, loras = training
+    first = FaceDataset(user_id='local', name='First', trigger_word='shared')
+    second = FaceDataset(user_id='local', name='Second', trigger_word='shared')
+    db.session.add_all([first, second])
+    db.session.commit()
+    legacy, deployed = _seed(lt, aitk, loras, 'shared')
+
+    assert lt._run_name(first) != legacy
+    assert lt._run_name(second) != legacy
+    assert fds.update_dataset_settings('local', first.id, trigger_word='other')['ok']
+    assert lt._run_name(second) != legacy
+    assert lt.list_imported_checkpoints('local', second.id) == []
+    assert (aitk / 'output' / legacy).is_dir() and deployed.is_file()
+
+
+def test_legacy_run_history_keeps_shared_trigger_recipes_separate(training):
+    from app.extensions import db
+    from app.models import FaceDataset, TrainingRunRecord
+    from app.services import face_dataset_service as fds
+
+    lt, aitk, loras = training
+    first = FaceDataset(user_id='local', name='First', trigger_word='Shared',
+                        train_variant='turbo')
+    second = FaceDataset(user_id='local', name='Second', trigger_word='Shared',
+                         train_variant='base')
+    db.session.add_all([first, second])
+    db.session.flush()
+    first_run, first_lora = _seed(lt, aitk, loras, 'Shared')
+    second_run = 'ulocal_Shared_Z-Image-Base'
+    (aitk / 'output' / second_run).mkdir()
+    second_lora = loras / 'lora_Shared_000002500_Z-Image-Base.safetensors'
+    second_lora.write_bytes(b'other dataset')
+    for ds, run in ((first, first_run), (second, second_run)):
+        db.session.add(TrainingRunRecord(
+            dataset_id=ds.id, family='zimage', source='local', variant=ds.train_variant,
+            version=1, fingerprint='fixture', local_run_name=run))
+    db.session.commit()
+
+    assert lt._run_name(first) == first_run
+    assert lt._run_name(second) == second_run
+    assert len(lt.list_imported_checkpoints('local', first.id)) == 1
+    assert len(lt.list_imported_checkpoints('local', second.id)) == 1
+    assert fds.update_dataset_settings('local', first.id, trigger_word='Different')['trigger_rename']['ok']
+    assert not first_lora.exists()
+    assert lt._run_name(second) == second_run
+    assert second_lora.read_bytes() == b'other dataset'
+    assert len(lt.list_imported_checkpoints('local', second.id)) == 1
+
+
+def test_failed_settings_commit_restores_artifact_paths(training, monkeypatch):
+    from app.extensions import db
+    from app.services import face_dataset_service as fds
+
+    lt, aitk, loras = training
+    ds = _ds()
+    run, deployed = _seed(lt, aitk, loras)
+    dataset_id = ds.id
+
+    def fail_commit():
+        assert not deployed.exists()
+        raise RuntimeError('synthetic commit failure')
+
+    with monkeypatch.context() as patches:
+        patches.setattr(db.session, 'commit', fail_commit)
+        with pytest.raises(RuntimeError, match='synthetic commit failure'):
+            fds.update_dataset_settings('local', dataset_id, trigger_word='Changed')
+    assert ds.trigger_word == 'Lola69382'
+    assert (aitk / 'output' / run).is_dir()
+    assert (aitk / 'datasets' / run).is_dir()
+    assert (aitk / 'config' / 'generated' / f'{run}.json').is_file()
+    assert deployed.is_file()
 
 
 @pytest.mark.parametrize('old,new', [('', 'New'), ('Old', ''), ('Same', 'Same')])
@@ -105,16 +222,17 @@ def test_rename_is_a_no_op_without_a_real_move(training, old, new):
     unchanged trigger has nothing to move. Both are successful no-ops."""
     lt, aitk, loras = training
     _seed(lt, aitk, loras)
-    out = lt.rename_training_artifacts('local', old, new)
-    assert out == {'renamed': [], 'conflicts': [], 'ok': True}
+    out = lt.rename_training_artifacts(_ds(), old, new)
+    assert out['ok'] and not out['renamed'] and not out['conflicts']
     assert (aitk / 'output' / 'ulocal_Lola69382_Z-Image-Turbo').is_dir()
 
 
 def test_rename_is_idempotent(training):
     lt, aitk, loras = training
     _seed(lt, aitk, loras)
-    assert len(lt.rename_training_artifacts('local', 'Lola69382', 'LolaV2')['renamed']) == 4
-    again = lt.rename_training_artifacts('local', 'Lola69382', 'LolaV2')
+    ds = _ds()
+    assert len(lt.rename_training_artifacts(ds, 'Lola69382', 'LolaV2')['renamed']) == 4
+    again = lt.rename_training_artifacts(ds, 'Lola69382', 'LolaV2')
     assert again['ok'] and again['renamed'] == []      # nothing left under the old name
 
 
@@ -187,6 +305,19 @@ def test_trigger_rename_is_refused_while_a_run_is_active(app, tmp_path):
                 fds.update_dataset_settings('local', ds.id, trigger_word='LolaV2')
         db.session.refresh(ds)
         assert ds.trigger_word == 'Lola69382'        # nothing changed
+
+
+def test_trigger_rename_is_refused_while_a_peer_run_is_active(training):
+    from app.extensions import db
+    from app.models import PeerTrainingRun
+    from app.services import face_dataset_service as fds
+
+    ds = _ds()
+    db.session.add(PeerTrainingRun(dataset_id=ds.id, status='running'))
+    db.session.commit()
+    with pytest.raises(RuntimeError, match='changing the trigger word'):
+        fds.update_dataset_settings('local', ds.id, trigger_word='Other')
+    assert ds.trigger_word == 'Lola69382'
 
 
 def test_a_style_renames_through_its_name(app, tmp_path):
@@ -312,7 +443,7 @@ def test_rename_reaches_the_files_inside_the_run_folder(app, tmp_path):
         (run.parent / 'training.log').write_text('log')     # not trigger-named: untouched
         cfg.save_config({'aitoolkit': {'dir': str(aitk)}})
 
-        out = lt.rename_training_artifacts('local', 'zsty_29', 'Telegram_test')
+        out = lt.rename_training_artifacts(_ds('zsty_29', 'krea'), 'zsty_29', 'Telegram_test')
         assert out['ok']
         new_run = aitk / 'output' / 'ulocal_Telegram_test_Krea-2-Raw'
         inner = new_run / 'lora_Telegram_test'

@@ -50,37 +50,3 @@ export function canCreateDataset({ name, trigger, kind, conceptDesc } = {}) {
   if (k !== 'style' && !String(trigger || '').trim()) return false;
   return true;
 }
-
-/** The dataset already using this trigger word, or null.
- *
- *  Advisory only, and the caller must keep it that way. Two datasets MAY share a
- *  trigger: the collision the app really refuses is the training RUN NAME —
- *  trigger + base model + recipe (lora_training.find_run_collision) — so two
- *  datasets on different bases are legal and the queue guard allows them.
- *  Refusing here would be a stricter rule than POST /api/dataset/create, which
- *  is exactly the drift this file exists to end.
- *
- *  It is worth surfacing anyway because the real refusal arrives LATE, at
- *  training-queue time, and the fix it asks for ("change the trigger_word") is
- *  expensive by then — renaming propagates to deployed LoRAs, run folders,
- *  exports and job configs. */
-export function triggerAlreadyUsed(trigger, datasets) {
-  const t = String(trigger || '').trim().toLowerCase();
-  if (!t) return null;
-  return (datasets || []).find(
-    (d) => String(d?.trigger_word || '').trim().toLowerCase() === t) || null;
-}
-
-/** The warning sentence for a taken trigger, or null.
- *
- *  Hedged on purpose: this is an exact-string match over a compound key, so it
- *  must not claim the training WILL fail — only that it would if both datasets
- *  used the same base model. */
-export function triggerWarning(trigger, datasets) {
-  const clash = triggerAlreadyUsed(trigger, datasets);
-  if (!clash) return null;
-  return `“${String(trigger).trim()}” is already the trigger of “${clash.name}”. `
-    + 'Two datasets with the same trigger AND the same base model cannot both be '
-    + 'trained. You can change it later in the dataset\'s settings, but a rename '
-    + 'after training also renames its deployed LoRA and run folder.';
-}

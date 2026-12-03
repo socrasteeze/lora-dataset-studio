@@ -160,6 +160,19 @@ def test_enqueue_collision_check_receives_captured_variant(monkeypatch):
     assert seen['variant'] == 'base'
 
 
+def test_enqueue_accepts_shared_triggers_on_the_same_recipe(app, monkeypatch):
+    from app.services import face_dataset_service as fds, lora_training as lt
+
+    monkeypatch.setattr(lt, 'assert_trainable', lambda *_a, **_kw: None)
+    monkeypatch.setattr(lt, 'preflight_custom_paths', lambda *_a, **_kw: None)
+    with app.app_context():
+        first = fds.create_dataset('local', 'First', 'shared', train_type='zimage')
+        second = fds.create_dataset('local', 'Second', 'shared', train_type='zimage')
+        assert lt.enqueue_training('local', first.id, variant='turbo')['queued']
+        assert lt.enqueue_training('local', second.id, variant='turbo')['queued']
+        assert [item['dataset_id'] for item in lt.get_train_queue()] == [first.id, second.id]
+
+
 def test_enqueue_continue_requires_custom_zimage_base_confirmation(monkeypatch):
     from app.services import lora_training as lt
 

@@ -93,11 +93,13 @@ def test_cleanup_and_trigger_rename_cannot_modify_other_profiles(app, tmp_path, 
             job.write_text('{}', encoding='utf-8')
             files[ident] = {lora, output, exports, job}
         _select(monkeypatch, tmp_path, ONE)
-        training.purge_training_artifacts('local', 'example')
+        from app.services import face_dataset_service as fds
+        ds = fds.create_dataset('local', 'Fixture', 'example')
+        training.purge_training_artifacts(ds)
         assert set(removed) == files[ONE]
         assert set(removed).isdisjoint(files['default'] | files[TWO])
         assert all(path.exists() for path in files['default'] | files[TWO])
-        result = training.rename_training_artifacts('local', 'example', 'changed')
+        result = training.rename_training_artifacts(ds, 'example', 'changed')
         assert result['ok'] is True
         assert {Path(source) for source, _target in result['renamed']} == files[ONE]
         assert all(Path(target).exists() for _source, target in result['renamed'])

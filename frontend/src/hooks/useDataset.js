@@ -413,11 +413,7 @@ export function useDataset() {
     if (!opts.quiet) {
       const renamed = d.trigger_rename;
       if (renamed && !renamed.ok) {
-        // The new trigger already owns files on disk, so nothing was moved rather
-        // than half of it — say so, because the old artefacts keep the old name.
-        toast.warning('Trigger word saved, but the artefacts it already produced could '
-          + 'not be renamed: another dataset already uses that name on disk. They keep '
-          + 'the old name.');
+        toast.warning('Settings saved. LDS could not rename the training files.');
       } else if (renamed && renamed.files > 0) {
         toast.success(`Settings saved · ${renamed.files} file${renamed.files > 1 ? 's' : ''} `
           + 'renamed to follow the new trigger word (LoRAs, run folder, export)');

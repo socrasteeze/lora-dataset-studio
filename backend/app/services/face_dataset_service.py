@@ -1587,10 +1587,11 @@ def create_dataset(user_id, name, trigger_word, kind=None, concept_desc=None, tr
     db.session.flush()
     if k == 'style' and not (trigger_word or '').strip():
         # A style token is an internal run identifier, never an activation word.
-        # _run_name/lora_{trigger} use it to name training runs. Salt the default
-        # with the dataset ID so two triggerless styles do not both become zchar
-        # and trip the second training run's collision guard.
+        # Keep the historical default identifier for triggerless styles.
         ds.trigger_word = f'zsty_{ds.id}'
+    lt = _lora_training()
+    if lt is not None:
+        ds.scoped_training_artifacts = lt.trigger_has_dataset(ds, lt._safe_trigger(ds))
     if commit:
         db.session.commit()
     return ds
@@ -1755,6 +1756,18 @@ def _guard_kind_switch(dataset_id):
             'pass). Wait for it to finish before changing the kind.')
 
 
+def _serialize_training_identity(fn):
+    @wraps(fn)
+    def guarded(*args, **kwargs):
+        lt = _lora_training()
+        if lt is None:
+            return fn(*args, **kwargs)
+        with lt._launch_transaction_lock:
+            return fn(*args, **kwargs)
+    return guarded
+
+
+@_serialize_training_identity
 def update_dataset_settings(user_id, dataset_id, *, name=None, trigger_word=None,
                             concept_desc=None, kind=None, prompt_suffix=None,
                             prompt_suffixes=None, subject_type=None):
@@ -1765,7 +1778,8 @@ def update_dataset_settings(user_id, dataset_id, *, name=None, trigger_word=None
 
     Changing the **trigger word** needs NO re-caption: captions are stored without it
     (it's prepended at export). It is, however, the ON-DISK naming key, so everything
-    the dataset already produced is renamed to follow — see _propagate_trigger_rename,
+    the dataset already produced is renamed to follow when ownership is known.
+    See _propagate_trigger_rename,
     reported back as `trigger_rename`. Refused (409) while a run is live, because the
     run folder is what ai-toolkit auto-resumes from. Changing a concept dataset's **description**
     (what the captions must omit) invalidates the cached LLM avoid-list (concept_terms)
@@ -1848,9 +1862,8 @@ def update_dataset_settings(user_id, dataset_id, *, name=None, trigger_word=None
         t = (trigger_word or '').strip()
         if t:
             if t[:60] != (ds.trigger_word or ''):
-                # The trigger is the ON-DISK naming key (u{user}_{trigger} run folders,
-                # lora_{trigger} deployed files), so changing it renames everything this
-                # dataset already produced. Refuse mid-flight: the run folder IS what
+                # The trigger is part of the name of this dataset's artifacts.
+                # Refuse mid-flight: the run folder is what
                 # ai-toolkit auto-resumes from, and moving it under a live job would
                 # strand the run. The rename itself is decided from naming_before /
                 # naming_after around the whole edit, not here.
@@ -1881,18 +1894,22 @@ def update_dataset_settings(user_id, dataset_id, *, name=None, trigger_word=None
     naming_after = _lt._safe_trigger(ds) if _lt else None
     if naming_before and naming_after and naming_before != naming_after:
         trigger_rename = (naming_before, naming_after)
-    db.session.commit()
     res = {'ok': True, 'concept_desc_changed': concept_changed}
     if kind_changed:
         res.update(kind_changed=True, kind=(ds.kind or 'character'),
                    previous_kind=prev_label)
-    if trigger_rename:
-        moved = _propagate_trigger_rename(ds, *trigger_rename)
-        # Only reported when it actually did something: a dataset that never trained
-        # has no artefacts to move, and a silent 0-file rename is indistinguishable
-        # from no rename at all — so the response stays exactly as it was before.
-        if moved['files'] or not moved['ok']:
-            res['trigger_rename'] = moved
+    artifact_moves = []
+    try:
+        if trigger_rename:
+            moved = _propagate_trigger_rename(ds, *trigger_rename, artifact_moves)
+            if moved['files'] or not moved['ok']:
+                res['trigger_rename'] = moved
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        if artifact_moves:
+            _lt.rollback_training_artifact_rename(artifact_moves)
+        raise
     return res
 
 
@@ -1906,73 +1923,107 @@ def _lora_training():
         return None
 
 
-def _propagate_trigger_rename(ds, old_safe, new_safe) -> dict:
+def _propagate_trigger_rename(ds, old_safe, new_safe, artifact_moves) -> dict:
     """Carry a trigger rename through to disk AND to the rows that point at the
     renamed files. Returns {'ok', 'files', 'rows', 'conflicts'} for the caller to
-    report; never raises — a failed rename leaves a working dataset whose old
-    artefacts simply keep the old name (exactly today's behaviour).
-
-    The database rewrite is DERIVED FROM THE FILES ACTUALLY RENAMED rather than
-    rebuilt from the trigger: stored checkpoint values carry a ComfyUI subfolder
-    ('z image\\...') and a family/step suffix, so reconstructing them here would
-    duplicate — and eventually contradict — the naming rules in lora_training.
-    Matching on basename keeps this correct whatever those rules become."""
+    report. Use the exact file moves to update checkpoint and run references."""
     lt = _lora_training()
     if lt is None:
         return {'ok': False, 'files': 0, 'rows': 0, 'conflicts': []}
-    out = lt.rename_training_artifacts(ds.user_id, old_safe, new_safe)
+    out = lt.rename_training_artifacts(ds, old_safe, new_safe)
+    artifact_moves.extend(out['renamed'])
+    lt.remember_shared_legacy_trigger(ds, old_safe)
     if not out['ok']:
-        # A destination already existed (a dataset already using the new trigger).
-        # Nothing was moved, so nothing in the DB may be rewritten either.
         return {'ok': False, 'files': 0, 'rows': 0, 'conflicts': out['conflicts']}
+    if out['scoped']:
+        ds.scoped_training_artifacts = True
 
     renames = out['renamed']
-    by_basename = {os.path.basename(src): os.path.basename(dest)
-                   for src, dest in renames if src.endswith('.safetensors')}
-    dir_moves = [(src, dest) for src, dest in renames if not os.path.splitext(src)[1]]
+    moved_paths = {os.path.normcase(src): dest for src, dest in renames}
+    deployments = [(Path(src), Path(dest)) for src, dest in renames
+                   if src.lower().endswith('.safetensors')
+                   and not any(os.path.normcase(parent) in moved_paths
+                               for parent in Path(src).parents)]
     rows = 0
 
-    def _remap(value):
-        """The new name for a stored LoRA reference, or None when it isn't one of
-        the files we just moved. Compares on basename so a stored subfolder prefix
-        ('z image\\lora_X.safetensors') survives untouched."""
+    def _remap(value, family=None):
         if not value:
             return None
-        base = os.path.basename(str(value).replace('\\', '/'))
-        new_base = by_basename.get(base)
-        return str(value)[:-len(base)] + new_base if new_base else None
+        from ..utils.comfyui import family_of_lora
+        family = family_of_lora(value) or family
+        base = str(value).replace('\\', '/').rsplit('/', 1)[-1]
+        matching = {dest.name for src, dest in deployments if src.name == base
+                    and (not family or lt._FAMILY_SUBDIR.get(family) in src.parent.parts)}
+        return str(value)[:-len(base)] + matching.pop() if len(matching) == 1 else None
 
-    if by_basename:
+    if deployments:
         for row in LoraTestImage.query.filter_by(dataset_id=ds.id).all():
             new_ck = _remap(row.checkpoint)
             if new_ck:
                 row.checkpoint = new_ck
                 rows += 1
-        # The dataset's winning Test-Studio settings pin a LoRA filename too.
         settings = _safe_json(ds.best_settings)
         if isinstance(settings, dict):
-            new_ck = _remap(settings.get('lora_filename'))
-            if new_ck:
-                settings['lora_filename'] = new_ck
+            pins = ({ds.train_type: settings} if 'lora_filename' in settings else settings)
+            changed = False
+            for family, pin in pins.items():
+                if not isinstance(pin, dict):
+                    continue
+                members = [pin, *(member for member in (pin.get('stack') or [])
+                                  if isinstance(member, dict) and member.get('dataset_id') == ds.id)]
+                for member in members:
+                    new_ck = _remap(member.get('lora_filename'), family)
+                    if new_ck:
+                        member['lora_filename'] = new_ck
+                        changed = True
+            if changed:
                 ds.best_settings = json.dumps(settings)
                 rows += 1
 
-    # Cloud runs store the local run identity (u{user}_{trigger}{tag}) and cache
-    # absolute paths under the renamed run folders — both carry the old trigger.
-    from ..models import CloudTrainingRun
-    old_run, new_run = f'u{ds.user_id}_{old_safe}', f'u{ds.user_id}_{new_safe}'
-    for run in CloudTrainingRun.query.filter_by(dataset_id=ds.id).all():
-        if run.run_name and lt._trigger_boundary(run.run_name, old_run):
-            run.run_name = new_run + run.run_name[len(old_run):]
+    from ..models import CloudTrainingRun, PeerTrainingRun, TrainingRunRecord
+    from . import cloud_run_dataset as crd
+
+    def _remap_path(value):
+        if not value:
+            return value
+        for src, dest in renames:
+            key = os.path.normcase(str(value))
+            source = os.path.normcase(src)
+            if key == source or key.startswith(source + os.sep):
+                value = dest + str(value)[len(src):]
+        return value
+
+    root_names = {os.path.basename(src): os.path.basename(dest)
+                  for src, dest in renames
+                  if os.path.basename(src).startswith(f'u{ds.user_id}_')
+                  and os.path.isdir(dest)}
+    for record in TrainingRunRecord.query.filter_by(dataset_id=ds.id):
+        if record.local_run_name in root_names:
+            record.local_run_name = root_names[record.local_run_name]
             rows += 1
-        for attr in ('staging_dir', 'checkpoint_local_path'):
-            cur = getattr(run, attr, None)
-            for src, dest in dir_moves:
-                if cur and os.path.normcase(str(cur)).startswith(os.path.normcase(src)):
-                    setattr(run, attr, dest + str(cur)[len(src):])
+    for model, attrs in ((CloudTrainingRun, ('staging_dir', 'checkpoint_local_path')),
+                         (PeerTrainingRun, ('log_path',))):
+        for run in model.query.filter_by(dataset_id=ds.id):
+            if model is CloudTrainingRun and not crd.owns(run, ds.id):
+                continue
+            if run.run_name in root_names:
+                run.run_name = root_names[run.run_name]
+                rows += 1
+            for attr in attrs:
+                before = getattr(run, attr)
+                after = _remap_path(before)
+                if after != before:
+                    setattr(run, attr, after)
                     rows += 1
-                    break
-    db.session.commit()
+            if model is PeerTrainingRun:
+                params = _safe_json(run.train_params)
+                if not isinstance(params, dict):
+                    continue
+                save_root = _remap_path(params.get('save_root'))
+                if save_root != params.get('save_root'):
+                    params['save_root'] = save_root
+                    run.train_params = json.dumps(params)
+                    rows += 1
     return {'ok': True, 'files': len(renames), 'rows': rows, 'conflicts': []}
 
 
@@ -2980,7 +3031,12 @@ def _guard_no_active_training(dataset_id, *, action='deleting'):
     if lt is not None and lt.is_local_run_active(dataset_id):
         raise RuntimeError(_ACTIVE_RUN_TEMPLATE.format(action=action))
 
+    from . import peer_training
+    if any(run.dataset_id == int(dataset_id) for run in peer_training.active_runs()):
+        raise RuntimeError(_ACTIVE_RUN_TEMPLATE.format(action=action))
 
+
+@_serialize_training_identity
 @_serialize_dataset_ingest
 def delete_dataset(user_id, dataset_id):
     """Delete an owned dataset and move its complete folder to app trash.
@@ -2997,17 +3053,14 @@ def delete_dataset(user_id, dataset_id):
     if not ds:
         return False
     _guard_no_active_training(dataset_id)
-    # Capture trigger before deleting the row to clean orphaned training
-    # artifacts (ComfyUI LoRAs, ai-toolkit runs/exports/config) that otherwise
-    # remain selectable. Lazy import avoids cycles; silently skip cleanup
-    # in phase one when lora_training does not yet exist.
-    lt = None
-    purge_user, purge_trigger = ds.user_id, None
-    try:
-        from . import lora_training as lt
-        purge_trigger = lt._safe_trigger(ds)
-    except ImportError:
-        pass   # circular-import escape: the purge works without the trigger name
+    # Resolve ownership before deleting the row, then clean up after commit.
+    lt = _lora_training()
+    purge_paths = []
+    if lt is not None:
+        try:
+            purge_paths = list(lt.training_artifact_paths(ds))
+        except OSError:
+            logger.warning('Could not inspect training artifacts for dataset %s', dataset_id)
     imgs = FaceDatasetImage.query.filter_by(dataset_id=dataset_id).all()
     studio_rows = LoraTestImage.query.filter_by(dataset_id=dataset_id).all()
     # ◉ LoRA Canvas card positions. The model declares a relationship() to
@@ -3066,6 +3119,8 @@ def delete_dataset(user_id, dataset_id):
         # SAWarning. Flushing the children here makes the order deterministic on
         # every DB vintage — the belt no longer depends on the DB doing the cascade.
         db.session.flush()
+        if lt is not None:
+            lt.remember_shared_legacy_trigger(ds, lt._safe_trigger(ds))
         db.session.delete(ds)
         db.session.commit()
     except trash.TrashLockError as e:
@@ -3085,7 +3140,7 @@ def delete_dataset(user_id, dataset_id):
     # A cleanup failure must not prevent dataset deletion.
     if lt is not None:
         try:
-            removed = lt.purge_training_artifacts(purge_user, purge_trigger)
+            removed = lt.purge_training_artifacts(ds, paths=purge_paths)
             if removed:
                 logger.info('delete_dataset %s: %d LoRA artifact(s) purged', dataset_id, len(removed))
         except Exception as e:

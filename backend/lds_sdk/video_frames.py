@@ -88,7 +88,8 @@ def ensure_collection(user_id, name, *, legacy_names=(), trigger_word=''):
                 row.name = name
                 break
         if row is None:
-            row = FaceDataset(user_id=str(user_id), name=name, trigger_word=trigger_word)
+            row = FaceDataset(user_id=str(user_id), name=name, trigger_word=trigger_word,
+                              scoped_training_artifacts=True)
             db.session.add(row)
         db.session.commit()
     return row.id

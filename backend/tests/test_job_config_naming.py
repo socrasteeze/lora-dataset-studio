@@ -1,8 +1,4 @@
-"""write_job_config must name the on-disk job config by the base/family-aware
-run name, not the trigger alone -- otherwise a zimage run and a krea run of the
-same trigger both write `{trigger}.json` and the second clobbers the first, and
-purge_training_artifacts (which keyed by trigger too) would destroy the wrong
-family's record. Runtime verification (agent C) reproduced this."""
+"""Job configs follow the run's dataset and recipe identity."""
 import os
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -51,6 +47,22 @@ def test_purge_removes_all_family_configs_but_not_sibling_trigger(training):
     sibling = os.path.join(generated, 'ulocal_AgentCTest2.json')  # different trigger
     with open(sibling, 'w', encoding='utf-8') as fh:
         fh.write('{}')
-    lt.purge_training_artifacts('local', 'AgentCTest')
+    lt.purge_training_artifacts(_ds('zimage'))
     assert not os.path.isfile(p1) and not os.path.isfile(p2)
     assert os.path.isfile(sibling)  # trigger-boundary guard: AgentCTest2 survives
+
+
+def test_job_configs_and_purge_respect_shared_trigger(training):
+    from app.services import face_dataset_service as fds
+
+    lt, _ = training
+    first = fds.create_dataset('local', 'First', 'shared')
+    with patch('app.services.lora_training.build_job_config', return_value={'first': True}):
+        first_path = lt.write_job_config(first, 'dataset-a')
+    second = fds.create_dataset('local', 'Second', 'shared')
+    with patch('app.services.lora_training.build_job_config', return_value={'second': True}):
+        second_path = lt.write_job_config(second, 'dataset-b')
+    assert first_path != second_path
+    assert os.path.isfile(first_path)
+    assert lt.purge_training_artifacts(second) == [second_path]
+    assert os.path.isfile(first_path)
