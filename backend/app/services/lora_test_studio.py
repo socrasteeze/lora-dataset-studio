@@ -4370,11 +4370,7 @@ def improve_canvas_image(user_id, image_id, engine=None):
         # spliced into an epoch-by-epoch morph would be a lie.
         record_id=row.record_id, step=row.step, run_id=None,
         seed=row.seed,           # the download name keeps the lineage
-        # The pass that ACTUALLY ran. A SeedVR2 restoration sends no prompt at
-        # all, so storing Klein's instruction on one would put a sentence on
-        # screen that had no effect on the picture (same rule as the dataset lane).
-        prompt=(prompt[:500] if engine == 'klein'
-                else 'SeedVR2 upscale (no prompt — restoration pass)'),
+        prompt=prompt[:500] if engine == 'klein' else 'SeedVR2 upscale',
         # Deliberately NOT copied: z_model, aspect, cfg, steps, sampler, scheduler.
         # None of them decided this image — the improve profile did — and the
         # lightbox renders them as "Made with", where a copied value would be a

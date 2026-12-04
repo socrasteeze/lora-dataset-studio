@@ -60,6 +60,13 @@ test('the config defaults carry every field the card writes', () => {
   }
 })
 
+test('Use refs is a single checkbox with an off default and a Guide entry', () => {
+  assert.match(CARD, /<label htmlFor="seedvr2-use-refs"[^>]*>\s*<input[\s\S]*?type="checkbox"[\s\S]*?setField\('seedvr2', 'use_refs', e.target.checked\)[\s\S]*?\/>\s*Use refs\s*<\/label>/)
+  assert.match(DEFAULTS, /'use_refs': False/)
+  assert.ok(GUIDE.includes('`seedvr2.use_refs`'))
+  assert.ok(allHelpTopics().some(t => t.id === 'seedvr2.use_refs'))
+})
+
 test('the new dials are documented and findable in Help', () => {
   // The three this wave added. The older ones predate the contract and are
   // covered by the guide check below on their config key alone.

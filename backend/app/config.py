@@ -1067,10 +1067,9 @@ DEFAULTS = {
     # The ✨ Upscale & improve pass — which engine runs it. Its own namespace
     # rather than a key under `klein`, because the whole point of the setting is
     # that the pass is no longer Klein-only: 'klein' rewrites detail, 'seedvr2'
-    # restores it without reinterpreting. 'klein' is the default because it is
-    # what every improve did before this setting existed.
+    # restores it without reinterpreting and is the default.
     'improve': {
-        'engine': 'klein',
+        'engine': 'seedvr2',
         # --- The finishing pass -------------------------------------------
         # Three pixel operations run by the APP on the result of ✨ Upscale &
         # improve (utils/photo_finish.py), not by ComfyUI. The reference
@@ -1149,10 +1148,10 @@ DEFAULTS = {
     # discipline as every other engine block: blank means "find it yourself",
     # never a machine path.
     'seedvr2': {
-        # Blank = auto-resolve: the canonical 3B FP8 build when present, else the
-        # first build in the SEEDVR2 folder. Set it to a filename to pin one (a
-        # 7B build you dropped in yourself resolves exactly the same way).
+        # Blank prefers native int8 for full frames, then the custom 3B FP8 or
+        # first installed custom build. Set a filename to pin an installed build.
         'model': '',
+        'use_refs': False,
         # Same contract for the VAE: blank = the canonical ema_vae_fp16, else the
         # first file in the folder whose name says VAE. Set it to a filename when
         # yours is named something the heuristic cannot recognise — a pin is

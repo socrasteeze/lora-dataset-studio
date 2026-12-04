@@ -1,6 +1,6 @@
 """Local workflow staging and admission to the host's existing image queue."""
 
-__all__ = ['load_workflow', 'ensure_input_usable', 'stage_input_image', 'queue', 'clear_model_caches', 'render_progress',
+__all__ = ['load_workflow', 'ensure_input_usable', 'stage_input_image', 'drop_staged_inputs', 'queue', 'clear_model_caches', 'render_progress',
            'add_plugin_job', 'plugin_job', 'cancel_plugin_job']
 
 
@@ -17,6 +17,11 @@ def ensure_input_usable(path):
 def stage_input_image(source_path, destination_name, input_dir):
     from app.utils import comfy_fs
     return comfy_fs.stage_input_image(source_path, destination_name, input_dir)
+
+
+def drop_staged_inputs(names, input_dir):
+    from app.utils.comfy_fs import drop_staged_inputs as operation
+    return operation(names, input_dir)
 
 
 class _Queue:

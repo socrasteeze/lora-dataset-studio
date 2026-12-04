@@ -384,6 +384,18 @@ def _resolve_slot(folder, configured, canonical, tokens, key):
     return found
 
 
+def _qwen21_slots(conf, text_canonical=_TEXT_ENCODER_CANONICAL):
+    return {
+        'unet': ('diffusion_models', conf.get('unet'), conf.get('unet'),
+                 _UNET_TOKENS, 'quick_set.unet'),
+        'clip': ('text_encoders', conf.get('text_encoder'), text_canonical,
+                 _TEXT_ENCODER_TOKENS, 'quick_set.text_encoder'),
+        'vae': ('vae', conf.get('vae'), conf.get('vae'), _VAE_TOKENS, 'quick_set.vae'),
+        'turbo_lora': ('loras', conf.get('turbo_lora'), conf.get('turbo_lora'),
+                       _TURBO_TOKENS, 'quick_set.turbo_lora'),
+    }
+
+
 def resolve_qwen21(conf=None, *, turbo=True):
     """Loader names for the Qwen 2.1 edit graph, or ``QuickSetError``.
 
@@ -391,22 +403,30 @@ def resolve_qwen21(conf=None, *, turbo=True):
     load it.
     """
     conf = conf if conf is not None else block()
-    text = str(conf.get('text_encoder') or '').strip()
-    names = {
-        'unet': _resolve_slot('diffusion_models', conf.get('unet'), conf.get('unet'),
-                              _UNET_TOKENS, 'quick_set.unet'),
-        'clip': _resolve_slot('text_encoders', text, _TEXT_ENCODER_CANONICAL,
-                              _TEXT_ENCODER_TOKENS, 'quick_set.text_encoder'),
-        'vae': _resolve_slot('vae', conf.get('vae'), conf.get('vae'),
-                             _VAE_TOKENS, 'quick_set.vae'),
-        'detail_lora': _resolve_slot('loras', conf.get('detail_lora'), conf.get('detail_lora'),
-                                     _DETAIL_TOKENS, 'quick_set.detail_lora'),
-    }
+    slots = _qwen21_slots(conf)
+    names = {key: _resolve_slot(*slots[key]) for key in ('unet', 'clip', 'vae')}
+    names['detail_lora'] = _resolve_slot(
+        'loras', conf.get('detail_lora'), conf.get('detail_lora'),
+        _DETAIL_TOKENS, 'quick_set.detail_lora')
     if turbo:
-        names['turbo_lora'] = _resolve_slot(
-            'loras', conf.get('turbo_lora'), conf.get('turbo_lora'),
-            _TURBO_TOKENS, 'quick_set.turbo_lora')
+        names['turbo_lora'] = _resolve_slot(*slots['turbo_lora'])
     return names
+
+
+def resolve_qwen21_restore():
+    from . import comfy_model_paths
+
+    conf = block()
+    names, missing = {}, []
+    for key, slot in _qwen21_slots(conf, 'qwen3vl_8b_int8_convrot.safetensors').items():
+        try:
+            names[key] = _resolve_slot(*slot)
+        except QuickSetError:
+            missing.append(os.path.basename(slot[1] or slot[2] or slot[4]))
+    if not missing:
+        names['restore_lora'] = comfy_model_paths.find_model_by_name(
+            'loras', 'qwen-image-2.1-restore.safetensors', ('qwen-image-2.1-restore',))
+    return names, conf, missing
 
 
 def orbit_workflow(reference_name, *, seed, frames=None, megapixels=None,

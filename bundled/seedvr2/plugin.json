@@ -44,11 +44,13 @@
       "seedvr2.tile_px",
       "seedvr2.tile_threshold",
       "seedvr2.vae",
+      "seedvr2.use_refs",
       "setup-seedvr2-install",
       "seedvr2.default_engine"
     ],
     "tables": [],
     "whats_new_ids": [
+      "2026-12-04-seedvr2-reference-restore",
       "2026-09-10-seedvr2-node-discovery-retry",
       "2026-09-10-seedvr2-overlapping-tile-joins",
       "2026-09-10-seedvr2-complete-tiles-and-finishing",

@@ -1,4 +1,5 @@
 from flask import Blueprint, current_app, jsonify
+from lds_sdk import config as cfg
 from lds_sdk.lifecycle import is_available
 
 bp = Blueprint('seedvr2', __name__)
@@ -10,8 +11,7 @@ def active_product():
 
 @bp.get('/seedvr2/models')
 def seedvr2_models_list():
-    """The SeedVR2 DiT builds actually PRESENT in this install's SEEDVR2 folder(s),
-    plus the catalog of builds the app can talk about.
+    """Installed custom and usable native SeedVR2 builds, plus the custom catalog.
 
     ``{installed: [name], catalog: [{file, label, size_gb, vram_gb, recommended,
     installed}], resolved: name|null, vae: name|null,
@@ -35,6 +35,11 @@ def seedvr2_models_list():
         resolved = svr.resolve_seedvr2_dit()
         vae = svr.resolve_seedvr2_vae()
         vae_choices = svr.vae_choices()
+        native, native_vae = svr.native_models()
+        pick = cfg.get('seedvr2.model')
+        if native and not (pick and pick == resolved and vae):
+            resolved, vae = svr.pinned_native_model(native, pick) or native[0], native_vae
+        installed = list(dict.fromkeys([*installed, *native]))
     except Exception:
         current_app.logger.exception('seedvr2 model scan failed')
         installed, resolved, vae, vae_choices = [], None, None, []

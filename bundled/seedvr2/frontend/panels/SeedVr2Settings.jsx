@@ -118,6 +118,17 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
         <ResetToDefault label="Model build (optional)" section="seedvr2" field="model" {...reset} />
       </div>
 
+      <label htmlFor="seedvr2-use-refs" className="mt-3 flex min-h-10 w-fit items-center gap-2 text-base text-content lg:min-h-0">
+        <input
+          id="seedvr2-use-refs"
+          type="checkbox"
+          checked={svr.use_refs === true}
+          onChange={(e) => setField('seedvr2', 'use_refs', e.target.checked)}
+          className="h-4 w-4 accent-[rgb(var(--accent))]"
+        />
+        Use refs
+      </label>
+
       <div className="mt-3 sm:max-w-md">
         <label htmlFor="seedvr2-vae" className="block text-xs font-medium text-content">
           VAE build (optional)

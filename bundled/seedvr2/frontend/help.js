@@ -23,6 +23,8 @@ export const HELP = [
   setting('seedvr2.vae', 'engines', 'seedvr2-vae', 'SeedVR2 VAE build',
     ['seedvr2 vae', 'vae', 'ema_vae_fp16', 'vae not found', 'pin the vae',
      'renamed vae', 'models/SEEDVR2', 'model location', 'dit', 'weights folder']),
+  setting('seedvr2.use_refs', 'engines', 'seedvr2-use-refs', 'Use refs',
+    ['seedvr2', 'qwen', 'restore', 'reference images']),
   setupStep('setup-seedvr2-install', 'install', 'Prepare SeedVR2 nodes and models',
     ['seedvr2', 'seed vr2', 'seedvr', 'upscale', 'upscaler', 'upscaling', 'super resolution',
      'super-resolution', 'restore', 'restoration', 'sharpen', 'fidelity', 'keeps colours',

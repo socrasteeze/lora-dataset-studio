@@ -118,19 +118,18 @@ def test_seedvr2_is_handed_off_without_a_prompt(app, engine_stub):
         assert engine_stub[0]['engine'] == 'seedvr2'
         assert engine_stub[0]['prompt'] == ''
         candidate = svc.db.session.get(LoraTestImage, result['candidate_id'])
-        assert 'no prompt' in candidate.prompt
+        assert candidate.prompt == 'SeedVR2 upscale'
 
 
 def test_the_engine_falls_back_to_the_setting_exactly_like_the_dataset_lane(
         app, engine_stub):
-    """Reused, not re-implemented: `resolve_improve_engine` is the shared one, so
-    a stale tab degrades to the historical Klein instead of refusing."""
+    """A stale tab uses the shared Improve default."""
     from app.services import face_dataset_service as svc
     from app.services import lora_test_studio as lts
     with app.app_context():
         _ds, row = _board_image(svc)
         lts.improve_canvas_image('local', row.id, engine='not-an-engine')
-        assert engine_stub[0]['engine'] == 'klein'
+        assert engine_stub[0]['engine'] == 'seedvr2'
 
 
 def test_the_preflight_of_the_chosen_engine_still_runs(app, monkeypatch):

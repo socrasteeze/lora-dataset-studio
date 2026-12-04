@@ -1,5 +1,12 @@
 export const NEWS = [
   {
+    "id": "2026-12-04-seedvr2-reference-restore",
+    "date": "2026-12-04",
+    "title": "Restore detail with SeedVR2",
+    "blurb": "Improve defaults to SeedVR2 with a 1 MP floor and supports native int8 models. Turn on Use refs to add Qwen restoration in the same job.",
+    "to": "/plugins/seedvr2/settings?focus=seedvr2-use-refs"
+  },
+  {
     "id": "2026-09-10-seedvr2-node-discovery-retry",
     "date": "2026-09-10",
     "title": "A failed tiling check asks you to re-check",

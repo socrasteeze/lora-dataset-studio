@@ -11,6 +11,10 @@ def _seedvr2_missing_response(e):
     docstring). So the weights auto-start exactly like Klein's and Krea's, and
     the pack gets an instruction naming ComfyUI-Manager — the tool that installs
     a pack's requirements properly."""
+    if e.manual:
+        return jsonify({'ok': False, 'error': str(e), 'downloading': [],
+                        'seedvr2_missing': {'assets': e.missing, 'files': [],
+                                            'nodes': [], 'node_packs': []}}), 409
     from lds_sdk import local_render as capabilities, config as cfg
     from . import seedvr2_helper as svr
     files = svr.missing_file_entries(e.missing)

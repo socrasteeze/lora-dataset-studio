@@ -65,11 +65,12 @@ card says so instead of leaving a dead dial.
 """
 from __future__ import annotations
 import logging
+import math
 import os
 import time
 import uuid
 
-from lds_sdk import config as cfg
+from lds_sdk import config as cfg, local_render
 from lds_sdk import models as comfy_model_paths
 from lds_sdk import comfy as comfy_fs
 from lds_sdk.comfy import queue as queue_manager
@@ -78,6 +79,8 @@ logger = logging.getLogger(__name__)
 
 ENGINE_ID = 'seedvr2'
 ENGINE_LABEL = 'SeedVR2'
+NATIVE_NODES = {'SeedVR2Preprocess', 'SeedVR2Conditioning', 'SeedVR2PostProcessing'}
+NATIVE_TILED_VAE_NODES = {'VAEEncodeTiled', 'VAEDecodeTiled'}
 
 # ComfyUI folder type. The pack registers `models/SEEDVR2` under the model type
 # 'seedvr2' but the FOLDER on disk is 'SEEDVR2', and comfy_model_paths falls
@@ -357,9 +360,10 @@ class SeedVR2ModelsMissing(Exception):
     banner need no second format: `.missing` = asset keys (subset of
     SEEDVR2_REQUIRED), `.missing_nodes` = class_types this ComfyUI lacks."""
 
-    def __init__(self, missing, missing_nodes=None):
+    def __init__(self, missing, missing_nodes=None, *, manual=False):
         self.missing = list(missing or [])
         self.missing_nodes = list(missing_nodes or [])
+        self.manual = manual
         super().__init__('SeedVR2 assets missing: '
                          + ', '.join(self.missing + self.missing_nodes))
 
@@ -395,6 +399,28 @@ def installed_dit_models():
 
 def _is_vae_name(name):
     return 'vae' in (name or '').lower()
+
+
+def native_models():
+    """Read the actual loader choices from ComfyUI's cached node catalogue."""
+    classes = local_render.fetch_object_info_classes() or ()
+    if not NATIVE_NODES.issubset(classes):
+        return [], None
+    files = local_render.fetch_object_info_model_files() or {}
+    dits = files.get('UNETLoader', {}).get('unet_name', {})
+    vaes = files.get('VAELoader', {}).get('vae_name', {})
+    models = [name for key, name in dits.items() if 'seedvr2' in key.rsplit('/', 1)[-1]]
+    models.sort(key=lambda name: ('int8' not in name.lower(), '7b' not in name.lower(), name))
+    vae = next((name for key, name in sorted(vaes.items())
+                if 'seedvr' in key.rsplit('/', 1)[-1]), None)
+    return (models, vae) if vae else ([], None)
+
+
+def pinned_native_model(models, pick):
+    name = str(pick or '').replace('\\', '/').casefold()
+    names = {model.replace('\\', '/').casefold(): model for model in models}
+    return names.get(name) or next((model for key, model in names.items()
+                                    if key.rsplit('/', 1)[-1] == name), None)
 
 
 def resolve_seedvr2_dit(selected=None):
@@ -492,8 +518,11 @@ def _abs_under_roots(rel_name):
 
 
 def seedvr2_missing_assets():
-    """Which SeedVR2 assets are NOT on disk, as SEEDVR2_ASSETS keys. Disk-only,
-    network-free — safe for the readiness probe."""
+    """Custom preparation gaps when the native lane is unavailable."""
+    return [] if native_models()[0] else _custom_missing_assets()
+
+
+def _custom_missing_assets():
     missing = []
     if not resolve_seedvr2_dit():
         missing.append('seedvr2_model')
@@ -520,6 +549,10 @@ def seedvr2_invalid_assets():
 
     GGUF builds are skipped: model_integrity reads a safetensors header, and a
     valid .gguf has none — validating it there would condemn a working file."""
+    return [] if native_models()[0] else _custom_invalid_assets()
+
+
+def _custom_invalid_assets():
     from lds_sdk import models as model_integrity
     out = []
     for key, rel in (('seedvr2_model', resolve_seedvr2_dit()),
@@ -549,6 +582,10 @@ _ttp_ok_until = 0.0
 
 
 def seedvr2_missing_nodes():
+    return [] if native_models()[0] else _custom_missing_nodes()
+
+
+def _custom_missing_nodes():
     """[class_type] of the SeedVR2 nodes the target ComfyUI does not expose.
     [] when they are all present OR when /object_info is unreachable."""
     global _nodes_ok_until
@@ -658,10 +695,23 @@ def engine_ready(comfy_ok, missing=None, invalid=None, nodes_missing=None):
 
 def preflight():
     """Raise SeedVR2ModelsMissing when the engine cannot run."""
-    missing = seedvr2_missing_assets()
-    nodes = seedvr2_missing_nodes()
-    if missing or nodes:
-        raise SeedVR2ModelsMissing(missing, nodes)
+    qwen = None
+    if cfg.get('seedvr2.use_refs') is True:
+        assets, settings, missing = local_render.resolve_qwen21_restore()
+        if not missing:
+            classes = local_render.fetch_object_info_classes()
+            if classes is not None and 'TextEncodeQwenImage21' not in classes:
+                missing = ['TextEncodeQwenImage21 (ComfyUI node)']
+        if missing:
+            raise SeedVR2ModelsMissing(missing, manual=True)
+        qwen = (assets, settings)
+    native = native_models()
+    if not native[0]:
+        missing = _custom_missing_assets()
+        nodes = seedvr2_missing_nodes()
+        if missing or nodes:
+            raise SeedVR2ModelsMissing(missing, nodes)
+    return native, qwen
 
 
 # --- Settings ----------------------------------------------------------------
@@ -749,9 +799,18 @@ def tile_threshold(tile_px=None):
 def target_resolution():
     """Short-edge target in pixels. The node scales the SHORT edge to this and
     keeps the aspect ratio, so 1080 on a 3:2 photo gives 1620x1080. Snapped to an
-    even number — the node requires it."""
+    even number at enqueue."""
     v = _clamp_int(cfg.get('seedvr2.resolution'), RESOLUTION_MIN, RESOLUTION_MAX, 1080)
-    return v - (v % 2)
+    return v + (v % 2)
+
+
+def target_short_edge(width, height, resolution):
+    short, long = sorted((width, height))
+    floor = math.sqrt(1_000_000 * short / long)
+    target = 2 * math.ceil(max(resolution, short, floor) / 2)
+    if target * round(target * long / short) < 1_000_000:
+        target += 2
+    return target
 
 
 def max_resolution():
@@ -843,6 +902,100 @@ def build_workflow(source_image, *, dit, vae, seed, resolution=1080,
         '5': {'class_type': 'SaveImage',
               'inputs': {'filename_prefix': filename_prefix, 'images': ['4', 0]}},
     }
+
+
+def _resize(image, width, height):
+    return {'class_type': 'ImageScale', 'inputs': {
+        'image': image, 'width': width, 'height': height,
+        'upscale_method': 'lanczos', 'crop': 'disabled'}}
+
+
+def build_native_workflow(source_image, *, dit, vae, seed, size,
+                          color_correct, vae_tile_px, filename_prefix):
+    color = {'wavelet_adaptive': 'wavelet', 'hsv': 'lab'}.get(color_correct, color_correct)
+    tile = ({'tile_size': vae_tile_px, 'overlap': vae_tile_px // 8,
+             'temporal_size': 64, 'temporal_overlap': 8} if vae_tile_px else {})
+    return {
+        '1': {'class_type': 'UNETLoader', 'inputs': {'unet_name': dit, 'weight_dtype': 'default'}},
+        '2': {'class_type': 'VAELoader', 'inputs': {'vae_name': vae}},
+        '3': {'class_type': 'LoadImage', 'inputs': {'image': source_image}},
+        '4': _resize(['3', 0], *size),
+        '5': {'class_type': 'SeedVR2Preprocess', 'inputs': {'resized_images': ['4', 0]}},
+        '6': {'class_type': 'VAEEncodeTiled' if tile else 'VAEEncode',
+              'inputs': {'pixels': ['5', 0], 'vae': ['2', 0], **tile}},
+        '7': {'class_type': 'SeedVR2Conditioning',
+              'inputs': {'model': ['1', 0], 'vae_conditioning': ['6', 0]}},
+        '8': {'class_type': 'KSampler', 'inputs': {
+            'model': ['1', 0], 'positive': ['7', 0], 'negative': ['7', 1],
+            'latent_image': ['6', 0], 'seed': int(seed), 'steps': 1, 'cfg': 1.0,
+            'sampler_name': 'euler', 'scheduler': 'simple', 'denoise': 1.0}},
+        '9': {'class_type': 'VAEDecodeTiled' if tile else 'VAEDecode',
+              'inputs': {'samples': ['8', 0], 'vae': ['2', 0], **tile}},
+        '10': {'class_type': 'SeedVR2PostProcessing', 'inputs': {
+            'images': ['9', 0], 'original_resized_images': ['4', 0], 'color_correction_method': color}},
+        '11': {'class_type': 'SaveImage', 'inputs': {'filename_prefix': filename_prefix, 'images': ['10', 0]}},
+    }
+
+
+def qwen_work_size(width, height):
+    pixels = width * height
+    scale = math.sqrt(min(max(pixels, 1_000_000), 4_000_000) / pixels)
+    w, h = (32 * math.ceil(edge * scale / 32) for edge in (width, height))
+    if w * h > 4_000_000:
+        scale = math.sqrt(4_000_000 / (w * h))
+        limit = 4_000_000 // 32
+        w, h = (min(limit, max(32, 32 * math.floor(edge * scale / 32))) for edge in (w, h))
+    return w, h
+
+
+def add_qwen_restore(workflow, assets, settings, references, size, output_size, seed):
+    """Replace the SeedVR2 source connection with one Qwen edit in the same job."""
+    prompt = 'Restore image 1 (<image1>): remove blur, noise and compression artifacts and recover sharp, natural detail. '
+    if references:
+        tags = ', '.join(f'<image{i}>' for i in range(2, len(references) + 2))
+        prompt += f'Use the other images ({tags}) only as identity references for the face and body. '
+    prompt += "Keep image 1's pose, framing, clothing, background and colors unchanged."
+    encoder = {'clip': ['qwen_clip', 0], 'vae': ['qwen_vae', 0], 'prompt': prompt,
+               'negative_prompt': '', 'resolution': 0, 'images.image_1': ['qwen_resize', 0]}
+    for index, filename in enumerate(references, start=2):
+        node = f'qwen_ref_{index}'
+        workflow[node] = {'class_type': 'LoadImage', 'inputs': {'image': filename}}
+        encoder[f'images.image_{index}'] = [node, 0]
+    model = ['qwen_turbo', 0]
+    if assets.get('restore_lora'):
+        workflow['qwen_restore'] = {'class_type': 'LoraLoaderModelOnly', 'inputs': {
+            'model': model, 'lora_name': assets['restore_lora'], 'strength_model': 1.0}}
+        model = ['qwen_restore', 0]
+    workflow.update({
+        'qwen_resize': _resize(['3', 0], *size),
+        'qwen_unet': {'class_type': 'UNETLoader', 'inputs': {
+            'unet_name': assets['unet'], 'weight_dtype': 'default'}},
+        'qwen_clip': {'class_type': 'CLIPLoader', 'inputs': {
+            'clip_name': assets['clip'], 'type': settings['clip_type'], 'device': 'default'}},
+        'qwen_vae': {'class_type': 'VAELoader', 'inputs': {'vae_name': assets['vae']}},
+        'qwen_turbo': {'class_type': 'LoraLoaderModelOnly', 'inputs': {
+            'model': ['qwen_unet', 0], 'lora_name': assets['turbo_lora'],
+            'strength_model': float(settings['turbo_strength'])}},
+        'qwen_encode': {'class_type': 'TextEncodeQwenImage21', 'inputs': encoder},
+        'qwen_noise': {'class_type': 'RandomNoise', 'inputs': {'noise_seed': int(seed)}},
+        'qwen_sampler': {'class_type': 'KSamplerSelect', 'inputs': {'sampler_name': settings['sampler']}},
+        'qwen_sigmas': {'class_type': 'ManualSigmas', 'inputs': {'sigmas': settings['turbo_sigmas']}},
+        'qwen_guider': {'class_type': 'CFGGuider', 'inputs': {
+            'model': model, 'positive': ['qwen_encode', 0], 'negative': ['qwen_encode', 1],
+            'cfg': float(settings['turbo_cfg'])}},
+        'qwen_sample': {'class_type': 'SamplerCustomAdvanced', 'inputs': {
+            'noise': ['qwen_noise', 0], 'guider': ['qwen_guider', 0], 'sampler': ['qwen_sampler', 0],
+            'sigmas': ['qwen_sigmas', 0], 'latent_image': ['qwen_encode', 2]}},
+        'qwen_decode': {'class_type': 'VAEDecode', 'inputs': {
+            'samples': ['qwen_sample', 0], 'vae': ['qwen_vae', 0]}},
+    })
+    source = ['qwen_decode', 0]
+    if workflow['4']['class_type'] == 'SeedVR2VideoUpscaler':
+        # The custom full-frame node derives aspect from its input. Restore the
+        # target geometry after Qwen's 32-pixel alignment.
+        workflow['qwen_output_size'] = _resize(source, *output_size)
+        source = ['qwen_output_size', 0]
+    workflow['4']['inputs']['image'] = source
 
 
 def _cut_overlapping_tiles(graph, plan):
@@ -1124,7 +1277,7 @@ def _comfy_input_dir() -> str:
 
 
 def enqueue_seedvr2_upscale(user_id, source_filename, source_path=None,
-                            extra_metadata=None, model=None, seed=42):
+                            extra_metadata=None, model=None, seed=42, reference_paths=()):
     """Copy the source into ComfyUI's input folder, build the SeedVR2 graph
     against what is ACTUALLY installed, and enqueue it. Returns the app job_id.
 
@@ -1143,53 +1296,84 @@ def enqueue_seedvr2_upscale(user_id, source_filename, source_path=None,
             raise RuntimeError('ComfyUI is not configured')
         source_path = os.path.join(str(out_dir), source_filename)
     if not os.path.exists(source_path):
-        raise ValueError(f'source image not found: {source_filename}')
+        raise ValueError('source image not found')
 
-    preflight()
-    dit = resolve_seedvr2_dit(model)
+    (native_dits, native_vae), qwen = preflight()
+    pick = model or cfg.get('seedvr2.model')
+    native_pin = pinned_native_model(native_dits, pick)
+    dit = None if native_pin else resolve_seedvr2_dit(model)
     vae = resolve_seedvr2_vae()
+    custom_ready = bool(dit and vae)
+    if native_dits and custom_ready:
+        custom_ready = not _custom_missing_nodes() and not any(
+            issue.get('blocking') for issue in _custom_invalid_assets())
+    custom_pin = dit and os.path.basename(str(pick or '').replace('\\', '/')) == dit
+
+    src_w, src_h = _source_size(source_path)
+    short_edge = target_short_edge(src_w, src_h, target_resolution())
+    limit = max_resolution()
+    scale = short_edge / min(src_w, src_h)
+    if limit:
+        scale = min(scale, limit / max(src_w, src_h))
+    size = tuple(max(1, round(edge * scale)) for edge in (src_w, src_h))
+    side = tile_size()
+    lane = choose_lane(*size, short_edge=min(size),
+                       tiling_ok=not native_pin and custom_ready and tiling_available(),
+                       ceiling_mp=full_frame_ceiling_mp(), mode=tiling_mode(),
+                       tile_px=side, tile_above=tile_threshold(side))
+    if lane['notice']:
+        logger.info('seedvr2: %s', lane['notice'])
 
     comfy_input_dir = comfy_fs.ensure_input_usable(_comfy_input_dir())
     uid = uuid.uuid4().hex[:8]
-    source_stem = os.path.splitext(os.path.basename(str(source_filename)))[0] or 'source'
-    staged_source = comfy_fs.stage_input_image(
-        source_path, f'seedvr2_source_{uid}_{source_stem}.png', comfy_input_dir)
-    comfy_input = os.path.basename(staged_source)
+    comfy_input = f'seedvr2_source_{uid}_image.png'
 
     # UNIQUE prefix per job: SaveImage numbers from what is currently in the
     # output folder and the app moves each result out right after completion,
     # so a shared prefix makes the counter re-issue the same name.
     prefix = f'{user_id}_DatasetSeedVR2_{uid}'
-    short_edge = target_resolution()
-    side = tile_size()
-    src_w, src_h = _source_size(staged_source)
-    lane = choose_lane(src_w, src_h, short_edge=short_edge,
-                       tiling_ok=tiling_available(), ceiling_mp=full_frame_ceiling_mp(),
-                       mode=tiling_mode(), tile_px=side,
-                       tile_above=tile_threshold(side))
-    if lane['notice']:
-        logger.info('seedvr2: %s', lane['notice'])
-    if lane['lane'] == 'tiled':
+    lane_name = lane['lane']
+    if lane_name == 'tiled':
         workflow = build_tiled_workflow(
             comfy_input, dit=dit, vae=vae, seed=seed, plan=lane['plan'],
-            resolution=min(short_edge, lane['plan']['tile_width']),
+            resolution=min(min(size), lane['plan']['tile_width']),
             color_correct=color_correction(), swap_blocks=blocks_to_swap(),
+            filename_prefix=prefix)
+    elif native_dits and (native_pin or not (custom_pin and custom_ready)):
+        lane_name = 'native'
+        classes = local_render.fetch_object_info_classes() or ()
+        workflow = build_native_workflow(
+            comfy_input, dit=native_pin or native_dits[0], vae=native_vae, seed=seed,
+            size=size, color_correct=color_correction(),
+            vae_tile_px=side if NATIVE_TILED_VAE_NODES.issubset(classes) else None,
             filename_prefix=prefix)
     else:
         workflow = build_workflow(
             comfy_input, dit=dit, vae=vae, seed=seed,
-            resolution=short_edge, max_res=max_resolution(),
+            resolution=short_edge, max_res=limit,
             color_correct=color_correction(), swap_blocks=blocks_to_swap(),
             tiled_vae=True, vae_tile_px=side, filename_prefix=prefix)
 
     job_id = str(uuid.uuid4())
-    meta = {'model_name': 'seedvr2_upscale', 'seedvr2_lane': lane['lane']}
-    if extra_metadata:
-        meta.update(extra_metadata)
+    meta = {**(extra_metadata or {}), 'model_name': 'seedvr2_upscale', 'seedvr2_lane': lane_name}
     if lane['plan'] is not None:
         meta['seedvr2_tiling'] = lane['plan']
-    meta['staged_inputs'] = [comfy_input]   # dropped again when the job ends
-    queue_manager.add_job(job_type='image', user_id=str(user_id),
-                          workflow_data=workflow, prompt='', job_id=job_id,
-                          metadata=meta)
+    staged = [comfy_input]
+    try:
+        comfy_fs.stage_input_image(source_path, comfy_input, comfy_input_dir)
+        if qwen:
+            refs = [path for path in reference_paths if os.path.isfile(path)][:9]
+            for index, path in enumerate(refs, start=2):
+                name = f'edit_ref{index}_{uid}_image.png'
+                staged.append(name)
+                comfy_fs.stage_input_image(path, name, comfy_input_dir)
+            add_qwen_restore(workflow, *qwen, staged[1:], qwen_work_size(src_w, src_h), size, seed)
+            meta['qwen_refs'] = len(refs)
+        meta['staged_inputs'] = staged
+        queue_manager.add_job(job_type='image', user_id=str(user_id),
+                              workflow_data=workflow, prompt='', job_id=job_id,
+                              metadata=meta)
+    except Exception:
+        comfy_fs.drop_staged_inputs(staged, comfy_input_dir)
+        raise
     return job_id

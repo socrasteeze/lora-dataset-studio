@@ -20,6 +20,8 @@ import pytest
 
 pytestmark = pytest.mark.plugins('seedvr2')
 
+import json
+import math
 import os
 import struct
 
@@ -145,7 +147,8 @@ def test_the_vae_is_never_offered_as_a_dit_build(app, tmp_path):
         assert svr.resolve_seedvr2_vae() == svr.CANONICAL_VAE
 
 
-def _enqueue_and_capture(app, tmp_path, monkeypatch, settings, source_px=(800, 1200)):
+def _enqueue_and_capture(app, tmp_path, monkeypatch, settings, source_px=(800, 1200),
+                         custom_dit=None):
     """Run the REAL enqueue path with `settings` saved, and return the workflow
     it submitted. The point of going through enqueue rather than calling
     build_workflow directly: a setting that is read but never passed on looks
@@ -157,7 +160,7 @@ def _enqueue_and_capture(app, tmp_path, monkeypatch, settings, source_px=(800, 1
     base = _make_comfyui(tmp_path)
     (base / 'input').mkdir(exist_ok=True)
     (base / 'output').mkdir(exist_ok=True)
-    _install_weights(base, svr.CANONICAL_DIT, svr.CANONICAL_VAE)
+    _install_weights(base, custom_dit or svr.CANONICAL_DIT, svr.CANONICAL_VAE)
     src = tmp_path / 'source.png'
     Image.new('RGB', source_px, (32, 64, 96)).save(src)
 
@@ -515,26 +518,34 @@ def test_shipped_defaults_are_the_conservative_ones(app):
         assert svr.max_resolution() == 0
         assert svr.color_correction() == 'lab'
         assert svr.blocks_to_swap() == 0
-        assert config.DEFAULTS['improve']['engine'] == 'klein'
+        assert config.DEFAULTS['improve']['engine'] == 'seedvr2'
+        assert config.DEFAULTS['seedvr2']['use_refs'] is False
 
 
 # --- The improve lane -------------------------------------------------------
 
 @pytest.mark.plugins('seedvr2', 'image_upscale')
 def test_improve_engine_resolution_falls_back_instead_of_raising(app):
-    """A stale tab naming an engine that no longer exists must degrade to the
-    historical behaviour, not refuse a 250-image batch."""
+    """Unknown requests use the saved or registered default."""
     from app import config
     from app.services import face_dataset_service as svc
     with app.app_context():
-        assert svc.resolve_improve_engine() == 'klein'
+        assert svc.resolve_improve_engine() == 'seedvr2'
         assert svc.resolve_improve_engine('seedvr2') == 'seedvr2'
         assert svc.resolve_improve_engine('SeedVR2') == 'seedvr2'
-        assert svc.resolve_improve_engine('nonsense') == 'klein'
-        config.save_config({'improve': {'engine': 'seedvr2'}})
-        assert svc.resolve_improve_engine() == 'seedvr2'
+        assert svc.resolve_improve_engine('nonsense') == 'seedvr2'
+        config.save_config({'improve': {'engine': 'klein'}})
+        assert svc.resolve_improve_engine() == 'klein'
         # An explicit request still wins over the setting.
-        assert svc.resolve_improve_engine('klein') == 'klein'
+        assert svc.resolve_improve_engine('seedvr2') == 'seedvr2'
+
+
+@pytest.mark.plugins('image_upscale')
+def test_improve_default_without_seedvr2_is_klein(app):
+    from app.services import face_dataset_service as svc
+
+    with app.app_context():
+        assert svc.resolve_improve_engine() == 'klein'
 
 
 def test_the_candidates_stored_ids_do_not_move_with_the_engine(app):
@@ -591,7 +602,9 @@ def test_the_batch_endpoint_answers_a_structured_409(app, client, tmp_path, monk
     from app.services import face_dataset_service as svc
     from lds_seedvr2 import seedvr2_helper as svr
     from app.services import comfy_model_paths
+    from lds_seedvr2 import errors
     base = _make_comfyui(tmp_path)
+    monkeypatch.setattr(errors, '_autostart_seedvr2_downloads', lambda missing: [])
     monkeypatch.setattr(svr, 'seedvr2_missing_nodes', lambda: ['SeedVR2VideoUpscaler'])
     with app.app_context():
         config.save_config({'comfyui': {'base_dir': str(base)}})
@@ -651,3 +664,174 @@ def test_the_models_endpoint_only_offers_installed_builds(app, client, tmp_path)
     assert by_file[svr.CANONICAL_DIT]['installed'] is True
     assert by_file['seedvr2_ema_7b_fp16.safetensors']['installed'] is False
     assert by_file['seedvr2_ema_7b_fp16.safetensors']['size_gb'] > 16
+
+
+@pytest.mark.parametrize('width,height,setting,expected', [
+    (400, 800, 256, 708),
+    (800, 400, 256, 708),
+    (1301, 1800, 1080, 1302),
+    (400, 800, 1201, 1202),
+    (810, 1000, 256, 902),
+])
+def test_seedvr2_target_short_edge(width, height, setting, expected):
+    from lds_seedvr2.seedvr2_helper import target_short_edge
+
+    assert target_short_edge(width, height, setting) == expected
+
+
+@pytest.mark.parametrize('native_vae,pin,tiling,expected', [
+    (False, '', 'never', 'full'),
+    (True, '', 'never', 'native'),
+    (True, 'seedvr2_3b_int8_convrot.safetensors', 'always', 'native'),
+    (True, 'seedvr2_ema_7b_fp16.safetensors', 'never', 'full'),
+    (True, '', 'always', 'tiled'),
+])
+def test_seedvr2_lane_and_model_pick(app, tmp_path, monkeypatch, native_vae, pin, tiling, expected):
+    from lds_seedvr2 import seedvr2_helper as svr
+
+    models = [f'SeedVR2\\seedvr2_{build}.safetensors'
+              for build in ('7b_fp16', '3b_int8_convrot', '7b_int8_convrot')]
+    vae = 'seedvr2_ema_vae_fp16.safetensors'
+    custom = 'seedvr2_ema_7b_fp16.safetensors'
+    classes = svr.NATIVE_NODES | set(svr.SEEDVR2_NODE_CLASSES)
+    if not pin:
+        classes |= svr.NATIVE_TILED_VAE_NODES
+    monkeypatch.setattr(svr.local_render, 'fetch_object_info_classes', lambda: classes)
+    monkeypatch.setattr(svr.local_render, 'fetch_object_info_model_files', lambda: {
+        'UNETLoader': {'unet_name': {m.replace('\\', '/').lower(): m for m in models}},
+        'VAELoader': {'vae_name': {vae: vae} if native_vae else {'other_vae.safetensors': 'other_vae.safetensors'}},
+    })
+    monkeypatch.setattr(svr, '_custom_invalid_assets', lambda: [])
+    graph = _enqueue_and_capture(app, tmp_path, monkeypatch, {
+        'seedvr2': {'model': pin, 'tiling': tiling, 'max_resolution': 2300}},
+        source_px=(1700, 2550), custom_dit=custom)
+    if expected == 'native':
+        assert graph['1']['inputs']['unet_name'] == (models[1] if pin else models[2])
+        assert graph['2']['inputs']['vae_name'] == vae
+        assert graph['4']['inputs']['height'] == 2300
+        assert graph['6']['class_type'] == ('VAEEncode' if pin else 'VAEEncodeTiled')
+        assert graph['8']['inputs']['latent_image'] == graph['7']['inputs']['vae_conditioning']
+        assert graph['8']['inputs']['negative'] == ['7', 1]
+        assert graph['10']['inputs']['original_resized_images'] == ['4', 0]
+    else:
+        assert graph['1']['inputs']['model'] == custom
+        assert graph['4']['class_type'] == ('ImageScale' if expected == 'tiled' else 'SeedVR2VideoUpscaler')
+        if expected == 'tiled':
+            assert graph['4']['inputs']['height'] == 2300
+        else:
+            assert graph['4']['inputs']['resolution'] == 1700
+            assert graph['4']['inputs']['max_resolution'] == 2300
+
+
+def test_native_only_install_reports_ready(app, monkeypatch):
+    from lds_seedvr2 import seedvr2_helper as svr
+
+    monkeypatch.setattr(svr.local_render, 'fetch_object_info_classes', lambda: svr.NATIVE_NODES)
+    monkeypatch.setattr(svr.local_render, 'fetch_object_info_model_files', lambda: {
+        'UNETLoader': {'unet_name': {'seedvr2_7b_int8.safetensors': 'seedvr2_7b_int8.safetensors'}},
+        'VAELoader': {'vae_name': {'seedvr_vae.safetensors': 'seedvr_vae.safetensors'}},
+    })
+    with app.app_context():
+        assert svr.preflight()[0][0] == ['seedvr2_7b_int8.safetensors']
+        assert svr.seedvr2_missing_assets() == svr.seedvr2_missing_nodes() == svr.seedvr2_invalid_assets() == []
+        assert svr.engine_ready(True)
+
+
+@pytest.mark.parametrize('surface,restore', [('dataset', True), ('bank', False), ('canvas', False)])
+def test_qwen_prepass_queues_one_workflow(app, tmp_path, monkeypatch, surface, restore):
+    from pathlib import Path
+    from PIL import Image
+    from app import config
+    from app.models import FaceDatasetImage
+    from app.services import face_dataset_service as svc, quick_set
+    from lds_seedvr2 import seedvr2_helper as svr
+
+    base = _make_comfyui(tmp_path)
+    (base / 'input').mkdir()
+    _install_weights(base, svr.CANONICAL_DIT, svr.CANONICAL_VAE)
+    settings = quick_set.defaults()
+    assets = {'unet': settings['unet'], 'clip': 'qwen3vl_8b_int8_convrot.safetensors',
+              'vae': settings['vae'], 'turbo_lora': settings['turbo_lora'],
+              'restore_lora': 'qwen-image-2.1-restore.safetensors' if restore else None}
+    monkeypatch.setattr(svr.local_render, 'resolve_qwen21_restore', lambda: (assets, settings, []))
+    monkeypatch.setattr(svr.local_render, 'fetch_object_info_classes', lambda: {'TextEncodeQwenImage21'})
+    monkeypatch.setattr(svr, 'seedvr2_missing_nodes', lambda: [])
+    monkeypatch.setattr(svr, 'full_frame_ceiling_mp', lambda: None)
+    monkeypatch.setattr(svr, 'tiling_available', lambda: False)
+    jobs, staged_sources = [], []
+
+    def stage(path, name, directory):
+        staged_sources.append(Path(path).name)
+        return str(Path(directory) / name)
+
+    monkeypatch.setattr(svr.queue_manager, 'add_job', lambda **job: jobs.append(job))
+    monkeypatch.setattr(svr.comfy_fs, 'stage_input_image', stage)
+    with app.app_context():
+        config.save_config({'comfyui': {'base_dir': str(base)},
+                            'seedvr2': {'use_refs': True, 'resolution': 256}})
+        ds = svc.create_dataset('local', 'Fixture', 'fixture')
+        ds.ref_filename = 'ref-00.png'
+        ds.ref_extra_filenames = json.dumps([f'ref-{i:02}.png' for i in range(1, 12)])
+        source = FaceDatasetImage(dataset_id=ds.id, source='import', status='keep', filename='source.png')
+        svc.db.session.add(source)
+        directory = Path(svc._dataset_dir(ds.id))
+        directory.mkdir(parents=True, exist_ok=True)
+        for name in [source.filename, ds.ref_filename, *svc.extra_ref_filenames(ds)]:
+            Image.new('RGB', (400, 800)).save(directory / name)
+        svc.db.session.commit()
+        if surface == 'dataset':
+            result = svc.improve_existing_image('local', source.id)
+            assert svc.improve_existing_image('local', source.id) == result
+            candidates = FaceDatasetImage.query.filter_by(parent_image_id=source.id).all()
+            assert len(candidates) == 1
+            assert candidates[0].variation_prompt == 'SeedVR2 upscale'
+        else:
+            svc._enqueue_improve('seedvr2', user_id='local', source=source,
+                                 source_path=str(directory / source.filename), prompt='', label='',
+                                 dataset=ds if surface == 'canvas' else None,
+                                 extra_metadata={'is_lora_test': True} if surface == 'canvas' else {'is_bank_improve': True})
+    assert len(jobs) == 1
+    job = jobs[0]
+    graph = job['workflow_data']
+    refs = 9 if surface == 'dataset' else 0
+    assert job['metadata']['seedvr2_lane'] == 'full'
+    assert job['metadata']['qwen_refs'] == refs
+    assert staged_sources == ['source.png', *(f'ref-{i:02}.png' for i in range(refs))]
+    assert graph['qwen_encode']['inputs']['images.image_1'] == ['qwen_resize', 0]
+    for i in range(2, refs + 2):
+        node, port = graph['qwen_encode']['inputs'][f'images.image_{i}']
+        assert port == 0 and graph[node]['inputs']['image'] == job['metadata']['staged_inputs'][i - 1]
+    assert f'images.image_{refs + 2}' not in graph['qwen_encode']['inputs']
+    prompt = graph['qwen_encode']['inputs']['prompt']
+    assert 'Restore image 1 (<image1>)' in prompt
+    assert ('<image10>' in prompt) is bool(refs)
+    assert ('identity reference' in prompt) is bool(refs)
+    assert graph['qwen_sample']['inputs']['latent_image'] == ['qwen_encode', 2]
+    assert ('qwen_restore' in graph) is restore
+    assert graph['qwen_guider']['inputs']['model'] == (['qwen_restore', 0] if restore else ['qwen_turbo', 0])
+    if restore:
+        assert graph['qwen_restore']['inputs']['strength_model'] == 1.0
+    assert graph['4']['inputs']['image'] == ['qwen_output_size', 0]
+    assert graph['qwen_output_size']['inputs']['image'] == ['qwen_decode', 0]
+    assert graph['4']['inputs']['resolution'] == 708
+    assert graph['qwen_resize']['inputs']['width'] * graph['qwen_resize']['inputs']['height'] >= 1_000_000
+    assert sum(node['class_type'] == 'SaveImage' for node in graph.values()) == 1
+    assert graph['5']['inputs']['filename_prefix'].startswith('local_DatasetSeedVR2_')
+    assert math.prod(svr.qwen_work_size(4000, 6000)) <= 4_000_000
+
+
+def test_missing_qwen_assets_return_a_manual_seedvr2_error(app, monkeypatch):
+    from app import config
+    from lds_seedvr2 import errors, seedvr2_helper as svr
+
+    missing = ['qwen3vl_8b_int8_convrot.safetensors', 'texture_fix_vae_for_qwen_image_2.1_bf16.safetensors']
+    monkeypatch.setattr(svr.local_render, 'resolve_qwen21_restore', lambda: ({}, {}, missing))
+    monkeypatch.setattr(errors, '_autostart_seedvr2_downloads', lambda _: pytest.fail('unexpected download'))
+    with app.app_context():
+        config.save_config({'seedvr2': {'use_refs': True}})
+        with pytest.raises(svr.SeedVR2ModelsMissing) as exc:
+            svr.preflight()
+        response, status = errors.error_response(exc.value)
+        assert status == 409
+        assert response.json['downloading'] == []
+        assert all(name in response.json['error'] for name in missing)

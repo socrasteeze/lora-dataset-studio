@@ -12169,28 +12169,25 @@ def _improve_extra_metadata(source, label, engine='klein') -> dict:
 # Two passes, one lane. Klein REWRITES (a diffusion edit that re-renders skin
 # and micro-detail from a prompt: it fixes a soft photo and it changes it);
 # SeedVR2 RESTORES (one-step diffusion super-resolution that leaves the content
-# where it was). Which one you want depends on whether the frame's exact look is
-# the thing you are training on — so it is a choice, not a default we can pick
-# for everyone. Requested in issue #32 by SurpassHR, whose complaint was exactly
+# where it was). Requested in issue #32 by SurpassHR, whose complaint was exactly
 # that Klein "tends to change the detail and color of the original image".
 IMPROVE_ENGINES = ('klein', 'seedvr2')
 
 
 def resolve_improve_engine(requested=None):
-    """The engine an improve request will run on: the explicit pick when it names
-    a known engine, else the `improve.engine` setting, else Klein.
-
-    Fail-SAFE rather than fail-closed: an unknown name falls back instead of
-    raising, because a stale tab must degrade to the historical behaviour rather
-    than refuse a batch. Klein is the fallback because it is what every improve
-    did before this setting existed."""
-    for candidate in (requested, cfg.get('improve.engine')):
-        name = str(candidate or '').strip().lower()
-        if name in IMPROVE_ENGINES:
-            _registered_restore_provider(name)
-            return name
-        if name:
-            logger.warning('unknown improve engine %r — falling back to klein', candidate)
+    """Use the requested engine, the saved preference, or the registered default."""
+    name = str(requested or '').strip().lower()
+    if name in IMPROVE_ENGINES:
+        _registered_restore_provider(name)
+        return name
+    saved = str(cfg.get('improve.engine') or '').strip().lower()
+    if saved != 'klein':
+        from ..plugins.restoration import RestoreUnavailable
+        try:
+            if _registered_restore_provider('seedvr2') is not None:
+                return 'seedvr2'
+        except RestoreUnavailable:
+            pass
     _registered_restore_provider('klein')
     return 'klein'
 
@@ -12275,6 +12272,14 @@ def _enqueue_improve(engine, *, user_id, source, source_path, prompt, label,
                 selected_profile = _improve_enqueue_profile(dataset)
             if selected_profile:
                 kwargs['profile'] = selected_profile
+        elif (dataset is not None and not meta.get('is_lora_test')
+              and cfg.get('seedvr2.use_refs') is True):
+            refs = [_backup_basename(name) for name in
+                    (dataset.ref_filename, *extra_ref_filenames(dataset))]
+            kwargs['reference_paths'] = [
+                os.path.join(_dataset_dir(dataset.id), name) for name in refs
+                if name
+            ]
         return provider['enqueue'](**kwargs)
     if engine == 'seedvr2':
         from . import seedvr2_helper
@@ -12377,12 +12382,7 @@ def _improve_existing_image_locked(user_id, image_id, engine=None):
             f'too many generations in flight ({in_flight}), wait or cancel')
 
     prompt = _improve_prompt()
-    # What the tile SHOWS as the prompt behind this candidate. A SeedVR2 run has
-    # no prompt at all — it is a restoration — so storing the Klein improve
-    # prompt on one would put a sentence on screen that had no effect on the
-    # image. The honest value is the pass that ran.
-    stored_prompt = (prompt[:500] if engine == 'klein'
-                     else 'SeedVR2 upscale (no prompt — restoration pass)')
+    stored_prompt = prompt[:500] if engine == 'klein' else 'SeedVR2 upscale'
     label = _improve_candidate_label(img, engine)
     # ⚙ The stamp reads the SAME profile the enqueue reads (one source of
     # truth), at the same moment — a re-run stamps the settings it actually
@@ -12563,8 +12563,9 @@ def _reimprove_image_locked(user_id, image_id):
         # rows in the database, so an intervening parent reject/failed decision
         # is never overwritten by this re-run's temporary fallback.
         parent_rekept = _rekeep_pending_parent_for_reimprove(img)
+        stored_prompt = prompt if engine == 'klein' else 'SeedVR2 upscale'
         if not _transition_reimprove_candidate(
-                img, old_state, parent, label, prompt, job_id,
+                img, old_state, parent, label, stored_prompt, job_id,
                 expected_transition_caption,
                 expected_transition_caption_origin):
             # The status/file/job snapshot changed after enqueue. Rolling back
