@@ -162,7 +162,7 @@ function ImproveActions({ img, onImprove, improvePending, improveReady, busy,
           /* Full width under `sm`: this column is 27rem at its widest, so two
              engine buttons beside a Download would each be a 5rem stub on a
              400 px phone. Same class the dataset lightbox uses. */
-          className="min-h-9 w-full rounded-lg border border-indigo-400/50 bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto">
+          className="min-h-9 w-full rounded-lg border border-primary/50 bg-primary/20 px-3 py-1.5 text-xs font-semibold text-content whitespace-nowrap hover:bg-primary/30 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto sm:min-w-48">
           {btn.label}
         </button>
       ))}

@@ -895,7 +895,7 @@ export default function DatasetLightbox({
             <button type="button"
               onClick={improve(btn.id, btn.disabled)} disabled={btn.disabled}
               aria-busy={improvementActive} title={btn.title}
-              className="min-h-10 lg:min-h-9 w-full sm:w-auto px-3 py-1.5 rounded-lg border border-indigo-400/50 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-100 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45">
+              className="min-h-10 lg:min-h-9 w-full sm:w-auto sm:min-w-48 whitespace-nowrap px-3 py-1.5 rounded-lg border border-primary/50 bg-primary/20 hover:bg-primary/30 text-content text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45">
               {btn.label}
             </button>
           </Fragment>

@@ -151,7 +151,7 @@ export function lightboxImproveButtons({ caps, engines, improving = false,
           : `${engine.emoji} ${engine.action}`,
       title: reason
         ? `${reason} ${engine.summary}`
-        : `${engine.summary} The original stays intact — a separate candidate is created for you to validate.`,
+        : `${engine.summary} The original stays intact. A separate candidate is created for you to validate.`,
       disabled: !!reason,
       showKleinNote: engine.id === 'klein',
     }

@@ -322,7 +322,7 @@ export default function SettingsPage({ plugin = null, groups = [] }) {
       revealedRef.current = arrival
       openCollapsedAncestors(found.el)
       found.el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      const ring = ['ring-2', 'ring-indigo-400/70', 'ring-offset-2', 'ring-offset-app', 'rounded-md']
+      const ring = ['ring-2', 'ring-primary/70', 'ring-offset-2', 'ring-offset-app', 'rounded-md']
       found.el.classList.add(...ring)
       /* Panels above the target keep rendering after the first scroll (the composed
          prompt preview fetches its text), which pushes the field back out of view —

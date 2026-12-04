@@ -111,7 +111,7 @@ export default function GuidePage({ helpOnly = false }) {
     el.tabIndex = -1
     el.focus({ preventScroll: true })
     el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
-    const ring = ['ring-2', 'ring-indigo-400/70', 'ring-offset-2', 'ring-offset-app']
+    const ring = ['ring-2', 'ring-primary/70', 'ring-offset-2', 'ring-offset-app']
     el.classList.add(...ring)
     const t = setTimeout(() => el.classList.remove(...ring), 2000)
     return () => clearTimeout(t)
