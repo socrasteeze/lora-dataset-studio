@@ -1,7 +1,7 @@
 {
   "name": "LoRA Dataset Studio",
   "short_name": "LDS",
-  "description": "Build, caption, and curate LoRA training datasets — generation, face scoring, masking, and ai-toolkit training in one workspace.",
+  "description": "Build, caption, and curate LoRA training datasets with generation, face scoring, masking, and ai-toolkit training in one workspace.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
