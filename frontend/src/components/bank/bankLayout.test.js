@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import {
+  BANK_TILE_GRID_DESKTOP, BANK_TILE_GRID_PWA, DEFAULT_TILE_SIZE,
   RAIL_FOLDED_GROUPS, RAIL_PRIMARY_GROUPS,
-  RAIL_SIDE_BY_SIDE_PX, RAIL_STORAGE_KEY,
-  bankPaneHeight, foldedCount, loadRailOpen, passesButtonLabel,
-  railDefaultOpen, railGroups, railIsColumn, saveRailOpen,
+  RAIL_SIDE_BY_SIDE_PX, RAIL_STORAGE_KEY, TILE_SIZE_STORAGE_KEY,
+  bankPaneHeight, bankTileGridClass, foldedCount, loadRailOpen, loadTileSize,
+  normalizeTileSize, passesButtonLabel,
+  railDefaultOpen, railGroups, railIsColumn, saveRailOpen, saveTileSize,
 } from './bankLayout.js'
 
 /** A localStorage stand-in. `failing` reproduces the private-mode browser, which
@@ -154,4 +156,42 @@ test('the filter drawer floats on an OPAQUE panel, never on the card tint', () =
   // …and never the bare tint, nor the opaque token thinned back into glass.
   assert.doesNotMatch(drawer, /\bbg-surface\b(?!-)/)
   assert.doesNotMatch(drawer, /bg-surface-overlay\/\d/)
+})
+
+test('the bank tile size defaults to Small', () => {
+  assert.equal(DEFAULT_TILE_SIZE, 'S')
+  assert.equal(normalizeTileSize(null), 'S')
+  assert.equal(normalizeTileSize(''), 'S')
+  assert.equal(normalizeTileSize('XL'), 'S')
+  assert.equal(normalizeTileSize('M'), 'M')
+  assert.equal(normalizeTileSize('L'), 'L')
+  assert.equal(loadTileSize(fakeStore()), 'S')
+})
+
+test('a remembered bank tile size round-trips, and junk falls back to Small', () => {
+  const store = fakeStore()
+  assert.equal(saveTileSize('L', store), 'L')
+  assert.equal(loadTileSize(store), 'L')
+  assert.equal(store.getItem(TILE_SIZE_STORAGE_KEY), 'L')
+  assert.equal(loadTileSize(fakeStore({ [TILE_SIZE_STORAGE_KEY]: 'nope' })), 'S')
+  assert.equal(loadTileSize(fakeStore({}, { failing: true })), 'S')
+  assert.equal(saveTileSize('M', fakeStore({}, { failing: true })), 'M')
+})
+
+test('the compact PWA grid uses 5, 4 and 3 columns', () => {
+  assert.equal(BANK_TILE_GRID_PWA.S, 'grid-cols-5')
+  assert.equal(BANK_TILE_GRID_PWA.M, 'grid-cols-4')
+  assert.equal(BANK_TILE_GRID_PWA.L, 'grid-cols-3')
+  assert.equal(bankTileGridClass('S', true), 'grid-cols-5')
+  assert.equal(bankTileGridClass('M', true), 'grid-cols-4')
+  assert.equal(bankTileGridClass('L', true), 'grid-cols-3')
+  assert.equal(bankTileGridClass(null, true), 'grid-cols-5')
+})
+
+test('the desktop grid keeps the existing Small and Medium column counts', () => {
+  assert.equal(BANK_TILE_GRID_DESKTOP.S, 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 2xl:grid-cols-10')
+  assert.equal(BANK_TILE_GRID_DESKTOP.M, 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8')
+  assert.equal(bankTileGridClass('S', false), BANK_TILE_GRID_DESKTOP.S)
+  assert.equal(bankTileGridClass('M', false), BANK_TILE_GRID_DESKTOP.M)
+  assert.equal(bankTileGridClass('L', false), BANK_TILE_GRID_DESKTOP.M)
 })

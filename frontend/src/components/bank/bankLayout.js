@@ -119,6 +119,52 @@ export function saveTileShape(id, store = defaultStore()) {
   return id;
 }
 
+/* ── Thumbnail size ────────────────────────────────────────────────────────
+   A screen preference like shape, not stored per bank. The default is Small.
+   The storage key is versioned so a previous Medium starting size does not
+   keep winning; a missing or unknown value starts on Small. */
+export const TILE_SIZES = ['S', 'M', 'L']
+export const TILE_SIZE_LABELS = { S: 'Small', M: 'Medium', L: 'Large' }
+export const DEFAULT_TILE_SIZE = 'S'
+export const TILE_SIZE_STORAGE_KEY = 'lds.bank.tileSize.v2'
+
+/** Desktop keeps the existing responsive column counts for Small and Medium.
+ *  Large is not offered on desktop; if a compact-layout Large leaks in, it
+ *  uses the Medium column counts. */
+export const BANK_TILE_GRID_DESKTOP = {
+  S: 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 2xl:grid-cols-10',
+  M: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8',
+  L: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8',
+}
+
+/** Compact / PWA layout uses a fixed column count: Small 5, Medium 4, Large 3. */
+export const BANK_TILE_GRID_PWA = {
+  S: 'grid-cols-5',
+  M: 'grid-cols-4',
+  L: 'grid-cols-3',
+}
+
+export function normalizeTileSize(raw) {
+  return TILE_SIZES.includes(raw) ? raw : DEFAULT_TILE_SIZE
+}
+
+export function loadTileSize(store = defaultStore()) {
+  try {
+    return normalizeTileSize(store?.getItem(TILE_SIZE_STORAGE_KEY))
+  } catch { return DEFAULT_TILE_SIZE }
+}
+
+export function saveTileSize(id, store = defaultStore()) {
+  const size = normalizeTileSize(id)
+  try { store?.setItem(TILE_SIZE_STORAGE_KEY, size) } catch { /* private mode / quota */ }
+  return size
+}
+
+export function bankTileGridClass(tileSize, compact) {
+  const size = normalizeTileSize(tileSize)
+  return (compact ? BANK_TILE_GRID_PWA : BANK_TILE_GRID_DESKTOP)[size]
+}
+
 /* ── Remembered folds ───────────────────────────────────────────────────────
    Which Bank blocks the user left open or closed. Before this they reset on
    every visit, and the defaults put the first image below the fold at

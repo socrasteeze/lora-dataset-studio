@@ -36,7 +36,7 @@ import { Button, Input, Select, btnClass, controlHeight, fieldClass } from '../c
 import { Chip, FILTER_ACTIVE, FILTER_HOVER, FILTER_IDLE, FilterGroup, GroupLabel } from './BankAtoms.jsx'
 import { MATCH_ALL_MAX_TAGS, facetMenuState, matchingTagOptions } from './bankTagFacets.js'
 import { FLAG_HINT, FLAG_LABEL, ORIGIN_BUCKETS } from './bankFacets.js'
-import { TILE_SHAPES, foldedCount } from './bankLayout.js'
+import { TILE_SHAPES, TILE_SIZE_LABELS, TILE_SIZES, foldedCount } from './bankLayout.js'
 import { angleTitle, mediumTitle } from './bankMedium.js'
 import { assertionFor, folderMarker, scanOffer, suggestionFor } from './folderPerson.js'
 
@@ -687,8 +687,10 @@ export default function BankFilterRail({
         )}
       </div>
 
-      {/* View controls — order and tile size. */}
-      <div className="flex flex-wrap items-center gap-2 pt-2">
+      {/* View controls — order and tile size. Desktop keeps the Small / Medium
+          toggle. The compact PWA layout gets a three-size segmented control. */}
+      <div className="space-y-2 pt-2">
+        <div className="flex flex-wrap items-center gap-2">
         <GroupLabel>View</GroupLabel>
         <label className="flex min-w-0 flex-1 items-center gap-1 text-xs text-content-muted">
           Sort
@@ -724,9 +726,25 @@ export default function BankFilterRail({
             ))))}
           </Select>
         </label>
-        <Button size="sm" noShrink className={FILTER_HOVER} onClick={() => setTileSize((s) => (s === 'M' ? 'S' : 'M'))}>
-          {tileSize === 'M' ? 'Small Tiles' : 'Medium Tiles'}
-        </Button>
+          {!isDrawer && (
+            <Button size="sm" noShrink className={FILTER_HOVER} onClick={() => setTileSize(tileSize === 'S' ? 'M' : 'S')}>
+              {tileSize === 'S' ? 'Medium Tiles' : 'Small Tiles'}
+            </Button>
+          )}
+        </div>
+        {isDrawer && (
+          <div role="group" aria-label="Tile size" className="grid w-full grid-cols-3 gap-2">
+            {TILE_SIZES.map((s) => (
+              <Chip key={s} active={tileSize === s} onClick={() => setTileSize(s)}
+                className="w-full justify-center"
+                title={TILE_SIZE_LABELS[s]}
+                aria-pressed={tileSize === s}
+                aria-label={TILE_SIZE_LABELS[s]}>
+                {TILE_SIZE_LABELS[s]}
+              </Chip>
+            ))}
+          </div>
+        )}
       </div>
       <div role="group" aria-label="Thumbnail shape" className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-content-muted">Shape</span>

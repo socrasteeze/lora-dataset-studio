@@ -21,13 +21,14 @@ export const CONTROL_DISABLED = 'disabled:border-border disabled:bg-surface disa
 
 /** A filter chip. `active` is the selected state, not a hover — the rail is
  *  read at a glance and "which facets am I on" has to survive that glance. */
-export function Chip({ active, onClick, children, title }) {
+export function Chip({ active, onClick, children, title, className = '', ...rest }) {
   return (
     <button type="button" onClick={onClick} title={title}
       /* A fixed height and no wrapping: a chip whose label wraps is twice the
          height of its neighbours and breaks the row. */
       className={`inline-flex min-h-10 lg:min-h-0 lg:h-7 items-center whitespace-nowrap rounded-full border px-2.5 text-xs font-medium transition-colors ${FILTER_HOVER} ${active
-        ? FILTER_ACTIVE : FILTER_IDLE}`}>
+        ? FILTER_ACTIVE : FILTER_IDLE} ${className}`}
+      {...rest}>
       {children}
     </button>
   )

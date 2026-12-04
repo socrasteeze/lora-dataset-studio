@@ -36,3 +36,25 @@ test('status tiles and chips keep one line and a fixed desktop height', () => {
   assert.match(rail, /controlHeight\('md'\)\} flex min-w-0 items-center justify-between gap-2 whitespace-nowrap/)
   assert.match(atoms, /inline-flex min-h-10 lg:min-h-0 lg:h-7 items-center whitespace-nowrap rounded-full/)
 })
+
+test('the compact rail offers Small, Medium and Large as equal-width tile sizes', () => {
+  assert.match(rail, /isDrawer && \(/)
+  assert.match(rail, /aria-label="Tile size"/)
+  assert.match(rail, /grid w-full grid-cols-3 gap-2/)
+  assert.match(rail, /TILE_SIZES\.map/)
+  assert.match(rail, /TILE_SIZE_LABELS\[s\]/)
+  assert.match(rail, /className="w-full justify-center"/)
+})
+
+test('the desktop rail keeps the Small / Medium tile toggle', () => {
+  assert.match(rail, /!isDrawer && \(/)
+  assert.match(rail, /Medium Tiles/)
+  assert.match(rail, /Small Tiles/)
+  assert.match(rail, /setTileSize\(tileSize === 'S' \? 'M' : 'S'\)/)
+})
+
+test('the workspace defaults the bank grid to Small tiles', () => {
+  assert.match(workspace, /useState\(\(\) => loadTileSize\(\)\)/)
+  assert.match(workspace, /bankTileGridClass\(tileSize, !railIsColumnNow\)/)
+  assert.equal(workspace.includes("useState('M')"), false)
+})

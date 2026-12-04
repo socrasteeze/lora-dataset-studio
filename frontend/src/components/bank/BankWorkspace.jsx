@@ -58,8 +58,9 @@ import {
 } from './bankFacets.js'
 // Structure B's own logic — rail folding, facet groups, the passes panel.
 import {
-  FOLD_KEYS, bankPaneHeight, loadDismissedReport, loadFold, loadRailOpen, loadTileShape,
-  passesButtonLabel, railIsColumn, saveDismissedReport, saveFold, saveTileShape,
+  FOLD_KEYS, bankPaneHeight, bankTileGridClass, loadDismissedReport, loadFold, loadRailOpen,
+  loadTileShape, loadTileSize,
+  passesButtonLabel, railIsColumn, saveDismissedReport, saveFold, saveTileShape, saveTileSize,
 } from './bankLayout.js'
 import { coalescedRun } from './bankCoalescedRun.js'
 import { mergeWorkspacePayload } from './bankWorkspaceLoading.js'
@@ -377,7 +378,8 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   // VIEW, not a status: Keep/Reject/Promote still act on the selection itself.
   const [showSelected, setShowSelected] = useState(false)
   const [selectedOrder, setSelectedOrder] = useState(null)
-  const [tileSize, setTileSize] = useState('M')
+  const [tileSize, setTileSizeState] = useState(() => loadTileSize())
+  const setTileSize = (id) => setTileSizeState(saveTileSize(id))
   const [tileShape, setTileShapeState] = useState(() => loadTileShape())
   const setTileShape = (id) => setTileShapeState(saveTileShape(id))
   const mainRef = useRef(null)
@@ -2914,9 +2916,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
             <>
             {/* The grid owns the width now, so it earns denser columns on a big
                 monitor than it could when it shared the row with three zones. */}
-            <ul className={`grid gap-2 ${tileSize === 'S'
-              ? 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 2xl:grid-cols-10'
-              : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8'}`}>
+            <ul className={`grid gap-2 ${bankTileGridClass(tileSize, !railIsColumnNow)}`}>
               {page.images.map((img) => (
                 <Tile key={img.id} img={img} bankId={bankId} shape={tileShape}
                   selected={selected.has(img.id)}
