@@ -159,7 +159,7 @@ export const BANK_SURFACES = [
     4
   ],
   [
-    "⤢",
+    "Measure Missing Angles",
     1
   ],
   [
@@ -516,10 +516,6 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Order the grid by anything the passes measured — resolution, size, aesthetic, NSFW, sharpness, noise, contrast, detail, bars, JPEG quality, face confidence. Images a pass never reached sink to the end. Remembered for this bank.",
-    1
-  ],
-  [
     "passes ran",
     1
   ],
@@ -652,7 +648,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Semantic near-duplicates — same shot, different crop/compression — with their resolution panel",
+    "Find the same shot with a different crop or compression",
     1
   ],
   [

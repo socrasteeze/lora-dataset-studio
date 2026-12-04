@@ -33,8 +33,8 @@ test('the closed drawer button still says how many filters are on', () => {
   assert.match(workspace, /title=\{filterSummary\.count \? filterSummary\.title : undefined\}/)
 })
 
-test('the rail renders the ✕ Why reject-reason chips', () => {
-  assert.match(rail, /label="✕ Why"/)
+test('the rail renders the Why reject-reason chips', () => {
+  assert.match(rail, /label="Why"/)
   assert.match(rail, /\(filter\.status === 'reject' \|\| filter\.reason\) && shownReasons\.length > 0/)
   assert.match(rail, /setF\(\{ reason: filter\.reason === b\.id \? null : b\.id \}\)/)
   assert.match(rail, /reasonHint\(b\.id, FLAG_HINT\)/)

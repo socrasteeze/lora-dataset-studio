@@ -29,11 +29,11 @@
  *  is a real, measured verdict and the only way to work through that pile is to
  *  be able to select it. */
 export const MEDIUM_BUCKETS = [
-  { id: 'photo', label: '📷 Photo' },
-  { id: 'anime', label: '🅰 Anime' },
-  { id: 'render3d', label: '🧊 3D render' },
-  { id: 'illustration', label: '🖌 Illustration' },
-  { id: 'unsure', label: '❔ Unsure' },
+  { id: 'photo', label: 'Photo' },
+  { id: 'anime', label: 'Anime' },
+  { id: 'render3d', label: '3D Render' },
+  { id: 'illustration', label: 'Illustration' },
+  { id: 'unsure', label: 'Unsure' },
 ];
 
 const MEDIUM_TITLE = {
@@ -55,10 +55,10 @@ export function mediumTitle(id) {
 
 /** Angle buckets, in chip order. */
 export const ANGLE_BUCKETS = [
-  { id: 'frontal', label: '😐 Frontal' },
-  { id: 'three_quarter', label: '◑ Three-quarter' },
-  { id: 'profile', label: '👤 Profile' },
-  { id: 'behind', label: '🔙 From behind' },
+  { id: 'frontal', label: 'Frontal' },
+  { id: 'three_quarter', label: 'Three-quarter' },
+  { id: 'profile', label: 'Profile' },
+  { id: 'behind', label: 'From Behind' },
 ];
 
 /** Degrees, mirroring backend ANGLE_FRONTAL_MAX / ANGLE_PROFILE_MIN. Kept here
@@ -83,9 +83,8 @@ export function angleTitle(id) {
   return ANGLE_TITLE[id] || null;
 }
 
-/** Which chips to show. Same rule as the framing/resolution rows: a bucket that
- *  holds nothing is hidden, EXCEPT the one currently being filtered on — a chip
- *  must never vanish under the cursor mid-review. */
+/** Hide empty buckets using the counts printed on the chips. Keep an active
+ *  bucket visible so the user can always clear it. */
 export function shownBuckets(buckets, counts, active) {
   const c = counts || {};
   return buckets.filter((b) => (c[b.id] || 0) > 0 || active === b.id);

@@ -23,7 +23,7 @@ export const CONTROL_DISABLED = 'disabled:border-border disabled:bg-surface disa
  *  read at a glance and "which facets am I on" has to survive that glance. */
 export function Chip({ active, onClick, children, title, className = '', ...rest }) {
   return (
-    <button type="button" onClick={onClick} title={title}
+    <button type="button" onClick={onClick} title={title} aria-pressed={active}
       /* A fixed height and no wrapping: a chip whose label wraps is twice the
          height of its neighbours and breaks the row. */
       className={`inline-flex min-h-10 lg:min-h-0 lg:h-7 items-center whitespace-nowrap rounded-full border px-2.5 text-xs font-medium transition-colors ${FILTER_HOVER} ${active
@@ -53,19 +53,18 @@ export function Stat({ label, value, tone }) {
  *  passes toolbar) so dense rows read as grouped rather than as a flat wall. */
 export function GroupLabel({ children }) {
   return (
-    <span className="text-2xs font-semibold uppercase tracking-wide text-content-subtle">{children}</span>
+    <span className="block whitespace-nowrap text-2xs font-semibold uppercase tracking-wide text-content-subtle">{children}</span>
   )
 }
 
-/** A labelled cluster of filter chips — the eyebrow names the facet (Status,
- *  Quality, Score, Groups); chips wrap together within it on narrow viewports. */
+/** A facet's last chip takes one cell, even when its row is incomplete. */
 export function FilterGroup({ label, children }) {
   return (
-    /* Chips share the row they land on. One that wraps by itself grows to the
-       full width, instead of sitting at the left of an empty second column. */
-    <div className="flex flex-wrap items-center gap-1.5 [&>button]:grow">
+    <div role="group" aria-label={label} className="min-w-0 space-y-1">
       <GroupLabel>{label}</GroupLabel>
-      {children}
+      <div className="grid grid-cols-2 gap-1.5 [&>button]:block [&>button]:min-w-0 [&>button]:truncate">
+        {children}
+      </div>
     </div>
   )
 }

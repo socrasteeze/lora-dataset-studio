@@ -31,7 +31,7 @@ test('bank kind controls stay on one equal-width row without a redundant prefix'
 test('the four-megapixel resolution bucket is inclusive in the workspace too', () => {
   // The resolution tiers are a DATA table now (bankFacets.js), shared by the
   // filter rail and the tiles — assert them where they are defined.
-  assert.match(facets, /id: 'res_gt_4', label: '≥ 4 MP'/)
+  assert.match(facets, /id: 'res_gt_4', label: '4\+ MP'/)
   assert.doesNotMatch(facets, /id: 'res_gt_4', label: '> 4 MP'/)
 })
 

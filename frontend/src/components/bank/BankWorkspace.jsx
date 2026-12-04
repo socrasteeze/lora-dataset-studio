@@ -133,7 +133,7 @@ import {
 // has to print. Pure/testable: what matters is that we never claim more than we
 // measured (see bankMedium.js for the numbers behind the wording).
 import {
-  ANGLE_BUCKETS, MEDIUM_BUCKETS, angleReadiness, mediumLimits, shownBuckets,
+  ANGLE_BUCKETS, MEDIUM_BUCKETS, angleReadiness, shownBuckets,
 } from './bankMedium.js'
 // 🧹 Auto-reject — the number next to a checkbox must be the number the click
 // moves, and a 0 has to say WHICH of its two meanings it carries.
@@ -1605,12 +1605,8 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   // ↩ the live offer, minus the one the user already waved away.
   const offer = undoOffer(payload)
   const undoBar = offer && offer.at !== undoDismissedAt ? offer : null
-  // `print` = what each chip SHOWS, measured under the filters in force; `wide` =
-  // the bank-wide truth, which is what decides a chip is offered at all. Keeping
-  // visibility on `wide` is deliberate: chips that disappeared as a filter
-  // emptied them would leave no way back to the values you just excluded.
-  const { print: chipPrint, wide: chipWide, filtered: chipsFiltered } =
-    chipCounts(payload, facets)
+  // The measured facets use the same counts for visibility and display.
+  const { print: chipPrint, wide: chipWide } = chipCounts(payload, facets)
   const flags = chipPrint.flags
   // A THIRD question, kept as its own map and deliberately NOT filtered:
   // `flags` is "images this chip would show" and `flags_actionable` is "what
@@ -1619,39 +1615,24 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   // exactly as badly as the chips used to over-promise.
   const flagsActionable = payload?.flags_actionable || {}
   const resBuckets = chipPrint.resBuckets
-  // Only surface tiers that actually hold scanned images (plus the active one,
-  // so a tier you're filtering on never vanishes mid-review).
-  const shownResBuckets = RES_BUCKETS.filter(
-    (b) => (chipWide.resBuckets[b.id] || 0) > 0 || filter.resBucket === b.id)
+  const shownResBuckets = shownBuckets(RES_BUCKETS, resBuckets, filter.resBucket)
   const clusters = payload?.clusters || []
   const styleClusters = payload?.style_clusters || []
   const framingCounts = chipPrint.framing
-  // Only surface framing chips once the pass has classified something (plus the
-  // active one, so a chip you're filtering on never vanishes mid-review).
-  const shownFramings = FRAMING_BUCKETS.filter(
-    (b) => (chipWide.framing[b.id] || 0) > 0 || filter.framing === b.id)
-  // Origin chips appear as soon as the quality scan has measured anything. All
-  // three are shown together once any is non-zero: hiding 'ai' at 0 would read as
-  // "no AI images here", when what it means is "none that still carry metadata".
+  const shownFramings = shownBuckets(FRAMING_BUCKETS, framingCounts, filter.framing)
   const originCounts = chipPrint.origins
+  const shownOrigins = shownBuckets(ORIGIN_BUCKETS, originCounts, filter.origin)
   const originMeasured = ORIGIN_BUCKETS.reduce(
     (n, b) => n + (chipWide.origins[b.id] || 0), 0)
-  // 🎨 Medium / ⤢ Angle — same "only show what holds something, plus the active
-  // one" rule as the framing and resolution rows.
   const mediumCounts = chipPrint.mediums
-  const shownMediums = shownBuckets(MEDIUM_BUCKETS, chipWide.mediums, filter.medium)
-  // The limits sentence is about the MEASUREMENT, not about the current view: it
-  // weighs the buckets against how many rows the pass classified bank-wide, so
-  // it reads the wide map or it would announce a fake blind spot on every filter.
-  const mediumNote = mediumLimits(chipWide.mediums, counts?.medium_classified)
+  const shownMediums = shownBuckets(MEDIUM_BUCKETS, mediumCounts, filter.medium)
   const angleCounts = chipPrint.angles
-  const shownAngles = shownBuckets(ANGLE_BUCKETS, chipWide.angles, filter.angle)
-  // ✕ Why — the same "only show what holds something, plus the active one" rule.
+  const shownAngles = shownBuckets(ANGLE_BUCKETS, angleCounts, filter.angle)
   // Labels are built from FLAG_LABEL rather than copied, so a flag renamed there
   // is renamed here too (bankRejectReasons.reasonLabel).
   const REASON_BUCKETS = reasonBuckets(FLAG_LABEL)
   const reasonCounts = chipPrint.reasons
-  const shownReasons = shownBuckets(REASON_BUCKETS, chipWide.reasons, filter.reason)
+  const shownReasons = shownBuckets(REASON_BUCKETS, reasonCounts, filter.reason)
   const angleState = angleReadiness(payload)
   const visionReady = !!activeLocalLlm(caps).vision_model_ready
   // The explicit lane only spells acts out with an uncensored (abliterated) vision
@@ -1970,6 +1951,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   // Score flags only make sense once their pass ran; watermark is its own pass.
   const availableScoreFlags = SCORE_REJECT_FLAGS.filter(
     (f) => (f === 'watermark' ? watermarkScanned : scored) > 0)
+  const shownScoreFlags = SCORE_REJECT_FLAGS.filter((f) => flags[f] > 0 || filter.flag === f)
   // 🧹 Auto-reject readiness. The never-scanned pile is unreachable by EVERY
   // quality flag (they are all gated on quality_state=='ok'), so the popover
   // says so and names the gesture; the per-flag numbers below come from
@@ -2281,13 +2263,13 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
               assertFolderPerson={assertFolderPerson} revokeFolderPerson={() => undoFolderGroup(filter.subfolder ?? '')}
               checkFolderPerson={checkFolderPerson} scanFolderPersons={scanFolderPersons}
               tagRow={tagRow} tagPicked={tagPicked} toggleTag={toggleTag} clearTags={clearTags}
-              chipsFiltered={chipsFiltered} flags={flags}
+              flags={flags}
               statusCounts={chipPrint.status}
-              availableScoreFlags={availableScoreFlags} payload={payload}
+              shownScoreFlags={shownScoreFlags} payload={payload}
               shownResBuckets={shownResBuckets} resBuckets={resBuckets}
-              originMeasured={originMeasured} originCounts={originCounts}
+              shownOrigins={shownOrigins} originCounts={originCounts}
               shownFramings={shownFramings} framingCounts={framingCounts}
-              shownMediums={shownMediums} mediumCounts={mediumCounts} mediumNote={mediumNote}
+              shownMediums={shownMediums} mediumCounts={mediumCounts}
               shownAngles={shownAngles} angleCounts={angleCounts} angleState={angleState}
               live={live} setPassOpen={setPassOpen}
               thresholdsOpen={thresholdsOpen} setThresholdsOpen={setThresholdsOpen}

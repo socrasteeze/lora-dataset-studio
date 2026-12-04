@@ -188,10 +188,11 @@ test('the compact PWA grid uses 5, 4 and 3 columns', () => {
   assert.equal(bankTileGridClass(null, true), 'grid-cols-5')
 })
 
-test('the desktop grid keeps the existing Small and Medium column counts', () => {
+test('the desktop grid keeps Small and Medium and steps down for Large', () => {
   assert.equal(BANK_TILE_GRID_DESKTOP.S, 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 2xl:grid-cols-10')
   assert.equal(BANK_TILE_GRID_DESKTOP.M, 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8')
+  assert.equal(BANK_TILE_GRID_DESKTOP.L, 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6')
   assert.equal(bankTileGridClass('S', false), BANK_TILE_GRID_DESKTOP.S)
   assert.equal(bankTileGridClass('M', false), BANK_TILE_GRID_DESKTOP.M)
-  assert.equal(bankTileGridClass('L', false), BANK_TILE_GRID_DESKTOP.M)
+  assert.equal(bankTileGridClass('L', false), BANK_TILE_GRID_DESKTOP.L)
 })

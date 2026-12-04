@@ -56,15 +56,15 @@ export const FLAG_HINT = {
 export const QUALITY_REJECT_FLAGS = ['blur', 'noise', 'uniform', 'small', 'soft_detail', 'bars']
 export const SCORE_REJECT_FLAGS = ['low_aesthetic', 'nsfw', 'watermark']
 
-// Resolution tiers — ids + labels MUST mirror backend _RES_BUCKETS (order and
+// Resolution tiers: ids MUST mirror backend _RES_BUCKETS (order and
 // megapixel bands). Rendered as a dedicated chip row so a mixed dump can be
 // sliced by resolution and mass-acted one tier at a time.
 export const RES_BUCKETS = [
   { id: 'res_lt_025', label: '< 0.25 MP' },
-  { id: 'res_025_1', label: '0.25–1 MP' },
-  { id: 'res_1_2', label: '1–2 MP' },
-  { id: 'res_2_4', label: '2–4 MP' },
-  { id: 'res_gt_4', label: '≥ 4 MP' },
+  { id: 'res_025_1', label: '0.25-1 MP' },
+  { id: 'res_1_2', label: '1-2 MP' },
+  { id: 'res_2_4', label: '2-4 MP' },
+  { id: 'res_gt_4', label: '4+ MP' },
 ]
 
 // Origin states — ids MUST mirror backend ORIGINS. THREE, never two: 'unknown'
@@ -75,11 +75,11 @@ export const ORIGIN_BUCKETS = ORIGIN_CHIPS
 // Framing buckets — ids MUST mirror backend _FRAMING_KEYS. Face/bust/body/back
 // are the character composition axes; 'unknown' is a parseable-but-unclassed shot.
 export const FRAMING_BUCKETS = [
-  { id: 'face', label: '😀 Face' },
+  { id: 'face', label: 'Face' },
   { id: 'bust', label: 'Bust' },
-  { id: 'body', label: '🧍 Body' },
-  { id: 'back', label: '🔙 Back' },
-  { id: 'unknown', label: '❔ Unknown' },
+  { id: 'body', label: 'Body' },
+  { id: 'back', label: 'Back' },
+  { id: 'unknown', label: 'Unknown' },
 ]
 
 export const STATUS_RING = {

@@ -85,6 +85,11 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-04-compact-bank-filters', date: '2026-12-04',
+    title: 'Scan Bank Filters at a Glance',
+    blurb: 'Bank filters use even rows and hide empty choices while keeping your selected filters visible. Choose Small, Medium or Large tiles on desktop and in the mobile drawer.',
+  },
+  {
     id: '2026-12-03-z-toggle-krea-appearance', date: '2026-12-03',
     title: 'Choose Appearance Details for Krea',
     blurb: 'Krea character captions follow your choices for hairstyle, makeup and nails, facial hair, and glasses.',

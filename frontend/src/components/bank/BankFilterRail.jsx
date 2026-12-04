@@ -28,17 +28,19 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import BankThresholdsPanel from './BankThresholdsPanel.jsx'
-import { Ban, Palette, Search, SlidersHorizontal, SlidersVertical, UserX } from 'lucide-react';
+import { Ban, Palette, Search } from 'lucide-react';
 import DescribeFilterBar from './DescribeFilterBar.jsx'
 import SelectionTagsPanel from './SelectionTagsPanel.jsx'
 import SubfolderPersonPanel from './SubfolderPersonPanel'
-import { Button, Input, Select, btnClass, controlHeight, fieldClass } from '../common/Controls.jsx'
+import { Button, Input, Select, controlHeight, fieldClass } from '../common/Controls.jsx'
 import { Chip, FILTER_ACTIVE, FILTER_HOVER, FILTER_IDLE, FilterGroup, GroupLabel } from './BankAtoms.jsx'
 import { MATCH_ALL_MAX_TAGS, facetMenuState, matchingTagOptions } from './bankTagFacets.js'
-import { FLAG_HINT, FLAG_LABEL, ORIGIN_BUCKETS } from './bankFacets.js'
+import { FLAG_HINT, FLAG_LABEL } from './bankFacets.js'
 import { TILE_SHAPES, TILE_SIZE_LABELS, TILE_SIZES, foldedCount } from './bankLayout.js'
 import { angleTitle, mediumTitle } from './bankMedium.js'
 import { assertionFor, folderMarker, scanOffer, suggestionFor } from './folderPerson.js'
+
+const SEGMENTS = 'grid min-w-0 grid-cols-3 gap-1.5 [&>button]:min-w-0 [&>button]:justify-center [&>button]:px-1'
 
 /** One category menu. Closed, it stays a single compact row and shows how many
  *  values are on. Open, the checkboxes under the grid keep every tick. */
@@ -103,7 +105,7 @@ function TagFacetMenus({ facets, other, selected, onToggle, onSelectAll }) {
             <Input type="search" size="md" value={otherSearch}
               onChange={(event) => { setOtherSearch(event.target.value); setOtherLimit(100) }}
               aria-label="Find Other Tags" placeholder="Find tags"
-              className="mb-1 w-full min-w-0" />
+              className="mb-1 w-full min-w-0 !text-base" />
           )}
           {isOther && otherSearch.trim() && (
             <Button size="sm" className="mb-1 w-full"
@@ -153,9 +155,9 @@ export default function BankFilterRail({
   subfolders, folderPersonInfo, folderPersons, folderPersonBusy,
   assertFolderPerson, revokeFolderPerson, checkFolderPerson, scanFolderPersons,
   tagRow, tagPicked, toggleTag, clearTags,
-  flags, statusCounts, availableScoreFlags, payload,
-  shownResBuckets, resBuckets, originMeasured, originCounts,
-  shownFramings, framingCounts, shownMediums, mediumCounts, mediumNote,
+  flags, statusCounts, shownScoreFlags, payload,
+  shownResBuckets, resBuckets, shownOrigins, originCounts,
+  shownFramings, framingCounts, shownMediums, mediumCounts,
   shownAngles, angleCounts, angleState,
   live, setPassOpen,
   thresholdsOpen, setThresholdsOpen, connection, refreshPayload, refreshImages, onRunPass,
@@ -165,15 +167,13 @@ export default function BankFilterRail({
   tagFacetError, retryTagFacets,
   filterSummary, clearAllFilters, shownReasons, reasonCounts, reasonHint,
 }) {
-  // Which measured axes have data. The conditions are the ones the workspace
-  // already used — moving a facet into the rail must not change WHEN it appears.
   const available = {
-    score: availableScoreFlags.length > 0,
+    score: shownScoreFlags.length > 0,
     framing: shownFramings.length > 0,
     medium: shownMediums.length > 0,
     angle: shownAngles.length > 0 || !!angleState.offer,
     resolution: shownResBuckets.length > 0,
-    origin: originMeasured > 0,
+    origin: shownOrigins.length > 0,
   }
   const hiddenAxes = foldedCount(available)
 
@@ -227,8 +227,8 @@ export default function BankFilterRail({
             active: !filter.status && !filter.flag && filter.cluster == null && filter.style == null,
             set: () => setF({ status: null, flag: null, cluster: null, style: null }) },
           { id: 'pending', label: 'Undecided', n: statusCounts?.pending },
-          { id: 'keep', label: '✓ Kept', n: statusCounts?.keep },
-          { id: 'reject', label: '✕ Rejected', n: statusCounts?.reject },
+          { id: 'keep', label: 'Kept', n: statusCounts?.keep },
+          { id: 'reject', label: 'Rejected', n: statusCounts?.reject },
         ].map((s) => {
           const active = s.active ?? filter.status === s.id
           return (
@@ -258,12 +258,12 @@ export default function BankFilterRail({
           still set, so switching status never leaves a filter narrowing the
           grid with no chip left to clear it. */}
       {(filter.status === 'reject' || filter.reason) && shownReasons.length > 0 && (
-        <FilterGroup label="✕ Why">
+        <FilterGroup label="Why">
           {shownReasons.map((b) => (
             <Chip key={b.id} active={filter.reason === b.id}
               onClick={() => setF({ reason: filter.reason === b.id ? null : b.id })}
               title={reasonHint(b.id, FLAG_HINT)}>
-              {b.label} {reasonCounts[b.id] ?? 0}
+              {b.label.replace(/^[≈✂✋❔] /u, '')} {reasonCounts[b.id] ?? 0}
             </Chip>
           ))}
         </FilterGroup>
@@ -280,7 +280,7 @@ export default function BankFilterRail({
         <Input type="search" size="md" value={searchText} onChange={(e) => setSearchText(e.target.value)}
           placeholder="Search captions and file names (e.g. red dress)"
           aria-label="Search the bank by caption or file name"
-          className="w-full !pl-8 !pr-8" />
+          className="w-full !pl-8 !pr-8 !text-base" />
         {searchText && (
           <button type="button" onClick={() => setSearchText('')} aria-label="Clear search"
             className={`${controlHeight('sm')} absolute right-1 top-1/2 -translate-y-1/2 px-2 text-content-subtle hover:text-content`}>✕</button>
@@ -299,7 +299,7 @@ export default function BankFilterRail({
           placeholder="Exclude words (e.g. logo, watermark)"
           aria-label="Hide images whose caption or file name contains these words"
           title="Hides every image whose caption or file name contains one of these words (comma-separated). Matches anywhere in the text, so 'car' also hides 'scarf'. Images with no caption are never hidden."
-          className="w-full !pl-8 !pr-8" />
+          className="w-full !pl-8 !pr-8 !text-base" />
         {excludeText && (
           <button type="button" onClick={() => setExcludeText('')} aria-label="Clear the exclude filter"
             className={`${controlHeight('sm')} absolute right-1 top-1/2 -translate-y-1/2 px-2 text-content-subtle hover:text-content`}>✕</button>
@@ -316,7 +316,7 @@ export default function BankFilterRail({
             <Select size="md" value={filter.subfolder ?? '__all__'}
               onChange={(e) => setF({ subfolder: e.target.value === '__all__' ? null : e.target.value })}
               aria-label="Subfolder"
-              className="min-w-0 flex-1">
+              className="min-w-0 flex-1 !text-base">
               <option value="__all__">All subfolders</option>
               {subfolders.map((s) => (
                 <option key={s.name || '__root__'} value={s.name}>
@@ -346,7 +346,7 @@ export default function BankFilterRail({
       {clusters.length > 0 && (
         <div className="space-y-1">
           <GroupLabel>
-            People ({clusters.length} cluster{clusters.length > 1 ? 's' : ''} — biggest first)
+            People ({clusters.length})
           </GroupLabel>
           {/* `relative` makes this scroller the containing block for any
               absolutely-positioned descendant — without it, overflow-x-auto
@@ -379,7 +379,7 @@ export default function BankFilterRail({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <GroupLabel>
-              Styles ({styleClusters.length} group{styleClusters.length > 1 ? 's' : ''} — biggest first)
+              Styles ({styleClusters.length})
             </GroupLabel>
             {/* The strip stops at the 40 biggest; the browser shows every group. */}
             <Button type="button" size="sm" noShrink className="ml-auto" onClick={onBrowseStyles}>
@@ -422,7 +422,7 @@ export default function BankFilterRail({
               <Chip key={f} active={filter.flag === f}
                 onClick={() => setF({ flag: filter.flag === f ? null : f })}
                 title={FLAG_HINT[f] || 'Sorted worst-first'}>
-                {FLAG_LABEL[f]} {payload?.counts ? (flags[f] ?? 0) : '—'}
+                {FLAG_LABEL[f]} {payload?.counts ? (flags[f] ?? 0) : null}
               </Chip>
             ))}
             {/* Counted like its six neighbours (the backend shares the chip's
@@ -430,7 +430,7 @@ export default function BankFilterRail({
             <Chip active={filter.flag === 'clean'}
               onClick={() => setF({ flag: filter.flag === 'clean' ? null : 'clean' })}
               title="Scanned and carrying none of the quality flags">
-              Clean {payload?.counts ? (flags.clean ?? 0) : '—'}
+              Clean {payload?.counts ? (flags.clean ?? 0) : null}
             </Chip>
           </FilterGroup>
           {/* Coverage, stated where the zeros are. Measured on a real bank:
@@ -457,18 +457,18 @@ export default function BankFilterRail({
         <FilterGroup label="Groups">
           <Chip active={filter.flag === 'dups'} onClick={() => setF({ flag: filter.flag === 'dups' ? null : 'dups' })}
             title="Exact / resized duplicate groups (perceptual hash) with their resolution panel">
-            ≈ Duplicates {payload?.counts ? (payload?.dup?.unresolved ?? 0) : '—'}
+            Duplicates {payload?.counts ? (payload?.dup?.unresolved ?? 0) : null}
           </Chip>
           {(payload?.semantic_dup?.groups ?? 0) > 0 && (
             <Chip active={filter.flag === 'semantic_dups'}
               onClick={() => setF({ flag: filter.flag === 'semantic_dups' ? null : 'semantic_dups' })}
-              title="Semantic near-duplicates — same shot, different crop/compression — with their resolution panel">
-              ✂ Same shot {payload?.semantic_dup?.unresolved ?? 0}
+              title="Find the same shot with a different crop or compression">
+              Same Shot {payload?.semantic_dup?.unresolved ?? 0}
             </Chip>
           )}
           {payload?.faces_scanned > 0 && (
             <Chip active={filter.flag === 'no_face'} onClick={() => setF({ flag: filter.flag === 'no_face' ? null : 'no_face' })}>
-              <UserX aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />No face
+              No Face
             </Chip>
           )}
         </FilterGroup>
@@ -479,7 +479,7 @@ export default function BankFilterRail({
       {tagFiltersShown && (
         <section aria-label="Tag filters" className="pt-2">
           <div className="flex items-center gap-2">
-            <GroupLabel>🔖 Tags</GroupLabel>
+            <GroupLabel>Tags</GroupLabel>
             <div role="group" aria-label="Match tags" className="flex items-center gap-1">
               {[
                 ['any', 'Any', 'Each menu matches images with any of its ticked tags. Different menus must each match.'],
@@ -523,26 +523,19 @@ export default function BankFilterRail({
           <button type="button" onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen} aria-controls="bank-rail-more"
             className={`${controlHeight('md')} group flex w-full items-center gap-1.5 rounded-md px-2 text-left text-sm text-content-muted ${FILTER_HOVER}`}>
-            <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
             <span className="font-medium">More Filters</span>
             <span className="text-content-subtle group-hover:text-indigo-200 group-focus-visible:text-indigo-200">({hiddenAxes})</span>
             <span aria-hidden className="ml-auto text-content-subtle group-hover:text-indigo-200 group-focus-visible:text-indigo-200">{moreOpen ? '▲' : '▼'}</span>
           </button>
           {moreOpen && (
             <div id="bank-rail-more" className="mt-2 flex flex-col gap-3">
-              {/* Score-derived flags — only surfaced once their pass has produced data.
-                  These used to clear the person/style cluster on click, and the ≈
-                  Duplicates chips cleared the cluster too. That silently undid a
-                  filter the user had set — and now that each chip PRINTS the size of
-                  the page it opens, it would also have made that number wrong.
-                  A chip toggles its own facet and nothing else. */}
               {available.score && (
                 <FilterGroup label="Score">
-                  {availableScoreFlags.map((f) => (
+                  {shownScoreFlags.map((f) => (
                     <Chip key={f} active={filter.flag === f}
                       onClick={() => setF({ flag: filter.flag === f ? null : f })}
                       title={f === 'watermark' ? 'Overlaid watermark detected' : 'Sorted worst-first'}>
-                      {FLAG_LABEL[f]} {payload?.counts ? (flags[f] ?? 0) : '—'}
+                      {FLAG_LABEL[f]} {flags[f] ?? 0}
                     </Chip>
                   ))}
                 </FilterGroup>
@@ -562,26 +555,16 @@ export default function BankFilterRail({
                 </FilterGroup>
               )}
 
-              {/* 🎨 Medium — what the picture is MADE of, from the ✨ Score
-                  embeddings. A DIFFERENT question from 🔎 Origin below, which reads
-                  the file's metadata: a photorealistic AI render is 🤖 AI and 📷
-                  Photo at once. The limits sentence is part of the row, not a
-                  tooltip, because "unsure" being the second-biggest pile is the
-                  single most important thing to know about this measurement. */}
               {available.medium && (
-                <div className="flex flex-col gap-1">
-                  <FilterGroup label="Medium">
-                    {shownMediums.map((b) => (
-                      <Chip key={b.id} active={filter.medium === b.id}
-                        onClick={() => setF({ medium: filter.medium === b.id ? null : b.id })}
-                        title={b.id === 'unsure'
-                          ? [mediumTitle(b.id), mediumNote].filter(Boolean).join(' ')
-                          : mediumTitle(b.id)}>
-                        {b.label} {mediumCounts[b.id] ?? 0}
-                      </Chip>
-                    ))}
-                  </FilterGroup>
-                </div>
+                <FilterGroup label="Medium">
+                  {shownMediums.map((b) => (
+                    <Chip key={b.id} active={filter.medium === b.id}
+                      onClick={() => setF({ medium: filter.medium === b.id ? null : b.id })}
+                      title={mediumTitle(b.id)}>
+                      {b.label} {mediumCounts[b.id] ?? 0}
+                    </Chip>
+                  ))}
+                </FilterGroup>
               )}
 
               {/* ⤢ Angle — measured in the pixels by the 🎭 Faces pass. The backfill
@@ -590,25 +573,20 @@ export default function BankFilterRail({
                   priced before it is clicked. */}
               {available.angle && (
                 <div className="flex flex-col gap-1">
-                  <FilterGroup label="⤢ Angle">
+                  <FilterGroup label="Angle">
                     {shownAngles.map((b) => (
                       <Chip key={b.id} active={filter.angle === b.id}
                         onClick={() => setF({ angle: filter.angle === b.id ? null : b.id })}
-                        title={[angleTitle(b.id), angleState.note].filter(Boolean).join(' ')}>
+                        title={angleTitle(b.id)}>
                         {b.label} {angleCounts[b.id] ?? 0}
                       </Chip>
                     ))}
                   </FilterGroup>
                   {angleState.offer && (
-                    /* The why is the button's tooltip; printed beside it too, it
-                       said the same thing twice. */
-                    <p className="m-0 flex flex-wrap items-center gap-2 pl-1">
-                      <button type="button" onClick={() => setPassOpen('angles')} disabled={!!live}
-                        title={angleState.offer.why}
-                        className={`${btnClass({ size: 'sm' })} w-full`}>
-                        ⤢ {angleState.offer.label}
-                      </button>
-                    </p>
+                    <Button size="sm" onClick={() => setPassOpen('angles')} disabled={!!live}
+                      title={angleState.offer.why} className="w-full">
+                      Measure Missing Angles
+                    </Button>
                   )}
                 </div>
               )}
@@ -627,18 +605,13 @@ export default function BankFilterRail({
                 </FilterGroup>
               )}
 
-              {/* Origin — ai / camera / unknown, read off the file's own metadata by
-                  the quality scan. 'Unknown' is the usual answer and is deliberately
-                  shown next to the other two: silence is not evidence of anything. */}
               {available.origin && (
                 <FilterGroup label="Origin">
-                  {ORIGIN_BUCKETS.map((b) => (
+                  {shownOrigins.map((b) => (
                     <Chip key={b.id} active={filter.origin === b.id}
                       onClick={() => setF({ origin: filter.origin === b.id ? null : b.id })}
                       title={b.id === 'unknown'
-                        ? 'No metadata left in the file — the normal case for anything '
-                          + 'scraped or sent through a chat app. NOT evidence that it is '
-                          + 'a real photo.'
+                        ? 'The file has no generation or camera metadata.'
                         : (b.id === 'ai'
                           ? 'The file still carries generation metadata (ComfyUI workflow, '
                             + 'A1111 parameters, or a C2PA "generated" marker).'
@@ -661,7 +634,6 @@ export default function BankFilterRail({
         <button type="button" onClick={() => setThresholdsOpen((v) => !v)}
           aria-expanded={thresholdsOpen} aria-controls="bank-thresholds-panel"
           className={`${controlHeight('md')} group flex w-full items-center gap-1.5 rounded-md px-2 text-left text-sm text-content-muted ${FILTER_HOVER}`}>
-          <SlidersVertical aria-hidden="true" className="h-3.5 w-3.5" />
           {/* No subtitle: in the rail it wrapped the row to three lines beside
               one-line neighbours. What it opens is said in the tooltip. */}
           <span className="font-medium" title="What the chips above count as blurry, small, duplicate">
@@ -687,30 +659,12 @@ export default function BankFilterRail({
         )}
       </div>
 
-      {/* View controls — order and tile size. Desktop keeps the Small / Medium
-          toggle. The compact PWA layout gets a three-size segmented control. */}
-      <div className="space-y-2 pt-2">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="space-y-1 pt-2">
         <GroupLabel>View</GroupLabel>
-        <label className="flex min-w-0 flex-1 items-center gap-1 text-xs text-content-muted">
-          Sort
-          {/* Order the grid on ANY quantity the passes measured — resolution,
-              file size, aesthetic rating, NSFW likelihood, sharpness, noise,
-              contrast, detail, bars, JPEG quality, face confidence — each way,
-              so a review opens on what it is looking for. Grouped by the pass
-              that produces them: eleven measures is a long flat list, and the
-              grouping doubles as "run THIS pass to unlock these".
-              Images the matching pass never reached sink to the end (never the
-              top), and an entry whose pass has produced nothing yet is greyed
-              out saying which pass to run. The value rides to the server, which
-              sorts in SQL: it applies to the WHOLE filter, not this page, so
-              "Select all in filter" and ▶ Review walk the same order — and it
-              is remembered per bank, so a dump you review by sharpness opens
-              that way tomorrow. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-1.5">
           <Select size="sm" value={filter.sort} onChange={(e) => setSort(e.target.value)}
-            title="Order the grid by anything the passes measured — resolution, size, aesthetic, NSFW, sharpness, noise, contrast, detail, bars, JPEG quality, face confidence. Images a pass never reached sink to the end. Remembered for this bank."
             aria-label="Sort the grid"
-            className={`min-w-0 flex-1 ${FILTER_HOVER}`}>
+            className={`w-full min-w-0 !text-base ${FILTER_HOVER}`}>
             {sortGroups.map((g) => (g.group ? (
               <optgroup key={g.group} label={g.group}>
                 {g.options.map((o) => (
@@ -725,35 +679,24 @@ export default function BankFilterRail({
               </option>
             ))))}
           </Select>
-        </label>
-          {!isDrawer && (
-            <Button size="sm" noShrink className={FILTER_HOVER} onClick={() => setTileSize(tileSize === 'S' ? 'M' : 'S')}>
-              {tileSize === 'S' ? 'Medium Tiles' : 'Small Tiles'}
-            </Button>
-          )}
-        </div>
-        {isDrawer && (
-          <div role="group" aria-label="Tile size" className="grid w-full grid-cols-3 gap-2">
+          <div role="group" aria-label="Tile size" className={SEGMENTS}>
             {TILE_SIZES.map((s) => (
-              <Chip key={s} active={tileSize === s} onClick={() => setTileSize(s)}
-                className="w-full justify-center"
-                title={TILE_SIZE_LABELS[s]}
-                aria-pressed={tileSize === s}
-                aria-label={TILE_SIZE_LABELS[s]}>
+              <Chip key={s} active={tileSize === s} onClick={() => setTileSize(s)}>
                 {TILE_SIZE_LABELS[s]}
               </Chip>
             ))}
           </div>
-        )}
+        </div>
       </div>
-      <div role="group" aria-label="Thumbnail shape" className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-content-muted">Shape</span>
-        {TILE_SHAPES.map((s) => (
-          <Chip key={s.id} active={tileShape === s.id} onClick={() => setTileShape(s.id)}
-            title={`Show thumbnails as ${s.id}, with the whole image visible`}>
-            {s.id}
-          </Chip>
-        ))}
+      <div className="space-y-1">
+        <GroupLabel>Shape</GroupLabel>
+        <div role="group" aria-label="Thumbnail shape" className={SEGMENTS}>
+          {TILE_SHAPES.map((s) => (
+            <Chip key={s.id} active={tileShape === s.id} onClick={() => setTileShape(s.id)}>
+              {s.id}
+            </Chip>
+          ))}
+        </div>
       </div>
 
       {/* 🏷️ The selection's caption tags — ONE mount now. The old screen carried

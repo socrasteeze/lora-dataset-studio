@@ -147,16 +147,8 @@ test('the persisted sort id is normalised on read (legacy/hand-edited values)', 
 })
 
 test('both selects stay inside a 400 px toolbar', () => {
-  // A <select> with long option labels stretches its own box; without a bound it
-  // pushes the toolbar into a horizontal scroll on a phone.
-  /* The bank's Sort menu is no longer in a flex toolbar it could stretch —
-     it is in the rail, a column of fixed width (17rem beside the grid, a
-     19rem drawer at 400 px). `min-w-0 flex-1` is the equivalent guarantee
-     in that context and a stronger one: a max-width bounds the select at
-     one hard-coded size, whereas min-w-0 lets it shrink to whatever the
-     rail actually is. min-w-0 is the load-bearing half — without it a
-     flex child refuses to go below its content width and overflows. */
-  assert.match(BANK_RAIL, /<Select size="sm" value=\{filter\.sort\}[\s\S]*?className=\{`min-w-0 flex-1 \$\{FILTER_HOVER\}`\}/)
+  // The bank select must shrink into its grid cell even with long options.
+  assert.match(BANK_RAIL, /<Select size="sm" value=\{filter\.sort\}[\s\S]*?className=\{`w-full min-w-0 !text-base \$\{FILTER_HOVER\}`\}/)
   assert.match(WORKSPACE, /<Select size="sm" value=\{value\}[\s\S]*?className="w-full min-w-0"/)
   assert.match(WORKSPACE, /grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6/)
   assert.match(WORKSPACE, /<GridStatusFilter[\s\S]*?<GridSortSelect[\s\S]*?<\/GridStatusFilter>/)

@@ -163,5 +163,5 @@ export const PROVENANCE_FLAG_LABEL = {
 export const ORIGIN_CHIPS = [
   { id: 'ai', label: 'AI' },
   { id: 'camera', label: 'Camera' },
-  { id: 'unknown', label: '❔ Unknown' },
+  { id: 'unknown', label: 'Unknown' },
 ]

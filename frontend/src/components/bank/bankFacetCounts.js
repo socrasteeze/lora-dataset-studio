@@ -9,10 +9,7 @@
 // interchangeable:
 //   * the FILTERED count (`/api/bank/:id/facets`, measured with every other
 //     filter in force and the facet's own value lifted) — what the chip PRINTS;
-//   * the bank-wide count (the payload) — what decides a chip EXISTS at all.
-// Driving visibility off the filtered map instead would make rows of chips
-// vanish as soon as a filter emptied them, which is the one thing a filter row
-// must never do: you would have no way back.
+//   * the bank-wide count (the payload) — coverage for whole-bank actions.
 
 // Every facet key of the workspace's filter state. `cluster`, `style` and
 // `subfolder` are meaningful at 0 / '' (cluster 0 is a cluster, '' is the bank
@@ -50,8 +47,8 @@ export function facetDataKey(counts, thresholds) {
 
 const EMPTY = {}
 
-/** The maps the chip row reads: `.print` for the numbers, `.wide` for whether a
- *  chip is offered at all. `facets` is the filtered answer, or null while none
+/** `.print` is what the chips display. `.wide` keeps whole-bank totals.
+ *  `facets` is the filtered answer, or null while none
  *  has been fetched (no filter, or the request has not landed yet) — in which
  *  case both are the same bank-wide truth and nothing on screen moves. */
 export function chipCounts(payload, facets) {

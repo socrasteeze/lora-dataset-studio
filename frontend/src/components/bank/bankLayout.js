@@ -128,13 +128,11 @@ export const TILE_SIZE_LABELS = { S: 'Small', M: 'Medium', L: 'Large' }
 export const DEFAULT_TILE_SIZE = 'S'
 export const TILE_SIZE_STORAGE_KEY = 'lds.bank.tileSize.v2'
 
-/** Desktop keeps the existing responsive column counts for Small and Medium.
- *  Large is not offered on desktop; if a compact-layout Large leaks in, it
- *  uses the Medium column counts. */
+/** Each desktop size has its own responsive column counts. */
 export const BANK_TILE_GRID_DESKTOP = {
   S: 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 2xl:grid-cols-10',
   M: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8',
-  L: 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8',
+  L: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6',
 }
 
 /** Compact / PWA layout uses a fixed column count: Small 5, Medium 4, Large 3. */
