@@ -38,11 +38,11 @@ const LABELS = [
 const ENGINE_NAMES = {
   klein: 'FLUX.2 Klein',
   krea: 'Krea 2 Edit',
-  camera: 'Camera angles (Qwen-Image-Edit)',
+  camera: 'Camera angles',
   seedvr2: 'SeedVR2',
 };
 
-/** 'z image\\Lola_2000.safetensors' → 'Lola_2000' — the viewer's own display
+/** 'z image\\example_model.safetensors' → 'example_model' — the viewer's own display
  *  rule for model files: the folder is plumbing, the extension is noise. */
 const modelLabel = (value) => String(value)
   .split(/[\\/]/).pop()

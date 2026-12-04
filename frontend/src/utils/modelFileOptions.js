@@ -101,11 +101,10 @@ export function filterModelOptions(options, query, currentValue) {
 export function emptyScanMessage({ loading, error, count, folderHint }) {
   if (loading) return 'Scanning ComfyUI’s model folders';
   if (error) {
-    return 'Couldn’t reach ComfyUI to list the files — type the name or path by hand.';
+    return 'Could not list models. Type a file name or path.';
   }
   if (count === 0) {
-    return `No model file found in ${folderHint}. Put the file there (or set ComfyUI’s `
-      + 'folder in Setup ▸ ComfyUI), then ↻ to rescan — you can also type a full path.';
+    return `No models found in ${folderHint}. Type a path or rescan.`;
   }
   return null;
 }

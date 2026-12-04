@@ -54,11 +54,7 @@ SLOTS = {
     'krea_identity_lora': ('loras', 'ComfyUI’s models/loras'),
     # Special-cased below — the folder type is right, the LIST is the resolver's.
     'krea_base_model': ('diffusion_models', 'a krea-named folder under ComfyUI’s models/unet'),
-    # 📷 Camera angles' base model. Special-cased below like the other two UNET
-    # slots — the list is the lane's own candidate walk (qwen-named folders +
-    # search-root level), so the picker and the pin agree about what exists.
-    'camera_unet': ('diffusion_models',
-                    'a qwen-named folder under ComfyUI’s models/diffusion_models'),
+    'camera_unet': ('diffusion_models', 'ComfyUI’s Qwen-Image-2.1 diffusion model folders'),
 }
 
 _lock = threading.Lock()

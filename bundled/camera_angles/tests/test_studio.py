@@ -39,13 +39,12 @@ def product(tmp_path, monkeypatch):
     monkeypatch.setattr(qch, 'resolve_camera_text_encoder', lambda: 'text.safetensors')
     monkeypatch.setattr(qch, 'resolve_camera_vae', lambda: 'vae.safetensors')
     monkeypatch.setattr(qch, 'resolve_camera_lora', lambda: ('angles.safetensors', 'angles'))
-    monkeypatch.setattr(qch, 'resolve_camera_speed_lora', lambda: (None, None))
     monkeypatch.setattr(qch.comfy_fs, 'ensure_input_usable', str)
     monkeypatch.setattr(qch.comfy_fs, 'stage_input_image', lambda _path, name, _folder: name)
     jobs = {}
     def enqueue(plugin, kind, **kwargs):
         assert plugin == 'camera_angles' and kind == 'is_camera_studio'
-        assert kwargs['workflow_data']['112']['inputs']['prompt'].startswith('<sks>')
+        assert kwargs['workflow_data']['112']['inputs']['prompt'].startswith('<qma>')
         jobs[kwargs['job_id']] = {**kwargs, 'status': 'pending', 'result_filename': None, 'error': None}
         return kwargs['job_id']
     monkeypatch.setattr(qch.comfy_fs, 'add_plugin_job', enqueue)

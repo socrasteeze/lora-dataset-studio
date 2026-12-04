@@ -17,21 +17,21 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  AZIMUTHS, CAMERA_ANGLE, DISTANCES, ELEVATIONS, LONG_RUN_SECONDS, MAX_VIEWS,
-  POSE_COUNT, REFERENCE_POSE, SECONDS_PER_VIEW, TRIGGER, cameraLaunchMessage,
+  AZIMUTHS, CAMERA_ANGLE, DISTANCES, ELEVATIONS, LONG_RUN_STEPS, MAX_VIEWS,
+  POSE_COUNT, REFERENCE_POSE, TRIGGER, cameraLaunchMessage,
   cameraRefusal, costSentence, datasetCameraLaunchMessage, datasetCameraRefusal,
   isCameraView, isLongRun, parsePose, poseId,
-  poseLabel, posePrompt, posesFor, runSeconds, selectionRefusal,
+  poseLabel, posePrompt, posesFor, selectionRefusal,
 } from './cameraAngles.js';
 
 test('the grammar is the LoRA\'s, character for character', () => {
-  assert.equal(TRIGGER, '<sks>');
+  assert.equal(TRIGGER, '<qma>');
   assert.equal(posePrompt('front', 'eye', 'medium'),
-    '<sks> front view eye-level shot medium shot');
+    '<qma> front view eye-level shot medium shot');
   assert.equal(posePrompt('back_left', 'low', 'wide'),
-    '<sks> back-left quarter view low-angle shot wide shot');
+    '<qma> back-left quarter view low-angle shot wide shot');
   assert.equal(posePrompt('right', 'high', 'close'),
-    '<sks> right side view high-angle shot close-up');
+    '<qma> right side view high-angle shot close-up');
 });
 
 test('96 poses: 8 azimuths x 4 elevations x 3 distances', () => {
@@ -91,16 +91,14 @@ test('an empty selection is the ONLY thing refused', () => {
   assert.equal(MAX_VIEWS, POSE_COUNT, 'the only ceiling is the vocabulary itself');
 });
 
-test('a long run warns instead of being blocked, on the SAME arithmetic', () => {
-  // A warning that fires at a different number from the one on screen is worse
-  // than no warning — both read runSeconds.
-  assert.equal(isLongRun(1, { modelResident: true }), false);
-  assert.equal(isLongRun(96, { modelResident: true }), true);
-  const n = Math.ceil(LONG_RUN_SECONDS / SECONDS_PER_VIEW);
-  assert.equal(isLongRun(n, { modelResident: true }), true);
-  assert.equal(isLongRun(n - 1, { modelResident: true }), false);
-  assert.equal(runSeconds(0), 0);
-  assert.equal(costSentence(0), '');
+test('a long run warns at the sampler cost threshold', () => {
+  assert.equal(isLongRun(1, 30), false);
+  assert.equal(isLongRun(96, 8), true);
+  for (const steps of [8, 30]) {
+    const count = Math.ceil(LONG_RUN_STEPS / steps);
+    assert.equal(isLongRun(count, steps), true);
+    assert.equal(isLongRun(count - 1, steps), false);
+  }
 });
 
 test('pose ids parse back, and a broken one degrades instead of throwing', () => {
@@ -144,15 +142,13 @@ test('isCameraView reads the stored derivation kind', () => {
   assert.equal(isCameraView(null), false);
 });
 
-test('the cost is stated before it is spent, and the toast says where', () => {
+test('cost uses the view count and sampling steps', () => {
   assert.equal(costSentence(0), '');
-  assert.match(costSentence(1, { modelResident: true }), /^1 view, about a minute$/);
-  assert.match(costSentence(8, { modelResident: true }), /^8 views, about 2 minutes$/);
-  // The first view of a session also pays for loading a 20 GB model.
-  assert.match(costSentence(8, { modelResident: false }), /about 3 minutes/);
-  assert.match(cameraLaunchMessage(1), /^1 camera view queued/);
-  assert.match(cameraLaunchMessage(4), /^4 camera views queued/);
-  assert.match(cameraLaunchMessage(4), /arrive here/);
+  assert.equal(costSentence(1, 30), '1 view · 30 steps');
+  assert.equal(costSentence(8, 8), '8 views · 64 steps');
+  assert.equal(costSentence(8), '8 views');
+  assert.equal(cameraLaunchMessage(1), '1 camera view queued');
+  assert.equal(cameraLaunchMessage(4), '4 camera views queued');
 });
 
 test('the dataset refusal speaks the dataset\'s own statuses', () => {
@@ -174,5 +170,4 @@ test('the dataset refusal speaks the dataset\'s own statuses', () => {
 test('the dataset toast names the keep/reject cycle, not just "queued"', () => {
   assert.match(datasetCameraLaunchMessage(1), /^1 camera view queued/);
   assert.match(datasetCameraLaunchMessage(6), /pending candidates/);
-  assert.match(datasetCameraLaunchMessage(6), /angle already in the caption/);
 });

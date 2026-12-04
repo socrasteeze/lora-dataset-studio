@@ -187,6 +187,7 @@ def model_downloads():
     for family, specs in ASSET_SPECS.items():
         for slot, spec in specs.items():
             is_base = slot == 'diffusion_model'
+            shared_qwen = family == 'qwenimage21' and not is_base
             result[install_action(family, slot)] = {
                 'url': spec['url'],
                 'dest': (spec['kind'], family, spec['filename']) if is_base
@@ -194,7 +195,8 @@ def model_downloads():
                 'legacy_names': tuple(n for n in spec.get('alternatives', ()) if n != spec['filename']),
                 'label': f'{FAMILY_LABELS[family]} {spec["label"]}',
                 'min_free_gb': spec['min_free_gb'],
-                'min_bytes': 1024 ** 3 if is_base else 1024 ** 2,
+                'min_bytes': spec['size_bytes'] if shared_qwen else (1024 ** 3 if is_base else 1024 ** 2),
+                **({'expected_bytes': spec['size_bytes']} if shared_qwen else {}),
                 'gated': bool(spec.get('gated', False)),
                 'license_url': f'https://huggingface.co/{spec["repo_id"]}',
             }

@@ -1,5 +1,4 @@
 """Camera actions, catalog and imported-image workspace under ``/api``."""
-import os
 
 from flask import Blueprint, jsonify, request, send_file
 
@@ -72,19 +71,7 @@ def studio_shoot(ident):
 
 
 def _camera_missing_response(e):
-    """Turn a CameraModelsMissing into a structured 409 that INSTALLS.
-
-    Same contract as the Klein and Krea misses: pressing 📷 with the weights
-    absent IS the request to fetch them, so the answer starts the downloads and
-    then says what is being fetched — rather than listing four manual gestures
-    at someone who just wanted a picture. The manual path survives in the
-    message when nothing could be started (no valid ComfyUI folder, a disk
-    precondition), because a machine that cannot download is still owed an
-    answer.
-
-    The size is stated on purpose. This lane's model is 20 GB — by far the
-    largest thing the app has ever offered to fetch on a button press — and a
-    download that big must never begin as a surprise."""
+    """Offer the missing Camera weights after an explicit shoot request."""
     missing = list(getattr(e, 'missing', []) or [])
     dir_valid = setup_installer.resolve_install_folder(cfg.get('comfyui.base_dir') or '')['valid']
     started = []
@@ -99,24 +86,17 @@ def _camera_missing_response(e):
                 started.append(action)     # in flight still counts as installing
             except Exception:
                 pass                       # disk precondition — the text says what to do
-    parts = ["Camera angles can't run yet."]
     if not dir_valid:
-        parts.append('Point the app at your ComfyUI install folder in Setup ▸ ComfyUI '
-                     'and it can install all of this for you.')
-    if started:
-        gb = sum((setup_installer.model_download_spec(a) or {}).get('min_free_gb', 0)
-                 for a in started)
-        parts.append('I\'ve started downloading the camera-angle weights into your '
-                     f'ComfyUI folder (about {gb} GB of free space needed) — watch '
-                     'progress in Setup ▸ ComfyUI.')
+        message = 'Set the ComfyUI folder in Setup to install Camera models.'
+    elif started:
+        size = sum((setup_installer.model_download_spec(a) or {}).get('expected_bytes', 0)
+                   for a in started)
+        message = f'Downloading Camera models ({size / 10**9:.1f} GB). Check Setup.'
+        if set(started) != set(missing):
+            message += ' Some files still need attention.'
     else:
-        for action in missing:
-            spec = setup_installer.model_download_spec(action)
-            if spec:
-                parts.append('Missing ' + os.path.join(*spec['dest'])
-                             + f" — get it from {spec.get('license_url') or spec['url']}.")
-    parts.append('Then press 📷 again.')
-    return jsonify({'ok': False, 'error': ' '.join(parts),
+        message = 'Camera models are missing. Open Setup to install them.'
+    return jsonify({'ok': False, 'error': message,
                     'camera_missing': missing, 'downloading': started,
                     'camera_required': list(qch.CAMERA_REQUIRED)}), 409
 
@@ -201,4 +181,5 @@ def camera_catalog():
                     'unet': {'setting': (cfg.get('camera.unet') or '').strip(),
                              'effective': effective,
                              'default': qch.camera_default_unet(),
-                             'distilled': qch.unet_is_distilled(effective)}})
+                             'distilled': qch.unet_is_distilled(effective),
+                             'steps': qch.sampling_settings(effective)[0]}})

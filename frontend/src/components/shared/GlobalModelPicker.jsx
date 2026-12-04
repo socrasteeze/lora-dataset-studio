@@ -30,7 +30,7 @@ import { useToast } from '../common/Toast';
  * @param {Function} p.onSaved   called with the new value once the PUT succeeded
  */
 export default function GlobalModelPicker({
-  section, field, slot, label, value = '', onSaved,
+  section, field, slot, label, value = '', onSaved, onCommitted, pinFallback = false,
 }) {
   const toast = useToast();
   const files = useModelFiles(slot);
@@ -49,16 +49,18 @@ export default function GlobalModelPicker({
       // guessed: picked through the UI, watched the 200, read config.json.
       await putJson('/api/settings', { config: { [section]: { [field]: next || '' } } });
       lastGood.current = next;
+      onCommitted?.();
     } catch {
       onSaved?.(previous);
-      toast.error(`Could not save the ${label} — check Settings › Image engines.`);
+      toast.error(`Could not save the ${label}. Check Settings.`);
     }
-  }, [section, field, label, onSaved, toast]);
+  }, [section, field, label, onSaved, onCommitted, toast]);
 
   return (
     <div className="min-w-0 space-y-1">
       <ModelFilePicker
         id={`work-${section}-${field}`}
+        pinFallback={pinFallback}
         ariaLabel={`${label} (saved for every run)`}
         value={value}
         onChange={save}

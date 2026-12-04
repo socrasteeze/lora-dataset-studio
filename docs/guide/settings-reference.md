@@ -447,28 +447,18 @@ Without the pack nothing breaks: upscales still run, they are just capped by the
 
 ### Camera angles (local)
 
-📷 **Camera angles** re-photographs an existing picture from another camera position: open it in the 🖼 Gallery **or in a dataset**, press **Camera angles**, pick where the camera stands on the dial, how high it is and how close. The subject stays where it is and **the background moves with the camera**, so what was behind them comes into view.
+Camera angles uses Qwen-Image-2.1 and the [QMA camera LoRA](https://huggingface.co/gribbliest/qwen-image-2.1-qma-camera-angles) to move the viewpoint of a source image.
 
-**In a dataset the verb answers a different question**, so it behaves differently in one way worth knowing: the views arrive as ordinary **pending candidates** you keep or reject, and each is born with its angle phrase already in the caption ("seen from behind, low camera angle"), which the captioner completes and then re-injects on every later pass. That is deliberate — what a caption does not describe binds to the trigger word, so a back view left undescribed teaches the LoRA that the character *is* back-facing. The **Image bank does not carry the button at all**: it holds real material, and a re-shot view is plausible rather than real. Promote to a dataset first.
+Set the ComfyUI folder in Setup. Install Camera models from the Camera Angles card. A fresh install downloads up to 17.6 GB. Test Studio and Dataset Forge can reuse the encoder and official VAE.
 
-**This is not the shot catalog's "profile view".** That one asks an edit model for another angle and the model answers by turning the *person* — measured on this app's own Klein lane, the room behind never moved, whatever the wording. Moving the viewpoint needs a model trained on real viewpoint changes, which is why this lane runs on **Qwen-Image-Edit 2511** with fal.ai's Multiple-Angles LoRA (trained on gaussian-splatting renders, Apache-2.0) rather than on the Klein weights you already have.
+Open **Plugins → Camera angles → Settings** to pin a compatible file. Empty fields use automatic selection. Missing or known incompatible pins fall back to automatic selection.
 
-**What it costs.** The base model is **~20.5 GB**, plus 295 MB for the angles LoRA and 850 MB for the optional 4-step speed LoRA. The text encoder and VAE are shared with lanes you may already have installed. **Setup ▸ Install** carries the lane properly: a one-click card (~21.6 GB all told, shared parts skipped), a repair row per weight so one broken download can be fixed alone, and a counted row on the readiness screen — a machine missing the lane reads *not ready* instead of certifying "all set" by leaving it out. Pressing 📷 with the weights absent still starts the same downloads and tells you so — nothing is fetched behind your back. Once the model is resident a view takes **12–16 s**; the first one of a session also pays for loading the model (~1 min).
+- **Diffusion Model** (`camera.unet`). Select a Qwen-Image-2.1 build. The picker's **Model** row changes this setting for all Camera runs.
+- **Text Encoder** (`camera.text_encoder`). Uses Qwen3-VL 8B.
+- **VAE** (`camera.vae`). Prefers the Qwen-Image-2.1 texture-fix VAE. The official 2.1 VAE is the fallback.
+- **QMA LoRA** (`camera.angles_lora`). Uses the required QMA camera LoRA.
 
-**The limits, stated up front:**
-
-- **Distance is approximate.** Close-up / medium / wide are hints the model mostly honours; several poses asked at *medium* come back tighter than the source.
-- **Off-camera detail is invented.** The part of the scene the original photo never showed is plausible, not real. Fine for a character dataset, wrong for anything that has to be a faithful record of a place.
-- **A camera view cannot be re-shot from another angle.** The second pass would re-invent what the first already invented and present it as the original scene, so the button is refused there and says why.
-- **Up to the whole vocabulary (96 views) in one run.** The count under the button is the product of the axes you ticked; it says what the run will cost before you spend it, turns amber past about five minutes, and every queued view can be dropped one at a time from the system queue.
-
-**Model files (optional).** Same contract as the Klein pins below — empty means auto-detect (canonical download filename first, then a narrow token scan), a value pins one file.
-
-- **Diffusion model** → `camera.unet`. Default **empty**. Auto-detection prefers a **2511** build: the LoRA was trained on that generation and a 2509 build loads happily and quietly under-performs. This key also has a picker in the app — the **Model row of the 📷 panel** lists every qwen build on your disk (files in qwen-named folders under `diffusion_models`, plus root-level files with `qwen` in the name) and saves this same key, app-wide: pick a finetune or an NSFW merge there and every camera run uses it, on both surfaces, until you clear it back to the default. The angle grammar comes from the LoRA, so a different build changes the look, not the camera. A pinned file that later disappears is flagged in the row and the run falls back to auto-detection rather than refusing.
-- **Text encoder** → `camera.text_encoder`. Default **empty**. ⚠️ `models/text_encoders` can hold **three different Qwen encoders** — Klein's `qwen_3_8b`, Z-Image/Krea's `qwen3vl_4b`, and this lane's `qwen_2.5_vl_7b`. They are not interchangeable and a wrong one fails at sampling time with a shape error, so auto-detection is deliberately narrow and pinning is how you rescue a renamed file.
-- **VAE** → `camera.vae`. Default **empty**. The same file the **Krea 2 Edit** lane installs — one copy, one Setup button; this lane never downloads a second.
-- **Angles LoRA** → `camera.angles_lora`. Default **empty**. **Required**: without it the base model still edits, it just answers the camera vocabulary the way any edit model does — by turning the subject. A camera view with no camera in it would look like a success, so the lane refuses to run rather than render one.
-- **Speed LoRA** → `camera.speed_lora`. Default **empty**, and genuinely optional: absent, the graph raises its own step count from 4 to 20 and renders correctly, roughly five times slower. ⚠️ When the **Model row picks a build whose name says it is already distilled** (`rapid`, `lightning`, `turbo`, `aio`, `hyper`, `lcm`, `4step`), runs **skip this LoRA and keep 4 steps** — chaining a speed LoRA onto an already-few-step merge is distillation applied twice, and it renders confetti-like patches over skin and tiles while every job reports success (measured, same seed, same pose). The picker's note says so when it applies, and **pinning a file here overrides the skip** — a pin is you saying you know better than the filename.
+The standard sampler uses 30 steps and CFG 3. Names that indicate a distilled build use 8 steps and CFG 1.
 
 ### Klein model files (optional)
 

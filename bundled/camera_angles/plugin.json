@@ -2,9 +2,9 @@
   "id": "camera_angles",
   "bundled": true,
   "name": "Camera angles",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "api": 1,
-  "description": "Import an image into the Camera angles workspace and re-shoot it from other camera positions with Qwen-Image-Edit and the Multiple-Angles LoRA. Preview and download each view, or use the same controls on Gallery and dataset images.",
+  "description": "Import an image into the Camera angles workspace and re-shoot it from other camera positions with Qwen-Image-2.1 and the QMA camera LoRA. Preview and download each view, or use the same controls on Gallery and dataset images.",
   "requires": [],
   "python_package": "lds_camera_angles",
   "frontend": "frontend/index.js",
@@ -12,9 +12,7 @@
   "owns": {
     "install_actions": [
       "camera_model",
-      "camera_lora",
-      "camera_speed_lora",
-      "camera_text_encoder"
+      "camera_lora"
     ],
     "install_groups": [
       "camera"
@@ -35,6 +33,7 @@
     ],
     "tables": [],
     "whats_new_ids": [
+      "2026-12-04-camera-qma",
       "2026-09-24-camera-standalone",
       "2026-08-28-camera-model-choice",
       "2026-08-26-camera-angles-dataset",

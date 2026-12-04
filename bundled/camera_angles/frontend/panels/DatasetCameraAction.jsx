@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { controlHeight } from '@lds/plugin-sdk/ui';
 import CameraAnglePicker from './CameraAnglePicker';
 import { useDatasetCameraAngles } from '../lib/useDatasetCameraAngles';
 import { datasetCameraRefusal } from '../lib/cameraLane.js';
@@ -35,9 +36,9 @@ export default function DatasetCameraAction({ img, disabled = false, onLayer }) 
       <button type="button" data-testid="dataset-camera-angles"
         onClick={(e) => { e.stopPropagation(); setOpen(true); }}
         disabled={disabled}
-        title="Re-shoot this scene from other camera positions — the views arrive as new pending candidates of this dataset, with the angle already in the caption"
-        className="min-h-10 lg:min-h-9 w-full sm:w-auto px-3 py-1.5 rounded-lg border border-indigo-400/50 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-100 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45">
-        <span aria-hidden>📷</span> Camera angles
+        title="Shoot views as pending candidates"
+        className={`${controlHeight('sm')} inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-primary/50 bg-primary/10 px-2.5 text-xs font-semibold text-content hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-40`}>
+        <span aria-hidden>📷</span> Camera Angles
       </button>
       {/* Above the lightbox (its z-index outranks the dialog's), so the picture
           stays visible behind the dial while positions are chosen — picking an

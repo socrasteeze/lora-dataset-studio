@@ -1148,7 +1148,7 @@ class LoraTestImage(db.Model):
     # every row that is not a camera view and on rows predating the column.
     #
     # Stored rather than derived: the pose IS recoverable from `prompt` (which
-    # holds the LoRA's own `<sks> ...` sentence), but only by parsing English
+    # holds the LoRA's own `<qma> ...` sentence), but only by parsing English
     # back into ids — and that parse would silently produce the WRONG label the
     # day a token changes. A tile that mislabels which angle it is showing is
     # worse than one with no label, because a dataset gets built on it.

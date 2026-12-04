@@ -87,7 +87,7 @@ Four ways to fill a dataset, and one choice at creation that rewires everything 
 | :-- | :-- |
 | **Character / Concept / Style** | One choice at creation rewires captioning, masking and step-scaling — it isn't just a label |
 | **✨ Generate from references** | A local Klein/ComfyUI model, each request wrapped in identity-preservation instructions (this fork is local-only for generation) |
-| **Quick set** | One or two pictures become a new dataset: a MiniMax H3 orbit, a Qwen 2.1 (or Krea 2) reinforce pass, an identity cull, and captions with view tags. It always creates a new dataset. The variation catalog, Klein/Krea fan-out, and the Qwen 2511 camera lane stay under their existing controls |
+| **Quick set** | One or two pictures become a new dataset: a MiniMax H3 orbit, a Qwen 2.1 (or Krea 2) reinforce pass, an identity cull, and captions with view tags. It always creates a new dataset. The variation catalog, Klein/Krea fan-out, and the Camera angles stay under their existing controls |
 | **Variation catalog** | Character sets fan out expression / angle / lighting / framing / outfit / background without you writing a single prompt |
 | **📥 Import your own** | Drag photos in — full frame for Concept/Style, optional auto head-crop for Character |
 | **✏️ Edit the prompt, regenerate** | Every generated tile reopens its exact prompt inline and re-renders through the same engine, identity guard included |
@@ -418,18 +418,12 @@ runs, ✨ improvements — across every dataset, newest first.
 | **Act from the feed** | ✨ Upscale & improve runs straight from here — Klein opens a small window first (the instruction, model, LoRA preset and output size, then Generate) and shows the finished picture in place; close it early and the result lands at the top as it always did, while SeedVR2 has no dials and fires straight; Select mode deletes the misses, ZIPs a pick, or saves it as ⬇ plain files under the same lineage names — one at a time, so the browser does not treat the burst as an attack |
 | **📷 Camera angles** | Re-shoot a picture from another camera position — the subject stays put and the background moves with it, so what was behind them comes into view. This is not the catalog's "profile view" shot, which turns the *person* and leaves the room where it was. Pick sides, heights and distances; the count under the button is the run. It also has **its own workspace** in the navigation: import any image, shoot the views there, and preview or download each result without touching a dataset or the Gallery |
 
-**📷 Camera angles runs on a second local engine, and the limits are real.** It
-needs Qwen-Image-Edit 2511 plus a Multiple-Angles LoRA — about **21.6 GB**, and
-Setup ▸ Install has a one-click card for it, a repair row per weight, and counts
-the lane on the readiness screen, so a machine without it reads *not ready* rather
-than certifying "all set" by leaving it out. Pressing 📷 with the weights missing
-still starts the same download; nothing is fetched behind your back. Distance
-(close-up / medium / wide) is a hint
-the model mostly honours rather than a setting it obeys. Whatever the original
-photo never showed is **plausible, not real** — fine for a character dataset,
-wrong for anything that has to be a faithful record of a place. And a camera view
-cannot itself be re-shot from another angle: the second pass would re-invent what
-the first already invented, so the button is refused there and says why.
+**📷 Camera angles uses Qwen-Image-2.1 and the QMA camera LoRA.** Set
+the ComfyUI folder in Setup, then install the Camera models. A fresh install
+downloads up to **17.6 GB**. Test Studio and Dataset Forge can reuse the encoder and official VAE.
+Camera angles needs a source image. The model estimates distance and invents
+detail beyond the source viewpoint. Start each set of views from the original
+image.
 
 
 <table>
@@ -917,7 +911,7 @@ Missing dependencies are shown in Setup/Settings and gated features stay unavail
 | Video Bank — cutting clips into a dataset | An ffmpeg binary: `imageio-ffmpeg` ships one, or any ffmpeg on PATH. Needed **only to promote** — without it you can still scan, detect shots, watch and triage a whole bank |
 | Video Bank — shot captions and scene search | The Bank scoring extra's environment (torch + `transformers` ≥ 4.57) plus a Qwen3-VL checkpoint downloaded at first use; the model is a setting, and the same environment serves ✨ Score, SigLIP 2 and the watermark detector |
 | 🌐 Civitai top prompts (Studio/Canvas) | **Not available in this fork.** The existing `CIVITAI_API_KEY` supports Setup model downloads and Image Sources searches |
-| 📷 Camera angles | ComfyUI reachable + the Qwen-Image-Edit stack Setup's Camera card downloads (the VAE is shared with Krea 2 Edit) |
+| 📷 Camera angles | ComfyUI reachable + the Qwen-Image-2.1 weights and QMA camera LoRA from the Camera Angles Setup card |
 | 🔤 Find text (bank & dataset) | The same small CPU OCR package the Video Bank's text pass uses, installed from Setup |
 | Local LoRA training: Z-Image / Krea 2 / FLUX.1 / FLUX.2 Klein / Anima | ai-toolkit; no ComfyUI is needed for official Hugging Face bases. Krea 2 can start from any Krea 2 checkpoint already on your disk instead — including one a full-model run delivered — discovered through ComfyUI's model tree; an ordinary fp8 build trains (the trainer up-casts it, and the app says with numbers how much precision that cast dropped), while a packed ComfyUI export is refused because it carries decompression tables a trainer cannot load |
 | Local SDXL training | ai-toolkit + a base checkpoint discoverable in ComfyUI's model tree |

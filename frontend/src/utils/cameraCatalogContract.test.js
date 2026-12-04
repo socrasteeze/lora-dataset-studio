@@ -92,7 +92,7 @@ test('the derivation kind the tile reads is the one the row stores', () => {
 });
 
 test('the caption phrase never leaks a prompt token', () => {
-  // The phrase goes into TRAINING captions; `<sks>` or the LoRA's shot tokens
+  // The phrase goes into TRAINING captions; `<qma>` or the LoRA's shot tokens
   // there would teach the trigger to expect them.
   const py = fs.readFileSync(
     path.join(process.cwd(), '..', 'backend', 'app', 'services', 'camera_angles.py'),
@@ -100,7 +100,7 @@ test('the caption phrase never leaks a prompt token', () => {
   const block = py.slice(py.indexOf('def pose_caption_phrase'),
     py.indexOf('def pose_label'));
   assert.ok(block.length > 100, 'pose_caption_phrase not found');
-  assert.ok(!block.includes('<sks>'), 'the caption phrase must not carry the trigger');
+  assert.ok(!block.includes('<qma>'), 'the caption phrase must not carry the trigger');
   assert.ok(!/'[^']*shot[^']*'/.test(block.replace(/#[^\n]*/g, '')),
     'the caption phrase must not reuse the LoRA\'s "shot" tokens');
 });

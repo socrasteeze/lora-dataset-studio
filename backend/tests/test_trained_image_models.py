@@ -33,6 +33,21 @@ def test_qwen21_does_not_offer_old_qwen_or_edit(model_tree):
         'qwen/qwen_image_2.1_int8_convrot.safetensors']
 
 
+def test_camera_reuses_the_studio_qwen21_encoder_and_vae_specs():
+    from app import setup_installer
+    from app.services import qwen_camera_helper
+
+    for slot, action in [('text_encoder', qwen_camera_helper.CAMERA_TEXT_ENCODER_ACTION),
+                         ('vae', qwen_camera_helper.CAMERA_VAE_ACTION)]:
+        assert action == models.install_action('qwenimage21', slot)
+        spec = setup_installer.model_download_spec(action)
+        expected = models.ASSET_SPECS['qwenimage21'][slot]
+        assert spec['url'] == expected['url']
+        assert spec['dest'][-1] == expected['filename']
+        assert spec['expected_bytes'] == spec['min_bytes'] == expected['size_bytes']
+        assert action in setup_installer.install_groups()['camera']
+
+
 def test_flux_does_not_offer_flux2_klein_or_krea(model_tree):
     root, _ = model_tree
     for name in ('flux1-dev.safetensors', 'flux2-dev.safetensors',

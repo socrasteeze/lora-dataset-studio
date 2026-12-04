@@ -6,28 +6,19 @@ import {
   COMFYUI_OFF_NOTE, COMFYUI_WAITING_TOPIC, brokenOrMissing,
 } from '@lds/plugin-sdk/setup'
 
-// Weights only, like SeedVR2 (the graph is stock ComfyUI nodes, so there is no
-// pack to clone and no restart state). Mirrors the backend's install group —
-// registered by lds_camera_angles.register — which stays the authority.
-// `krea_vae` is a member on purpose: the lane runs on the Krea 2 VAE, and
-// camera_missing reports that file under the action that installs it — one
-// file, one button, whichever engine asked first.
+// The encoder and official VAE use Test Studio’s Setup actions.
 export const CAMERA_INSTALL_ORDER = [
-  'camera_model', 'camera_lora', 'camera_speed_lora', 'camera_text_encoder',
-  'krea_vae',
+  'camera_model', 'camera_lora', 'studio_qwenimage21_text_encoder', 'studio_qwenimage21_vae',
 ]
 
-// The lane's VAE has no row of its own on purpose: it is the Krea 2 VAE (same
-// file, same destination), which the core's menu already labels.
 export const CAMERA_ACTION_LABELS = {
-  camera_model: 'Camera angles model (Qwen-Image-Edit 2511)',
-  camera_lora: 'Camera angles LoRA (96 positions)',
-  camera_speed_lora: 'Camera angles speed LoRA (4-step)',
-  camera_text_encoder: 'Camera angles text encoder (Qwen 2.5-VL)',
+  camera_model: 'Qwen-Image-2.1 Model',
+  camera_lora: 'QMA Camera LoRA',
+  studio_qwenimage21_text_encoder: 'Qwen3-VL Encoder',
+  studio_qwenimage21_vae: 'Qwen-Image-2.1 VAE',
 }
 
-const CAMERA_ROWS = ['camera_model', 'camera_lora', 'camera_speed_lora', 'camera_text_encoder']
-const DIR_HINT = 'Point the app at a valid ComfyUI folder first (the ComfyUI step).'
+const DIR_HINT = 'Set the ComfyUI folder in Setup.'
 
 export function cameraInstallPlan(caps) {
   const cu = (caps || {}).comfyui || {}
@@ -57,15 +48,11 @@ export function cameraSetupRows(caps) {
   }]
 }
 
-/** The install menu's rows — four, not five: the Qwen VAE is the core's
- *  krea_vae row (one file, one button). They exist for the same reason the
- *  Krea ones do: the weights were installable through the 409 and NOWHERE on
- *  the screen where the user decides they are done. */
 export function cameraCatalogItems(caps) {
   const cu = ((caps || {}).comfyui) || {}
   const dirValid = !!cu.dir_valid
   const missing = Array.isArray(cu.camera_missing) ? cu.camera_missing : []
-  return CAMERA_ROWS.map((action) => ({
+  return CAMERA_INSTALL_ORDER.map((action) => ({
     action, label: CAMERA_ACTION_LABELS[action],
     present: dirValid && !missing.includes(action),
     available: dirValid, hint: dirValid ? '' : DIR_HINT,

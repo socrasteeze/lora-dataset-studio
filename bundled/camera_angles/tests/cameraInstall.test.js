@@ -31,10 +31,10 @@ function withPlugin(enabled = true) {
 test('the camera button queues only the missing weights, in the backend order', () => {
   assert.deepEqual(
     cameraInstallPlan(caps({ dir_valid: true,
-      camera_missing: ['camera_lora', 'krea_vae'] })),
-    ['camera_lora', 'krea_vae'],
+      camera_missing: ['camera_lora', 'studio_qwenimage21_vae'] })),
+    ['camera_lora', 'studio_qwenimage21_vae'],
   );
-  // Someone who placed everything by hand sees an empty plan, not a 20 GB
+  // Someone who placed everything by hand sees an empty plan, not a second
   // re-download.
   assert.deepEqual(
     cameraInstallPlan(caps({ dir_valid: true, camera_missing: [] })), []);
@@ -43,11 +43,10 @@ test('the camera button queues only the missing weights, in the backend order', 
     cameraInstallPlan(caps({ dir_valid: false, camera_missing: ['camera_model'] })), []);
 });
 
-test('the VAE rides the Krea action — one file, one button', () => {
-  // camera_missing reports the Qwen VAE under `krea_vae` (the lane shares the
-  // file), and the plan passes that through rather than inventing a camera_vae.
-  assert.ok(CAMERA_INSTALL_ORDER.includes('krea_vae'));
-  assert.ok(!CAMERA_INSTALL_ORDER.includes('camera_vae'));
+test('Camera uses the Test Studio encoder and VAE actions', () => {
+  assert.deepEqual(CAMERA_INSTALL_ORDER, [
+    'camera_model', 'camera_lora', 'studio_qwenimage21_text_encoder', 'studio_qwenimage21_vae',
+  ]);
 });
 
 test('every queued action has a human label — the plugin\'s or the core\'s', () => {
@@ -57,8 +56,6 @@ test('every queued action has a human label — the plugin\'s or the core\'s', (
 });
 
 test('"Install everything" never silently pulls the camera engine', () => {
-  // ~21.6 GB for a verb nobody pressed would be hostile on a metered link —
-  // same rule as Krea and SeedVR2.
   withPlugin();
   const plan = installAllPlan({ comfyui: {
     dir_valid: true,
@@ -73,15 +70,14 @@ test('the install menu lists every camera weight with its live state — while t
     dir_valid: true, camera_missing: ['camera_lora'], klein_missing: [], krea_missing: [],
   }));
   const byAction = Object.fromEntries(rows.map((r) => [r.action, r]));
-  for (const a of ['camera_model', 'camera_lora', 'camera_speed_lora', 'camera_text_encoder']) {
+  for (const a of CAMERA_INSTALL_ORDER) {
     assert.ok(byAction[a], `no install row for ${a}`);
     assert.ok(byAction[a].available, `${a} not installable with a valid dir`);
     assert.ok(byAction[a].label, `${a} has no label`);
   }
   assert.equal(byAction.camera_lora.present, false, 'a missing weight must read ✗');
   assert.equal(byAction.camera_model.present, true);
-  // And exactly ONE row owns the shared VAE.
-  assert.equal(rows.filter((r) => r.action === 'krea_vae').length, 1);
+  assert.equal(rows.filter((r) => r.action === 'studio_qwenimage21_vae').length, 1);
   // Without a ComfyUI folder the rows say where to go instead of offering a button.
   const noDir = installCatalog(caps({ dir_valid: false })).find((r) => r.action === 'camera_model');
   assert.equal(noDir.available, false);

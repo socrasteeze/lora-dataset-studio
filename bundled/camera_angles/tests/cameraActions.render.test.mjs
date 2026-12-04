@@ -37,7 +37,7 @@ test('the gallery verb renders on a library row, disabled with its reason on a c
 test('the dataset verb renders only for a row the lane can re-shoot', () => {
   const html = inApp(createElement(DatasetCameraAction, { img: { id: 3, status: 'keep', filename: 'a.png' } }))
   assert.match(html, /data-testid="dataset-camera-angles"/)
-  assert.match(html, /pending candidates of this dataset/)
+  assert.match(html, /Shoot views as pending candidates/)
   const none = inApp(createElement(DatasetCameraAction, { img: { id: 3, status: 'pending' } }))
   assert.equal(none, '', 'a row with no file yet shows no button')
   const preview = inApp(createElement(DatasetCameraAction,

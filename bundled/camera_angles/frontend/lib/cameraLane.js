@@ -1,7 +1,6 @@
 /* 📷 Camera angles — the LANE: the prompt grammar, the selection model,
  * the refusals, the cost arithmetic and the wording. The VOCABULARY (pose
- * tables, ids, labels, the derivation kind) is the core's
- * frontend/src/utils/cameraAngles.js: rows carrying a pose exist in every
+ * tables, ids, labels, the derivation kind) is the SDK's camera-data module: rows carrying a pose exist in every
  * database whether this plugin is enabled or not.
  *
  * Pure module, no JSX — node --test runs it (bundled/camera_angles/tests).
@@ -23,36 +22,9 @@ const AZ = byId(AZIMUTHS)
 const EL = byId(ELEVATIONS)
 const DI = byId(DISTANCES)
 
-
-/** The LoRA's trigger. Present in every prompt it was trained on; without it
- *  the adapter is loaded and inert — and an inert adapter does not fail, it
- *  quietly turns the subject instead of the camera, which looks like a
- *  success. */
-export const TRIGGER = '<sks>'
-
-/** Said on the screen, not discovered on a finished dataset. Measured before
- *  shipping: several poses asked at `medium` came back tighter than the
- *  reference. It is a hint the model mostly honours, not a focal length. */
-export const DISTANCE_CAVEAT = 'Framing is approximate — the model treats distance as a hint.'
-
-/** The only ceiling is the vocabulary. There WAS an arbitrary 12 here, and it
- *  was wrong in the most ordinary case: eight sides at two distances is 16, so
- *  the cap refused a request nobody would call excessive. A limit that blocks
- *  the normal case to prevent a rare one is a bug with a justification.
- *
- *  What the button owed was to say what it costs, not to decide it — hence
- *  LONG_RUN_SECONDS below, and the view count that moves while you choose. */
+export const TRIGGER = '<qma>'
 export const MAX_VIEWS = POSE_COUNT
-
-/** Past this, the cost line stops being a note and starts being a warning
- *  (~5 minutes). Nothing is blocked at any length. */
-export const LONG_RUN_SECONDS = 300
-
-/** Measured on a 4090: 12–16 s once the model is resident, ~54 s for the first
- *  view of a session (a 20 GB model loads from disk). Used to say what a
- *  selection will cost BEFORE it is spent, never to promise a deadline. */
-export const SECONDS_PER_VIEW = 13
-const FIRST_VIEW_LOAD_SECONDS = 54
+export { LONG_RUN_STEPS, costSentence, isLongRun } from '@lds/plugin-sdk/camera-data'
 
 /** The prompt one pose sends, in the LoRA's published grammar. Shown in the
  *  picker so what leaves the app is never a mystery. */
@@ -105,18 +77,6 @@ export function selectionRefusal(selection) {
   return null
 }
 
-/** Seconds a selection will take, model load included when it is not resident. */
-export function runSeconds(count, { modelResident = false } = {}) {
-  if (!count) return 0
-  return count * SECONDS_PER_VIEW + (modelResident ? 0 : FIRST_VIEW_LOAD_SECONDS)
-}
-
-/** True when the run is long enough that the cost line should read as a
- *  warning rather than a note. Never blocks anything. */
-export function isLongRun(count, opts) {
-  return runSeconds(count, opts) >= LONG_RUN_SECONDS
-}
-
 /** Why 📷 cannot be offered for this picture, or null when it can. Mirrors the
  *  server guards (camera_angles.ALREADY_DERIVED / SOURCE_NOT_DONE). */
 export function cameraRefusal(img) {
@@ -156,35 +116,10 @@ export function datasetCameraRefusal(img) {
   return null
 }
 
-/** The dataset toast: results land as pending candidates HERE, in the
- *  keep/reject cycle — naming that is what stops "queued" reading as a dead
- *  click on a grid where nothing moves for a minute. */
 export function datasetCameraLaunchMessage(queued) {
-  return `${queued} camera view${queued > 1 ? 's' : ''} queued — they arrive in this `
-    + 'dataset as pending candidates, with the angle already in the caption'
+  return cameraLaunchMessage(queued) + '. Results go to pending candidates.'
 }
 
-/** Roughly how long a selection will take, in words. Never a countdown: the
- *  queue is shared and a promise this cannot keep is worse than a range. */
-export function costSentence(count, opts) {
-  if (!count) return ''
-  // Same arithmetic as isLongRun, on purpose: a warning that fires at a
-  // different number from the one on screen is worse than no warning.
-  const seconds = runSeconds(count, opts)
-  const mins = Math.round(seconds / 60)
-  const time = seconds < 90 ? 'about a minute' : `about ${mins} minutes`
-  return `${count} view${count > 1 ? 's' : ''}, ${time}`
-}
-
-/** The toast after a run is queued. Names WHERE the pictures will appear —
- *  nothing moves on screen when the jobs start, and a bare "started" reads as
- *  a dead click. */
 export function cameraLaunchMessage(queued) {
-  return `${queued} camera view${queued > 1 ? 's' : ''} queued — they arrive here as they render`
+  return `${queued} camera view${queued === 1 ? '' : 's'} queued`
 }
-
-/** The one-line explanation the picker opens with. It has one job: stop
- *  someone expecting a crop or a rotation of the picture they are looking at. */
-export const CAMERA_INTRO =
-  'Re-photograph this scene from another camera position. The subject stays put; '
-  + 'the background moves with the camera, so what was behind the subject comes into view.'

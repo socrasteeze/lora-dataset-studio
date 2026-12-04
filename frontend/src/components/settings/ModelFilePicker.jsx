@@ -56,7 +56,7 @@ export function useModelFiles(slot) {
  */
 export default function ModelFilePicker({
   id, value, onChange, ariaLabel, placeholder, folderHint,
-  files, folder, loading, error, rescan, rescanning,
+  files, folder, loading, error, rescan, rescanning, pinFallback = false,
 }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState(null)   // null = "showing the value, not a search"
@@ -126,9 +126,9 @@ export default function ModelFilePicker({
           />
           {pinnedMissing && (
             <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
-              <span title={PINNED_MISSING_TITLE}
+              <span title={pinFallback ? 'Uses automatic selection if the pin is unavailable.' : PINNED_MISSING_TITLE}
                 className="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-2xs font-medium text-amber-300">
-                {PINNED_MISSING_BADGE}
+                {pinFallback ? 'Unavailable' : PINNED_MISSING_BADGE}
               </span>
             </div>
           )}
@@ -158,7 +158,7 @@ export default function ModelFilePicker({
                     <span className="flex-1 truncate font-mono" title={o.name}>{o.name}</span>
                     {o.missing && (
                       <span className="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-2xs font-medium text-amber-300">
-                        {PINNED_MISSING_BADGE}
+                        {pinFallback ? 'Unavailable' : PINNED_MISSING_BADGE}
                       </span>
                     )}
                   </button>

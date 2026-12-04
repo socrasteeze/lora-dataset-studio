@@ -2,35 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, X } from 'lucide-react';
 import { controlHeight } from '@lds/plugin-sdk/ui';
 import { apiFetch } from '@lds/plugin-sdk';
-import { requestHelpTip } from '@lds/plugin-sdk';
 import { GlobalModelPicker } from '@lds/plugin-sdk';
 import {
-  AZIMUTHS, CAMERA_INTRO, DISTANCES, DISTANCE_CAVEAT, ELEVATIONS,
+  AZIMUTHS, DISTANCES, ELEVATIONS,
   REFERENCE_POSE, costSentence, isLongRun, posePrompt, posesFor, selectionRefusal,
 } from '../lib/cameraLane.js';
 
-/* 📷 Pick where the camera stands.
- *
- * THE SCREEN'S ONE IDEA: you choose AXES, not pictures. Ninety-six poses exist;
- * ninety-six checkboxes would be a worse screen and a worse mental model,
- * because the thing people actually want is "all eight sides at eye level" —
- * one gesture on an axis, eight on a grid. The product of the axes is the run,
- * and it is shown as a number that moves while you choose, so the cost is
- * legible before it is spent rather than after.
- *
- * THE DIAL follows the model card's own diagram (0° front at the top, 90° right,
- * 180° back at the bottom) rather than a prettier convention of ours: someone
- * who read the LoRA's documentation must find the same map here. The centre is
- * the subject, and the notch on it points at 0° — which is where the camera
- * already is, because every angle this lane produces is relative to the picture
- * you started from, not to a compass.
- *
- * WHY THE PROMPT IS ON SCREEN. What leaves the app is a sentence in the LoRA's
- * grammar, and this panel is the only place a user can see it. It is shown, not
- * editable: the grammar is the model's, and a free-text field here would invite
- * exactly the phrasings that were measured NOT to move the camera.
- */
-
+// The dial follows the model card, with the source viewpoint at zero degrees.
 const DIAL = 220;                 // viewBox side
 const C = DIAL / 2;
 const RING = 84;                  // where the camera dots sit
@@ -49,7 +27,7 @@ function toggle(list, id) {
  *  dot itself, and a title so a pointer user gets the name without a legend. */
 function AzimuthDial({ picked, onToggle }) {
   return (
-    <svg viewBox={`0 0 ${DIAL} ${DIAL}`} className="mx-auto block w-full max-w-[15rem]"
+    <svg viewBox={`0 0 ${DIAL} ${DIAL}`} className="mx-auto block w-full max-w-[12.5rem] sm:max-w-[14rem]"
       role="group" aria-label="Camera position around the subject">
       <circle cx={C} cy={C} r={RING} fill="none" stroke="currentColor"
         className="text-white/10" strokeWidth="1" />
@@ -71,19 +49,17 @@ function AzimuthDial({ picked, onToggle }) {
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(a.id); }
             }}>
-            <title>{`${a.label} — ${a.degrees}°`}</title>
+            <title>{`${a.label} · ${a.degrees}°`}</title>
             <circle cx={x} cy={y} r={HIT} fill="transparent" />
             {on && (
               <line x1={C} y1={C} x2={x} y2={y} stroke="currentColor"
-                className="text-indigo-400/40" strokeWidth="1.5" />
+                className="text-primary/40" strokeWidth="1.5" />
             )}
             <circle cx={x} cy={y} r="11"
               className={on
-                ? 'fill-indigo-500 stroke-indigo-300'
+                ? 'fill-primary stroke-primary'
                 : 'fill-gray-800 stroke-white/25 hover:stroke-white/60'}
               strokeWidth="1.5" />
-            {/* Dark glyph on the amber fill — white does not pass contrast on
-                this accent, the rule the design system states outright. */}
             {on && <circle cx={x} cy={y} r="3.5" className="fill-gray-950" />}
             {isRef && !on && <circle cx={x} cy={y} r="3.5" className="fill-white/40" />}
           </g>
@@ -95,13 +71,13 @@ function AzimuthDial({ picked, onToggle }) {
 
 /**
  * `onShoot(poses)` queues the run and resolves when the request is done.
- * `onClose` dismisses. `modelResident` only sharpens the time estimate.
+ * `onClose` dismisses the dialog.
  *
  * Rendered as its own layer (`data-probe-layer`) so the responsive probe treats
  * it as a sheet that covers the page by design instead of budgeting it as fixed
  * chrome that ate the fold.
  */
-export default function CameraAnglePicker({ onShoot, onClose, modelResident = false,
+export default function CameraAnglePicker({ onShoot, onClose,
   busy = false, inline = false, disabled = false }) {
   const [azimuths, setAzimuths] = useState(['front', 'right', 'back', 'left']);
   const [elevations, setElevations] = useState(['eye']);
@@ -115,10 +91,6 @@ export default function CameraAnglePicker({ onShoot, onClose, modelResident = fa
   const [unet, setUnet] = useState(null);
   const closeRef = useRef(null);
 
-  // Once, the first time this panel is ever opened: the axes-not-pictures idea
-  // is the one thing that is not self-evident from looking at it.
-  useEffect(() => { requestHelpTip('camera-angles-picker'); }, []);
-
   // Focus moves INTO the dialog on open (the close button, like the dataset
   // lightbox does). Without it, focus stays on the 📷 button underneath — and
   // in the Gallery that host walks ← → on window, so the reference picture
@@ -128,7 +100,7 @@ export default function CameraAnglePicker({ onShoot, onClose, modelResident = fa
   useEffect(() => {
     let alive = true;
     apiFetch('/api/camera/catalog')
-      .then((d) => { if (alive && d?.unet) setUnet(d.unet); })
+      .then((d) => { if (alive && d?.unet) setUnet({ ...d.unet, effectiveSetting: d.unet.setting }); })
       .catch(() => {});           // no row is better than a row that lies
     return () => { alive = false; };
   }, []);
@@ -137,7 +109,8 @@ export default function CameraAnglePicker({ onShoot, onClose, modelResident = fa
   const poses = useMemo(() => posesFor(selection),
     [azimuths, elevations, distances]);   // eslint-disable-line react-hooks/exhaustive-deps
   const refusal = selectionRefusal(selection);
-  const long = isLongRun(poses.length, { modelResident });
+  const steps = unet?.setting === unet?.effectiveSetting ? unet?.steps : undefined;
+  const long = isLongRun(poses.length, steps);
   const active = sending || busy;
 
   const run = async () => {
@@ -150,13 +123,14 @@ export default function CameraAnglePicker({ onShoot, onClose, modelResident = fa
     }
   };
 
+  const compactButton = `${controlHeight('sm')} inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2 text-xs font-semibold transition-colors disabled:opacity-40`;
+  const secondaryButton = 'border-border bg-surface text-content hover:bg-surface-raised';
   const axisButton = (on, label, hint, onClick, key) => (
-    <button key={key} type="button" onClick={onClick} aria-pressed={on}
-      className={`min-h-10 lg:min-h-0 flex-1 rounded-lg border px-3 py-2 text-left transition-colors ${on
-        ? 'border-indigo-400/70 bg-indigo-500/25 text-indigo-100'
-        : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'}`}>
-      <span className="block text-xs font-semibold leading-tight">{label}</span>
-      {hint && <span className="block text-2xs text-gray-400">{hint}</span>}
+    <button key={key} type="button" onClick={onClick} aria-pressed={on} title={hint}
+      className={`${compactButton} min-w-0 ${on
+        ? 'border-primary/50 bg-primary/20 text-content'
+        : secondaryButton}`}>
+      {label}
     </button>
   );
 
@@ -189,11 +163,10 @@ export default function CameraAnglePicker({ onShoot, onClose, modelResident = fa
           page would read through the card. The contract test enforces it. */}
       <div className={`flex w-full flex-col overflow-hidden rounded-xl border border-white/10 bg-surface-overlay ${inline ? '' : 'max-h-full max-w-3xl shadow-2xl'}`}>
 
-        <header className="flex items-start gap-3 border-b border-white/10 px-4 py-3">
-          <Camera className="mt-0.5 size-5 shrink-0 text-indigo-300" aria-hidden />
+        <header className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+          <Camera className="size-5 shrink-0 text-primary" aria-hidden />
           <div className="min-w-0 flex-1">
-            <h2 className="font-sans text-base font-semibold text-gray-100">Camera angles</h2>
-            <p className="mt-0.5 text-xs leading-snug text-gray-400">{CAMERA_INTRO}</p>
+            <h2 className="font-sans text-base font-semibold text-gray-100">Camera Angles</h2>
           </div>
           {!inline && <button type="button" onClick={onClose} aria-label="Close" ref={closeRef}
             className="min-h-10 lg:min-h-0 -mr-1 rounded-lg px-2 text-gray-400 hover:bg-white/5 hover:text-gray-200">
@@ -204,17 +177,17 @@ export default function CameraAnglePicker({ onShoot, onClose, modelResident = fa
         <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
           <section data-probe-panel="camera-dial" className="min-w-0">
             <h3 className="mb-2 font-mono text-2xs uppercase tracking-[0.14em] text-gray-400">
-              Around the subject
+              Azimuth
             </h3>
             <AzimuthDial picked={azimuths} onToggle={(id) => setAzimuths((v) => toggle(v, id))} />
             <div className="mt-2 flex gap-2">
               <button type="button"
                 onClick={() => setAzimuths(AZIMUTHS.map((a) => a.id))}
-                className={`${controlHeight('sm')} flex-1 rounded-lg border border-white/10 px-2 py-0 text-xs text-gray-300 hover:border-white/25`}>
-                All sides
+                className={`${compactButton} ${secondaryButton} flex-1`}>
+                All Sides
               </button>
               <button type="button" onClick={() => setAzimuths([])}
-                className={`${controlHeight('sm')} flex-1 rounded-lg border border-white/10 px-2 py-0 text-xs text-gray-300 hover:border-white/25`}>
+                className={`${compactButton} ${secondaryButton} flex-1`}>
                 Clear
               </button>
             </div>
@@ -223,9 +196,9 @@ export default function CameraAnglePicker({ onShoot, onClose, modelResident = fa
           <section data-probe-panel="camera-axes" className="min-w-0 space-y-3">
             <div>
               <h3 className="mb-2 font-mono text-2xs uppercase tracking-[0.14em] text-gray-400">
-                Camera height
+                Height
               </h3>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-4 gap-1">
                 {ELEVATIONS.map((e) => axisButton(
                   elevations.includes(e.id), e.label, e.hint,
                   () => setElevations((v) => toggle(v, e.id)), e.id))}
@@ -236,88 +209,64 @@ export default function CameraAnglePicker({ onShoot, onClose, modelResident = fa
               <h3 className="mb-2 font-mono text-2xs uppercase tracking-[0.14em] text-gray-400">
                 Distance
               </h3>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-3 gap-1">
                 {DISTANCES.map((d) => axisButton(
                   distances.includes(d.id), d.label, null,
                   () => setDistances((v) => toggle(v, d.id)), d.id))}
               </div>
-              <p className="mt-1.5 text-2xs leading-snug text-gray-500">{DISTANCE_CAVEAT}</p>
             </div>
 
-            {/* Which Qwen-Image-Edit build renders the views. Only shown once
-                the catalog has answered: a combobox that snaps from empty to a
-                value a beat later reads as the app changing its mind. */}
             {unet && (
-              <div>
+              <div className="[&_input]:text-base">
                 <h3 className="mb-2 font-mono text-2xs uppercase tracking-[0.14em] text-gray-400">
                   Model
                 </h3>
                 <GlobalModelPicker section="camera" field="unet" slot="camera_unet"
-                  label="camera model" value={unet.setting}
-                  onSaved={(next) => setUnet((u) => ({ ...u, setting: next }))} />
-                <p className="mt-1.5 break-words text-2xs leading-snug text-gray-500">
-                  App-wide — every 📷 run uses it; empty = the installed{' '}
-                  {unet.default}. Another Qwen-Image-Edit build (a finetune, an
-                  NSFW merge) keeps the angle grammar and changes the look.
-                </p>
-                {/* Said HERE, before the run, because the skip is a name-based
-                    guess: chaining the speed LoRA onto an already-distilled
-                    merge renders confetti over every textured surface while
-                    reporting success (measured, Rapid AIO v23, same seed). */}
-                {unet.distilled && (
-                  <p className="mt-1 break-words text-2xs leading-snug text-amber-300/80">
-                    This build reads as already distilled — runs skip the extra
-                    speed LoRA and keep 4 steps. Pin a speed LoRA in Settings to
-                    override.
-                  </p>
-                )}
+                  label="camera model" value={unet.setting} pinFallback
+                  onSaved={(next) => setUnet((u) => ({ ...u, setting: next }))}
+                  onCommitted={() => {
+                    apiFetch('/api/camera/catalog')
+                      .then((data) => setUnet((u) => u?.setting === data.unet?.setting ? {
+                        ...data.unet, effectiveSetting: data.unet.setting,
+                      } : u))
+                      .catch(() => {});
+                  }} />
               </div>
             )}
 
-            <div>
+            {!!poses.length && <div>
               <h3 className="mb-2 font-mono text-2xs uppercase tracking-[0.14em] text-gray-400">
-                What gets sent
+                Prompts
               </h3>
               {/* Every prompt, scrollable. It used to stop at the old cap and
                   say "narrow the selection", which was the cap talking; the list
                   is a preview of what leaves the app, and truncating it hid
                   exactly the poses a long run most needs to be checked on. */}
-              <ul className="max-h-28 space-y-0.5 overflow-y-auto rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-2xs leading-relaxed text-gray-400">
-                {poses.length === 0 && <li className="text-gray-600">nothing picked yet</li>}
+              <ul className="max-h-16 space-y-0.5 overflow-y-auto rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-2xs leading-relaxed text-gray-400">
                 {poses.map((p) => {
                   const [a, e, d] = p.split('/');
                   return <li key={p} className="truncate">{posePrompt(a, e, d)}</li>;
                 })}
               </ul>
-            </div>
+            </div>}
           </section>
         </div>
 
-        <footer className="flex flex-wrap items-center gap-3 border-t border-white/10 px-4 py-3">
-          {/* The cost, never a barrier. Nothing here refuses a long run — it
-              says what it will take, and turns amber past five minutes so the
-              number is read rather than skimmed. Each queued view can be
-              dropped one at a time from the system queue, which is what makes
-              a long run a decision instead of a one-way door. */}
-          <p className={`min-w-0 flex-1 text-xs ${long ? 'text-amber-300' : 'text-gray-400'}`}>
-            {refusal
-              ? refusal.charAt(0).toUpperCase() + refusal.slice(1)
-              : costSentence(poses.length, { modelResident })}
-            {long && !refusal && (
-              <span className="block text-2xs text-amber-300/70">
-                Long run — you can drop queued views from the system queue.
-              </span>
-            )}
+        <footer className="space-y-2 border-t border-border px-3 py-2">
+          <p className={`whitespace-nowrap text-xs ${long ? 'text-amber-300' : 'text-content-muted'}`}>
+            {refusal ? 'Pick a camera position' : costSentence(poses.length, steps)}
+            {long && !refusal && <span className="ml-2" title="Cancel views in the system queue">Long Run</span>}
           </p>
-          {!inline && <button type="button" onClick={onClose}
-            className={`${controlHeight('sm')} rounded-lg border border-white/10 px-3 py-0 text-xs text-gray-300 hover:border-white/25`}>
-            Cancel
-          </button>}
-          <button type="button" onClick={run} disabled={!!refusal || active || disabled}
-            aria-busy={active}
-            className={`${controlHeight('sm')} rounded-lg bg-gradient-primary px-4 py-0 text-xs font-semibold text-gray-950 disabled:cursor-not-allowed disabled:opacity-40`}>
-            {active ? 'Queueing' : `Shoot ${poses.length || ''} view${poses.length === 1 ? '' : 's'}`.trim()}
-          </button>
+          <div className={`grid gap-2 ${inline ? 'grid-cols-1' : 'grid-cols-2'}`}>
+            {!inline && <button type="button" onClick={onClose} className={`${compactButton} ${secondaryButton}`}>
+              Cancel
+            </button>}
+            <button type="button" onClick={run} disabled={!!refusal || active || disabled}
+              aria-busy={active}
+              className={`${compactButton} border-transparent bg-gradient-primary text-gray-950 enabled:hover:brightness-110`}>
+              {active ? 'Queueing' : poses.length ? `Shoot ${poses.length}` : 'Shoot'}
+            </button>
+          </div>
         </footer>
       </div>
     </div>

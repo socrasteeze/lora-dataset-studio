@@ -20,7 +20,7 @@ export const ELEVATIONS = [
   { id: 'high', degrees: 60, token: 'high-angle shot', label: 'High', hint: 'looking down' },
 ]
 
-/** How far the camera is. ⚠️ The loose axis — see DISTANCE_CAVEAT. */
+/** How far the camera is. */
 export const DISTANCES = [
   { id: 'close', factor: 0.6, token: 'close-up', label: 'Close-up' },
   { id: 'medium', factor: 1.0, token: 'medium shot', label: 'Medium' },
@@ -68,4 +68,16 @@ export function poseLabel(value) {
   const p = parsePose(value)
   if (!p) return null
   return `${AZ[p.azimuth].label} · ${EL[p.elevation].label} · ${DI[p.distance].label}`
+}
+
+export const LONG_RUN_STEPS = 240
+
+export function isLongRun(count, steps) {
+  return count * steps >= LONG_RUN_STEPS
+}
+
+export function costSentence(count, steps) {
+  if (!count) return ''
+  const views = `${count} view${count === 1 ? '' : 's'}`
+  return steps ? `${views} · ${count * steps} steps` : views
 }

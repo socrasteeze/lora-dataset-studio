@@ -203,12 +203,9 @@ test('(5) each Settings section and Workspace section has its topic', () => {
 
 test('(6) tips have unique triggers and non-empty text', () => {
   const tips = helpTips()
-  // 15, not upstream's 20: the five extra tips belong to the full-model (dense)
-  // and one-click fp8-delivery topics this fork rejects (Divergence 4). Counted
-  // from this fork's own registry (helpTips().length), never copied — 14 before
-  // the training-speed-advanced tip arrived, and upstream moved 19 -> 20 in the
-  // same sync, so the gap of five is unchanged and that is what says the port landed.
-  assert.ok(tips.length >= 15, 'core tips plus enabled public-owner tips must remain available')
+  // Camera angles dropped its once-on-open tip and kept its Guide topic.
+  assert.ok(tips.length >= 14, 'core tips plus enabled public-owner tips must remain available')
+  assert.ok(!tips.some(tip => tip.trigger === 'camera-angles-picker'))
   const triggers = new Set()
   for (const tip of tips) {
     assert.ok(tip.trigger, 'tip missing trigger')

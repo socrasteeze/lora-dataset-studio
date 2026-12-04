@@ -1,73 +1,13 @@
-"""📷 Camera angles — move the CAMERA around a picture's subject.
+"""Stable pose IDs and QMA prompts for moving the viewpoint of a source image.
 
-WHY THIS IS NOT A VARIATION SHOT, even though both produce "another angle".
-The dataset's shot catalog (services/face_variations.VARIATION_CATALOG) has an
-`angle` group — "three-quarter left view", "profile right". Those are SUBJECT
-poses: an edit model satisfies them by turning the person, and the room behind
-stays exactly where it was. Measured on this repo's own Klein lane (2026-08-25,
-one reference, seed held constant, every phrasing tried — English, an explicit
-"only the photographer moves", the Chinese cinematography terms): the backdrop
-never reprojected. The windows stayed left, the armchair stayed right. Klein
-rotates the SUBJECT. Asked hard enough to move the photographer, it drew a
-photographer into the room.
-
-That is a real feature — it is just a different one. This module is the other
-one: the same instant seen from somewhere else, backdrop included. It runs on
-Qwen-Image-Edit-2511 with fal.ai's Multiple-Angles LoRA, which was trained on
-3000+ gaussian-splatting renders — pairs where the subject CANNOT move and the
-background MUST change, because the geometry made them. That inversion of the
-bias is the whole reason for a second engine; a LoRA on Klein would not have
-bought it (the only one that exists for Klein 9B was tried and changed nothing).
-
-WHAT THIS MODULE IS. The pose vocabulary and the prompt grammar, and nothing
-else — no I/O, no ComfyUI, no database. The grammar is the LoRA's own published
-one and is NOT ours to improvise:
-
-    <sks> [azimuth] [elevation] [distance]
-
-96 poses = 8 azimuths x 4 elevations x 3 distances. The descriptors are copied
-character-for-character from the model card; a synonym that reads better in
-English ("side view" for "right side view") is a token the LoRA never saw.
-`test_camera_angles.py` pins every one of them for that reason.
-
-WHICH SURFACES (the Bank/Dataset parity rule, answered rather than skipped).
-The verb lives on the 🖼 Gallery / ◉ Canvas (`lora_test_image`) and on the
-DATASET (`face_dataset_image`) — two routes, because the tables have
-independent id spaces and a Bank id sent to either would re-shoot a real but
-unrelated picture. The dataset lane adds the one thing the gallery cannot:
-the pose feeds the CAPTION (pose_caption_phrase below), because a back view
-left undescribed binds "back-facing" to the trigger word.
-
-THE BANK DOES NOT CARRY THIS VERB, deliberately. The Bank's promise is that it
-holds REAL material — scraped and imported photographs — and that promise is
-what makes it trustworthy as a source. A camera view is the model's hypothesis
-about a scene, and landing hypotheses in the reservoir of real would quietly
-break the one distinction the whole curation flow leans on. The path that
-respects it already exists and costs one extra gesture: promote the Bank image
-into a dataset, then 📷 from there — the view is then born as a dataset
-CANDIDATE, reviewed like every other generated tile, never filed as real.
-
-⚠️ The ids below are written into user databases (a produced picture stores the
-pose it was asked for) and into localStorage on the frontend. Renaming one
-strands every row already there — they only ever change WITH an alias path,
-same rule as the shot catalog's labels.
+The Qwen-Image-2.1 QMA LoRA learns camera movement from pairs of viewpoints.
+The 96 pose IDs are persisted with generated images and in the picker.
 """
 
-# The LoRA's trigger. Present in every prompt it was trained on; without it the
-# adapter is loaded and inert — the exact failure mode this repo already met on
-# the video side, where an orbit preset kept its trigger word while the LoRA
-# checkbox was off and the model animated the subject instead of the camera.
-TRIGGER = '<sks>'
+TRIGGER = '<qma>'
 
 # --- Azimuth: where the camera stands, around the subject ---------------------
-# 0 deg is the reference photograph's own viewpoint, not a compass bearing: the
-# LoRA re-renders relative to the picture it is given. That is what makes
-# `front view` a CONTROL — asking for it returns the picture you started from
-# (measured: a background delta of 3.9 against a 64-80 range for a real move),
-# and it is why the picker offers it rather than hiding it.
-# `label` carries no degrees on purpose: it is composed into a tile caption
-# ("Back-left · High · Wide"), and three angles in one line is noise where the
-# dial already shows the geometry.
+# Zero degrees refers to the source image viewpoint.
 AZIMUTHS = (
     {'id': 'front',       'degrees': 0,   'token': 'front view',                'label': 'Front'},
     {'id': 'front_right', 'degrees': 45,  'token': 'front-right quarter view',  'label': 'Front-right'},
@@ -80,9 +20,6 @@ AZIMUTHS = (
 )
 
 # --- Elevation: how high the camera is ----------------------------------------
-# The one axis Klein could also do, and the one the model card singles out as
-# this LoRA's strength (proper -30 support). Kept in the same order as the
-# picker draws it, low to high.
 ELEVATIONS = (
     {'id': 'low',      'degrees': -30, 'token': 'low-angle shot',  'label': 'Low', 'hint': 'camera below, looking up'},
     {'id': 'eye',      'degrees': 0,   'token': 'eye-level shot',  'label': 'Eye level', 'hint': 'camera at subject height'},
@@ -91,10 +28,6 @@ ELEVATIONS = (
 )
 
 # --- Distance: how far the camera is ------------------------------------------
-# ⚠️ HONEST NOTE, measured before shipping: this axis is the loose one. Several
-# poses asked at `medium shot` came back tighter than the reference. It is not a
-# focal length, it is a hint the model mostly honours — which is why the picker
-# says so instead of letting a user discover it on a dataset.
 DISTANCES = (
     {'id': 'close',  'factor': 0.6, 'token': 'close-up',    'label': 'Close-up'},
     {'id': 'medium', 'factor': 1.0, 'token': 'medium shot', 'label': 'Medium'},

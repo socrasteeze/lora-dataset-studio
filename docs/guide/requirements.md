@@ -46,7 +46,7 @@ Core tools are prepared in **Setup**. Optional features that ship with the app a
 | Video Bank — shot captions and scene search | The Bank scoring extra's environment (torch + `transformers` ≥ 4.57) plus a Qwen3-VL checkpoint downloaded at first use; the model is a setting, and the same environment serves ✨ Score, SigLIP 2 and the watermark detector |
 | Civitai image search | Use Image Sources in a Dataset's Add Images section. A saved `CIVITAI_API_KEY` unlocks ratings above **None** |
 | 🌐 Civitai top prompts (Studio/Canvas) | **Not in this fork.** Browsing is refused |
-| 📷 Camera angles | ComfyUI reachable + the Qwen-Image-Edit stack Setup's Camera card downloads (the VAE is shared with Krea 2 Edit) |
+| 📷 Camera angles | ComfyUI reachable + the Qwen-Image-2.1 weights and QMA camera LoRA from the Camera Angles Setup card |
 | 🔤 Find text (bank & dataset) | The same small CPU OCR package the Video Bank's text pass uses, installed from Setup |
 | Local LoRA training: Z-Image / Krea 2 / FLUX.1 / FLUX.2 Klein / Anima / Qwen-Image 2.1 | ai-toolkit; Qwen-Image 2.1 requires a recent toolkit with `qwen_image_2` support. No ComfyUI is needed for official Hugging Face bases. Krea 2 can also start from a local checkpoint discovered through ComfyUI's model tree, including a locally merged full model. Ordinary fp8 weights are up-cast with a precision warning; packed ComfyUI exports are refused because the trainer cannot load their decompression tables |
 | Local SDXL training | ai-toolkit + a base checkpoint discoverable in ComfyUI's model tree |

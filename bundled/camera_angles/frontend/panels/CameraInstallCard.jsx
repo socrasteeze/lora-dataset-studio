@@ -5,37 +5,21 @@ import { installActionLabel } from '@lds/plugin-sdk'
 import { CAMERA_ACTION_LABELS, cameraInstallPlan } from '../lib/cameraInstall.js'
 import { HelpBadge } from '@lds/plugin-sdk'
 import { fmtSize } from '@lds/plugin-sdk/setup'
+import { controlHeight } from '@lds/plugin-sdk/ui'
 
 const POLL_MS = 1200
 
 const ROW_META = {
-  idle: { glyph: '○', cls: 'text-content-subtle', word: 'waiting' },
-  queued: { glyph: '○', cls: 'text-content-subtle', word: 'queued' },
-  running: { glyph: '⟳', cls: 'text-primary', word: 'downloading' },
-  success: { glyph: '✓', cls: 'text-emerald-400', word: 'done' },
-  error: { glyph: '✗', cls: 'text-rose-400', word: 'needs attention' },
+  idle: { glyph: '○', cls: 'text-content-subtle', word: 'Waiting' },
+  queued: { glyph: '○', cls: 'text-content-subtle', word: 'Queued' },
+  running: { glyph: '⟳', cls: 'text-primary', word: 'Downloading' },
+  success: { glyph: '✓', cls: 'text-emerald-400', word: 'Done' },
+  error: { glyph: '✗', cls: 'text-rose-400', word: 'Failed' },
 }
 
-/* Where the weights come from, linked rather than merely named — the model repo
-   is what the button downloads, the LoRA repo is the credit (trained by fal.ai,
-   Apache-2.0), Lightning is the optional speed half. */
-const MODEL_URL = 'https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI'
-const LORA_URL = 'https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA'
-const SPEED_URL = 'https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning'
+const MODEL_URL = 'https://huggingface.co/Comfy-Org/Qwen-Image-2.1'
+const LORA_URL = 'https://huggingface.co/gribbliest/qwen-image-2.1-qma-camera-angles'
 
-// 📷 Camera angles — the Gallery's re-shoot lane, installable in ONE click.
-//
-// Deliberately NOT part of "Install everything", same rule as Krea and SeedVR2:
-// the model alone is ~20 GB, and downloading a second base engine for someone
-// who never pressed 📷 would be hostile on a metered link. The 409 on the button
-// itself already starts these downloads — this card is the same install made
-// VISIBLE, so someone setting up a machine can decide "I want this" before the
-// first click, and someone whose download died can see which file needs a look.
-//
-// No node-pack half, and that is the difference from both siblings: the graph
-// runs on stock ComfyUI nodes (pinned by test_workflow_portability), so there is
-// no restart state and no "install the pack in ComfyUI" instruction — weights on
-// disk IS ready.
 export default function CameraInstallCard({ caps, onDone }) {
   const toast = useToast()
   const [phase, setPhase] = useState('idle')
@@ -62,10 +46,9 @@ export default function CameraInstallCard({ caps, onDone }) {
         onDone?.()
         const failed = actions.filter((a) => (st[a] || {}).state === 'error')
         if (failed.length) {
-          toast.warning(`${actions.length - failed.length} of ${actions.length} camera-angle `
-            + 'files downloaded — the rest need a look below.')
+          toast.warning(`${failed.length} Camera model downloads failed.`)
         } else {
-          toast.success('Camera angles is ready — 📷 in the Gallery.')
+          toast.success('Camera models installed.')
         }
       } else {
         timer.current = setTimeout(() => poll(actions), POLL_MS)
@@ -112,7 +95,7 @@ export default function CameraInstallCard({ caps, onDone }) {
     <section className="lds-section py-4">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <h3 className="text-base font-semibold text-content">
-          📷 Camera angles — re-shoot from another position
+          📷 Camera Angles
           <HelpBadge topic="setup-camera-install" className="ml-2" />
         </h3>
         {phase === 'running' && (
@@ -121,41 +104,27 @@ export default function CameraInstallCard({ caps, onDone }) {
           </span>
         )}
       </div>
-      <p className="mt-1 text-sm text-content-muted">
-        The Gallery&apos;s 📷 button: re-photograph any picture from another camera
-        position — the subject stays put, the background moves with the camera. Runs on
-        Qwen-Image-Edit 2511 with a camera-control LoRA
-        (<span className="whitespace-nowrap">~21.6 GB</span> all told, shared parts
-        skipped when another engine already installed them), so it is installed on
-        request, not by &ldquo;Install everything&rdquo;. Pressing 📷 with the weights
-        absent starts this same download.
-      </p>
-      <p className="mt-1 text-xs text-content-subtle">
-        <a href={MODEL_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Model weights →</a>
-        {' · '}
-        <a href={LORA_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Multiple-Angles LoRA (fal.ai) →</a>
-        {' · '}
-        <a href={SPEED_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Lightning speed LoRA →</a>
-        {' — LoRAs Apache-2.0; the base model is under the Qwen licence.'}
+      <p className="mt-1 text-sm text-content-muted">Up to 17.6 GB. Setup skips installed files.</p>
+      <p className="mt-1 flex flex-wrap gap-3 text-xs">
+        <a href={MODEL_URL} target="_blank" rel="noreferrer" className="whitespace-nowrap text-primary underline">Model Weights</a>
+        <a href={LORA_URL} target="_blank" rel="noreferrer" className="whitespace-nowrap text-primary underline">QMA LoRA</a>
       </p>
 
       {!dirValid ? (
         <p className="mt-3 text-xs text-content-subtle">
-          Point the app at a valid ComfyUI folder first (the ComfyUI step) — the weights go
-          inside it, under <code>models/diffusion_models/qwen</code> and <code>models/loras/qwen</code>.
+          Set the ComfyUI folder in Setup.
         </p>
       ) : nothingToDownload ? (
         ready ? (
           <p className="mt-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-content">
-            ✓ Camera angles is ready — open a picture in the 🖼 Gallery and press 📷.
+            ✓ Camera Models Ready
           </p>
         ) : (
           // Weights all present but the verdict is dark: with no node pack in
           // this lane that means ComfyUI itself is not answering — say that,
           // not "install something".
           <p className="mt-3 break-words rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-content">
-            ⚠ The weights are in place, but ComfyUI is not reachable right now — start it and
-            this goes green.
+            ⚠ Start ComfyUI to shoot views.
           </p>
         )
       ) : (
@@ -190,8 +159,8 @@ export default function CameraInstallCard({ caps, onDone }) {
             })}
           </ul>
           <button type="button" onClick={start} disabled={phase === 'running'}
-            className="mt-4 w-full rounded-lg border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary disabled:opacity-50 sm:w-auto">
-            {phase === 'running' ? 'Downloading' : `Download Camera angles models (${plan.length})`}
+            className={`${controlHeight('md')} mt-3 w-full whitespace-nowrap rounded-md bg-gradient-primary px-3 text-sm font-semibold text-gray-950 disabled:opacity-40 sm:w-auto`}>
+            {phase === 'running' ? 'Downloading' : `Download ${plan.length}`}
           </button>
         </>
       )}

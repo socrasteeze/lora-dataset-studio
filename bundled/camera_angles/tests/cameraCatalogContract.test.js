@@ -72,11 +72,11 @@ test('both tables store the derivation kind under one spelling', () => {
 });
 
 test('the caption phrase never leaks a prompt token', () => {
-  // The phrase goes into TRAINING captions; `<sks>` or the LoRA's shot tokens
+  // The phrase goes into TRAINING captions; `<qma>` or the LoRA's shot tokens
   // there would teach the trigger to expect them.
   const block = source.slice(source.indexOf('def pose_caption_phrase'));
   const body = block.slice(0, block.indexOf('\ndef ', 10) > 0 ? block.indexOf('\ndef ', 10) : undefined);
-  assert.ok(!body.includes('<sks>'), 'the caption phrase must not carry the trigger');
+  assert.ok(!body.includes('<qma>'), 'the caption phrase must not carry the trigger');
   for (const row of [...AZIMUTHS, ...ELEVATIONS, ...DISTANCES]) {
     assert.ok(!body.includes(`'${row.token}'`), `caption phrase leaks the token ${row.token}`);
   }

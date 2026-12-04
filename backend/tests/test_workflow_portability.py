@@ -137,7 +137,7 @@ DECLARED_THIRD_PARTY_NODES = {
 # The Klein lane is the one that broke, and the one the app leans on hardest
 # (variations, watermark cleaning, rescue). It must need NOTHING but a stock
 # ComfyUI — no node pack, and no enum value borrowed from one.
-VANILLA_ONLY_WORKFLOWS = ('improve skin.json', 'klein_inpaint.json')
+VANILLA_ONLY_WORKFLOWS = ('improve skin.json', 'klein_inpaint.json', 'qwen_camera_angles.json')
 
 
 def _graphs():
@@ -169,7 +169,8 @@ def test_every_pinned_enum_value_exists_in_a_vanilla_comfyui(name, graph):
     offenders = []
     for node_id, node in _nodes(graph):
         for field, value in (node.get('inputs') or {}).items():
-            allowed = CORE_ENUMS.get(field)
+            allowed = (frozenset({'auto'}) if (node['class_type'], field) == ('QwenImage21Cache', 'device')
+                       else CORE_ENUMS.get(field))
             if allowed is None or not isinstance(value, str) or value in allowed:
                 continue
             offenders.append(f'{name} node {node_id} ({node["class_type"]}): '
@@ -209,7 +210,8 @@ def test_the_klein_lane_needs_no_third_party_pack_at_all():
             assert node['class_type'] not in DECLARED_THIRD_PARTY_NODES, (
                 f'{name} node {node_id} needs a third-party pack')
             for field, value in (node.get('inputs') or {}).items():
-                allowed = CORE_ENUMS.get(field)
+                allowed = (frozenset({'auto'}) if (node['class_type'], field) == ('QwenImage21Cache', 'device')
+                       else CORE_ENUMS.get(field))
                 if allowed is not None and isinstance(value, str):
                     assert value in allowed, f'{name} node {node_id}: {field}="{value}"'
 
@@ -254,6 +256,7 @@ VANILLA_NODE_ALLOWLIST = frozenset({
     # /object_info gap the preflight reports, not a missing pack to install.
     'CFGNorm', 'FluxKontextImageScale', 'FluxKontextMultiReferenceLatentMethod',
     'ModelSamplingAuraFlow', 'TextEncodeQwenImageEditPlus',
+    'TextEncodeQwenImage21', 'QwenImage21Cache', 'SplitImageWithAlpha',
     # 🎬 The Video Test Studio's four. Core as well, and located in the
     # installed ComfyUI's own source rather than assumed:
     #   MiniMaxH3ImageToVideo  comfy_extras/nodes_minimax_h3.py

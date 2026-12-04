@@ -15,7 +15,7 @@ export default {
   routes: [{ path: '/camera-angles', page: () => import('./panels/CameraStudio.jsx') }],
   slots: {
     'settings.group': [{ id: 'camera-models', section: 'engines',
-      title: 'Camera model preferences', blurb: 'Choose installed model files or keep automatic selection.',
+      title: 'Camera Models', blurb: 'Choose installed model files or keep automatic selection.',
       keywords: ['camera', 'qwen', 'model', 'vae', 'text encoder', 'lora'],
       panel: () => import('./panels/CameraSettings.jsx') }],
     // The verb, on the two surfaces whose rows the lane can re-shoot: a
@@ -48,19 +48,16 @@ export default {
         'orbit', 'rotate camera', 'move camera', 'viewpoint', 'point of view',
         'other side', 'back of', 'behind', 'from behind', 'back view', 'profile',
         'side view', 'three-quarter', 'low angle', 'high angle', 'from below',
-        'from above', 'turntable', 'coverage', 'sks', 'qwen', 'why did it turn the person',
+        'from above', 'turntable', 'coverage', 'qma', 'qwen', 'why did it turn the person',
         'background did not move', 'same scene different angle'],
-      '/camera-angles', 'using-the-app', 're-shoot-an-image-with-camera-angles',
-      { trigger: 'camera-angles-picker',
-        text: 'Pick axes, not pictures: the sides you tick times the heights times '
-          + 'the distances is the run — the count under the button is what it will cost.' }),
+      '/camera-angles', 'using-the-app', 're-shoot-an-image-with-camera-angles'),
     /* The picker's Model row — a SETTING (app-wide camera.unet), so it owes a
        topic, and the words it is asked with ("can I run this on a finetune / an
        NSFW build") appear in none of the other camera topics. */
-    action('action-camera-model', 'Run camera angles on another Qwen-Image-Edit build',
-      ['camera model', 'qwen model', 'qwen build', 'qwen edit', '2511', 'swap model',
+    action('action-camera-model', 'Choose a Camera Model',
+      ['camera model', 'qwen model', 'qwen build', 'qwen 2.1', 'swap model',
         'another model', 'different model', 'change model', 'custom model', 'finetune',
-        'fine-tune', 'merge', 'aio', 'nsfw', 'uncensored', 'rapid', 'which model',
+        'fine-tune', 'merge', 'aio', 'nsfw', 'uncensored', 'rapid', 'turbo', 'distilled', 'which model',
         'model not found', 'camera.unet', 'model row', 'camera picker model'],
       '/plugins/camera_angles/settings', 'settings-reference', 'image-engines'),
     /* In a dataset the same verb answers a different question — "how do I get
@@ -76,10 +73,10 @@ export default {
       'the-character-walkthrough-reference-photo-trained-lora'),
     setupStep('setup-camera-install', 'install', 'Install 📷 Camera angles',
       ['camera angles', 'camera', 'angles', 'multi-angle', 'multiple angles', 're-shoot',
-        'reshoot', 'other side', 'back view', 'viewpoint', 'qwen image edit', 'qwen 2511',
-        'sks', 'camera lora', 'lightning', 'speed lora', 'install camera',
-        'camera weights', 'camera model missing', '20 gb', 'gallery camera button',
-        'models/diffusion_models/qwen', 'models/loras/qwen']),
+        'reshoot', 'other side', 'back view', 'viewpoint', 'qwen-image-2.1', 'qwen 2.1',
+        'qma', 'camera lora', 'install camera',
+        'camera weights', 'camera model missing', 'gallery camera button',
+        'models/diffusion_models/qwen21', 'models/loras/qwen21']),
   ]).map(guideHelp),
   whatsNew: MIGRATED_NEWS,
   paritySkip: [

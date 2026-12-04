@@ -1755,23 +1755,15 @@ def test_embedded_workflow_model_refs_are_all_layout_independent():
             ('minimax_h3_video_vae_fp16.safetensors', 'PREFLIGHT'),
         ('minimax_h3_i2v.json', '24', 'vae_name'):
             ('minimax_h3_audio_vae_fp32.safetensors', 'PREFLIGHT'),
-        # 📷 Camera angles (services/qwen_camera_helper). Every one of the five
-        # is rewritten before enqueue by a resolver that reads the disk, and
-        # `camera_missing_assets` blocks the run when a REQUIRED one is absent —
-        # so none of these spellings has to exist on anybody's machine.
+        # Camera loader names are resolved from the configured ComfyUI roots.
         ('qwen_camera_angles.json', '108', 'unet_name'):
-            ('qwen\\qwen_image_edit_2511_fp8mixed.safetensors', 'RESOLVED'),
+            ('qwen21\\qwen_image_2.1_int8_convrot.safetensors', 'RESOLVED'),
         ('qwen_camera_angles.json', '109', 'lora_name'):
-            ('qwen\\Qwen-Image-Edit-2511-Multiple-Angles.safetensors', 'RESOLVED'),
-        # The ONLY optional one: absent, node 102 leaves the graph entirely and
-        # the step count rises to compensate (4 → 20). Dropping it while keeping
-        # 4 steps would render noise, which is why one function decides both.
-        ('qwen_camera_angles.json', '102', 'lora_name'):
-            ('qwen\\Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors', 'BYPASSED'),
+            ('qwen21\\qwen-image-2.1-qma-camera-angles.safetensors', 'RESOLVED'),
         ('qwen_camera_angles.json', '93', 'clip_name'):
-            ('qwen_2.5_vl_7b_fp8_scaled.safetensors', 'RESOLVED'),
+            ('qwen3vl_8b_int8_convrot.safetensors', 'RESOLVED'),
         ('qwen_camera_angles.json', '95', 'vae_name'):
-            ('qwen_image_vae.safetensors', 'RESOLVED'),
+            ('texture_fix_vae_for_qwen_image_2.1_bf16.safetensors', 'RESOLVED'),
         ('klein_inpaint.json', '114', 'unet_name'):
             ('klein\\flux-2-klein-9b-fp8.safetensors', 'RESOLVED'),
         ('klein_inpaint.json', '10', 'vae_name'):

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Camera } from 'lucide-react';
+import { controlHeight } from '@lds/plugin-sdk/ui';
 import CameraAnglePicker from './CameraAnglePicker';
 import { useCameraAngles } from '../lib/useCameraAngles';
 import { cameraRefusal } from '../lib/cameraLane.js';
@@ -37,9 +38,9 @@ export default function GalleryCameraAction({ img, hasRow = false, disabled = fa
         onClick={(e) => { e.stopPropagation(); setOpen(true); }}
         disabled={disabled || !!refusal}
         title={refusal || 'Re-shoot this scene from another camera position'}
-        className="min-h-10 lg:min-h-0 inline-flex items-center gap-2 rounded-lg border border-indigo-400/50 bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-45">
+        className={`${controlHeight('sm')} inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-primary/50 bg-primary/10 px-2.5 text-xs font-semibold text-content hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-40`}>
         <Camera className="size-3.5" aria-hidden />
-        Camera angles
+        Camera Angles
       </button>
       {open && (
         <CameraAnglePicker
