@@ -251,10 +251,6 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Back to the grid",
-    1
-  ],
-  [
     "Build a video training set",
     1
   ],
@@ -339,7 +335,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Decide later (S) — stays undecided and is not shown again in this review",
+    "Skip (S)",
     1
   ],
   [
@@ -391,7 +387,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Draw the watermark zones on this image (M) — decides nothing. Works even when the scan found nothing: what you draw becomes the flag, and Inpaint then repaints exactly that.",
+    "Edit watermark mask (M)",
     1
   ],
   [
@@ -452,7 +448,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Keep this image and move on (K or →)",
+    "Keep (K or →)",
     1
   ],
   [
@@ -528,7 +524,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Previous image (↓). Its saved decision stays in place.",
+    "Previous image (↓)",
     1
   ],
   [
@@ -557,10 +553,6 @@ export const BANK_SURFACES = [
   ],
   [
     "Reject them",
-    1
-  ],
-  [
-    "Reject and move on.",
     1
   ],
   [
@@ -604,7 +596,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Rotate 90° left ([) — decides nothing. Your own file is never modified: the turn is stored and applied to what you see and to what gets promoted.",
+    "Rotate 90° left ([)",
     1
   ],
   [
@@ -612,7 +604,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Rotate 90° right (]) — decides nothing. Your own file is never modified: the turn is stored and applied to what you see and to what gets promoted.",
+    "Rotate 90° right (])",
     1
   ],
   [
@@ -697,10 +689,6 @@ export const BANK_SURFACES = [
   ],
   [
     "Video tools status",
-    1
-  ],
-  [
-    "Walk what's left in random order instead of folder order — on a big dump that shows you a representative sample straight away instead of 200 near-identical shots. Nothing you have already seen comes back.",
     1
   ],
   [

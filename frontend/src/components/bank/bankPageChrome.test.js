@@ -13,9 +13,10 @@ test('the bank list hides the title and lane switch behind a flag, without remov
   assert.match(page, /import BankLaneTabs from/)
 })
 
-test('create-row Name and Folder labels are gone, with aria-labels kept', () => {
-  assert.doesNotMatch(page, /htmlFor="bank-name"/)
-  assert.doesNotMatch(page, /label="Folder"/)
+test('create-row keeps visible Bank Name and Folder labels, with aria-labels', () => {
+  assert.match(page, /htmlFor="bank-name"/)
+  assert.match(page, />Bank Name</)
+  assert.match(page, /label="Folder"/)
   assert.match(page, /aria-label="Name"/)
   assert.match(page, /'aria-label': 'Folder'/)
 })
