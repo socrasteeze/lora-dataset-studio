@@ -125,29 +125,29 @@ def _looks_textual(head: bytes):
 # bare filename (no path — these bubble up to a paste-safe diagnostic and to the UI).
 def _reason_text(name: str, flavour: str) -> str:
     if flavour == 'lfs':
-        return (f"{name} is a Git LFS pointer, not the real weights — the repo was "
+        return (f"{name} is a Git LFS pointer, not the real weights · the repo was "
                 f"cloned without Git LFS. Delete it and download the actual file "
                 f"(or run 'git lfs pull').")
     if flavour == 'json_error':
-        return (f"{name} is not a real model file — it looks like a JSON error "
+        return (f"{name} is not a real model file · it looks like a JSON error "
                 f"response, not model weights. Delete it and re-download.")
-    return (f"{name} is not a real model (looks like an HTML page — a licence-gated "
+    return (f"{name} is not a real model (looks like an HTML page · a licence-gated "
             f"download saved without accepting the licence / without a token?). "
             f"Delete it and re-download the real weights.")
 
 
 def _reason_garbage(name: str) -> str:
-    return (f"{name} is not a valid model file — its header is unreadable "
+    return (f"{name} is not a valid model file · its header is unreadable "
             f"(a truncated or corrupted download?). Delete it and re-download.")
 
 
 def _reason_truncated(name: str) -> str:
-    return (f"{name} is incomplete — the file is shorter than its own header says "
+    return (f"{name} is incomplete · the file is shorter than its own header says "
             f"(a partial / interrupted download?). Delete it and re-download.")
 
 
 def _reason_too_small(name: str, size: int) -> str:
-    return (f"{name} is only {_human_size(size)} — far smaller than a real model file "
+    return (f"{name} is only {_human_size(size)} · far smaller than a real model file "
             f"(a partial download or broken symlink?). It may be incomplete; "
             f"re-download it if generation looks wrong.")
 
@@ -274,7 +274,7 @@ _SIGNIFICAND_BITS = {'BF16': 8, 'F16': 11, 'F32': 24,
 QUANT_REFUSAL = (
     'This is a packed inference export: it stores its dequantization tables as '
     'extra tensors (scaled_fp8 / .scale_weight / .comfy_quant) that a trainer '
-    'cannot load, so the load fails before the first step — the format is the '
+    'cannot load, so the load fails before the first step · the format is the '
     'obstacle, not the file size. Training needs the bf16/fp16 version of this '
     'model: a full-model run keeps that master next to its fp8 twin, and the '
     'Checkpoints panel lists it by name.')
@@ -421,9 +421,9 @@ def base_precision_warning(report) -> str | None:
     name = report.get('filename') or 'This file'
     return (f'{name} is a quantized cast: {n_quant} of its {total} tensors '
             f'({share}%) are stored as {dominant}{precision}. This kind of file '
-            'is trainable — the trainer up-casts it as it loads, and it carries '
+            'is trainable · the trainer up-casts it as it loads, and it carries '
             'none of the decompression tensors that make a packed export '
-            'unloadable — but the precision the cast dropped never comes back, '
+            'unloadable · but the precision the cast dropped never comes back, '
             'so the run starts from an already-degraded base. Train on it if '
             'that is the file you have; the bf16/fp16 version of the same model '
             'gives a better LoRA for the same GPU time. (This check reads the '
@@ -508,8 +508,8 @@ def _foreign_payload_uncached(path) -> dict:
             out['note'] = (
                 f'{name} carries something that is not weights: its own metadata '
                 f'({", ".join(out["signals"])}) describes an image stored among '
-                f'its tensors. Generation still works — ComfyUI does not load '
-                f'strictly — but those tensors are not part of this model family, '
+                f'its tensors. Generation still works · ComfyUI does not load '
+                f'strictly · but those tensors are not part of this model family, '
                 f'so the file is never preferred over one without them.')
     return out
 

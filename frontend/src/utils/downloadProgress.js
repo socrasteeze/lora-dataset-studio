@@ -42,7 +42,7 @@ export function formatDownloadProgress(download) {
     : null;
   const label = downloadLabel(download.label);
   const size = `${done} of ${total}`;
-  const headline = percent == null ? `${label} — ${size}` : `${label} — ${size} (${percent}%)`;
+  const headline = percent == null ? `${label} · ${size}` : `${label} · ${size} (${percent}%)`;
   const detail = [
     download.speed || null,
     download.eta ? `ETA ${download.eta}` : null,

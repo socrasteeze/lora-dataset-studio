@@ -102,7 +102,7 @@ def locked_message(destination, temporary):
     """
     return (f'Could not update {os.path.basename(str(destination))}: another program '
             f'is holding it open (antivirus, a backup/sync tool, or a second copy of '
-            f'this app). Nothing was lost — the new data is in '
+            f'this app). Nothing was lost · the new data is in '
             f'{os.path.basename(str(temporary))} and the next pass picks it up '
             f'automatically.')
 

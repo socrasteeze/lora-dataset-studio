@@ -98,7 +98,7 @@ function Facts({ img }) {
       {img.medium && chip('medium', `${img.medium}`,
         img.medium === 'unsure' ? 'bg-white/10 text-white/50' : 'bg-white/10 text-lime-200',
         img.medium_margin != null
-          ? `Zero-shot CLIP over the Score embedding — confidence gap ${img.medium_margin.toFixed(3)}.`
+          ? `Zero-shot CLIP over the Score embedding · confidence gap ${img.medium_margin.toFixed(3)}.`
           : null)}
       {img.face_yaw != null && chip('yaw',
         `⤢ ${Math.round(Math.abs(img.face_yaw))}°`, 'bg-white/10 text-cyan-200',
@@ -328,7 +328,7 @@ export default function BankReviewLightbox({
         || { edit_method: null, edit_generation: 0 })
       toast.success('Edits reverted.')
     } catch (e) {
-      setError(e?.message || 'Could not revert that image — it was NOT changed.')
+      setError(e?.message || 'Could not revert that image · it was NOT changed.')
     } finally {
       setBusy(false)
     }

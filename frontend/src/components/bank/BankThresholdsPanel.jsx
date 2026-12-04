@@ -317,7 +317,7 @@ export default function BankThresholdsPanel({
       setConfigDefaults(d.config_defaults || configDefaults)
       setEdits({})
       setPreviewFlags(null)
-      toast.success('Thresholds saved — this bank re-sorts on the read-time ones.')
+      toast.success('Thresholds saved · this bank re-sorts on the read-time ones.')
       onSaved?.()
     } catch {
       toast.error('Could not save the thresholds.')

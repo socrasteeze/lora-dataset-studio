@@ -43,7 +43,7 @@ export default function LoraComparisonGrid({ loras, cells, onRate, onOpen }) {
             {loras.map((l) => (
               <th key={l.dataset_id} scope="col"
                 className="text-content text-2xs font-semibold px-1 max-w-[160px] truncate"
-                title={`${l.lora_label} — ${l.dataset_name || ''}`}>
+                title={`${l.lora_label} · ${l.dataset_name || ''}`}>
                 {l.lora_label}
               </th>
             ))}
@@ -60,7 +60,7 @@ export default function LoraComparisonGrid({ loras, cells, onRate, onOpen }) {
                 return (
                   <td key={l.dataset_id} className="align-top p-1">
                     {list.length === 0 ? (
-                      <span className="text-content-subtle text-2xs">—</span>
+                      <span className="text-content-subtle text-2xs">-</span>
                     ) : (
                       <div className="flex items-start gap-1 flex-wrap">
                         {list.map((c) => (

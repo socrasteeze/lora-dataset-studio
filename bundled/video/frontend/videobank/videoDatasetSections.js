@@ -32,7 +32,7 @@ export const VIDEO_DATASET_SECTIONS = [
     panels: [{ id: 'sources', title: 'Import videos', targetId: 'vds-import-sources', when: 'always' }] },
   { id: 'clips', title: 'Clips', icon: 'clapperboard', eyebrow: 'overview',
     helpTopic: 'video-dataset-clips',
-    description: 'Every clip in the set — play one, read what it will train as, and drop the ones that should never have been cut.',
+    description: 'Every clip in the set · play one, read what it will train as, and drop the ones that should never have been cut.',
     panels: [
       { id: 'review', title: 'Review clips', targetId: 'vds-clips-review', when: 'always' },
       { id: 'bulk', title: 'Bulk actions', targetId: 'vds-clips-bulk', when: 'hasSelection' },
@@ -41,7 +41,7 @@ export const VIDEO_DATASET_SECTIONS = [
     helpTopic: 'video-dataset-captions',
     // Said here because it is the one fact that makes this section different
     // from the image one: the trainer reads the FILE, never our database.
-    description: 'Captions are what training reads each clip by. Every save here rewrites the .txt sitting next to the .mp4 — that file is what the trainer opens.',
+    description: 'Captions are what training reads each clip by. Every save here rewrites the .txt sitting next to the .mp4 · that file is what the trainer opens.',
     panels: [
       { id: 'list', title: 'Edit captions', targetId: 'vds-captions-list', when: 'always' },
       // On CLIPS, not on captions. The prefix operation is written for the
@@ -73,13 +73,13 @@ export const VIDEO_DATASET_SECTIONS = [
   // section says "no checkpoints yet" where a vanished entry says nothing.
   { id: 'checkpoints', title: 'Checkpoints & LoRAs', icon: 'package', eyebrow: 'results',
     helpTopic: 'video-dataset-checkpoints',
-    description: 'Every save either lane brought back, step by step — download it, deploy it into ComfyUI, train further from it, or clear it. A Wan 2.2 save is two files at one step, and they travel together here.',
+    description: 'Every save either lane brought back, step by step · download it, deploy it into ComfyUI, train further from it, or clear it. A Wan 2.2 save is two files at one step, and they travel together here.',
     panels: [
       { id: 'manager', title: 'Saves & LoRAs', targetId: 'vds-checkpoints-manager', when: 'always' },
     ] },
   { id: 'studio', title: 'Studio', icon: 'sliders-horizontal', eyebrow: 'test',
     helpTopic: 'video-dataset-studio',
-    description: 'Judge a deployed video LoRA on the clip it renders, not on its loss curve — the Video tab of the Test Studio, next door.',
+    description: 'Judge a deployed video LoRA on the clip it renders, not on its loss curve · the Video tab of the Test Studio, next door.',
     panels: [
       { id: 'launcher', title: 'Open Studio', targetId: 'vds-studio-launcher', when: 'always' },
     ] },

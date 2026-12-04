@@ -56,7 +56,7 @@ def _manifest(name, user_id=None):
     try:
         data = json.loads((_manifest_dir() / f'{name}.json').read_text(encoding='utf-8'))
     except (OSError, ValueError) as exc:
-        raise ValueError('that reference is no longer available — pick it again') from exc
+        raise ValueError('that reference is no longer available · pick it again') from exc
     if not isinstance(data, dict) or data.get('owner') != _owner(user_id):
         raise ValueError('that reference belongs to another workspace')
     return data
@@ -101,7 +101,7 @@ def path_for(name, user_id=None, restage=True):
                     finally:
                         tmp.unlink(missing_ok=True)
                     return path
-    raise ValueError('that reference is no longer staged — pick it again')
+    raise ValueError('that reference is no longer staged · pick it again')
 
 
 
@@ -151,7 +151,7 @@ def _probe(path, kind, *, bounded=True):
     from lds_video.video_test_studio import _run_ffmpeg
     ffmpeg = ffmpeg_tools.ffmpeg_path()
     if not ffmpeg:
-        raise ValueError('Reference video and audio need ffmpeg — install the video extras in Setup.')
+        raise ValueError('Reference video and audio need ffmpeg · install the video extras in Setup.')
     formats = ('mov,matroska,avi' if kind == 'video'
                else 'mov,matroska,avi,mp3,wav,flac,ogg,aac')
     prefix = [str(ffmpeg), '-hide_banner', '-nostdin', '-protocol_whitelist', 'file,pipe',

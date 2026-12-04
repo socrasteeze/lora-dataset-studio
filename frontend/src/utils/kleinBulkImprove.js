@@ -47,6 +47,6 @@ export function kleinImproveBatchLabel(activity) {
 /** Toast wording for a launched batch: what the server took, what it dropped. */
 export function describeKleinImproveLaunch({ queued = 0, skipped = 0 } = {}) {
   const tail = skipped ? ` · ${skipped} not eligible and skipped` : ''
-  return `Improving ${queued} image(s) in the background${tail} — originals stay intact.`
+  return `Improving ${queued} image(s) in the background${tail} · originals stay intact.`
     + ' You can close this tab; ⏹ Stop generation ends the batch.'
 }

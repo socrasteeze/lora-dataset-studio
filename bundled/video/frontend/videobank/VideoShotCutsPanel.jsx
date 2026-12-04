@@ -77,11 +77,11 @@ export default function VideoShotCutsPanel({ bankId, shotDetect, onChanged }) {
   return (
     <details className="lds-section">
       <summary className="min-h-10 lg:min-h-0 cursor-pointer px-3 py-2 text-sm font-semibold text-content">
-        🎬 Find shots — cut sensitivity
+        🎬 Find shots · cut sensitivity
       </summary>
       <div className="space-y-3 border-t border-border p-3">
         <p className="text-xs text-content-muted">
-          A higher number cuts less often — fewer, longer shots, and fewer cuts
+          A higher number cuts less often · fewer, longer shots, and fewer cuts
           invented inside a single take. A lower one catches the boundaries a
           slow dissolve hides, and finds more of them everywhere else too.
           Preview first: no threshold is right for every folder.
@@ -100,7 +100,7 @@ export default function VideoShotCutsPanel({ bankId, shotDetect, onChanged }) {
           />
           <span className="mt-0.5 block text-2xs leading-tight text-content-subtle">
             Leave empty to use the app default ({Number(fallback).toFixed(2)}).
-            Empty is not zero — zero would cut on every frame.
+            Empty is not zero · zero would cut on every frame.
           </span>
         </label>
 
@@ -114,7 +114,7 @@ export default function VideoShotCutsPanel({ bankId, shotDetect, onChanged }) {
             Save
           </button>
           <button type="button" onClick={recut} disabled={working || !cached}
-            title="Cuts every file again from what the detector already measured — no GPU, no waiting"
+            title="Cuts every file again from what the detector already measured · no GPU, no waiting"
             className="min-h-10 lg:min-h-0 rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-gray-950 disabled:opacity-40">
             Save &amp; re-cut this bank
           </button>
@@ -152,7 +152,7 @@ export default function VideoShotCutsPanel({ bankId, shotDetect, onChanged }) {
         <p className="text-2xs leading-tight text-content-subtle">
           A re-cut never touches a shot you cut by hand, a shot already in a
           built dataset, or a file you marked as a single take. Everything else
-          is replaced, and loses its thumbnail and its quality scores — they
+          is replaced, and loses its thumbnail and its quality scores · they
           measured bounds that no longer exist.
         </p>
       </div>

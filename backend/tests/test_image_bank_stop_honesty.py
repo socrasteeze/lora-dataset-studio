@@ -90,7 +90,7 @@ def test_stopped_detail_prefers_child_counts(app):
     d = banks._stopped_detail('face embeddings cached',
                               {'cancelled': True, 'cached': 1240, 'remaining': 760},
                               '/nope', total=2000)
-    assert d == ('Stopped — 1240 face embeddings cached (760 remaining); '
+    assert d == ('Stopped · 1240 face embeddings cached (760 remaining); '
                  'relaunch to finish and cluster')
 
 
@@ -106,7 +106,7 @@ def test_stopped_detail_derives_remaining_and_falls_back_to_sidecar(app, tmp_pat
     assert '12 images scored (38 remaining)' in d
     # nothing to go on → honest, numberless line (never a fabricated count)
     d = banks._stopped_detail('images scored', {}, tmp_path / 'gone.npz', total=50)
-    assert d == 'Stopped — progress saved to cache; relaunch to finish and cluster'
+    assert d == 'Stopped · progress saved to cache; relaunch to finish and cluster'
 
 
 # --- the cooperative driver against a stdlib-only fake child ------------------
@@ -172,7 +172,7 @@ def test_driver_cooperative_cancel_flushes_and_reports(app, tmp_path):
     # The child flushed its cache AND its count sidecar (0-loss guarantee).
     assert banks._read_cache_count(cache_path) == data['cached']
     # The resume hint fired off the "40 cached" stderr line.
-    assert job['detail'] == 'resuming — 40 of 100 already cached'
+    assert job['detail'] == 'resuming · 40 of 100 already cached'
     # No sentinel is left behind to poison the next run.
     assert not os.path.exists(cache_path + '.cancel')
 
@@ -221,7 +221,7 @@ def test_faces_job_cooperative_stop_reports_and_leaves_db_untouched(
     job = _fresh_job('faces')
     with app.app_context():
         banks._faces_job(bank_id)(job)
-    assert job['detail'] == ('Stopped — 1 face embeddings cached (1 remaining); '
+    assert job['detail'] == ('Stopped · 1 face embeddings cached (1 remaining); '
                              'relaunch to finish and cluster')
     # Cancelled → nothing persisted (the cache holds the truth, DB stays clean).
     with app.app_context():
@@ -248,7 +248,7 @@ def test_faces_job_hard_kill_uses_sidecar_count(client, tmp_path, app, monkeypat
     job['cancelled'] = True                # the user did press Stop
     with app.app_context():
         banks._faces_job(bank_id)(job)
-    assert job['detail'] == ('Stopped — 2 face embeddings cached (1 remaining); '
+    assert job['detail'] == ('Stopped · 2 face embeddings cached (1 remaining); '
                              'relaunch to finish and cluster')
 
 
@@ -265,7 +265,7 @@ def test_score_job_cooperative_stop_reports_honestly(client, tmp_path, app, monk
     job = _fresh_job('score')
     with app.app_context():
         banks._score_job(bank_id)(job)
-    assert job['detail'] == ('Stopped — 1 images scored (1 remaining); '
+    assert job['detail'] == ('Stopped · 1 images scored (1 remaining); '
                              'relaunch to finish and cluster')
 
 
@@ -315,5 +315,5 @@ def test_launch_all_step_inherits_honest_stop(client, tmp_path, app, monkeypatch
     entry = {'step': 'faces', 'status': 'ran'}
     with app.app_context():
         banks._run_pipeline_step(job, 1, bank_id, 'faces', {}, False, entry)
-    assert entry['detail'] == ('Stopped — 5 face embeddings cached (3 remaining); '
+    assert entry['detail'] == ('Stopped · 5 face embeddings cached (3 remaining); '
                                'relaunch to finish and cluster')

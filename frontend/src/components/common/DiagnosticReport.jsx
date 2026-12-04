@@ -37,11 +37,11 @@ export default function DiagnosticReport() {
     }
     try {
       await copied
-      toast.success('Diagnostic report copied — paste it into your bug report.')
+      toast.success('Diagnostic report copied · paste it into your bug report.')
     } catch {
       // The async path refused: the fork's copyText tries the legacy path, then the box.
       const out = await copyText(text)
-      if (out.ok) toast.success('Diagnostic report copied — paste it into your bug report.')
+      if (out.ok) toast.success('Diagnostic report copied · paste it into your bug report.')
       else {
         setFallback(text)
         toast.error(`The report is ready, but ${out.reason}. Copy it from the box below.`)
@@ -56,7 +56,7 @@ export default function DiagnosticReport() {
       <p className="mt-1 text-xs text-content-muted">
         Copies version, environment health (Python/Pillow/disk), per-engine status with the
         exact missing Klein assets, live ComfyUI GPU/VRAM/queue, the last generation failures
-        and the last error tracebacks — no API keys, no folder paths (your home dir is redacted
+        and the last error tracebacks · no API keys, no folder paths (your home dir is redacted
         to ~). The log/error lines can still mention file names: skim before posting.
       </p>
       <button type="button" onClick={copy} disabled={busy}
@@ -66,7 +66,7 @@ export default function DiagnosticReport() {
       {fallback && (
         <div className="mt-3">
           <p className="text-xs text-content-muted">
-            The report was built — your browser would not write to the clipboard. Select it all
+            The report was built · your browser would not write to the clipboard. Select it all
             (Ctrl/Cmd+A) and copy by hand.
           </p>
           <textarea ref={box} readOnly value={fallback} rows={10} spellCheck={false}

@@ -41,7 +41,7 @@ export function launchProgressView(launch) {
     activeKey: active.key,
     // The step, then how long the whole launch has been running — the two
     // figures needed to tell a slow launch from a stuck one.
-    headline: `${active.label} — ${elapsed} elapsed`,
+    headline: `${active.label} · ${elapsed} elapsed`,
     // phase_detail says WHERE inside the step ('pod up — waiting for the UI to
     // answer'). Dropped when it merely repeats the step label.
     detail: String(launch.detail || '').trim() || null,
@@ -56,7 +56,7 @@ function launchNote(activeKey, bootLimit, uploadLimit) {
       + 'the machine is released automatically and you can launch again.';
   }
   if (activeKey === 'upload' && uploadLimit > 0) {
-    return 'A large dataset can take a long time to upload — that is fine, this step '
+    return 'A large dataset can take a long time to upload · that is fine, this step '
       + `has no time limit. It is given up only if NO data reaches the machine for ${
         Math.round(uploadLimit / 60)} min, and then the machine is released automatically.`;
   }
@@ -77,8 +77,8 @@ export function podBootFailureView(run) {
   return {
     title: 'The rented machine never started',
     message: 'vast.ai handed over a host that never finished booting, so the run '
-      + 'was given up before any training happened. The machine was released — it '
-      + 'is no longer billing — and that host is skipped for a while. Launching '
+      + 'was given up before any training happened. The machine was released · it '
+      + 'is no longer billing · and that host is skipped for a while. Launching '
       + 'again picks a different one.',
   };
 }
@@ -98,11 +98,11 @@ export function uploadStallFailureView(run) {
   if (!UPLOAD_STALLED.test(text)) return null;
   return {
     title: 'The dataset never reached the rented machine',
-    message: 'The upload stopped making progress — no data at all was arriving — so the '
+    message: 'The upload stopped making progress · no data at all was arriving · so the '
       + 'run was given up before any training happened. The machine was released and is no '
       + 'longer billing. This is almost always the connection between this computer and the '
       + 'pod rather than the dataset itself: check your upload connection and launch again. '
-      + 'A very large dataset is not the problem on its own — a slow upload is allowed to '
+      + 'A very large dataset is not the problem on its own · a slow upload is allowed to '
       + 'take as long as it needs, as long as it keeps moving.',
   };
 }

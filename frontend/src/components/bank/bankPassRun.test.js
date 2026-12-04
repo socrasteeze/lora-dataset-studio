@@ -156,7 +156,7 @@ test('a detail that only repeats the pass name is dropped, not stuttered', () =>
   // Measured on a live bank: start_scan sets detail='quality scan', which gave
   // "🔎 Quality scan is running on this bank — 1996 / 5425 · quality scan".
   const line = busyLine({ activity: { kind: 'scan', done: 1996, total: 5425, detail: 'quality scan' } });
-  assert.equal(line, '🔎 Quality scan is running on this bank — 1996 / 5425');
+  assert.equal(line, '🔎 Quality scan is running on this bank · 1996 / 5425');
 });
 
 test('a finished job contributes no stale detail to the line', () => {

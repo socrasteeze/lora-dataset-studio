@@ -51,15 +51,15 @@ export function coverageBadges(coverage) {
         text: p.mark,
         cls: 'text-slate-500',
         title: p.key === 'pixai_tags'
-          ? 'PixAI Pre-Tags — cached; checked again when reused'
-          : `${p.label} — done`,
+          ? 'PixAI Pre-Tags · cached; checked again when reused'
+          : `${p.label} · done`,
       })
     } else {
       out.push({
         key: p.key,
         text: `${p.mark} ${pending}`,
         cls: 'text-amber-300',
-        title: `${p.label} — ${pending} image(s) still to do`,
+        title: `${p.label} · ${pending} image(s) still to do`,
       })
     }
   }

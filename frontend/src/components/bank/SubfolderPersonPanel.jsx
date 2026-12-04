@@ -84,7 +84,7 @@ export default function SubfolderPersonPanel({
             ? <span className={offeredTone}>{offered}</span>
             : (
               <span>
-                Already one person’s folder? Say so — the 👤 Group by person pass
+                Already one person’s folder? Say so · the 👤 Group by person pass
                 then skips it instead of paying an embedding per image to find out.
               </span>
             )}

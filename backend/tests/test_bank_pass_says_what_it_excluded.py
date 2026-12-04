@@ -68,7 +68,7 @@ def test_no_verdict_on_a_bank_too_small_to_have_one():
 
 def test_an_empty_grouping_names_the_reason():
     s = banks.group_summary([], 'person cluster')
-    assert s == 'no person cluster — no image carried a usable embedding'
+    assert s == 'no person cluster · no image carried a usable embedding'
 
 
 # --- what the scope left out (pure) -------------------------------------------
@@ -186,7 +186,7 @@ def test_medium_names_what_the_scope_dropped_and_what_it_could_not_score(
     assert '0 classified' in detail
     assert '1 skipped (not scored yet)' in detail
     # THE MISSING FIGURE: the three rejected rows the pass never even considered.
-    assert '3 image(s) left out by the scope (rejected)' in detail
+    assert '3 images left out by the scope (rejected)' in detail
 
 
 def test_the_same_run_aimed_at_the_bin_has_nothing_to_report(
@@ -227,8 +227,7 @@ _FAKE_PHASED = '''\
 import sys, json
 json.loads(sys.stdin.read())
 sys.stderr.write("[score] 7/7 ok\\n")
-sys.stderr.write("[phase] grouping styles over 7 image(s) — Stop now keeps every "
-                 "score but discards the grouping\\n")
+sys.stderr.write("[phase] Grouping styles \u00b7 7 images\\n")
 sys.stderr.flush()
 print(json.dumps({"ok": True, "results": {}, "clusters": {}}))
 '''
@@ -261,10 +260,7 @@ def test_a_step_with_no_counter_replaces_the_full_bar_with_a_sentence(app, tmp_p
     assert not t.is_alive()
     data, _tail, rc = out['res']
     assert rc == 0 and data['ok']
-    assert 'grouping styles' in (job['detail'] or '')
-    # The Stop button is still offered here, so the sentence has to say what a
-    # Stop costs AT THIS STEP — not what it costs during the inference.
-    assert 'Stop' in job['detail']
+    assert job['detail'] == 'Grouping styles · 7 images'
     assert (job['done'], job['total']) == (0, 0), \
         'a phase with no counter must not leave the previous count on screen'
 
@@ -276,5 +272,5 @@ def test_the_score_child_announces_every_step_that_has_no_counter():
     src = (banks.cfg.BACKEND_DIR / 'infer' / 'bank_score_infer.py').read_text(
         encoding='utf-8')
     assert src.count('_phase(') >= 4          # 3 call sites + the definition
-    assert 'grouping styles' in src
-    assert 'saving the score cache' in src
+    assert 'Grouping styles' in src
+    assert 'Saving score cache' in src

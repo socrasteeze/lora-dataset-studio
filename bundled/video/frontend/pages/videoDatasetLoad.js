@@ -27,6 +27,6 @@ export function shouldEjectOnLoadError(err, hadPayload) {
  * would silently show its previous text. */
 export function staleNote(err) {
   const status = Number(err?.status)
-  if (status) return `Showing the last loaded state — the server answered ${status} on the last refresh.`
-  return 'Showing the last loaded state — the last refresh did not reach the server.'
+  if (status) return `Showing the last loaded state · the server answered ${status} on the last refresh.`
+  return 'Showing the last loaded state · the last refresh did not reach the server.'
 }

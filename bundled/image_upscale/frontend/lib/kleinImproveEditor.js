@@ -226,13 +226,13 @@ export function effectiveImprovePrompt({ stored = '', shipped = '' } = {}) {
  *  per-dataset unless something states otherwise, and by the time the user finds
  *  out, they have already re-run every other dataset. */
 export const IMPROVE_SCOPE_NOTE =
-  'This is the app-wide instruction — the same one Settings shows. Changing it here '
-  + 'changes every ✨ Upscale & improve from now on — in every dataset, and in '
+  'This is the app-wide instruction · the same one Settings shows. Changing it here '
+  + 'changes every ✨ Upscale & improve from now on · in every dataset, and in '
   + 'every bank.';
 
 /** Shown while the toggle is off, in place of the box's usual footer. */
 export const IMPROVE_OFF_NOTE =
-  'Improve will only upscale — no instruction is sent.';
+  'Improve will only upscale · no instruction is sent.';
 
 /** The PUT /api/settings body for the improve setting. PARTIAL by design: the
  *  endpoint deep-merges, so this touches neither the other identity prompts nor

@@ -150,8 +150,8 @@ export default function CoveragePanel({ coverage, semanticEngine, semanticLabel,
       </div>
       <VarietyAxes variety={coverage.variety} />
       <p className="text-2xs text-content-subtle">
-        Advice only — nothing is kept or rejected. Based on what the passes already computed:
-        the labels, your captions (words, not pixels — a shot the captioner never described is
+        Advice only · nothing is kept or rejected. Based on what the passes already computed:
+        the labels, your captions (words, not pixels · a shot the captioner never described is
         invisible here, and “not smiling” still counts as a smile) and the {semanticLabel} semantic index.
         Judged as a character source, like the framing target above.
       </p>

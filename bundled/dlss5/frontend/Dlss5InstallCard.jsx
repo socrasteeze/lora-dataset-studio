@@ -38,7 +38,7 @@ export default function Dlss5InstallCard({ caps, onDone }) {
         setPhase('done')
         onDone?.()
         if (r.state === 'success') toast.success('Neural rendering bridge installed.')
-        else toast.warning('The bridge install did not finish — see the log below.')
+        else toast.warning('The bridge install did not finish · see the log below.')
       } else {
         timer.current = setTimeout(poll, POLL_MS)
       }
@@ -74,7 +74,7 @@ export default function Dlss5InstallCard({ caps, onDone }) {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      toast.warning('Could not copy — the path is written below.')
+      toast.warning('Could not copy · the path is written below.')
     }
   }
 
@@ -102,13 +102,13 @@ export default function Dlss5InstallCard({ caps, onDone }) {
       </p>
 
       <ul className="mt-3 flex flex-col gap-1">
-        <Row ok={st.os_ok}>Windows {st.os_ok ? '' : '— the model is a Direct3D 12 library and runs nowhere else (no Linux, no container)'}</Row>
-        <Row ok={st.driver_ngx}>NVIDIA display driver {st.driver_ngx ? '' : '— its NGX runtime was not found on this machine'}</Row>
-        <Row ok={st.worker}>DLSS Python engine and video encoder{st.worker ? '' : ' — prepare the engine above'}</Row>
+        <Row ok={st.os_ok}>Windows {st.os_ok ? '' : '· the model is a Direct3D 12 library and runs nowhere else (no Linux, no container)'}</Row>
+        <Row ok={st.driver_ngx}>NVIDIA display driver {st.driver_ngx ? '' : '· its NGX runtime was not found on this machine'}</Row>
+        <Row ok={st.worker}>DLSS Python engine and video encoder{st.worker ? '' : ' · prepare the engine above'}</Row>
         <Row ok={st.bridge}>Neural rendering bridge v{st.bridge_version} (MIT, from {st.bridge_url?.replace('https://', '')})</Row>
         <Row ok={st.model}>
           Your <code className="rounded bg-surface-raised px-1 font-mono text-xs">{st.model_file}</code>
-          {st.model ? '' : ' — not found in the folder below'}
+          {st.model ? '' : ' · not found in the folder below'}
         </Row>
       </ul>
 
@@ -135,7 +135,7 @@ export default function Dlss5InstallCard({ caps, onDone }) {
           </div>
           <p className="mt-2 text-xs text-content-subtle">
             This app does not download the model and offers no link to it: it is NVIDIA&apos;s, shipped for the RTX 50 series.
-            A real one is about 165 MB — a file of the same name under 1 MB is a forwarder from a game mod, not the model.
+            A real one is about 165 MB · a file of the same name under 1 MB is a forwarder from a game mod, not the model.
             The model decides on which GPU it runs; a refusal is shown, in its own words, on the first clip you render.
           </p>
         </div>

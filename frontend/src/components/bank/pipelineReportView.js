@@ -39,7 +39,7 @@ export function stepView(step) {
       icon: '🔄',
       cls: 'text-content-muted',
       note: step.superseded_detail
-        ? `re-run since — ${step.superseded_detail}`
+        ? `re-run since · ${step.superseded_detail}`
         : 're-run since this report',
       superseded: true,
     }
@@ -75,7 +75,7 @@ export function splitStepNote(note) {
   return {
     summary: summary.join(' · ').replace(/\b(\d+) image\(s\)/g, (_, n) => `${n} image${n === '1' ? '' : 's'}`),
     advice: advice.length ? `Threshold too loose${setting ? ` · adjust ${setting[1]}` : ''}` : '',
-    adviceFull: advice.join(' — '),
+    adviceFull: advice.join(' · '),
   }
 }
 

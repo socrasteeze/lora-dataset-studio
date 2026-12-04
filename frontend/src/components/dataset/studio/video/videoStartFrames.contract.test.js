@@ -54,7 +54,7 @@ test('Generate walks the strip through queueClips — one POST per frame, text-o
   // The notices come from the helper — "Queued 3 clips", "Queued 2 of 4".
   assert.match(gen, /if \(outcome\.failed\) toast\.error\(failureNotice\(outcome\)\);/)
   assert.match(gen, /else toast\.success\(queuedNotice\(outcome\)\);/)
-  assert.match(gen, /if \(outcome\.enrichSkipped\) toast\.warning\(`Queued without enrichment — \$\{outcome\.enrichSkipped\}`\);/)
+  assert.match(gen, /if \(outcome\.enrichSkipped\) toast\.warning\(`Queued without enrichment · \$\{outcome\.enrichSkipped\}`\);/)
   // The list refreshes when anything queued — a refusal on the third of
   // five still has two clips rendering.
   assert.match(gen, /if \(outcome\.queued\.length\) refreshClips\(\);/)
@@ -81,7 +81,7 @@ test('the button counts the clips — in the rail and in the phone bar — and t
   assert.match(STUDIO, /sources\.forEach\(releasePreview\);[\s\S]*?setSources\(\[\{ key: `staged:\$\{clip\.source_image\}`/)
   assert.match(STUDIO, /sources\.length > 1 \? `from \$\{sources\.length\} images` : 'from an image'/)
   // The header sentence follows the behaviour: a launch is no longer one clip.
-  assert.match(STUDIO, /One clip per start frame — compare in time, same seed, one dial changed\./)
+  assert.match(STUDIO, /One clip per start frame · compare in time, same seed, one dial changed\./)
   assert.doesNotMatch(STUDIO, /One clip per launch/)
 })
 

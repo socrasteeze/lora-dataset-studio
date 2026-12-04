@@ -332,7 +332,7 @@ export default function RunLineageGraph({ tree, onSelect, onContinueCheckpoint,
             className="ml-auto text-content-subtle underline decoration-dotted hover:text-content">Clear</button>
         </div>
         <textarea value={genPrompt} onChange={(e) => setGenPrompt(e.target.value)}
-          rows={2} placeholder="Shared prompt — leave blank to use the dataset's identity prompt (trigger)"
+          rows={2} placeholder="Shared prompt · leave blank to use the dataset's identity prompt (trigger)"
           className="w-full resize-y rounded-md border border-border bg-app/60 px-2 py-1.5 text-2xs text-content placeholder:text-content-subtle focus:border-indigo-400/60 focus:outline-none" />
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-1 text-2xs text-content-muted">

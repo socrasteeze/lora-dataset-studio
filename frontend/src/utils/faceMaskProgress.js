@@ -36,7 +36,7 @@ export function previewStatusLabel(job) {
   // only looks at the stop request between two images, and during the model load
   // it cannot look at all. Saying "Stopped" here would be the one lie the user
   // can catch — the counter is still moving in front of them.
-  if (job.stopping) return 'Stopping — finishing the current image';
+  if (job.stopping) return 'Stopping · finishing the current image';
   if (job.phase === 'detecting' && job.total > 0) {
     return `Analyzing image ${Math.min(job.done + 1, job.total)} of ${job.total}`;
   }
@@ -87,11 +87,9 @@ export function previewStopCost(job) {
   if (!previewRunning(job)) return '';
   const done = analyzed(job);
   if (!done) {
-    return 'Nothing has been analyzed yet — stopping gives up the detector load only, '
-      + 'and starting again pays it over.';
+    return 'No images analyzed. The next run reloads the detector.';
   }
-  return `The ${done} image${done > 1 ? 's' : ''} already analyzed ${done > 1 ? 'are' : 'is'} kept. `
-    + 'Starting again re-loads the detector, then carries on from where it stopped.';
+  return `${done} image${done === 1 ? '' : 's'} kept. Resume reloads the detector and continues.`;
 }
 
 /** The Stop button's own label. */
@@ -104,9 +102,9 @@ export function previewStopLabel(job) {
  *  {done, total} for the current kept set, or null when there is nothing banked. */
 export function previewStartLabel(resume, hasPreview) {
   if (resume && resume.done > 0 && resume.total > resume.done) {
-    return `▶ Resume — ${resume.done} of ${resume.total} already analyzed`;
+    return `▶ Resume · ${resume.done} of ${resume.total} already analyzed`;
   }
-  if (resume && resume.done > 0) return '▶ Resume — finishing up';
+  if (resume && resume.done > 0) return '▶ Resume · finishing up';
   return hasPreview ? 'Refresh preview' : '👁 Preview the mask';
 }
 
@@ -122,16 +120,15 @@ export function previewStartLabel(resume, hasPreview) {
 export function previewStoppedNotice(job, resume) {
   if (job && job.interrupted) {
     const kept = resume && resume.done > 0
-      ? `${resume.done} of ${resume.total} images are kept — starting again continues from there.`
+      ? `${resume.done} of ${resume.total} images are kept · starting again continues from there.`
       : 'Nothing had been analyzed yet, so there was nothing to keep.';
     return `${job.note || 'The pass was interrupted before the end.'} ${kept}`;
   }
   if (!job || !job.stopped) return '';
   if (resume && resume.done > 0 && resume.total > resume.done) {
-    return `Stopped. ${resume.done} of ${resume.total} images are kept — `
-      + 'starting again continues from there rather than beginning over.';
+    return `Stopped. ${resume.done} of ${resume.total} images are kept. Resume continues from there.`;
   }
-  if (resume && resume.done > 0) return 'Stopped. Every image was analyzed — start again to draw the preview.';
+  if (resume && resume.done > 0) return 'Stopped. Every image was analyzed · start again to draw the preview.';
   return 'Stopped before any image was analyzed, so there was nothing to keep.';
 }
 

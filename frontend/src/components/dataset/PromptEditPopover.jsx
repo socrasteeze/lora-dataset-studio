@@ -73,7 +73,7 @@ export default function PromptEditPopover({ initialPrompt = '', onSubmit, onClos
               {error}
             </span>
             <span className="mt-0.5 block text-2xs text-content-subtle">
-              Your prompt is kept — adjust and try again.
+              Your prompt is kept · adjust and try again.
             </span>
           </div>
         )}

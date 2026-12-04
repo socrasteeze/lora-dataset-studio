@@ -89,9 +89,9 @@ const CAPABILITY_STEP_ID = {
   'Person masks': 'quality',
   'Watermark inpainting': 'quality',
   'Image tagging (WD14)': 'quality',
-  'Video bank — reading files': 'quality',
-  'Video bank — shot detection': 'quality',
-  'Video bank — clip encoding': 'quality',
+  'Video bank · reading files': 'quality',
+  'Video bank · shot detection': 'quality',
+  'Video bank · clip encoding': 'quality',
   // Same step as the four rows above: each has its own one-click card in the
   // quality step's install list (mlInstallCards.js) — bank scoring/SigLIP2/the
   // watermark detector were already there; the scraping-extras card was added
@@ -381,7 +381,7 @@ export default function SetupPage() {
       // (configured, else the downloaded VLM) and loads it through LM Studio's
       // own API; a big model takes a while, so the button says so.
       const r = await postJson('/api/local-llm/load', {})
-      if (r.ok) { toast.success(`Model ready — ${r.model || 'loaded'}.`); await refresh(true) }
+      if (r.ok) { toast.success(`Model ready · ${r.model || 'loaded'}.`); await refresh(true) }
       else { toast.error(r.error || 'The model could not be loaded.') }
     } catch (e) { toast.error(e.message || 'The model could not be loaded.') }
     finally { setStartingOllama(false) }
@@ -461,7 +461,7 @@ export default function SetupPage() {
     return (
       <button type="button" onClick={() => applyDetectedPath(section, key, val)}
         className="mt-1 block text-left text-xs text-primary underline">
-        Found on disk: <span className="font-mono">{val}</span> — Use
+        Found on disk: <span className="font-mono">{val}</span> · Use
       </button>
     )
   }
@@ -499,7 +499,7 @@ export default function SetupPage() {
           return (
             <>
               <p className={`break-words text-xs ${gates ? 'text-rose-300' : 'text-amber-400'}`}>
-                ⚠ On disk, unreadable — {bad.filename}.
+                ⚠ On disk, unreadable · {bad.filename}.
                 {gates ? '' : ' Klein still generates without it.'} Downloading again replaces it.
               </p>
               <InstallRunner action={action} buttonLabel={`↻ Download ${label.replace(/^⬇ Download /, '')} again`}
@@ -631,7 +631,7 @@ export default function SetupPage() {
           {!step.reachable && !step.managedInitializing
             && step.kleinFilesReady && step.dirValid && (
             <p className="break-words text-xs text-amber-300">
-              ⚠ Not checked — every Klein file is on disk and readable, but ComfyUI isn't
+              ⚠ Not checked · every Klein file is on disk and readable, but ComfyUI isn't
               answering, so the app could not verify that Klein actually runs here. Start
               ComfyUI and re-check.
             </p>
@@ -640,17 +640,17 @@ export default function SetupPage() {
             <div className="space-y-1 text-xs text-content-muted">
               {missingSummary && (
                 <p className="text-amber-300">
-                  Klein still needs the <span className="text-content font-medium">{missingSummary}</span> — grab
+                  Klein still needs the <span className="text-content font-medium">{missingSummary}</span> · grab
                   {missingLabels.length > 1 ? ' them' : ' it'} below. Local generation is
                   <span className="text-content font-medium"> optional</span>: you can still import or scrape
                   your own photos and train without it.
                 </p>
               )}
               <p>
-                Running. The Klein model is <span className="text-content font-medium">optional</span> — add it only if you want
+                Running. The Klein model is <span className="text-content font-medium">optional</span> · add it only if you want
                 local generation (you can also use your own photos, then export to train elsewhere).
                 To enable it, download <span className="font-mono">flux-2-klein-9b-kv-fp8.safetensors</span> ({KLEIN_MODEL_VRAM}) into
-                <span className="font-mono"> &lt;ComfyUI&gt;/models/unet/klein/</span> — the <span className="text-content font-medium">KV build</span>,
+                <span className="font-mono"> &lt;ComfyUI&gt;/models/unet/klein/</span> · the <span className="text-content font-medium">KV build</span>,
                 up to 2.5× faster on multi-reference edits at the same quality, and a public download (no token).
               </p>
               {/* That folder is where the button below DOWNLOADS to, and it read as
@@ -659,7 +659,7 @@ export default function SetupPage() {
                   resolver has always scanned both diffusion-model roots, their top
                   level and every extra_model_paths root — so say it, right here. */}
               <p>
-                <span className="text-content font-medium">Already have Klein somewhere else?</span> Leave it there —
+                <span className="text-content font-medium">Already have Klein somewhere else?</span> Leave it there ·
                 no copy and no symlink. The app looks in any <span className="font-mono">klein</span>-named sub-folder of{' '}
                 <span className="font-mono">models/unet</span> <em>or</em> <span className="font-mono">models/diffusion_models</span>,
                 at the top level of either (when the file name contains <span className="font-mono">klein</span>), and in every
@@ -668,23 +668,23 @@ export default function SetupPage() {
               </p>
               <p>
                 Also recommended: the <span className="text-content font-medium">consistency LoRA</span>{' '}
-                <span className="font-mono">Flux2-Klein-9B-consistency-V2.safetensors</span> (331 MB) — a community LoRA by
-                <span className="text-content font-medium"> dx8152</span> (apache-2.0) — into{' '}
-                <span className="font-mono">&lt;ComfyUI&gt;/models/loras/klein/</span> — it anchors the composition between
+                <span className="font-mono">Flux2-Klein-9B-consistency-V2.safetensors</span> (331 MB) · a community LoRA by
+                <span className="text-content font-medium"> dx8152</span> (apache-2.0) · into{' '}
+                <span className="font-mono">&lt;ComfyUI&gt;/models/loras/klein/</span> · it anchors the composition between
                 edits (the "Consistency LoRA" slider drives its strength; ~0.5 is balanced, high values suppress
                 pose changes). Face identity itself comes from the reference photo(s).
               </p>
               {step.dirValid ? (
                 <div className="space-y-2 rounded-md border border-border bg-white/5 p-2.5">
                   <p className="text-content text-xs font-medium">
-                    ⬇ One-click downloads — straight into the validated ComfyUI folders:
+                    ⬇ One-click downloads · straight into the validated ComfyUI folders:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <p className="mb-1 text-2xs text-content-muted">
                         Klein 9B KV (fp8) → <span className="font-mono">models/unet/klein/</span>
                         <span className="block text-content-subtle">
-                          Direct public download — no token needed. The FLUX Non-Commercial License governs use.
+                          Direct public download · no token needed. The FLUX Non-Commercial License governs use.
                         </span>
                       </p>
                       {installBtn('klein_model', '⬇ Download Klein model')}
@@ -744,7 +744,7 @@ export default function SetupPage() {
           <div className="space-y-3 rounded-md border border-border-strong bg-surface-raised px-4 py-3 text-sm">
             <p className="font-medium text-content">Continue without ComfyUI?</p>
             <p className="text-xs text-content-muted">
-              ComfyUI powers local generation and the Test Studio. You can come back anytime —
+              ComfyUI powers local generation and the Test Studio. You can come back anytime ·
               entering a directory later turns everything below back on automatically.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -772,7 +772,7 @@ export default function SetupPage() {
               </button>
               <button type="button" onClick={() => setSkipConfirm(false)}
                 className="text-xs text-content-subtle underline hover:text-content">
-                Never mind — I'll set it up
+                Never mind · I'll set it up
               </button>
             </div>
           </div>
@@ -799,7 +799,7 @@ export default function SetupPage() {
           <div className="space-y-4">
             <div className="lds-section py-2 text-sm text-content-muted">
               ⊘ You chose to continue without ComfyUI. Local generation, the Test Studio and
-              custom-base training stay off — enter a directory below anytime to turn them back on.
+              custom-base training stay off · enter a directory below anytime to turn them back on.
             </div>
             {fields}
           </div>
@@ -821,8 +821,8 @@ export default function SetupPage() {
               <span aria-hidden="true">{step.hasKlein ? '✓' : '⚠'}</span>{' '}
               ComfyUI is running at <span className="font-mono">{step.apiUrl || 'the configured URL'}</span>.
               {step.hasKlein
-                ? ' Klein is ready — nothing to do here.'
-                : ' Klein is not usable yet (local generation is optional) — see below.'}
+                ? ' Klein is ready · nothing to do here.'
+                : ' Klein is not usable yet (local generation is optional) · see below.'}
             </div>
             {fields}
           </div>
@@ -847,10 +847,10 @@ export default function SetupPage() {
       const pullBlock = step.reachable && !step.visionModelReady && (
         <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3">
           <p className="mb-1 text-sm font-medium text-content">
-            Ollama is running, but the vision model isn't pulled yet — that's what powers captioning.
+            Ollama is running, but the vision model isn't pulled yet · that's what powers captioning.
           </p>
           <p className="mb-2 text-xs text-content-muted">
-            <span className="font-mono">{model}</span> — uncensored, needed for concept captions · {VISION_MODEL_VRAM}
+            <span className="font-mono">{model}</span> · uncensored, needed for concept captions · {VISION_MODEL_VRAM}
           </p>
           <p className="mb-2 text-xs text-content-subtle">
             No model is downloaded automatically. This button streams the pull through LDS
@@ -869,8 +869,8 @@ export default function SetupPage() {
           {guidedField('Ollama URL', 'ollama', 'url', 'http://127.0.0.1:11434')}
           {guidedField('Vision model', 'ollama', 'vision_model', DEFAULT_VISION_MODEL)}
           <p className="text-xs text-content-subtle">
-            Use the ABLITERATED Qwen3-VL ({VISION_MODEL_VRAM}) — the vanilla model refuses NSFW.
-            For the best captions the app pairs it with JoyCaption (ai-toolkit) — a Joy+Ollama combo.
+            Use the ABLITERATED Qwen3-VL ({VISION_MODEL_VRAM}) · the vanilla model refuses NSFW.
+            For the best captions the app pairs it with JoyCaption (ai-toolkit) · a Joy+Ollama combo.
           </p>
           {saveRecheckBtn}
           {!step.reachable && !step.skipped && (
@@ -893,11 +893,11 @@ export default function SetupPage() {
             <p className="font-medium text-content">Continue without {llmName}?</p>
             <p className="text-xs text-content-muted">
               {llmName} powers auto-framing, head-crop and the prompt helpers. You can come back
-              anytime — starting it later turns everything below back on automatically.
+              anytime · starting it later turns everything below back on automatically.
             </p>
             {step.joycaptionReady ? (
               <p className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs text-content">
-                <span aria-hidden="true">✓</span> JoyCaption is installed — captioning keeps working
+                <span aria-hidden="true">✓</span> JoyCaption is installed · captioning keeps working
                 without Ollama, in prose or booru tags depending on what you train.
               </p>
             ) : (
@@ -936,7 +936,7 @@ export default function SetupPage() {
               </button>
               <button type="button" onClick={() => setOllamaSkipConfirm(false)}
                 className="min-h-10 text-xs text-content-subtle underline hover:text-content lg:min-h-0">
-                Never mind — I’ll set it up
+                Never mind · I’ll set it up
               </button>
             </div>
         </div>
@@ -945,7 +945,7 @@ export default function SetupPage() {
       const ollamaSkipNotice = (
         <div className="lds-section py-2 text-sm text-content-muted">
           ⊘ You chose to continue without {llmName}. Auto-framing, head-crop, Describe/Enhance
-          and the bank’s natural-language filter stay off — start {llmName} anytime to turn them
+          and the bank’s natural-language filter stay off · start {llmName} anytime to turn them
           back on.
         </div>
       )
@@ -979,11 +979,11 @@ export default function SetupPage() {
                 {step.visionModelReady
                   ? step.lmDetail
                   : step.reachable
-                    ? 'LDS can load it for you — press Load below, and it also happens automatically '
+                    ? 'LDS can load it for you · press Load below, and it also happens automatically '
                       + 'the first time captioning or framing needs it. Need a model? Download one '
-                      + 'right here — the download runs inside LM Studio, so it survives a reload.'
+                      + 'right here · the download runs inside LM Studio, so it survives a reload.'
                     : step.installed
-                      ? `LM Studio is installed but its server is not running. Start it below — it will listen at ${step.lmUrl || 'http://127.0.0.1:1234'}.`
+                      ? `LM Studio is installed but its server is not running. Start it below · it will listen at ${step.lmUrl || 'http://127.0.0.1:1234'}.`
                       : `Open LM Studio, go to Developer and press Start Server (expected at ${step.lmUrl || 'http://127.0.0.1:1234'}), then Save & re-check.`}
               </p>
               <div className="mt-2">
@@ -1051,7 +1051,7 @@ export default function SetupPage() {
                 )} but not running.
               </p>
               <p className="mb-2 text-xs text-content-muted">
-                Start it (it listens on port 11434) to unlock captioning and auto-framing — no restart needed.
+                Start it (it listens on port 11434) to unlock captioning and auto-framing · no restart needed.
               </p>
               <button type="button" onClick={() => startLocalLlm('Ollama')} disabled={startingOllama}
                 className="rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-gray-950 disabled:opacity-50">
@@ -1064,7 +1064,7 @@ export default function SetupPage() {
       }
       return (
         <GuidedSteps
-          intro="Ollama runs local models for captioning and auto-framing. Installing it is not enough — you also need to pull a vision model."
+          intro="Ollama runs local models for captioning and auto-framing. Installing it is not enough · you also need to pull a vision model."
           steps={[{ text: 'Install Ollama and start it (defaults to port 11434).' }]}
           link={{ href: 'https://ollama.com/download', label: 'Download Ollama →' }}>
           {fields}
@@ -1081,7 +1081,7 @@ export default function SetupPage() {
           <p className="text-sm font-medium text-content">Which local LLM do you run?</p>
           <p className="mt-1 text-xs leading-relaxed text-content-muted">
             One server does captioning, auto-framing and the prompt helpers. Pick the one
-            you already have — this app installs neither, and switching changes nothing
+            you already have · this app installs neither, and switching changes nothing
             else about your setup.
           </p>
           <div className="mt-2 flex flex-wrap gap-2" role="group"
@@ -1184,7 +1184,7 @@ export default function SetupPage() {
         {guidedField('ai-toolkit directory', 'aitoolkit', 'dir', 'C:\\ai-toolkit')}
         {saveRecheckBtn}
         <p className="mt-2 text-content-muted text-xs">
-          Training on this fork is local only — you need ai-toolkit and a GPU on
+          Training on this fork is local only · you need ai-toolkit and a GPU on
           this machine (or skip training and export a dataset ZIP to train elsewhere).
         </p>
       </>
@@ -1407,15 +1407,15 @@ export default function SetupPage() {
         ? { state: 'initializing', partial: 'companion container is starting' }
         : oll.reachable
           ? { state: oll.visionModelReady ? 'ready' : 'partial',
-              partial: oll.isLmStudio ? 'running — load a vision model in it'
-                : 'running — pull the vision model' }
+              partial: oll.isLmStudio ? 'running · load a vision model in it'
+                : 'running · pull the vision model' }
           : oll.installed
-            ? { state: 'partial', partial: 'installed — not running' }
+            ? { state: 'partial', partial: 'installed · not running' }
             : { state: 'missing', partial: '' }
     // stepId: which wizard step (SETUP_STEP_IDS) installs/configures this capability —
     // each row is a direct link to that step's screen, whether or not it's ready yet.
     const scanRows = [
-      { label: 'Local generation — ComfyUI', optional: true, stepId: 'comfyui',
+      { label: 'Local generation · ComfyUI', optional: true, stepId: 'comfyui',
         // A conscious skip reads as "skipped" (neutral), not "not found" — the probe
         // doesn't keep nagging about a choice the user already made. (partial text is
         // only used for the reachable-but-incomplete case.)
@@ -1424,18 +1424,18 @@ export default function SetupPage() {
             : triState(stepById.comfyui.reachable, stepById.comfyui.hasKlein),
         partial: stepById.comfyui.managedInitializing
           ? 'first startup in progress'
-          : stepById.comfyui.ignored ? 'ignored in Settings' : 'running — Klein model optional' },
+          : stepById.comfyui.ignored ? 'ignored in Settings' : 'running · Klein model optional' },
       // Optional whenever something else already covers captioning (JoyCaption), or
       // the user has said they don't want it. What Ollama alone unlocks stays counted in the capability
       // summary either way; this flag only stops the row reading like a failure.
-      { label: `Captioning — ${llmLabel} + vision model`, stepId: 'ollama',
+      { label: `Captioning · ${llmLabel} + vision model`, stepId: 'ollama',
         optional: true,
         state: ollamaScan.state, partial: ollamaScan.partial },
-      { label: 'LoRA training — ai-toolkit', stepId: 'training', optional: true,
+      { label: 'LoRA training · ai-toolkit', stepId: 'training', optional: true,
         state: stepById.training.valid ? 'ready'
           : (detected && detected.aitoolkit && detected.aitoolkit.dir ? 'partial' : 'missing'),
-        partial: 'found on disk — one click to use' },
-      { label: 'Quality tools — scoring, masks and cleanup', stepId: 'quality', optional: true,
+        partial: 'found on disk · one click to use' },
+      { label: 'Quality tools · scoring, masks and cleanup', stepId: 'quality', optional: true,
         state: isReady('quality') ? 'ready' : 'missing' },
     ]
     const SCAN_META = {
@@ -1561,7 +1561,7 @@ export default function SetupPage() {
               // this guard is defensive only — an unmapped label just renders inert, as before.
               const rowOk = s.ok || s.pending
               const noteEl = s.pending && s.note ? (
-                <span className="text-xs italic text-content-subtle"> — {s.note}</span>
+                <span className="text-xs italic text-content-subtle"> · {s.note}</span>
               ) : null
               if (s.plugin) {
                 return (

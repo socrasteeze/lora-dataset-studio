@@ -193,8 +193,8 @@ test('a cut interval is checked like a library excerpt and never the whole video
   assert.deepEqual(cutInterval(video, '2', '5'), { start: 2, duration: 5, error: '' });
   assert.match(cutInterval(video, '', '5').error, /start time/);
   assert.match(cutInterval(video, '-1', '5').error, /start time/);
-  assert.match(cutInterval(video, '0', '1').error, /2–15 seconds/);
-  assert.match(cutInterval(video, '0', '16').error, /2–15 seconds/);
+  assert.match(cutInterval(video, '0', '1').error, /2-15 seconds/);
+  assert.match(cutInterval(video, '0', '16').error, /2-15 seconds/);
   assert.match(cutInterval(video, '12', '5').error, /past the end/);
   assert.match(cutInterval(video, '0', '15').error, /shorter interval than the whole/);
   assert.match(cutInterval({ kind: 'video', name: 'x.mp4' }, '0', '5').error, /could not be read/);

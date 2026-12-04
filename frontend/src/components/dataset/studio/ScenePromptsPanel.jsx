@@ -67,7 +67,7 @@ export default function ScenePromptsPanel({ value, onChange }) {
       onChange({ source: sceneSource(kind, d), scenes: d.scenes || [], picked: [], extras: {} });
       const skipped = d.skipped?.no_caption || 0;
       toast.success(`${(d.scenes || []).length} scene(s) loaded in order`
-        + (skipped ? ` — ${skipped} image(s) without a caption skipped` : ''));
+        + (skipped ? ` · ${skipped} image(s) without a caption skipped` : ''));
     } catch (e) {
       toast.error(e.message || 'Could not load the scenes');
     } finally { setBusy(false); }
@@ -81,8 +81,8 @@ export default function ScenePromptsPanel({ value, onChange }) {
         <HelpBadge topic="studio-scene-prompts" />
         <span className="ml-2 font-normal text-content-subtle text-2xs">
           {scenes.length
-            ? `${nPicked} of ${scenes.length} scene(s) picked from “${source?.name || 'a source'}” — one pass each, in order`
-            : 'run a bank’s or a dataset’s captions in order — one pass per ticked scene'}
+            ? `${nPicked} of ${scenes.length} scene(s) picked from “${source?.name || 'a source'}” · one pass each, in order`
+            : 'run a bank’s or a dataset’s captions in order · one pass per ticked scene'}
         </span>
       </summary>
       <div className="px-2.5 pt-1 flex flex-col gap-1.5">

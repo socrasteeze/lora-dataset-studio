@@ -69,9 +69,9 @@ test('samples of a step come in prompt order, other steps excluded', () => {
 })
 
 test("the pill title's deploy sentence is true of THIS lane's verbs", () => {
-  assert.equal(videoDeployHint({ testable: true }), ' — deployed to ComfyUI (the Video Studio lists it)')
-  assert.equal(videoDeployHint({ testable: false }), ' — not deployed — 📦 Deploy from its actions to test it in the Studio')
-  assert.equal(videoDeployHint({ present: false }), ' — this save is no longer on disk')
+  assert.equal(videoDeployHint({ testable: true }), ' · deployed to ComfyUI (the Video Studio lists it)')
+  assert.equal(videoDeployHint({ testable: false }), ' · not deployed · 📦 Deploy from its actions to test it in the Studio')
+  assert.equal(videoDeployHint({ present: false }), ' · this save is no longer on disk')
   assert.ok(!videoDeployHint({}).includes('Generate'))
 })
 

@@ -30,7 +30,7 @@ export function tilingStatus(caps) {
   }
   if (c.seedvr2_tiling_ready) {
     return { state: 'ready',
-      text: 'Ready — large upscales are cut into tiles automatically, so they no longer '
+      text: 'Ready · large upscales are cut into tiles automatically, so they no longer '
         + 'have to fit on the card in one piece.' }
   }
   const missing = c.seedvr2_tiling_nodes_missing
@@ -49,11 +49,11 @@ export function tilingStatus(caps) {
   if (missing.length && missing.length < 2) {
     // Half the classes present = an old build of the pack, not an absent one.
     return { state: 'restart',
-      text: `The ${TTP_PACK} pack is there but does not expose ${missing.join(', ')} — `
+      text: `The ${TTP_PACK} pack is there but does not expose ${missing.join(', ')} · `
         + 'update it in ComfyUI-Manager and restart ComfyUI.' }
   }
   return { state: 'absent',
-    text: `Optional. Without it, upscales still run — they are just limited to what this `
+    text: `Optional. Without it, upscales still run · they are just limited to what this `
       + `GPU can hold in one pass. Install ${TTP_PACK} in ComfyUI-Manager and restart `
       + 'ComfyUI to lift that limit.' }
 }
@@ -92,7 +92,7 @@ export function laneForTarget(mode, target, crossover) {
   // The equal case gets the extra half-sentence: "below" surprises nobody,
   // landing ON the number you were told about does.
   const where = px === above
-    ? `exactly at the ${above} px crossover, so it runs full-frame — the crossover has to `
+    ? `exactly at the ${above} px crossover, so it runs full-frame · the crossover has to `
       + 'be passed, not just reached'
     : `below the ${above} px crossover, so it runs full-frame`
   return `Your ${px} px target is ${where}. To tile it: raise the target above ${above} px, `
@@ -108,5 +108,5 @@ export function ceilingLine(caps) {
   return ready
     ? `This GPU is good for roughly ${mp} MP in a single pass; anything larger is tiled.`
     : `This GPU is good for roughly ${mp} MP in a single pass. Past that an upscale may `
-      + 'run out of memory — that is what the tiling pack below is for.'
+      + 'run out of memory · that is what the tiling pack below is for.'
 }

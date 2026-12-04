@@ -88,9 +88,9 @@ function CanvasGroupBar({ group, datasetId, boardScale = 1,
         aria-pressed={hq}
         style={{ height: barH, fontSize: Math.max(9, barH * 0.36) }}
         title={hq
-          ? 'HQ is on for this strip — showing the original files. Click to go back '
+          ? 'HQ is on for this strip · showing the original files. Click to go back '
             + 'to fast tiles'
-          : 'HQ — show every picture in this strip at full quality'}
+          : 'HQ · show every picture in this strip at full quality'}
         aria-label={hq
           ? `Show fast tiles again for these ${count} images`
           : `Show these ${count} images at full quality`}
@@ -114,7 +114,7 @@ function CanvasGroupBar({ group, datasetId, boardScale = 1,
         // floor a finger needs, which is the exact shape of the bug the
         // pinned-image ✕ already had once.
         style={{ width: barH, height: barH, fontSize: Math.max(9, barH * 0.42) }}
-        title={`Close all ${count} images — the group is undone and each one goes back `
+        title={`Close all ${count} images · the group is undone and each one goes back `
           + 'to its own size. Re-opening one from its gallery brings just that one back.'}
         aria-label={`Close this group of ${count} images`}
         className="flex shrink-0 items-center justify-center rounded leading-none text-content-subtle hover:bg-red-500/25 hover:text-content">

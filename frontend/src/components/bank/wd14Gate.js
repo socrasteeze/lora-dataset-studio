@@ -15,11 +15,11 @@
 
 const RUN_TITLE = 'Labels what is in each picture (hair colour, clothing, setting) so the '
   + 'bank can be filtered by it. Runs locally and never writes captions.';
-const EMPTY_TITLE = 'Scan the bank first — there is nothing to tag yet';
+const EMPTY_TITLE = 'Scan the bank first · there is nothing to tag yet';
 const SETUP_ROUTE = '#/setup?step=quality';
 const DEVICE_ROUTE = '#/settings?section=captioning';
 
-const notInstalled = (detail) => 'Image tagging is not installed — Setup ▸ Quality tools'
+const notInstalled = (detail) => 'Image tagging is not installed · Setup ▸ Quality tools'
   + (detail ? ` (${detail})` : ' (installs the WD14 tagger, ~400 MB)');
 
 /** {disabled, title, blocked, reason, setupRoute} for the 🔖 Tags button.

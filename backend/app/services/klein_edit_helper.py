@@ -332,10 +332,10 @@ class KleinModelGone(ValueError):
         # the user hunting through a page that holds nothing to change.
         super().__init__(
             (f'the Klein model pinned in Settings is not on disk: {name} '
-             '— pick a model for this run, or clear that field to go back to '
+             '· pick a model for this run, or clear that field to go back to '
              'auto-detection') if pinned_in_settings else
             (f'the Klein model chosen for this dataset is no longer on disk: {name} '
-             '— pick another one, or put the file back'))
+             '· pick another one, or put the file back'))
 
 
 def _resolve_klein_unet_ref(selected):
@@ -942,7 +942,7 @@ def enqueue_klein_edit(user_id, source_filename, edit_prompt, klein_model=None,
         raise ValueError("failed to load Klein edit workflow")
     for node in _REQUIRED_NODES:
         if node not in workflow:
-            raise ValueError(f"workflow node {node} missing — improve skin.json has changed")
+            raise ValueError(f"workflow node {node} missing · improve skin.json has changed")
 
     # Resolve every loader node against what is ACTUALLY installed — the lifted
     # workflow hardcodes the developer's own ComfyUI filenames (see module

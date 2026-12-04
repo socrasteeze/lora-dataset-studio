@@ -104,7 +104,7 @@ test('a mixed or thin sample is never dressed up as an offer', () => {
   assert.match(suggestionLine(mixed), /probably not one person/);
   assert.equal(suggestionTone(mixed), 'muted');
   const thin = { ...LIKELY, verdict: 'inconclusive', scorable: 1, sample: 60 };
-  assert.match(suggestionLine(thin), /Almost no readable face here — 1 in 60 images tried/);
+  assert.match(suggestionLine(thin), /Almost no readable face here · 1 in 60 images tried/);
   assert.match(suggestionLine(thin), /little to work with in this folder/);
   assert.equal(suggestionTone(thin), 'muted');
 });

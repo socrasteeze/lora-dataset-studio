@@ -18,11 +18,11 @@ test('the confirmation names every count, with singular/plural', () => {
 
 test('the survivor sentences agree in number (1 image STAYS, 2 images STAY)', () => {
   assert.deepEqual(runDeletionKeeps({ images_unlinked: 1, children_detached: 1 }), [
-    '1 generated image stays in the Test Studio — it only loses the link to this run.',
+    '1 generated image stays in the Test Studio · it only loses the link to this run.',
     '1 run that continued from it stays in the graph, as its own root.',
   ]);
   assert.deepEqual(runDeletionKeeps({ images_unlinked: 2, children_detached: 3 }), [
-    '2 generated images stay in the Test Studio — they only lose the link to this run.',
+    '2 generated images stay in the Test Studio · they only lose the link to this run.',
     '3 runs that continued from it stay in the graph, as their own roots.',
   ]);
 });

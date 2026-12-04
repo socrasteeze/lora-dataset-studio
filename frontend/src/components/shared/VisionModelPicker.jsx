@@ -139,7 +139,7 @@ export default function VisionModelPicker({ caps = {}, disabled = false, onModel
       {running && (
         <p role="status" aria-live="polite" className="text-content-muted">
           {copy.busy} <span className="font-mono">{job.model}</span>
-          {Number.isFinite(job.progress) ? ` — ${job.progress}%` : ''}
+          {Number.isFinite(job.progress) ? ` · ${job.progress}%` : ''}
           {` It runs inside ${server}; leaving this window does not stop it.`}
         </p>
       )}

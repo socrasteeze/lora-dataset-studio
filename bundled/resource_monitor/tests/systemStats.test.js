@@ -187,5 +187,5 @@ test('the tooltip never promises a GPU the machine does not have', () => {
   const summary = machineLoadSummary(cpuOnly);
   assert.equal(summary, 'Machine load: CPU 20% · RAM 4/16G');
   assert.ok(!summary.includes('GPU'));
-  assert.equal(machineLoadSummary([]), 'Machine load — nothing measurable here');
+  assert.equal(machineLoadSummary([]), 'Machine load · nothing measurable here');
 });

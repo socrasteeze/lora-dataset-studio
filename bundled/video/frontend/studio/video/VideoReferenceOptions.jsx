@@ -25,14 +25,14 @@ export default function VideoReferenceOptions({ options, value, onChange, onRefr
       <div className="flex items-center gap-2 text-sm font-semibold text-content">Reference model <HelpBadge topic="video-studio-reference-model" /></div>
       <label className="flex flex-col gap-1 text-xs text-content-muted">Base
         <select value={value.base} onChange={(e) => onChange({ base: e.target.value, fused: false, ...(e.target.value === 'fused' ? { accel: '', steps: '' } : {}) })} className={select}>
-          {bases.map((b) => <option key={b.id} value={b.id}>{b.label}{!remote && b.available === false ? ' — needs Setup' : ''}</option>)}
+          {bases.map((b) => <option key={b.id} value={b.id}>{b.label}{!remote && b.available === false ? ' · needs Setup' : ''}</option>)}
         </select>
       </label>
       <p className="text-2xs text-content-subtle">{base?.hint || REFERENCE_BASES.find((b) => b.id === value.base)?.hint}</p>
       <label className="flex flex-col gap-1 text-xs text-content-muted">Reference acceleration
         <select disabled={value.base === 'fused'} value={value.accel || ''} onChange={(e) => onChange({ accel: e.target.value, steps: '', ...(e.target.value === 'vdn' ? { h3_attention: 'native', h3_spectrum: false, sparse: '' } : {}) })} className={select}>
           <option value="">Off · dense reference model</option>
-          {accels.map((a) => <option key={a.id} value={a.id}>{a.label}{!remote && a.available === false ? ' — needs Setup' : ''}</option>)}
+          {accels.map((a) => <option key={a.id} value={a.id}>{a.label}{!remote && a.available === false ? ' · needs Setup' : ''}</option>)}
         </select>
       </label>
       <p className="text-2xs text-content-subtle">{accel?.hint || (value.accel ? 'A distillation made for reference conditioning. Compare its speed and fidelity with the dense model.' : 'Use the undistilled reference base for comparison.')}</p>

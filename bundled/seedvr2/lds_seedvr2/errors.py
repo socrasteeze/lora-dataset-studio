@@ -30,7 +30,7 @@ def _seedvr2_missing_response(e):
             # On disk, absent from /object_info: the ONE thing no installer can do.
             parts.append(
                 f"The “{svr.SEEDVR2_NODE_PACK['pack']}” node pack is already installed "
-                "but ComfyUI has not loaded it — RESTART ComfyUI (it only registers "
+                "but ComfyUI has not loaded it · RESTART ComfyUI (it only registers "
                 "custom nodes at startup). If it still doesn't appear, its Python "
                 "dependencies failed to install: check ComfyUI's console.")
         else:
@@ -38,13 +38,13 @@ def _seedvr2_missing_response(e):
                 f"Install the “{svr.SEEDVR2_NODE_PACK['pack']}” custom-node pack in "
                 f"ComfyUI (search “{svr.SEEDVR2_NODE_PACK['search']}” in ComfyUI-Manager, "
                 f"or clone {svr.SEEDVR2_NODE_PACK['url']} and install its "
-                "requirements.txt), then restart ComfyUI — it provides "
+                "requirements.txt), then restart ComfyUI · it provides "
                 f"{', '.join(e.missing_nodes)}.")
     if started:
         names = ', '.join(svr.SEEDVR2_ASSETS[a]['kind'] for a in started
                           if a in svr.SEEDVR2_ASSETS)
         parts.append(f"I've started downloading {names} into your ComfyUI folder "
-                     "(~3.9 GB in total) — watch progress in Setup ▸ ComfyUI.")
+                     "(~3.9 GB in total) · watch progress in Setup ▸ ComfyUI.")
     else:
         # Nothing could be started: the by-hand answer is still owed in full.
         for f in files:

@@ -145,7 +145,7 @@ class ImageEncoder:
             raise
         except Exception:  # noqa: BLE001
             _kill(proc)
-            raise ImageEncodeError('the frame encoder produced no result — check '
+            raise ImageEncodeError('the frame encoder produced no result · check '
                                    'the ✨ Score interpreter') from None
         if not data.get('ok') or not data.get('ready'):
             _kill(proc)

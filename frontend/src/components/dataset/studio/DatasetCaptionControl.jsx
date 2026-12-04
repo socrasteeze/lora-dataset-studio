@@ -280,7 +280,7 @@ export default function DatasetCaptionControl({ onCaption }) {
 
       {lockedDataset && (
         <span className="inline-flex max-w-full items-center gap-1 rounded border border-purple-400/30 bg-purple-500/10 px-1.5 py-0.5 text-2xs text-purple-100"
-          title={'Caption source locked — ' + lockedLabel(lockedDataset)} aria-live="polite">
+          title={'Caption source locked · ' + lockedLabel(lockedDataset)} aria-live="polite">
           <span aria-hidden>{SOURCE_ICON[lockedDataset.kind]}</span>
           <span className="max-w-36 truncate">{lockedDataset.name}</span>
         </span>

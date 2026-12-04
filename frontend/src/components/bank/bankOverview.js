@@ -1,8 +1,8 @@
 const RESOLUTION_BUCKETS = [
   { id: 'res_lt_025', label: '< 0.25 MP' },
-  { id: 'res_025_1', label: '0.25–1 MP' },
-  { id: 'res_1_2', label: '1–2 MP' },
-  { id: 'res_2_4', label: '2–4 MP' },
+  { id: 'res_025_1', label: '0.25-1 MP' },
+  { id: 'res_1_2', label: '1-2 MP' },
+  { id: 'res_2_4', label: '2-4 MP' },
   { id: 'res_gt_4', label: '≥ 4 MP' },
 ]
 
@@ -67,7 +67,7 @@ export function bankListSummaryLine(bank) {
   const quality = summary.scanned != null
     ? `${summary.scanned}/${summary.total}`
     : summary.scanText
-  const counts = summary.status.map((row) => `${row.label} ${row.value ?? '—'}`).join(' · ')
+  const counts = summary.status.map((row) => `${row.label} ${row.value ?? '-'}`).join(' · ')
   return `${counts} · Quality ${quality}`
 }
 
@@ -162,7 +162,7 @@ function groupKpi(label, data, available, emptyText) {
   const groups = count(data?.groups) || 0
   const images = count(data?.images) || 0
   if (!available && groups === 0 && images === 0) {
-    return { label, value: '—', detail: emptyText }
+    return { label, value: '-', detail: emptyText }
   }
   // `groups` and `images` describe everything the last analysis pass found,
   // including groups the user has already resolved.  `unresolved` is the live
@@ -178,7 +178,7 @@ function groupKpi(label, data, available, emptyText) {
 
 function clusterKpi(label, clusters, available, emptyText) {
   const rows = Array.isArray(clusters) ? clusters : []
-  if (!available && rows.length === 0) return { label, value: '—', detail: emptyText }
+  if (!available && rows.length === 0) return { label, value: '-', detail: emptyText }
   const shownImages = rows.reduce((sum, item) => sum + (count(item?.size) || 0), 0)
   // The workspace payload intentionally caps both lists at the 40 largest
   // groups. At the cap we know there are AT LEAST 40, never that there are

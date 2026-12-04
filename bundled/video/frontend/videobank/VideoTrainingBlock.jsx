@@ -90,7 +90,7 @@ export default function VideoTrainingBlock({ ds, onSaveCount, refreshKey = 0 }) 
       const r = await postJson(`/api/video-dataset/${ds.id}/train`,
         { steps, do_i2v: doI2v, accept_download: acceptDownload,
           ...videoTrainingControls(controls, 'local') })
-      toast.success(`Training started — ${r.clips} clips, ${r.steps} steps.`)
+      toast.success(`Training started · ${r.clips} clips, ${r.steps} steps.`)
       // Things the run will not fail on but that change what to expect from it.
       ;(r.warnings || []).forEach((w) => toast.warning(w))
       poll()
@@ -125,7 +125,7 @@ export default function VideoTrainingBlock({ ds, onSaveCount, refreshKey = 0 }) 
       // `ok: false` means the fence names another run. Saying "stopped" there
       // would tell the user a GPU was released while ai-toolkit still owns it.
       if (r.ok) toast.success('Training stopped.')
-      else toast.warning('That run is not this dataset’s — nothing was stopped.')
+      else toast.warning('That run is not this dataset’s · nothing was stopped.')
       poll()
     } catch (e) {
       toast.error(e?.message || 'Could not stop training.')
@@ -193,14 +193,14 @@ export default function VideoTrainingBlock({ ds, onSaveCount, refreshKey = 0 }) 
 
       {!active && !ds.clips && (
         <p className="rounded border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-2xs text-amber-100">
-          This set has no clips yet — promote some shots into it first.
+          This set has no clips yet · promote some shots into it first.
         </p>
       )}
 
       {active && (
         <p className="text-2xs text-content-muted">
           {dl
-            ? `Downloading weights — ${dl.percent ?? 0}%`
+            ? `Downloading weights · ${dl.percent ?? 0}%`
             : progress.step != null
               ? `Step ${progress.step}${progress.total ? ` / ${progress.total}` : ''}${progress.loss != null ? ` · loss ${progress.loss}` : ''}${progress.eta ? ` · ${progress.eta} left` : ''}`
               : 'Starting up'}

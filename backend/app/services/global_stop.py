@@ -103,11 +103,11 @@ def clear_gpu_flags(force=False) -> dict:
     if not force:
         if state['training_alive']:
             raise RuntimeError(
-                'a training process is still alive — the GPU really is busy. '
+                'a training process is still alive · the GPU really is busy. '
                 'Stop the training run first.')
         if state['live_bank_ids'] or state['live_dataset_ids']:
             raise RuntimeError(
-                'a pass is still running — the GPU really is busy. Stop it first, '
+                'a pass is still running · the GPU really is busy. Stop it first, '
                 'or use ⏹ Stop everything.')
     cleared, held = [], []
     for key in GPU_FLAGS:
@@ -210,7 +210,7 @@ def stop_everything(app, user_id) -> dict:
         targets.append(_target(
             'ComfyUI', 'stopped' if ok else 'unconfirmed',
             'asked to unload its models' if ok
-            else 'could not be reached — if it is running, its VRAM was not freed'))
+            else 'could not be reached · if it is running, its VRAM was not freed'))
     except Exception as e:      # noqa: BLE001
         targets.append(_target('ComfyUI', 'unconfirmed', str(e)))
 
@@ -244,7 +244,7 @@ def stop_everything(app, user_id) -> dict:
     if still_live:
         targets.append(_target(
             'GPU flags', 'unconfirmed',
-            f'{len(still_live)} pass(es) had not unwound yet — the flag was cleared '
+            f'{len(still_live)} pass(es) had not unwound yet · the flag was cleared '
             'anyway so the GPU is usable again'))
     return {'targets': targets, 'cleared': flags['cleared'], 'held': flags['held']}
 

@@ -55,7 +55,7 @@ export function runCost(cells, secondsPerImage) {
 export function heavyRunNotice(cost) {
   return `${cost.cells} generations, about ${cost.label}`
     + (cost.measured ? ' at your current pace' : '')
-    + '. The queue is serial — you can stop it at any time and keep what is done.';
+    + '. The queue is serial · you can stop it at any time and keep what is done.';
 }
 
 /**
@@ -63,7 +63,7 @@ export function heavyRunNotice(cost) {
  * require a dialog.
  */
 export function heavyRunConfirm(cost) {
-  return `This run will queue ${cost.cells} generations — about ${cost.label}`
+  return `This run will queue ${cost.cells} generations · about ${cost.label}`
     + (cost.measured ? ' at your current pace' : '')
     + '.\n\nThe queue is serial: you can stop it at any time, and the images already '
     + 'generated are kept.\n\nStart it?';

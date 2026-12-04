@@ -82,7 +82,7 @@ test('the resolution panel hits the semantic endpoints and uses same-shot wordin
   assert.match(panel, /semantic-dups\/resolve/);
   assert.match(panel, /same shot/i);
   // Both stages share the keep-best / keep-first / pick-one resolution.
-  assert.match(panel, /Resolve ALL — keep best/);
+  assert.match(panel, /Resolve ALL · keep best/);
   assert.match(panel, /keep_ids:\s*\[img\.id\]/);
 });
 

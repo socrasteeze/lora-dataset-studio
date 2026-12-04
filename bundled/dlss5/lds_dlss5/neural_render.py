@@ -213,19 +213,19 @@ def status(root=None, os_name=None, driver=None, worker_ok=None, ffmpeg_ok=None)
     root_str = str(Path(root) if root else runtime_dir())
     missing = []
     if not os_ok:
-        missing.append('Windows — the DLSS 5 model is a Direct3D 12 library and runs nowhere else')
+        missing.append('Windows · the DLSS 5 model is a Direct3D 12 library and runs nowhere else')
     elif not drv['ngx']:
         missing.append('an NVIDIA display driver (the NGX runtime it installs was not found)')
     if os_ok and not worker_ok:
-        missing.append('the DLSS 5 Python engine — prepare it in Plugins > DLSS 5 > Settings')
+        missing.append('the DLSS 5 Python engine · prepare it in Plugins > DLSS 5 > Settings')
     # ffmpeg reads and writes the clip. Asked through the one definition of
     # 'the encoder works' (a RUN, cached), never a path check.
     if ffmpeg_ok is None:
         ffmpeg_ok = bool(ffmpeg_tools.ffmpeg_ready()['ok']) if os_ok else False
     if os_ok and not ffmpeg_ok:
-        missing.append('the DLSS 5 video encoder — prepare the engine in Plugins > DLSS 5 > Settings')
+        missing.append('the DLSS 5 video encoder · prepare the engine in Plugins > DLSS 5 > Settings')
     if not files['bridge'] or not files['shim']:
-        missing.append('the neural rendering bridge — install it from Setup')
+        missing.append('the neural rendering bridge · install it from Setup')
     if files['model_present_but_small']:
         missing.append(f'{MODEL_FILE} in {root_str} is not the model (a real one is about 165 MB)')
     elif not files['model']:
@@ -315,7 +315,7 @@ def decide_temporal(mode, width, nvof=True, passes=1) -> tuple[bool, str]:
         # then describe the wrong picture. Asked for explicitly, it is a refusal
         # the dialog already words; on auto it is simply still mode.
         if mode == 'on':
-            raise NeuralRenderError('temporal mode and extra passes exclude each other — choose one')
+            raise NeuralRenderError('temporal mode and extra passes exclude each other · choose one')
         return False, 'still mode (extra passes)'
     if not nvof:
         if mode == 'on':
@@ -324,7 +324,7 @@ def decide_temporal(mode, width, nvof=True, passes=1) -> tuple[bool, str]:
     if width is not None and width < TEMPORAL_MIN_WIDTH:
         if mode == 'on':
             raise NeuralRenderError(
-                f'temporal mode needs a clip at least {TEMPORAL_MIN_WIDTH} px wide (this one is {width}) — '
+                f'temporal mode needs a clip at least {TEMPORAL_MIN_WIDTH} px wide (this one is {width}) · '
                 'choose still mode or leave it on auto')
         return False, f'still mode (narrower than {TEMPORAL_MIN_WIDTH} px)'
     return True, 'temporal mode'
@@ -471,10 +471,10 @@ def build_comparison(left, right, *, left_label, right_label, ffmpeg=None,
         if not path or not os.path.isfile(str(path)):
             raise NeuralRenderError(f'the {side} clip is not on disk any more')
     if not ffmpeg_tools.ffmpeg_path() and not ffmpeg:
-        raise NeuralRenderError('ffmpeg is needed to build the comparison — '
+        raise NeuralRenderError('ffmpeg is needed to build the comparison · '
                                 'prepare the DLSS 5 engine in its plugin settings')
     if not _COMPARISON_GATE.acquire(blocking=False):
-        raise ComparisonBusyError('another comparison is being built — try again '
+        raise ComparisonBusyError('another comparison is being built · try again '
                                   'in a moment')
     # EVERYTHING after the acquire is inside the try, mkdtemp included. It was
     # outside for one commit, and a temp dir that cannot be made — a full disk,
@@ -501,7 +501,7 @@ def build_comparison(left, right, *, left_label, right_label, ffmpeg=None,
             # directory entry, never with a working encoder — so this is a
             # sentence, not a 500 out of subprocess.
             raise NeuralRenderError(
-                'ffmpeg could not be run — reprepare the DLSS 5 engine in its plugin settings '
+                'ffmpeg could not be run · reprepare the DLSS 5 engine in its plugin settings '
                 f'({exc.__class__.__name__})')
         if proc.returncode != 0 or not dst.is_file():
             tail = (proc.stderr or '').strip().splitlines()[-1:] or ['ffmpeg failed']
@@ -511,7 +511,7 @@ def build_comparison(left, right, *, left_label, right_label, ffmpeg=None,
             raise ComparisonTooLargeError(
                 f'the comparison came out at {size // (1024 * 1024)} MB, past the '
                 f'{COMPARISON_MAX_BYTES // (1024 * 1024)} MB this route will hold '
-                'in memory — compare a shorter clip')
+                'in memory · compare a shorter clip')
         return dst.read_bytes()
     finally:
         if out is not None:
@@ -653,7 +653,7 @@ def install_bridge(log=None, fetch=None) -> int:
     if len(data) != rel['size'] or digest != rel['sha256']:
         say(f"refused: the download is {len(data)} bytes, sha256 {digest[:16]}, "
             f"not the pinned release ({rel['size']} bytes, {rel['sha256'][:16]}). "
-            'The asset may have been re-uploaded — this app only installs the bytes it verified.')
+            'The asset may have been re-uploaded · this app only installs the bytes it verified.')
         return 1
     root = runtime_dir(create=True)
     try:
@@ -680,7 +680,7 @@ def install_bridge(log=None, fetch=None) -> int:
         return 1
     say(f"bridge v{rel['version']} installed in {root}")
     if not files['model']:
-        say(f'next: place your {MODEL_FILE} in {root} — this app does not download it')
+        say(f'next: place your {MODEL_FILE} in {root} · this app does not download it')
     return 0
 
 

@@ -400,7 +400,7 @@ def export_scaled_fp8(src_path, dst_path, *, metadata=None, progress=None,
         raise Fp8ExportError('source checkpoint declares no tensors')
     if not quantized:
         raise Fp8ExportError(
-            'no tensor in this checkpoint qualifies for fp8 quantization — '
+            'no tensor in this checkpoint qualifies for fp8 quantization · '
             'refusing to write a file that would only be a bf16 copy')
 
     # Pass 1 (header only): the exact output layout.

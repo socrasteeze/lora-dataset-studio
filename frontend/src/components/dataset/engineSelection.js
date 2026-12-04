@@ -248,8 +248,8 @@ export function generateBlockedReason({ engines, shotCount, mode, multiplier = 1
   const local = localOnly(list) && maxLocalFanout > 0;
   const limit = local ? maxLocalFanout : maxFanout;
   if (limit > 0 && total > limit) {
-    if (local) return `${total} images is over the ${limit}-image local queue limit — select fewer shots or raise it in Settings > Local tools > ComfyUI`;
-    return `${total} images is over the ${limit}-per-batch limit — `
+    if (local) return `${total} images is over the ${limit}-image local queue limit · select fewer shots or raise it in Settings > Local tools > ComfyUI`;
+    return `${total} images is over the ${limit}-per-batch limit · `
       + (mode === 'all' ? 'switch to Split, ' : '') + 'uncheck an engine or select fewer shots';
   }
   return null;

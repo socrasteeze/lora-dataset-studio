@@ -351,7 +351,7 @@ def test_the_job_says_the_pass_was_abandoned_and_runs_nothing_after_it(
     with app.app_context():
         svc._embed_job(bank_id, False, False)(job)
 
-    assert job['detail'].startswith('stopped —')
+    assert job['detail'].startswith('stopped ·')
     assert 'the frame encoder could not run' in job['detail']
 
 

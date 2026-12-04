@@ -80,7 +80,7 @@ test('Launch all only offers the SigLIP2 index step on a Bank actually using it'
 
 test('Launch all and Auto-Curate show step counts and completion chips', () => {
   assert.match(ws, /kind === 'pipeline' \|\| kind === 'auto_curate' \? activity\.pipeline/);
-  assert.match(ws, /step \$\{\(pipe\.index \?\? 0\) \+ 1\}\/\$\{pipe\.total_steps\}/);
+  assert.match(ws, /· \$\{\(pipe\.index \?\? 0\) \+ 1\}\/\$\{pipe\.total_steps\}/);
   assert.match(ws, /const chips = pipe && Array\.isArray\(pipe\.results\) \? pipe\.results : \[\]/);
   assert.match(ws, /chips\.map/);
 });

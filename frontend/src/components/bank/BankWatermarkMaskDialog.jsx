@@ -148,7 +148,7 @@ export default function BankWatermarkMaskDialog({ bankId, image, onSaved, onClos
 
         {save.status === 'failed' && (
           <div role="alert" className="flex flex-wrap items-center justify-center gap-2 text-xs text-rose-300">
-            <span>⚠ {save.error} — the mask on screen is NOT saved.</span>
+            <span>⚠ {save.error} · the mask on screen is NOT saved.</span>
             <button type="button" onClick={retry} className={btn}>Retry save</button>
           </div>
         )}
@@ -180,7 +180,7 @@ export default function BankWatermarkMaskDialog({ bankId, image, onSaved, onClos
         </div>
 
         <p className="text-center text-2xs text-white/45">
-          Drag a zone to move it, its corners to resize. Your own file is never modified —
+          Drag a zone to move it, its corners to resize. Your own file is never modified ·
           cleaning writes a separate copy inside the bank.
           {image?.rotation
             ? ' This image is shown unrotated: watermark cleaning works on your'

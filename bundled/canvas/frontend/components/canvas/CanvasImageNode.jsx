@@ -290,7 +290,7 @@ function CanvasImageNode({ node, datasetId, laneName, onGeometry,
             image from its gallery brings it back here, this size. */}
         <button type="button" onClick={(e) => { e.stopPropagation(); onClose?.(node); }}
           data-testid="canvas-image-close"
-          title="Close this image — re-opening it from its gallery puts it back here, at this size"
+          title="Close this image · re-opening it from its gallery puts it back here, at this size"
           aria-label={`Close the pinned image at ${imageLabel}`}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-black/65 text-white transition-colors text-sm leading-none hover:border-red-400/60 hover:bg-red-500/70">✕</button>
         {/* ⬇ Keep this picture. Third in the row, after the two controls a hand
@@ -303,7 +303,7 @@ function CanvasImageNode({ node, datasetId, laneName, onGeometry,
         <button type="button" disabled={dl.busy}
           onClick={(e) => { e.stopPropagation(); dl.download(node.imageId); }}
           data-testid="canvas-image-download"
-          title="Download this image — the file name keeps its dataset, run, step and seed"
+          title="Download this image · the file name keeps its dataset, run, step and seed"
           aria-label={`Download the image at ${imageLabel}`}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-black/65 text-white transition-colors text-xs leading-none hover:bg-black/70 disabled:opacity-50">
           {dl.busy ? '' : '⬇'}
@@ -322,11 +322,11 @@ function CanvasImageNode({ node, datasetId, laneName, onGeometry,
           data-hq-forced={forceHq ? 'true' : 'false'}
           aria-pressed={showHq}
           title={forceHq
-            ? 'HQ is on for the whole strip — use the group bar’s HQ to go back to '
+            ? 'HQ is on for the whole strip · use the group bar’s HQ to go back to '
               + 'fast tiles'
             : (hq
-              ? 'HQ is on — showing the original file. Click to go back to the fast tile'
-              : 'HQ — show this picture at full quality (the original file)')}
+              ? 'HQ is on · showing the original file. Click to go back to the fast tile'
+              : 'HQ · show this picture at full quality (the original file)')}
           aria-label={showHq
             ? `Show the fast tile again for the image at ${imageLabel}`
             : `Show the image at ${imageLabel} at full quality`}
@@ -393,7 +393,7 @@ function CanvasImageNode({ node, datasetId, laneName, onGeometry,
         <span data-testid="canvas-blend-note"
           style={{ transform: `scale(${Math.max(1, 1 / Math.max(boardScale, 0.01))})`,
             transformOrigin: 'bottom left' }}
-          title={`🧬 Blended image — ${blendNote}. Only the sources still on the `
+          title={`🧬 Blended image · ${blendNote}. Only the sources still on the `
             + 'board can be linked to it.'}
           // max-w-[55%] and not max-w-full: this badge is permanent and it lives
           // on the same edge as the control row, at the other end. Full width it

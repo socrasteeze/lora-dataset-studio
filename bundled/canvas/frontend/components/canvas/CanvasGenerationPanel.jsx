@@ -64,7 +64,7 @@ function CanvasCheckpointRecap({ selection, onToggle, onClear }) {
       {selection.length === 0 ? (
         <p className="m-0 text-content-subtle text-2xs">
           Tick the ✓ box on a checkpoint pill to add it here. Picks from several datasets
-          run together — that is what the board is for.
+          run together · that is what the board is for.
         </p>
       ) : (
         <div className="flex flex-col gap-1.5">
@@ -83,8 +83,8 @@ function CanvasCheckpointRecap({ selection, onToggle, onClear }) {
                   <button key={`${e.recordId}:${e.step}`} type="button"
                     onClick={() => onToggle(e)}
                     title={`Remove step ${e.step} of run ${runNumber({ record_id: e.recordId })} from this run`
-                      + (e.deployed ? ' — deployed to ComfyUI'
-                        : ' — on disk but not deployed yet; the launch deploys it first')}
+                      + (e.deployed ? ' · deployed to ComfyUI'
+                        : ' · on disk but not deployed yet; the launch deploys it first')}
                     className={'flex max-w-full items-center gap-1 rounded-md border px-1.5 py-0.5 text-2xs tabular-nums '
                       + (e.deployed
                         ? 'border-indigo-400/60 bg-indigo-500/15 text-indigo-100 '

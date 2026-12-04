@@ -440,7 +440,7 @@ export default function BankFilterRail({
           {(payload?.counts?.unscanned_scannable ?? 0) > 0 && (
             <p className="m-0 pl-1 text-2xs leading-snug text-amber-300/90">
               Only {(payload.counts.scanned ?? 0).toLocaleString()} of{' '}
-              {(payload.counts.total ?? 0).toLocaleString()} images are scanned —
+              {(payload.counts.total ?? 0).toLocaleString()} images are scanned ·
               these flags only see that part.{' '}
               {/* Sits mid-sentence, so it inherits the prose's 11 px and was
                   15 px tall — a target you aim at with a fingertip and miss.

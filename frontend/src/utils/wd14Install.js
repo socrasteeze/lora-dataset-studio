@@ -25,7 +25,7 @@ export const WD14_LABEL = 'Image tagging (WD14)';
  *  already there on any install that has face detection or background removal. */
 export const WD14_COST = '~400 MB, a few minutes';
 
-const READY_DETAIL = 'The tagger is installed — the bank\'s 🔖 Tags pass is available.';
+const READY_DETAIL = 'The tagger is installed · the bank\'s 🔖 Tags pass is available.';
 
 /** Decide what to show where the tagger is USED (the bank's Tags button, the
  *  Setup tile), from the live capabilities.
@@ -56,7 +56,7 @@ export function wd14InstallState({ capable, detail, capsLoading, python } = {}) 
   // in a source build and a 200-line pip traceback would be a lie.
   if (python && python.ml_supported === false) {
     const version = python.version || 'this Python';
-    const range = python.ml_range || '3.10–3.12';
+    const range = python.ml_range || '3.10-3.12';
     return {
       ...base,
       status: 'unsupported_python',
@@ -77,8 +77,8 @@ export function wd14InstallState({ capable, detail, capsLoading, python } = {}) 
     canInstall: true,
     headline: `${WD14_LABEL} isn't installed`,
     detail: (why ? `${why}. ` : '')
-      + `Optional download (${WD14_COST}). It labels what's in each picture — hair `
-      + 'colour, clothing, setting — so a big bank can be sorted before you spend '
+      + `Optional download (${WD14_COST}). It labels what's in each picture · hair `
+      + 'colour, clothing, setting · so a big bank can be sorted before you spend '
       + 'GPU time captioning it. Without it the app works exactly as it does now.',
   };
 }

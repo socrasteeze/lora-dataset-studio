@@ -83,7 +83,7 @@ export default function PromptPreview({ subject, identityPrompts }) {
       <h4 className="text-sm font-medium text-content">What actually gets sent</h4>
       <p className="mt-1 mb-2 text-xs text-content-muted">
         The full prompt for one real shot, assembled from every box on this card, as the
-        engine receives it. Type above and watch it change — nothing is generated, nothing
+        engine receives it. Type above and watch it change · nothing is generated, nothing
         is saved and nothing is billed by this panel.
       </p>
 
@@ -131,7 +131,7 @@ export default function PromptPreview({ subject, identityPrompts }) {
 
       {error ? (
         <p className="mt-2 rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-xs text-content-muted">
-          Preview unavailable ({error}). Your prompt boxes are unaffected — this panel only reads.
+          Preview unavailable ({error}). Your prompt boxes are unaffected · this panel only reads.
         </p>
       ) : (
         <>

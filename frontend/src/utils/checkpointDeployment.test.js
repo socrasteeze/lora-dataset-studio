@@ -56,7 +56,7 @@ test('a cloud save whose run is still syncing offers no undeploy (same guard as 
 
 test('the confirmation is the graph wording — reversible, and names what survives', () => {
   const msg = panelCheckpointDeployment(deployedRow, ctx).confirmMessage();
-  assert.match(msg, /UNDEPLOY — REMOVE FROM COMFYUI/);
+  assert.match(msg, /UNDEPLOY · REMOVE FROM COMFYUI/);
   assert.match(msg, /training save in the run folder is KEPT/);
   assert.match(msg, /deploy again/);
 });

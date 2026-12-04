@@ -51,7 +51,7 @@ export function SavedPromptsPanel({
   const copyPrompt = async (text) => {
     const res = await copyText(text);
     if (res.ok) toast.success('Prompt copied');
-    else toast.error('Could not copy — select the text and copy it manually.');
+    else toast.error('Could not copy · select the text and copy it manually.');
   };
   const toggleExpand = (p) => setExpanded((cur) => {
     const next = new Set(cur);
@@ -193,7 +193,7 @@ export function SavedPromptsPanel({
           {shown.length === 0 && (
             <p className="m-0 rounded-lg border border-border bg-surface px-3 py-6 text-center text-content-subtle text-xs">
               {total === 0
-                ? 'No saved prompts yet — the prompts you launch a test with are kept here.'
+                ? 'No saved prompts yet · the prompts you launch a test with are kept here.'
                 : `No saved prompt contains every word of “${query.trim()}”.`}
             </p>
           )}

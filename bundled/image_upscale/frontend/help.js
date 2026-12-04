@@ -43,7 +43,7 @@ export const HELP = [
      'anime', 'drawn', 'illustration', 'cartoon', 'too realistic', 'realistic', 'photoreal',
      'textures', 'skin detail', 'skin', 'improve prompt', 'turn off improve', 'quality inpaint',
      'inpaint', 'ruins my images', 'harms the image', 'style changed', 'no prompt']),
-  setting('klein.improve_strength', 'engines', 'klein-improve-strength', 'Upscale & improve — strength',
+  setting('klein.improve_strength', 'engines', 'klein-improve-strength', 'Upscale & improve · strength',
     ['improve', 'upscale', 'strength', 'megapixels', 'resolution', 'steps',
      'enhancement lora', 'consistency', 'klein', 'how much', 'change']),
 setting('improve.colour_match', 'engines', 'improve-colour-match', "Put the source's colours back",

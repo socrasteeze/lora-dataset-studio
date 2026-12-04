@@ -143,7 +143,7 @@ export function ExternalLoraAddFlow({ nodes = [], onNodesChange, family = 'zimag
       </button>
       {nodes.length >= MAX_EXTERNAL_LORAS && (
         <p className="mt-1 text-2xs text-amber-300">
-          Limit of {MAX_EXTERNAL_LORAS} external LoRAs reached — remove one to add another.
+          Limit of {MAX_EXTERNAL_LORAS} external LoRAs reached · remove one to add another.
         </p>
       )}
     </div>,

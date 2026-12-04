@@ -147,7 +147,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
       // row saved without its sidecar trains the previous text with nothing on
       // screen to reveal it.
       if (!d.sidecar_written) {
-        toast.warning('Caption saved in the app, but its .txt file could not be written — the trainer reads the file.')
+        toast.warning('Caption saved in the app, but its .txt file could not be written · the trainer reads the file.')
       }
       await refresh()
       // Only if the draft is still what was posted: anything typed during the
@@ -197,7 +197,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
     const scope = selected.length ? items.filter((c) => selected.includes(c.id)) : items
     const plan = captionEditPlan(scope, op)
     const confirmText = captionEditConfirmation(plan, op)
-    if (!confirmText) { toast.info('Nothing to change — no caption matches.'); return }
+    if (!confirmText) { toast.info('Nothing to change · no caption matches.'); return }
     if (!window.confirm(confirmText)) return
     let changed = 0
     let sidecarFailed = 0
@@ -257,7 +257,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
       const d = await readNr()
       if (d?.job?.finished) {
         if (d.job.error) toast.warning(`Neural render stopped: ${d.job.error}`)
-        else toast.success(`Neural render done — ${d.job.done} of ${d.job.total} clips rendered.`)
+        else toast.success(`Neural render done · ${d.job.done} of ${d.job.total} clips rendered.`)
         await refresh()
       }
     }, 1500)
@@ -269,7 +269,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
     try {
       await postJson(videoDatasetNeuralRenderUrl(ds.id), { ids, ...params })
       setNrOpen(null)
-      toast.info?.(`Neural render started on ${ids.length || counts.total} clips — originals are kept.`)
+      toast.info?.(`Neural render started on ${ids.length || counts.total} clips · originals are kept.`)
       await readNr()
     } catch (e) {
       toast.error(e?.message || 'Could not start the neural render.')
@@ -387,7 +387,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
         {ds.trigger_word && (
           <button type="button"
             onClick={() => { try { navigator.clipboard.writeText(ds.trigger_word) } catch { /* denied */ } }}
-            title="Copy the trigger word — it is prepended to every sidecar at write time"
+            title="Copy the trigger word · it is prepended to every sidecar at write time"
             className="flex h-10 min-h-10 items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/10 px-2 py-0 text-sm lg:h-8 lg:min-h-0">
             <span className="text-content-subtle">trigger:</span>
             <code className="font-semibold text-indigo-300">{ds.trigger_word}</code>
@@ -423,7 +423,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
           publish from it where I live" is exactly the question you have then. */}
       {!ds.training_verified && (
         <p className="rounded border border-amber-500/50 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-100">
-          ⚠ No LoRA trainer is known to exist for {ds.target_label} yet — the rail is
+          ⚠ No LoRA trainer is known to exist for {ds.target_label} yet · the rail is
           wired from ai-toolkit’s own settings but has never been proven by a run.
         </p>
       )}
@@ -558,7 +558,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                 <p id="vds-clips-nr" role="status" className="flex flex-wrap items-center gap-2 text-xs text-content-muted">
                   {nrRunning ? (
                     <>
-                      <span>✨ Neural render: {nr.job.done} of {nr.job.total} clips{nr.job.detail ? ` — ${nr.job.detail}` : ''}</span>
+                      <span>✨ Neural render: {nr.job.done} of {nr.job.total} clips{nr.job.detail ? ` · ${nr.job.detail}` : ''}</span>
                       <button type="button" onClick={cancelNr}
                         className="min-h-10 rounded border border-border bg-surface-raised px-2 py-0.5 text-2xs text-content-muted hover:text-content lg:min-h-0">
                         Stop
@@ -579,7 +579,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                 onToggle={toggle} onOpen={(clip) => setOpenId(clip.id)}
                 emptyMessage={items.length
                   ? 'No clip matches this filter.'
-                  : 'This dataset has no clip — use Add videos to import files or web videos, promote shots from a video bank, or build a stills set from an image dataset.'} />
+                  : 'This dataset has no clip · use Add videos to import files or web videos, promote shots from a video bank, or build a stills set from an image dataset.'} />
             </div>
             {selected.length > 0 && (
               <div id="vds-clips-bulk"
@@ -600,7 +600,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                     without the model. Never hidden: a user without an NVIDIA
                     card still reads what this button would have done. */}
                 {hasContributions('video.neural-render-dialog', 'dataset') && <button type="button" onClick={() => setNrOpen(selected)} disabled={nrRunning}
-                  title={nr?.status && !nr.status.ready ? 'Neural rendering is not set up on this machine — open the dialog to see what is missing' : 'Re-render the selected clips with DLSS 5 Neural Rendering (originals kept)'}
+                  title={nr?.status && !nr.status.ready ? 'Neural rendering is not set up on this machine · open the dialog to see what is missing' : 'Re-render the selected clips with DLSS 5 Neural Rendering (originals kept)'}
                   className="min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs font-semibold text-content hover:bg-surface disabled:opacity-50 lg:min-h-0">
                   ✨ Neural render
                 </button>}
@@ -646,7 +646,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                       onChange={(e) => setDrafts((m) => ({ ...m, [clip.id]: e.target.value }))}
                       onBlur={() => saveCaption(clip)}
                       aria-label={`Caption for ${clip.filename}`}
-                      placeholder="Describe the clip — this is written to the .txt next to it."
+                      placeholder="Describe the clip · this is written to the .txt next to it."
                       className="mt-1 w-full rounded border border-border bg-surface-raised px-2 py-1 text-2xs text-content" />
                     {/* The space is RESERVED, not inserted. Blur is a discrete
                         event, so React flushes this before the browser delivers
@@ -748,7 +748,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
         <PluginSlot slot="video.neural-render-dialog" surface="dataset" status={nr?.status} busy={nrBusy}
           width={ds.width || null}
           subject={`${nrOpen.length || counts.total} clip${(nrOpen.length || counts.total) === 1 ? '' : 's'} of this set.`}
-          consequence="Each clip is re-rendered in place and the original is kept — 🩹 Restore brings it back at any time."
+          consequence="Each clip is re-rendered in place and the original is kept · 🩹 Restore brings it back at any time."
           onRender={(params) => startNr(nrOpen, params)}
           onClose={() => setNrOpen(null)} />
       )}
@@ -816,8 +816,8 @@ function CaptionTools({ id, clips, selected, busy, onApply }) {
         Caption tools
         <span className="ml-1.5 font-normal text-content-subtle">
           {selected.length
-            ? `— applied to the ${selected.length} selected clip${selected.length === 1 ? '' : 's'}`
-            : `— applied to all ${clips.length} clips`}
+            ? `· applied to the ${selected.length} selected clip${selected.length === 1 ? '' : 's'}`
+            : `· applied to all ${clips.length} clips`}
         </span>
       </p>
       <div className="flex flex-wrap items-end gap-1.5">
@@ -851,13 +851,13 @@ function CaptionTools({ id, clips, selected, busy, onApply }) {
         </label>
         <button type="button" disabled={!affix.trim() || !!busy}
           onClick={() => onApply({ kind: 'prefix', text: affix })}
-          title="Added in front of every caption — including the clips that have none"
+          title="Added in front of every caption · including the clips that have none"
           className="min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs text-content hover:bg-surface disabled:opacity-40 lg:min-h-0">
           Add as prefix
         </button>
         <button type="button" disabled={!affix.trim() || !!busy}
           onClick={() => onApply({ kind: 'suffix', text: affix })}
-          title="Appended to captions that already say something — never to an empty one"
+          title="Appended to captions that already say something · never to an empty one"
           className="min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs text-content hover:bg-surface disabled:opacity-40 lg:min-h-0">
           Add as suffix
         </button>
@@ -875,7 +875,7 @@ function CaptionTools({ id, clips, selected, busy, onApply }) {
           <span className="text-2xs text-content-subtle">Most repeated words:</span>
           {freq.slice(0, 12).map(([term, n]) => (
             <button key={term} type="button" onClick={() => setFind(term)}
-              title={`In ${n} caption${n === 1 ? '' : 's'} — click to put it in the Find field`}
+              title={`In ${n} caption${n === 1 ? '' : 's'} · click to put it in the Find field`}
               className="rounded border border-border bg-surface-raised px-1.5 py-0.5 text-2xs text-content-muted hover:text-content">
               {term} <span className="tabular-nums text-content-subtle">{n}</span>
             </button>
@@ -912,7 +912,7 @@ function ReferenceAttach({ ds, onChanged }) {
       // without the token, 404 application/json with it. The backend suite is
       // blind to this — conftest builds the app with CSRF disabled.
       const r = await postForm(videoDatasetReferencesUrl(ds.id), form)
-      toast.success(`${r.references} reference(s) attached — every clip covered.`)
+      toast.success(`${r.references} reference(s) attached · every clip covered.`)
       await onChanged?.()
     } catch (e) {
       toast.error(e?.message || 'Could not attach the references.')
@@ -924,7 +924,7 @@ function ReferenceAttach({ ds, onChanged }) {
   return (
     <div className="lds-section flex flex-wrap items-center gap-2 py-2">
       <span className={`text-xs ${ds.references > 0 ? 'text-content-muted' : 'text-amber-300'}`}>
-        📎 References: {ds.references || 0}{ds.references > 0 ? '' : ' — required, the launch is refused without them'}
+        📎 References: {ds.references || 0}{ds.references > 0 ? '' : ' · required, the launch is refused without them'}
       </span>
       <label className="min-h-10 cursor-pointer rounded border border-border bg-surface-raised px-2 py-1 text-2xs font-semibold text-content hover:bg-surface lg:min-h-0">
         <input type="file" multiple accept="image/*" hidden disabled={busy}

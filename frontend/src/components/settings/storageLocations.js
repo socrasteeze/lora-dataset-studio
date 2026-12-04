@@ -13,7 +13,7 @@
    `null`/undefined is a real state here — "not measured yet" — and must never
    render as 0, or an unmeasured 100 GB folder would read as empty. */
 export function formatSize(n) {
-  if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
+  if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
   const v = Number(n);
   if (v <= 0) return 'empty';
   if (v < 1e6) return `${Math.max(1, Math.round(v / 1e3))} KB`;
@@ -42,7 +42,7 @@ export function moveLabel(job) {
   if (job.phase === 'done') return 'Move complete.';
   const pct = movePercent(job);
   const of = `${job.files || 0} / ${job.files_total || 0} files`;
-  return `Moving ${of}${pct === null ? '' : ` — ${pct}%`}`;
+  return `Moving ${of}${pct === null ? '' : ` · ${pct}%`}`;
 }
 
 /* What the user may do with a validated target, and what each choice means.
@@ -69,7 +69,7 @@ export function relocationChoices({ validation, currentSize } = {}) {
     id: 'move',
     label: known ? `Move the ${formatSize(currentSize)} already there` : 'Move what is already there',
     detail: tooBig
-      ? `That drive has ${formatSize(validation.free_bytes)} free — less than the `
+      ? `That drive has ${formatSize(validation.free_bytes)} free · less than the `
         + `${formatSize(currentSize)} to move. Free some space first.`
       : 'Everything is copied first; the old folder is only removed once every '
         + 'file has landed.',
@@ -79,7 +79,7 @@ export function relocationChoices({ validation, currentSize } = {}) {
     id: 'adopt',
     label: 'Start using it empty',
     detail: 'The new folder is used from now on. Nothing is copied and nothing '
-      + 'is deleted — the old folder keeps its files, and the app stops looking '
+      + 'is deleted · the old folder keeps its files, and the app stops looking '
       + 'at them.',
   });
   return out;

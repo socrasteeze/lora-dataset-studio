@@ -309,7 +309,7 @@ export default function KleinImproveNote({
             ))}
             {loraPreset && !presetExists && (
               <option value={loraPreset} className="bg-surface-overlay">
-                {loraPreset} (missing — runs as None)
+                {loraPreset} (missing · runs as None)
               </option>
             )}
           </select>
@@ -331,7 +331,7 @@ export default function KleinImproveNote({
           className="min-w-0 space-y-1 rounded-md border border-white/10 bg-white/[0.02] p-2">
           {chain.length === 0 && (
             <p className="text-content-subtle break-words">
-              This preset chains no LoRA yet — its files are added in Settings ▸ Engines.
+              This preset chains no LoRA yet · its files are added in Settings ▸ Engines.
             </p>
           )}
           {chain.map((row) => {
@@ -393,7 +393,7 @@ export default function KleinImproveNote({
           )}
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-content-subtle break-words">
-              Strengths belong to the preset — a change here applies wherever it runs.
+              Strengths belong to the preset · a change here applies wherever it runs.
             </span>
             <SettingsLink section="engines" focus="klein-generation-lora-presets"
               className="min-h-10 lg:min-h-0 inline-flex items-center">

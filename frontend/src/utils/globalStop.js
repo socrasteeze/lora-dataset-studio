@@ -29,9 +29,9 @@ export function staleFlagNotice(state) {
   return {
     tone: 'warn',
     text: `The app still thinks ${which.join(' and ')} owns the GPU, but nothing is `
-      + 'running. That is a leftover flag — passes and queued banks will keep '
+      + 'running. That is a leftover flag · passes and queued banks will keep '
       + 'refusing with "GPU busy" until it is cleared.',
-    action: 'Clear it — nothing is using the GPU',
+    action: 'Clear it · nothing is using the GPU',
   }
 }
 
@@ -47,9 +47,9 @@ export function stopSummary(report) {
   const stopped = targets.filter((t) => t.state === 'stopped')
   let headline
   if (failed.length) {
-    headline = `Stopped what it could — ${failed.length} could not be stopped.`
+    headline = `Stopped what it could · ${failed.length} could not be stopped.`
   } else if (unconfirmed.length) {
-    headline = `Stop sent — ${unconfirmed.length} could not be confirmed.`
+    headline = `Stop sent · ${unconfirmed.length} could not be confirmed.`
   } else if (stopped.length) {
     headline = `Stopped ${stopped.length} thing${stopped.length === 1 ? '' : 's'}.`
   } else {
@@ -76,7 +76,7 @@ export function flagLine(report) {
   for (const h of held) {
     // Never softened: a held training flag means the trainer is still alive, and
     // reporting the GPU as free there is the one lie this whole path forbids.
-    parts.push(`The GPU is still marked busy — ${h.reason}.`)
+    parts.push(`The GPU is still marked busy · ${h.reason}.`)
   }
   return parts.length ? parts.join(' ') : null
 }
@@ -87,5 +87,5 @@ export const STOP_CONFIRM =
   'Stop everything that is running?\n\n'
   + 'This cancels queued and running bank passes, dataset batches and in-flight '
   + 'generations, asks ComfyUI to unload, and stops training. Work already '
-  + 'written to disk is kept — passes that cache their progress resume where they '
+  + 'written to disk is kept · passes that cache their progress resume where they '
   + 'stopped. Anything mid-flight is lost.'

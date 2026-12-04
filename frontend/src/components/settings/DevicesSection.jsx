@@ -8,7 +8,7 @@ import { peerVersionNote } from './peerVersionNote.js'
 
 const ROLES = [
   { id: 'standalone', label: 'Standalone',
-    help: 'Single machine — today’s behaviour. No peers.' },
+    help: 'Single machine · today’s behaviour. No peers.' },
   { id: 'primary', label: 'Primary (hub)',
     help: 'Owns datasets. Other installs join as compute peers over Tailscale.' },
   { id: 'peer', label: 'Peer (worker)',
@@ -82,7 +82,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
       if (!(await handleSave())) return
       const d = await postJson('/api/cluster/join-tokens', { label: joinLabel || undefined })
       setMinted(d)
-      toast.success('Join token created — copy it to the peer install')
+      toast.success('Join token created · copy it to the peer install')
       await refresh()
     } catch (e) {
       toast.error(e.message || 'Could not create join token')
@@ -104,7 +104,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
         name: peerName.trim() || undefined,
       })
       if (!d.ok) { toast.error(d.error || 'Join failed'); return }
-      toast.success('Joined Primary — this machine will pull GPU jobs')
+      toast.success('Joined Primary · this machine will pull GPU jobs')
       setPeerToken('')
       await refresh()
     } catch (e) {
@@ -151,8 +151,8 @@ export default function DevicesSection({ config, setField, handleSave, configDef
         { name: backendName.trim(), url: backendUrl.trim() })
       if (d.error) { toast.error(d.error); return }
       toast.success(d.online
-        ? 'Backend added — it appears in the Run on picker'
-        : 'Backend added, but it is not answering — check the URL and --listen')
+        ? 'Backend added · it appears in the Run on picker'
+        : 'Backend added, but it is not answering · check the URL and --listen')
       setBackendName(''); setBackendUrl(''); setBackendTest(null)
       await refresh()
     } catch (e) {
@@ -217,7 +217,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
               HERE, where the user is choosing between them. */}
           <p className="mb-3 text-xs text-content-muted">
             <strong className="text-content">Generation only.</strong> Bank passes need a compute
-            peer. No auth — trusted network or Tailscale only.
+            peer. No auth · trusted network or Tailscale only.
           </p>
           {backends === null ? (
             <p className="text-sm text-content-muted">Loading</p>
@@ -349,7 +349,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
 
       {role === 'peer' && (
         <Card title="Join a Primary"
-          help="Paste the Primary’s Tailscale URL and a join token. After joining, use the Primary’s web UI from this laptop — datasets stay on the Primary; this box only runs GPU work.">
+          help="Paste the Primary’s Tailscale URL and a join token. After joining, use the Primary’s web UI from this laptop · datasets stay on the Primary; this box only runs GPU work.">
           <div className="settings-fields space-y-3">
             <div>
               <label htmlFor="peer-primary-url" className="block text-sm font-medium text-content">Primary URL</label>
@@ -375,8 +375,8 @@ export default function DevicesSection({ config, setField, handleSave, configDef
                 doc they will read afterwards. */}
             <p className="text-xs text-amber-300/90">
               ⚠️ Joining lets that Primary start GPU work on this machine. This box only ever
-              runs its own installed scripts with its own Python — never a file the Primary
-              names — but <strong>join a Primary you control</strong>. Revoke from the Primary’s
+              runs its own installed scripts with its own Python · never a file the Primary
+              names · but <strong>join a Primary you control</strong>. Revoke from the Primary’s
               Devices card at any time.
             </p>
             <button type="button" disabled={busy || !peerUrl.trim() || !peerToken.trim()}
@@ -397,7 +397,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
               <dd className="text-xs">
                 {live?.busy
                   ? `${live.kind || 'job'}${live.phase ? ` · ${live.phase}` : ''}`
-                  : '—'}
+                  : '-'}
                 {live?.current_job_id && (
                   <span className="ml-1 font-mono text-content-subtle">
                     ({String(live.current_job_id).slice(0, 8)})

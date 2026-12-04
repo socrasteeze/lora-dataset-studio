@@ -34,18 +34,16 @@ const html = (activity) => renderToStaticMarkup(
 const WRITING = {
   kind: 'score', done: 2200, total: 36925, finished: false, cancelled: false,
   started_at: 1_754_400_000,
-  detail: 'writing 36925 score(s) to the database — a few minutes on a bank this size',
+  detail: 'Saving scores',
   eta_state: 'none',
-  stop_cost: 'Scores already written stay. The style grouping is not written yet '
-    + 'and only re-runs whole, so it needs another full pass.',
-  stop_wait: 'Stopping — finishing the current batch of 200 rows, then saving.',
+  stop_cost: 'Legacy stop cost',
+  stop_wait: 'Finishing a batch of 200 rows',
 }
 
-test('before the click the bar says what a Stop KEEPS, next to the button', () => {
+test('before the click the bar shows progress and offers Stop', () => {
   const seen = text(html(WRITING))
-  // The right to know is before the press, not after it.
-  assert.match(seen, /Scores already written stay/)
-  assert.match(seen, /needs another full pass/)
+  assert.match(seen, /2200 \/ 36925 · Saving scores/)
+  assert.doesNotMatch(html(WRITING), /Legacy stop cost/)
   assert.match(html(WRITING), />Stop<\/button>/)
   // Nothing about stopping is claimed while nothing has been asked.
   assert.doesNotMatch(seen, /Stopping/)
@@ -67,8 +65,8 @@ test('once the stop is registered the button says so AND stops taking clicks', (
   assert.match(seen, /Stopping/)
   // The price line is replaced by what the pass is finishing: at this phase the
   // flag is read once per commit batch, which is the honest reason for the wait.
-  assert.match(seen, /finishing the current batch of 200 rows/)
-  assert.doesNotMatch(seen, /Scores already written stay/)
+  assert.match(seen, /Finishing a batch of 200 rows/)
+  assert.doesNotMatch(seen, /Legacy stop cost/)
 })
 
 test('the wait names a condition, never a duration', () => {
@@ -86,30 +84,35 @@ test('a pass whose phase promises nothing keeps the bar exactly as it was', () =
     kind: 'caption', done: 12, total: 40, finished: false,
     started_at: 1, detail: 'captioning', eta_state: 'none',
   }))
-  assert.equal(seen, '⏳ Captioning running — 12 / 40 · captioning Stop')
+  assert.equal(seen, '⏳ Captioning running · 12 / 40 · captioning Stop')
 })
 
-test('a promised phase adds ONE line, not a second banner', () => {
-  // The bar already carries label + counter + time left + detail + button; at
-  // 400 px every extra block costs a screenful. The promise is one <p>.
-  const markup = html(WRITING)
-  assert.equal((markup.match(/<p /g) || []).length, 1)
-  assert.match(markup, /aria-live="polite"/)
+test('a phase puts its wait in the running line and omits the help paragraph', () => {
+  const markup = html({ ...WRITING, cancelled: true })
+  assert.doesNotMatch(markup, /<p\b/)
+  assert.match(markup, /aria-live="polite"> · Finishing a batch of 200 rows/)
 })
 
-test('the style-grouping phase no longer explains Stop inside its running label', () => {
-  // It used to: "writing the style grouping over 23000 image(s) — this step
-  // finishes even if you Stop, because a half-written grouping would mix two
-  // numberings". True, and read by everyone at all times, wrapping the counter
-  // off its row at 400 px. It belongs to the button.
+test('a phase without a wait still confirms Stop', () => {
+  const markup = html({ ...WRITING, cancelled: true, stop_wait: null })
+  assert.match(markup, /disabled=""[^>]*>Stopping<\/button>/)
+})
+
+test('Launch all shows a compact grouping count with new and legacy details', () => {
   const grouping = {
-    kind: 'score', done: 0, total: 0, finished: false, started_at: 2,
-    detail: 'writing the style grouping over 23000 image(s)', eta_state: 'none',
-    stop_cost: 'This step finishes even if you Stop — a half-written grouping '
-      + 'would mix two numberings. Nothing already written is lost.',
-    stop_wait: 'Stopping — the style grouping is written whole first.',
+    ...WRITING, kind: 'pipeline', done: 0, total: 0,
+    pipeline: { index: 2, total_steps: 8, current: 'score' },
   }
-  const seen = text(html(grouping))
-  assert.match(seen, /^⏳ Scoring pass running — writing the style grouping over 23000 image\(s\) /)
-  assert.match(seen, /finishes even if you Stop/)
+  for (const [detail, count] of [
+    ['Grouping styles · 581 images', '581 images'],
+    ['writing the style grouping over 581 image(s)', '581 images'],
+    ['grouping styles over 1 image(s) — Stop now keeps scores', '1 image'],
+  ]) {
+    const markup = html({ ...grouping, detail })
+    assert.equal(text(markup), `⏳ Launch all · 3/8 · Score · ${count} Stop`)
+    assert.match(markup, /role="progressbar"/)
+    assert.doesNotMatch(markup, /Legacy stop cost|<p\b/)
+  }
+  assert.equal(text(html({ ...grouping, detail: 'step 3/8: score' })),
+    '⏳ Launch all · 3/8 · Score Stop')
 })

@@ -44,10 +44,10 @@ export default function LocalLlmModelSelect({ id, label, provider, url, value, o
           disabled={loading} aria-busy={loading} aria-describedby={hintId}
           className={`${INPUT_CLASS} min-w-0 flex-1`}>
           <option value="" disabled={provider !== 'lmstudio'}>
-            {provider === 'lmstudio' ? 'Automatic — let LDS choose'
+            {provider === 'lmstudio' ? 'Automatic · let LDS choose'
               : loading ? 'Loading models' : 'Select an installed model'}
           </option>
-          {missing && <option value={current}>{current}{phase === 'ready' ? ' — not detected' : ''}</option>}
+          {missing && <option value={current}>{current}{phase === 'ready' ? ' · not detected' : ''}</option>}
           {models.map(model => <option key={model} value={model}>{model}</option>)}
         </select>
         <button type="button" disabled={loading} onClick={() => setRevision(n => n + 1)}

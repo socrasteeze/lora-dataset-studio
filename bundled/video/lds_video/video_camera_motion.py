@@ -598,7 +598,7 @@ def unavailable_reason():
     verdict = capabilities.probe_video()
     if verdict['decode']:
         return None
-    return (f'reading camera motion needs the video decode extra — '
+    return (f'reading camera motion needs the video decode extra · '
             f'{verdict["detail"]}')
 
 

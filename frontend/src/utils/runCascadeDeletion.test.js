@@ -69,8 +69,8 @@ test('a missing impact is flagged unknown rather than invented', () => {
 
 test('the result message carries the real counts, not a flat success', () => {
   assert.equal(cascadeResultMessage({ checkpoints_deleted: 2, images_deleted: 7 }),
-    'Run deleted — 2 checkpoints and 7 images removed.');
+    'Run deleted · 2 checkpoints and 7 images removed.');
   assert.equal(cascadeResultMessage({ checkpoints_deleted: 1, images_kept: 3 }),
-    'Run deleted — 1 checkpoint removed. 3 images kept.');
+    'Run deleted · 1 checkpoint removed. 3 images kept.');
   assert.equal(cascadeResultMessage({}), 'Run deleted.');
 });

@@ -50,10 +50,10 @@ function jobDescription(recovery) {
  *  it is until someone lists them. */
 const CONNECTION_CHECKS = [
   'Open the ComfyUI window you actually use and copy the address from its browser'
-  + ' bar — LDS must point at that exact host and port.',
+  + ' bar · LDS must point at that exact host and port.',
   'ComfyUI started without --listen only answers on its own machine. If it runs on'
   + ' another PC, start it with --listen and put that machine’s address here.',
-  'ComfyUI on another machine: use http://host.docker.internal:8188 —'
+  'ComfyUI on another machine: use http://host.docker.internal:8188 ·'
   + ' inside a container, 127.0.0.1 is the container itself.',
   'The address lives in Settings ▸ Local tools ▸ ComfyUI API URL.',
 ];
@@ -98,7 +98,7 @@ function connectionFirstModel(recovery) {
   // who has never generated anything, is what made this unreadable.
   const footnote = recovery.kind === 'unknown_submit'
     ? 'A generation LDS could not confirm ComfyUI ever accepted is on hold behind'
-      + ' this — that silence is the same problem, not a second one. Clear it with'
+      + ' this · that silence is the same problem, not a second one. Clear it with'
       + ' the button below once ComfyUI answers.'
     : 'A paused generation is waiting behind this. LDS clears it by itself as soon'
       + ' as ComfyUI answers again and no longer knows the job.';
@@ -109,13 +109,13 @@ function connectionFirstModel(recovery) {
       : `LDS cannot reach ComfyUI at ${url}`,
     detail: connection.hint
       || (unconfigured
-        ? 'Set the ComfyUI API URL before generating anything — nothing local can run'
+        ? 'Set the ComfyUI API URL before generating anything · nothing local can run'
           + ' until LDS knows where ComfyUI is.'
         : 'Fix the connection first: nothing local can generate until LDS can talk to'
           + ' ComfyUI, and LDS got no answer from that address.'),
     checks: CONNECTION_CHECKS,
     footnote,
-    actionLabel: 'I restarted ComfyUI — clear it',
+    actionLabel: 'I restarted ComfyUI · clear it',
     canConfirm: recovery.can_confirm_restart !== false,
     // Offered ONLY when the server says it could actually spawn ComfyUI — the
     // same check its start route runs immediately before doing it. On every
@@ -172,7 +172,7 @@ export function recoveryBannerModel(state, { now = Date.now() } = {}) {
   const next = recovery.kind === 'unknown_submit'
     ? ' Restart ComfyUI if it is not running. LDS cannot identify the remote job,'
       + ' so it needs you to confirm the restart before clearing it.'
-    : ' Restart ComfyUI if it is not running — LDS clears this by itself once'
+    : ' Restart ComfyUI if it is not running · LDS clears this by itself once'
       + ' ComfyUI answers and no longer knows the job.';
   return {
     tone: 'warning',
@@ -180,7 +180,7 @@ export function recoveryBannerModel(state, { now = Date.now() } = {}) {
     detail: `${jobDescription(recovery)} stopped without a known outcome.${sinceText}${next}`,
     checks: [],
     footnote: null,
-    actionLabel: 'I restarted ComfyUI — clear it',
+    actionLabel: 'I restarted ComfyUI · clear it',
     canConfirm: recovery.can_confirm_restart !== false,
     // Offered ONLY when the server says it could actually spawn ComfyUI — the
     // same check its start route runs immediately before doing it. On every

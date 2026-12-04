@@ -31,10 +31,10 @@
  *  fallback rather than a confident wrong guess. */
 export function integrityCause(verdict) {
   if (verdict === 'html_or_text') {
-    return 'it is a web page, not weights — the download skipped the licence/login step';
+    return 'it is a web page, not weights · the download skipped the licence/login step';
   }
   if (verdict === 'truncated_or_garbage') {
-    return 'the download was cut short or corrupted — the file is shorter than its own header says';
+    return 'the download was cut short or corrupted · the file is shorter than its own header says';
   }
   return 'the file is not readable as model weights';
 }

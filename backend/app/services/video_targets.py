@@ -122,7 +122,7 @@ _TARGETS = {
         # files (high-noise / low-noise) and it refuses to load an existing LoRA.
         # Wan 2.1 does neither. One profile cannot describe both.
         'label': 'Wan 2.2 T2V A14B',
-        'picker_hint': ('Proven end to end on a local GPU — the safe first '
+        'picker_hint': ('Proven end to end on a local GPU · the safe first '
                         'pick for text-to-video.'),
         'aitk_arch': 'wan22_14b',
         # 16, not 24. The "Wan 2.2 is 24 fps" error is everywhere because
@@ -206,7 +206,7 @@ _TARGETS = {
         'caption_style': 'paragraph_with_audio',
         'dataset_layout': 'flat',
         'training_verified': True,
-        'licence_note': 'LTX-2 Community License — not Apache-2.0; read the terms '
+        'licence_note': 'LTX-2 Community License · not Apache-2.0; read the terms '
                         'before publishing anything trained on it.',
     },
     'ltx23': {
@@ -223,7 +223,7 @@ _TARGETS = {
         'caption_style': 'paragraph_with_audio',
         'dataset_layout': 'flat',
         'training_verified': True,
-        'licence_note': 'LTX-2 Community License — not Apache-2.0; read the terms '
+        'licence_note': 'LTX-2 Community License · not Apache-2.0; read the terms '
                         'before publishing anything trained on it.',
     },
     'minimax_h3': {
@@ -274,7 +274,7 @@ _TARGETS = {
         'exact_sizes': ((1024, 576), (576, 1024), (768, 768)),
         # One sentence for someone who does not know which target to pick.
         # Facts only, each one measured or stated upstream.
-        'picker_hint': ('Highest quality here — trains in the cloud, t2v and '
+        'picker_hint': ('Highest quality here · trains in the cloud, t2v and '
                         'first-frame i2v from one checkpoint. Mind the licence.'),
         # 32 kHz stereo, from the audio VAE's own constants. "Keep the audio" is
         # not enough: a 44.1 kHz mono source would ride through untouched.
@@ -297,7 +297,7 @@ _TARGETS = {
         # their staff on the model's licence thread. A warning that names no way
         # out reads as "never", and "never" here is simply wrong.
         'licence_note': 'MiniMax H3 Community License grants NO rights in the EU, '
-                        'UK, South Korea or USA — and the restriction covers the '
+                        'UK, South Korea or USA · and the restriction covers the '
                         'outputs, not just the model. Check your territory first; '
                         'MiniMax grants authorization on request '
                         '(platform.minimax.io/h3-license).',
@@ -314,7 +314,7 @@ _TARGETS = {
         'recommended_sizes': ((1344, 768), (768, 1344), (768, 768)),
         'audio': {'muxed': True, 'sample_rate': 32000, 'channels': 2},
         'exact_sizes': ((1024, 576), (576, 1024), (768, 768)),
-        'picker_hint': ('Teaches an identity from 1-4 reference photos — '
+        'picker_hint': ('Teaches an identity from 1-4 reference photos · '
                         'attach them on the dataset card after building.'),
         'caption_style': 'paragraph_with_audio',
         'dataset_layout': 'flat',
@@ -326,7 +326,7 @@ _TARGETS = {
         # launches this target checks the flag first.
         'requires_references': True,
         'licence_note': 'MiniMax H3 Community License grants NO rights in the EU, '
-                        'UK, South Korea or USA — and the restriction covers the '
+                        'UK, South Korea or USA · and the restriction covers the '
                         'outputs, not just the model. Check your territory first; '
                         'MiniMax grants authorization on request '
                         '(platform.minimax.io/h3-license).',

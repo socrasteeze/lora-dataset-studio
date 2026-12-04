@@ -205,7 +205,7 @@ export default function LaunchAllDialog({
                     </span>
                   ) : !ready[s.key] ? (
                     <span className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-px text-2xs font-semibold text-amber-300">
-                      {s.needs} not ready — will skip
+                      {s.needs} not ready · will skip
                     </span>
                   ) : gates[s.key]?.warn ? (
                     <span className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-px text-2xs font-semibold text-amber-300">
@@ -242,7 +242,7 @@ export default function LaunchAllDialog({
                     title="Marks one image Keep before applying quality flags. Uses an existing keeper when available.">
                     <input type="checkbox" checked={resolveDups}
                       onChange={(e) => setResolveDups(e.target.checked)} />
-                    ≈ Duplicates — keep best
+                    ≈ Duplicates · keep best
                   </label>
                 </div>
               )}
@@ -269,7 +269,7 @@ export default function LaunchAllDialog({
               {error}
             </span>
             <span className="mt-1 block text-2xs text-content-subtle">
-              Your selection is kept — adjust and try again.
+              Your selection is kept · adjust and try again.
             </span>
           </div>
         )}
@@ -284,7 +284,7 @@ export default function LaunchAllDialog({
           </button>
           {onQueue && (
             <button type="button" onClick={queue} disabled={nRun === 0}
-              title="Add to queue: line this bank up to run when the ones ahead of it finish — never fails for a busy GPU."
+              title="Add to queue: line this bank up to run when the ones ahead of it finish · never fails for a busy GPU."
               className="min-h-10 rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm font-semibold text-content hover:bg-surface disabled:opacity-50 lg:min-h-0">
               Queue
             </button>

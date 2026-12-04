@@ -44,7 +44,7 @@ export default function Tile({ img, bankId, selected, shape, onToggle, onReview,
   return (
     <li className={`relative overflow-hidden rounded-lg border border-border bg-surface ${STATUS_RING[img.status] || ''}`}>
       <button type="button" onClick={onToggle}
-        title={`${img.name} — ${img.width || '?'}×${img.height || '?'}`
+        title={`${img.name} · ${img.width || '?'}×${img.height || '?'}`
           + (img.blur_score != null ? ` · sharpness ${Math.round(img.blur_score)}` : '')
           + (img.aesthetic_score != null ? ` · aesthetic ${img.aesthetic_score.toFixed(1)}` : '')
           + (img.nsfw_score != null ? ` · NSFW ${Math.round(img.nsfw_score * 100)}%` : '')
@@ -76,7 +76,7 @@ export default function Tile({ img, bankId, selected, shape, onToggle, onReview,
             always shows (object-contain), neither cropped nor squashed. */}
         <img key={thumbUrl} src={thumbUrl}
           alt={[img.name, img.rotation ? `rotated ${img.rotation}°` : null,
-            edited ? edited.label : null].filter(Boolean).join(' — ')} loading="lazy"
+            edited ? edited.label : null].filter(Boolean).join(' · ')} loading="lazy"
           className="h-full w-full object-contain" />
       </button>
       {selected && (
@@ -128,7 +128,7 @@ export default function Tile({ img, bankId, selected, shape, onToggle, onReview,
       <div className="bank-tile__actions">
         {tagChips.length > 0 ? (
           <button type="button" onClick={onTags}
-            title={`Filter the bank by this image's tags — ${img.caption}`}
+            title={`Filter the bank by this image's tags · ${img.caption}`}
             aria-label={`Use the tags of ${img.name} as a filter`}
             className="bank-tile__action group/act">
             <span className="inline-flex rounded bg-black/60 px-1 py-px text-2xs text-emerald-200 group-hover/act:bg-black/80"><Tag aria-hidden="true" className="h-3 w-3" /></span>
@@ -136,8 +136,8 @@ export default function Tile({ img, bankId, selected, shape, onToggle, onReview,
         ) : (
           <span
             title={img.caption
-              ? 'Tags — this caption has no word worth filtering on (the chips are the caption\'s own words)'
-              : 'Tags (needs a caption) — run Caption on this bank and the chips appear here'}
+              ? 'Tags · this caption has no word worth filtering on (the chips are the caption\'s own words)'
+              : 'Tags (needs a caption) · run Caption on this bank and the chips appear here'}
             aria-label={img.caption
               ? 'Tags unavailable: this caption has no word worth filtering on'
               : 'Tags unavailable: this image has no caption yet'}
@@ -146,7 +146,7 @@ export default function Tile({ img, bankId, selected, shape, onToggle, onReview,
           </span>
         )}
         <button type="button" onClick={onReview}
-          title="Review from this image — full size, one at a time, with Keep/Reject/Skip"
+          title="Review from this image · full size, one at a time, with Keep/Reject/Skip"
           aria-label={`Review from ${img.name}`}
           className="bank-tile__action group/act">
           <span className="rounded bg-black/60 px-1 text-2xs text-white group-hover/act:bg-black/80">▶</span>
@@ -159,7 +159,7 @@ export default function Tile({ img, bankId, selected, shape, onToggle, onReview,
             button is worth keeping under it. */}
         <a href={`/api/bank/${bankId}/file/${img.id}${imageVersionQuery(img)}`}
           target="_blank" rel="noreferrer"
-          title="Open this image full size, as the Bank shows it — your own file on disk is never modified"
+          title="Open this image full size, as the Bank shows it · your own file on disk is never modified"
           aria-label={`Open ${img.name} full size`}
           className="bank-tile__action group/act no-underline">
           <span className="rounded bg-black/60 px-1 text-2xs text-white group-hover/act:bg-black/80">⛶</span>

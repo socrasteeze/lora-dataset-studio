@@ -252,7 +252,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
             : setZoom(img))}
           aria-pressed={picking ? isPicked : undefined}
           title={picking
-            ? (isPicked ? 'Selected — tap to unselect' : 'Tap to select')
+            ? (isPicked ? 'Selected · tap to unselect' : 'Tap to select')
             : imageFactsLine(img)}
           className={`block aspect-square w-full overflow-hidden rounded-md border ${isPicked
             ? 'border-rose-400 ring-2 ring-rose-400/70'
@@ -289,7 +289,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
           <button type="button" data-testid="gallery-tile-pin"
             onClick={() => onPin(img)}
             aria-label="Pin this image to the canvas"
-            title="📌 Pin to canvas — put this image on the board, beside the checkpoint that made it"
+            title="📌 Pin to canvas · put this image on the board, beside the checkpoint that made it"
             className="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full
                        border border-indigo-300/70 bg-black/60 text-xs text-indigo-100
                        hover:bg-indigo-500/50 focus-visible:bg-indigo-500/50
@@ -354,7 +354,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
             <>
               <p className="m-0 mb-2 text-content-muted text-2xs">
                 {d.count === 0
-                  ? 'Nothing generated from this checkpoint yet — tick it and run from the board.'
+                  ? 'Nothing generated from this checkpoint yet · tick it and run from the board.'
                   : picking
                     ? `Tap the misses, then 🗑 Delete. ${d.count} image${d.count > 1 ? 's' : ''} here.`
                     : `${d.count} image${d.count > 1 ? 's' : ''}, newest first.`}
@@ -407,7 +407,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
                       <div className="px-2 pb-2">
                         {g.step == null && (
                           <p className="m-0 mb-1.5 text-content-subtle text-2xs">
-                            These came from this run — the file name named the run but
+                            These came from this run · the file name named the run but
                             not the step, so they sit under no checkpoint.
                           </p>
                         )}
@@ -416,7 +416,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
                         </div>
                         {g.truncated && (
                           <p className="m-0 mt-1.5 text-content-subtle text-2xs">
-                            Newest {g.images.length} of {g.count} — open this checkpoint’s
+                            Newest {g.images.length} of {g.count} · open this checkpoint’s
                             own gallery from its pill for the rest.
                           </p>
                         )}

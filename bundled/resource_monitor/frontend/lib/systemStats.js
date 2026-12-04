@@ -113,7 +113,7 @@ export function systemStatsSegments(stats) {
 /** One sentence for the toggle's title, built from what is actually available
  *  so the tooltip never promises a GPU the machine does not have. */
 export function machineLoadSummary(segments) {
-  if (!segments || !segments.length) return 'Machine load — nothing measurable here';
+  if (!segments || !segments.length) return 'Machine load · nothing measurable here';
   return `Machine load: ${segments.map((x) => `${x.label} ${x.text}`).join(' · ')}`;
 }
 

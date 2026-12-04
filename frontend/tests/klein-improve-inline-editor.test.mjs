@@ -238,7 +238,7 @@ test('no pick, and a pick that no longer exists, draw no chain at all', () => {
   }
   // …and the stale one is still visible in the picker, so it can be cleared.
   assert.match(text(renderKlein({ ...KLEIN, improve_lora_preset: 'Deleted last week' })),
-    /Deleted last week \(missing — runs as None\)/)
+    /Deleted last week \(missing · runs as None\)/)
 })
 
 test('the chain renders on every host, with and without a dataset', () => {

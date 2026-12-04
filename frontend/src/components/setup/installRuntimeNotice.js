@@ -36,7 +36,7 @@ export function installCompletion(state, notice) {
   if (state === 'error') {
     return result?.errorIsSelection
       ? { tone: 'error', message: 'Managed environment repaired. Choose a Python: the selected external one failed its import check.' }
-      : { tone: 'error', message: 'Install failed — click to try again.' }
+      : { tone: 'error', message: 'Install failed · click to try again.' }
   }
   return null
 }

@@ -121,10 +121,10 @@ export function semanticDeviceNote(state, gpuPresent = true) {
   }
   if (!gpuPresent) {
     return { tone: 'info',
-      text: 'SigLIP 2 runs on the CPU — no NVIDIA GPU detected on this machine.' }
+      text: 'SigLIP 2 runs on the CPU · no NVIDIA GPU detected on this machine.' }
   }
   return { tone: 'warn',
-    text: 'SigLIP 2 indexes on the CPU — the app’s own environment ships CPU-only '
+    text: 'SigLIP 2 indexes on the CPU · the app’s own environment ships CPU-only '
       + 'PyTorch so a first install stays small. If another Python here already has '
       + 'a working CUDA PyTorch (the one that trains your LoRAs, the one ComfyUI '
       + 'runs on), the index can borrow it. Nothing is downloaded and nothing is '
@@ -148,7 +148,7 @@ export function semanticPrerequisite(state) {
       ? 'Build or complete the SigLIP 2 semantic index first.'
       : 'Install SigLIP 2 in Setup ▸ Quality tools, then build this Bank’s index.'
   }
-  return 'Run ✨ Score first — it produces this Bank’s CLIP semantic index.'
+  return 'Run ✨ Score first · it produces this Bank’s CLIP semantic index.'
 }
 
 export function semanticIndexActionLabel(state) {

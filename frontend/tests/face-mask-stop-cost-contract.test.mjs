@@ -32,11 +32,11 @@ const job = (o) => ({
 test('during the model load, Stop says the only thing lost is the load', () => {
   for (const phase of ['starting', 'downloading', 'loading']) {
     const cost = previewStopCost(job({ phase, total: 153 }));
-    assert.match(cost, /nothing has been analyzed yet/i,
+    assert.match(cost, /no images analyzed/i,
       `${phase} must say no image is at stake`);
     // The re-load is the real price and must be named even here — this is the
     // case where it is the ONLY price.
-    assert.match(cost, /pays it over|detector load/i);
+    assert.match(cost, /reloads the detector/i);
     assert.doesNotMatch(cost, /\bkept\b/,
       `${phase} must not promise kept work when there is none`);
   }
@@ -44,9 +44,8 @@ test('during the model load, Stop says the only thing lost is the load', () => {
 
 test('while images are being analyzed, Stop names how many are kept and that the detector reloads', () => {
   const cost = previewStopCost(job({ phase: 'detecting', done: 47, total: 153 }));
-  assert.match(cost, /47 images already analyzed are kept/i);
-  assert.match(cost, /re-loads the detector/i);
-  assert.match(cost, /carries on from where it stopped/i);
+  assert.match(cost, /47 images kept/i);
+  assert.match(cost, /resume reloads the detector and continues/i);
 });
 
 test('the count in the promise is the analyzed count, never the total', () => {
@@ -59,7 +58,7 @@ test('the count in the promise is the analyzed count, never the total', () => {
 
 test('one analyzed image is singular — the promise is read at image 1', () => {
   const cost = previewStopCost(job({ phase: 'detecting', done: 1, total: 153 }));
-  assert.match(cost, /1 image already analyzed is kept/i);
+  assert.match(cost, /1 image kept/i);
 });
 
 test('there is no cost line when no pass is running', () => {
@@ -104,11 +103,11 @@ test('a finished pass shows no stopped notice', () => {
 
 test('the start button advertises the resume credit instead of offering a fresh pass', () => {
   assert.equal(previewStartLabel({ done: 47, total: 153 }, false),
-    '▶ Resume — 47 of 153 already analyzed');
+    '▶ Resume · 47 of 153 already analyzed');
   // Same offer whether or not an older preview is on screen: what matters is the
   // banked work, not what is drawn.
   assert.equal(previewStartLabel({ done: 47, total: 153 }, true),
-    '▶ Resume — 47 of 153 already analyzed');
+    '▶ Resume · 47 of 153 already analyzed');
 });
 
 test('with nothing banked the button is the plain one it always was', () => {
@@ -122,5 +121,5 @@ test('with nothing banked the button is the plain one it always was', () => {
 test('everything already analyzed still needs a start, and says so', () => {
   // The banked set covers the whole run: there is a preview to draw but no
   // detection left to pay for.
-  assert.equal(previewStartLabel({ done: 153, total: 153 }, false), '▶ Resume — finishing up');
+  assert.equal(previewStartLabel({ done: 153, total: 153 }, false), '▶ Resume · finishing up');
 });

@@ -105,7 +105,7 @@ export function captionScopeNote(selectedSize, counts, scopeId) {
   }
   const n = captionScopeCount(counts, scopeId);
   if (n === 0) {
-    return `Nothing to caption — every ${opt.noun} image already has one.`;
+    return `Nothing to caption · every ${opt.noun} image already has one.`;
   }
   const what = `${opt.nounAll} images`;
   return `Captions the ${n} ${what} that have no caption yet. `
@@ -269,11 +269,11 @@ export function captionRecaptionDisabledReason(selectedSize, live, counts, scope
     // both as "nothing to re-caption" would hide the protection at the one moment
     // it is doing all the work.
     if (mine > 0 && !includeAsserted) {
-      return `Nothing left to re-caption — the only ${mine} caption(s) in this pile are `
+      return `Nothing left to re-caption · the only ${mine} caption(s) in this pile are `
         + 'ones you wrote or corrected, and Re-caption keeps those. Tick '
         + '"Also rewrite the ones I wrote" to redo them anyway.';
     }
-    return `Nothing to re-caption — no ${pile} image has a caption yet. `
+    return `Nothing to re-caption · no ${pile} image has a caption yet. `
       + 'Use Caption to write them first.';
   }
   return '';
@@ -305,7 +305,7 @@ export function captionRecaptionNote(selectedSize, live, counts, scopeId,
       + 'you ticked the box.');
   }
   if (unknown > 0) {
-    parts.push(`It overwrites ${unknown} caption(s) whose origin was never recorded — `
+    parts.push(`It overwrites ${unknown} caption(s) whose origin was never recorded · `
       + 'written before this app tracked who writes a caption, so anything you typed back '
       + 'then is among them.');
   }
@@ -333,7 +333,7 @@ export function captionRecaptionConfirmation(counts, scopeId, includeAsserted = 
   if (mine > 0 && !includeAsserted) {
     out += ` The ${mine} caption(s) you wrote or corrected by hand are kept.`;
   } else if (mine > 0) {
-    out += ` The ${mine} caption(s) you wrote or corrected by hand are overwritten too — `
+    out += ` The ${mine} caption(s) you wrote or corrected by hand are overwritten too · `
       + 'that is what the box you ticked does.';
   }
   if (unknown > 0) {

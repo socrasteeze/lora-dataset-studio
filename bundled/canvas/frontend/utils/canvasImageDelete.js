@@ -65,11 +65,11 @@ export function canvasDeleteButtonState({ armed = false, busy = false, label = '
       // recoverable is an install SETTING, and promising either way here would
       // be a lie on half the installs. The result sentence, which comes from
       // the server, is where that is stated.
-      title: `Press again to delete ${label} — this removes the image itself, not just the node`,
+      title: `Press again to delete ${label} · this removes the image itself, not just the node`,
       aria: `Confirm deleting ${label}` };
   }
   return { glyph: '🗑', disabled: false, tone: 'idle',
-    title: `Delete ${label} — removes the image itself. Press once to arm, again to confirm. `
+    title: `Delete ${label} · removes the image itself. Press once to arm, again to confirm. `
       + '✕ only takes it off the board.',
     aria: `Delete ${label}` };
 }

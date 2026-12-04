@@ -114,10 +114,10 @@ def test_bank_caption_pass_names_the_refused_images_in_its_last_line(client, tmp
     activity = client.get(f'/api/bank/{bank_id}').get_json()['activity']
     assert activity['finished'] is True and activity['error'] is None
     detail = activity['detail']
-    assert detail.startswith('done — 1 captioned'), detail
+    assert detail.startswith('done · 1 captioned'), detail
     # The refusal's own sentence, its closing period folded into the clause.
     reason = FENCE_BLOCKED_MESSAGE.rstrip('.')
-    assert f'3 not captioned ({reason} — run the pass again to finish them)' in detail, detail
+    assert f'3 not captioned ({reason} · run the pass again to finish them)' in detail, detail
 
 
 def test_bank_caption_pass_names_the_images_the_model_left_blank(client, tmp_path, app,
@@ -129,5 +129,5 @@ def test_bank_caption_pass_names_the_images_the_model_left_blank(client, tmp_pat
     r = client.post(f'/api/bank/{bank_id}/caption', json={})
     assert r.status_code == 202, r.get_json()
     detail = client.get(f'/api/bank/{bank_id}').get_json()['activity']['detail']
-    assert detail.startswith('done — 1 captioned'), detail
+    assert detail.startswith('done · 1 captioned'), detail
     assert '2 not captioned (the vision model returned nothing' in detail, detail

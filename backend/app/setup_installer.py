@@ -1588,7 +1588,7 @@ def _install_cpu_torch_pair(action, python, *, constraints=None) -> int:
         cmd += ['-c', str(constraints)]
     rc = _run_pip(action, cmd)
     if rc != 0:
-        _append(action, f'torch install failed (rc={rc}) — see the log above')
+        _append(action, f'torch install failed (rc={rc}) · see the log above')
     return rc
 
 
@@ -1639,10 +1639,10 @@ def _ensure_modern_pip(action, python) -> None:
     if ver is None or ver >= _MIN_PIP:
         return
     _append(action, f'pip {ver[0]}.{ver[1]} in this environment is too old for '
-                    "today's packages — upgrading it once")
+                    "today's packages · upgrading it once")
     rc = _run_pip(action, [python, '-m', 'pip', 'install', '--upgrade', 'pip'])
     if rc != 0:
-        _append(action, 'pip upgrade failed — continuing with the bundled pip '
+        _append(action, 'pip upgrade failed · continuing with the bundled pip '
                         '(the install may still hit the old-pip wheel refusal)')
 
 
@@ -2033,14 +2033,14 @@ def _run_bank_siglip2(action) -> int:
         assets.MODEL_ID, assets.REVISION, str(root), list(assets.FILES)])
     rc = _run_pip(action, [python, '-c', code, payload])
     if rc != 0:
-        _append(action, 'SigLIP2 download did not finish — click Install again to resume')
+        _append(action, 'SigLIP2 download did not finish · click Install again to resume')
         return rc
     if not assets.weights_present(root):
         _append(action, 'download returned success but at least one pinned model file is missing')
         return 1
     if not _select_managed_python(action, 'bank_semantic', managed_python):
         return 1
-    _append(action, 'SigLIP2 ready — each Bank can now choose it without deleting CLIP')
+    _append(action, 'SigLIP2 ready · each Bank can now choose it without deleting CLIP')
     return 0
 
 
@@ -2070,7 +2070,7 @@ def _run_watermark_detect(action) -> int:
         for line in (
             "The detector needs torch, which never installs into the app's own Python.",
             'Nothing was installed. Clear watermark_detect.python and click Install',
-            'again — the app builds a dedicated Python for you.',
+            'again · the app builds a dedicated Python for you.',
         ):
             _append(action, line)
         return 1
@@ -2116,7 +2116,7 @@ def _download_watermark_detect_models(action, python) -> int:
     _append(action, f'downloading the detector weights (~{watermark_detector.DOWNLOAD_MB} MB) '
                     f'to {root}')
     for repo, meta in watermark_detector.MODEL_FILES.items():
-        _append(action, f'  {repo} — {meta["license"]}, {meta["role"]}')
+        _append(action, f'  {repo} · {meta["license"]}, {meta["role"]}')
         code = (
             'import sys, json\n'
             'from huggingface_hub import hf_hub_download\n'
@@ -2128,10 +2128,10 @@ def _download_watermark_detect_models(action, python) -> int:
         payload = json.dumps([repo, root, list(meta['files'])])
         rc = _run_pip(action, [python, '-c', code, payload])
         if rc != 0:
-            _append(action, f'could not download {repo} (rc={rc}) — the detector stays '
+            _append(action, f'could not download {repo} (rc={rc}) · the detector stays '
                             'unavailable and the vision model keeps doing the work')
             return rc
-    _append(action, 'weights ready — 🚩 Find watermarks now uses the detector')
+    _append(action, 'weights ready · 🚩 Find watermarks now uses the detector')
     return 0
 
 
@@ -2305,14 +2305,14 @@ def _run_wd14(action) -> int:
                             _append(action, f'{done / 1e6:.0f} / {total / 1e6:.0f} MB{pct}')
                             next_mark = done + 100 * 1024 * 1024
             if total and done < total:
-                _append(action, f'incomplete download ({done}/{total} bytes) — retry')
+                _append(action, f'incomplete download ({done}/{total} bytes) · retry')
                 os.remove(part)
                 return 1
             # Size floor BEFORE the rename: a 200-that-is-really-an-error-page must
             # never take the place of a model file, because from then on every
             # readiness check would call it present.
             if done < min_bytes:
-                _append(action, f'{name} is only {done} bytes — that is not the model '
+                _append(action, f'{name} is only {done} bytes · that is not the model '
                                 '(the host most likely returned an error page)')
                 os.remove(part)
                 return 1
@@ -2378,7 +2378,7 @@ def _drop_provided_onnxruntime(action, python, specs) -> list:
         keep.append(spec)
     if dropped:
         _append(action, 'onnxruntime already imports in this environment '
-                        '(any of the CPU / GPU / DirectML builds works) — leaving it '
+                        '(any of the CPU / GPU / DirectML builds works) · leaving it '
                         'untouched so a GPU build is not replaced by the CPU one.')
     return keep
 
@@ -2416,7 +2416,7 @@ def _verify_capability_import(action, python, *, log_action=None) -> bool:
         _append(action, 'The verification interpreter or import is missing; retry Install.')
         return False
     _append(action, 'verifying the install (running the same import the capability '
-                    'check runs — this also warms it, so it turns green without a restart)…')
+                    'check runs · this also warms it, so it turns green without a restart)…')
     try:
         proc = subprocess.run(infer_env.worker_argv(python, '-c', expr),
                               capture_output=True, text=True,
@@ -2425,33 +2425,33 @@ def _verify_capability_import(action, python, *, log_action=None) -> bool:
                               env=infer_env.worker_env(python),
                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     except subprocess.TimeoutExpired:
-        _append(action, 'still warming up (the first import is slow on a fresh machine) — '
+        _append(action, 'still warming up (the first import is slow on a fresh machine) · '
                         'verification did not finish; click Install again to retry')
         return False
     except Exception as e:
-        _append(action, f'could not run the verification import ({e}) — retry Install')
+        _append(action, f'could not run the verification import ({e}) · retry Install')
         return False
     if proc.returncode == 0:
         extra = _CAPABILITY_EXTRA_CHECKS.get(capability)
         if extra is None:
-            _append(action, f'import OK — {_CAPABILITY_LABEL.get(action, action)} is ready')
+            _append(action, f'import OK · {_CAPABILITY_LABEL.get(action, action)} is ready')
             return True
         # This action delivers something an import cannot answer for. Saying
         # "ready" here and then failing two lines down is the confusion this
         # gate exists to remove, so the import result is announced as the HALF it
         # actually proves, and the check that owns the other half speaks next.
-        _append(action, f'import OK — {_CAPABILITY_LABEL.get(action, action)} loads; '
+        _append(action, f'import OK · {_CAPABILITY_LABEL.get(action, action)} loads; '
                         f'now checking the rest of what this install promises…')
         return extra(action, python)
     stderr = proc.stderr or ''
     _append(action, f'pip finished, but {_CAPABILITY_LABEL.get(action, action)} still does '
-                    f'not load in this environment — the capability stays OFF:')
+                    f'not load in this environment · the capability stays OFF:')
     missing = _MISSING_MODULE_RE.search(stderr)
     if missing:
         # The single most useful line in the whole chain, and the one the old
         # flow threw away: WHICH module is missing. Lead with it — the stderr
         # tail below is the proof, this is the answer.
-        _append(action, f"  missing module: {missing.group(1)} — it is not installed in "
+        _append(action, f"  missing module: {missing.group(1)} · it is not installed in "
                         f"{python}. Click Install again to retry the managed install.")
     for line in stderr.strip().splitlines()[-4:]:
         _append(action, f'  {line}')
@@ -2493,7 +2493,7 @@ def _verify_video_encoder(action, python) -> bool:
     from .services import ffmpeg_tools
     status = ffmpeg_tools.ffmpeg_ready(force=True)
     if status['ok']:
-        _append(action, f"clip encoding ready — ffmpeg at "
+        _append(action, f"clip encoding ready · ffmpeg at "
                         f"{redact_user_paths(status['path'] or '')}")
         return True
     _append(action, 'HALF INSTALLED: your videos can be read, but clips cannot be '
@@ -2503,11 +2503,11 @@ def _verify_video_encoder(action, python) -> bool:
         # A dedicated video.python cannot fix encoding: Flask resolves ffmpeg in
         # its OWN process. Worth saying, because the install genuinely succeeded.
         _append(action, '  note: imageio-ffmpeg went into the interpreter above, but the '
-                        "app resolves ffmpeg inside its own Python — clear video.python, "
+                        "app resolves ffmpeg inside its own Python · clear video.python, "
                         'or put ffmpeg on PATH, so the encoder is visible to the app.')
     _append(action, '  fix: run this install again with network access (imageio-ffmpeg '
                     'fetches its binary), or install ffmpeg yourself and put it on '
-                    'PATH — then click ↻ once more. Decoding stays available either way.')
+                    'PATH · then click ↻ once more. Decoding stays available either way.')
     return False
 
 
@@ -2659,8 +2659,8 @@ _AUTH_RECOVERY = {
     'hf': ('Hugging Face', 'https://huggingface.co/settings/tokens', 'HF_TOKEN',
            'accept the licence on the model page (free), then'),
     'civitai': ('Civitai', 'https://civitai.com/user/account', 'CIVITAI_API_KEY',
-                'sign in — Civitai requires an account for part of its catalogue '
-                '(NSFW, early access, creator restrictions) — then'),
+                'sign in · Civitai requires an account for part of its catalogue '
+                '(NSFW, early access, creator restrictions) · then'),
 }
 
 
@@ -2815,7 +2815,7 @@ def _drop_condemned(action, paths, keep=None):
         except FileNotFoundError:
             continue
         except OSError as e:
-            _note(action, f'could not delete it ({e}) — remove it by hand: {path}')
+            _note(action, f'could not delete it ({e}) · remove it by hand: {path}')
             continue
         _note(action, f'removed the unusable file: {path}')
 
@@ -2829,7 +2829,7 @@ def _run_model_download(action) -> int:
     if complete and complete():
         # The whole stage is already where the node will read it — under an
         # extra root, say: nothing to add to this install's tree.
-        _append(action, 'the stage is already complete where ComfyUI reads it — nothing else to fetch')
+        _append(action, 'the stage is already complete where ComfyUI reads it · nothing else to fetch')
         return 0
     return _run_companion_downloads(action)
 
@@ -2856,7 +2856,7 @@ def _clone_node_pack(action, spec, dest) -> bool:
     fails (the caller then tries the ZIP). Argument list, no shell, fixed URL."""
     git = shutil.which('git')
     if not git:
-        _append(action, 'git is not installed — falling back to a ZIP download')
+        _append(action, 'git is not installed · falling back to a ZIP download')
         return False
     _append(action, f"git clone --depth 1 {spec['repo']}")
     try:
@@ -2864,13 +2864,13 @@ def _clone_node_pack(action, spec, dest) -> bool:
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, timeout=network_timeout(_GIT_CLONE_TIMEOUT_S))
     except (OSError, subprocess.SubprocessError) as e:
-        _append(action, f'git clone failed ({e}) — falling back to a ZIP download')
+        _append(action, f'git clone failed ({e}) · falling back to a ZIP download')
         return False
     for line in (proc.stdout or '').splitlines():
         _append(action, line)
     if proc.returncode == 0:
         return True
-    _append(action, f'git clone exited {proc.returncode} — falling back to a ZIP download')
+    _append(action, f'git clone exited {proc.returncode} · falling back to a ZIP download')
     shutil.rmtree(dest, ignore_errors=True)     # never leave a half clone behind
     return False
 
@@ -2901,7 +2901,7 @@ def _zip_node_pack(action, spec, dest) -> bool:
         roots = [n for n in os.listdir(tmp_dir)
                  if n != 'pack.zip' and os.path.isdir(os.path.join(tmp_dir, n))]
         if len(roots) != 1:
-            _append(action, f'unexpected ZIP layout ({len(roots)} top-level folders) — '
+            _append(action, f'unexpected ZIP layout ({len(roots)} top-level folders) · '
                             'install the pack manually, see the link above')
             return False
         shutil.move(os.path.join(tmp_dir, roots[0]), dest)
@@ -2934,7 +2934,7 @@ def _deploy_bundled_pack(action, log=None) -> tuple[bool, str]:
         # Only reachable from a truncated install (the folder is copied verbatim
         # into every release). Say which folder, so a support answer is one line.
         return False, (f'the shipped node folder is missing from this install '
-                       f'({os.path.basename(src)}) — reinstall the app files')
+                       f'({os.path.basename(src)}) · reinstall the app files')
     dest = _bundled_pack_dest(action)
     state = _bundled_pack_state(action)
 
@@ -2942,7 +2942,7 @@ def _deploy_bundled_pack(action, log=None) -> tuple[bool, str]:
         return True, f'already up to date ({APP_VERSION})'
     if state == 'foreign':
         return False, ('a folder of that name already exists in your ComfyUI and was '
-                       'not put there by this app — it was left untouched. Remove or '
+                       'not put there by this app · it was left untouched. Remove or '
                        'rename it if you want the shipped version.')
     if state == 'stale':
         say(f'replacing the previous copy ({_bundled_pack_stamp(dest)} -> {APP_VERSION})')
@@ -2980,7 +2980,7 @@ def _run_bundled_node_pack(action) -> int:
     except Precondition as e:
         _append(action, f'{e}')
         _append(action, "the node has to go inside YOUR ComfyUI's custom_nodes folder, "
-                        "and the app doesn't know where that is yet — nothing was installed.")
+                        "and the app doesn't know where that is yet · nothing was installed.")
         return 1
     ok, message = _deploy_bundled_pack(action, log=lambda line: _append(action, line))
     _append(action, message)
@@ -3024,7 +3024,7 @@ def _run_node_pack(action) -> int:
     except Precondition as e:
         _append(action, f'{e}')
         _append(action, "the pack has to go inside YOUR ComfyUI's custom_nodes folder, and "
-                        "the app doesn't know where that is yet — nothing was installed.")
+                        "the app doesn't know where that is yet · nothing was installed.")
         return 1
     # The recognized portable uses the pinned, verified recipe. Other layouts
     # retain their existing acquisition path until they have a runtime adapter.
@@ -3063,9 +3063,9 @@ def _run_node_pack(action) -> int:
     reqs = os.path.join(dest, 'requirements.txt')
     if os.path.isfile(reqs):
         _append(action, 'note: this pack now ships a requirements.txt. The app does not '
-                        'install third-party Python packages for you — install them into '
+                        'install third-party Python packages for you · install them into '
                         "your ComfyUI's Python if the nodes fail to load.")
-    _append(action, '⚠ RESTART ComfyUI now — it only registers custom nodes at startup, so '
+    _append(action, '⚠ RESTART ComfyUI now · it only registers custom nodes at startup, so '
                     'the engine stays marked "nodes missing" until you do.')
     return 0
 
@@ -3222,10 +3222,10 @@ def _run_shot_detect(action) -> int:
         # A BORROWED environment — checked, never changed (the ⚡ picker's promise).
         for line in (
             'shot_detect.python points at an environment this app did not create,',
-            'so nothing was installed into it — borrowed environments are checked,',
+            'so nothing was installed into it · borrowed environments are checked,',
             'never changed. To add the detector there yourself, run:',
             f'  "{configured}" -m pip install torch transnetv2-pytorch av',
-            'Or clear shot_detect.python and click Install again — the app then uses',
+            'Or clear shot_detect.python and click Install again · the app then uses',
             'its own scoring environment, which already has torch.',
         ):
             _append(action, line)
@@ -3236,7 +3236,7 @@ def _run_shot_detect(action) -> int:
     if _is_flask_venv(python):
         for line in (
             "Shot detection needs torch, which never installs into the app's own Python.",
-            'Nothing was installed. Clear shot_detect.python and click Install again —',
+            'Nothing was installed. Clear shot_detect.python and click Install again ·',
             'the app builds a dedicated Python for you.',
         ):
             _append(action, line)
@@ -3272,7 +3272,7 @@ def _verify_shot_detect_import(action, python) -> bool:
     a failure."""
     if not os.path.isfile(python):
         return True
-    _append(action, 'verifying the install (first import — this also warms it)…')
+    _append(action, 'verifying the install (first import · this also warms it)…')
     try:
         proc = subprocess.run(
                               infer_env.worker_argv(
@@ -3282,7 +3282,7 @@ def _verify_shot_detect_import(action, python) -> bool:
                               env=infer_env.worker_env(python),
                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     except subprocess.TimeoutExpired:
-        _append(action, 'still warming up — the capability turns green on its own '
+        _append(action, 'still warming up · the capability turns green on its own '
                         'shortly; no restart needed')
         return True
     if proc.returncode == 0:
@@ -3503,7 +3503,7 @@ def _verify_plugin_action(action, spec, rc):
     if rc == 0 and callable(verify):
         importlib.invalidate_caches()
         if not verify():
-            _append(action, f"Post-install check failed — {spec.get('label') or action} is not ready. "
+            _append(action, f"Post-install check failed · {spec.get('label') or action} is not ready. "
                             'Repair this component and try again.')
             return 1
     return rc
@@ -3815,7 +3815,7 @@ def _fetch_companions(action, spec, companions) -> int:
                 if not reason:
                     _append(action, f'already present: {dest}')
                     continue
-                _append(action, f'the companion already here cannot be used: {reason} — replacing it')
+                _append(action, f'the companion already here cannot be used: {reason} · replacing it')
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             _append(action, f"downloading {comp['url']}")
             _append(action, f'-> {dest}')
@@ -3847,7 +3847,7 @@ def _fetch_companions(action, spec, companions) -> int:
             # A filesystem refusal (a file held open, a full disk, a folder
             # that vanished) ends the run with a readable line, not a
             # traceback in the button.
-            _append(action, f'could not write {os.path.basename(dest)}: {e} — retry the download')
+            _append(action, f'could not write {os.path.basename(dest)}: {e} · retry the download')
             _discard_part(part)
             return 1
     return 0
@@ -3909,7 +3909,7 @@ def _run_primary_download(action) -> int:
         # A loadable copy is proven present, so the condemned files can go now:
         # nothing here depends on a download that may never happen.
         _drop_condemned(action, condemned)
-        _append(action, f'already present ({variant}) — an earlier build is '
+        _append(action, f'already present ({variant}) · an earlier build is '
                         'installed and still resolves; skipping download')
         return 0
     if _download_present_in_extra(action):
@@ -3918,7 +3918,7 @@ def _run_primary_download(action) -> int:
         return 0
     if _krea_asset_already_installed(action):
         _drop_condemned(action, condemned)
-        _append(action, 'already installed — the engine already resolves this asset from a '
+        _append(action, 'already installed · the engine already resolves this asset from a '
                         'file you have; skipping download')
         return 0
     os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -3959,6 +3959,6 @@ def _run_primary_download(action) -> int:
         _discard_part(part)
         return 1
     except OSError as e:
-        _append(action, f'could not write {os.path.basename(dest)}: {e} — retry the download')
+        _append(action, f'could not write {os.path.basename(dest)}: {e} · retry the download')
         _discard_part(part)
         return 1

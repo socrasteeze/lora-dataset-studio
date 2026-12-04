@@ -226,12 +226,12 @@ test('stepping walks the FILTERED list, and stops at both ends', () => {
 
 test('the removal report stops saying "removed" about a file still in the folder', () => {
   assert.equal(removeClipsReport({ removed: 3, files_kept: 0, delete_mode: 'app_trash' }),
-    "3 clips removed — sent to the app's Trash (Settings ▸ Storage).")
+    "3 clips removed · sent to the app's Trash (Settings ▸ Storage).")
   assert.equal(removeClipsReport({ removed: 1, files_kept: 0, delete_mode: 'trash' }),
-    '1 clip removed — sent to your system Recycle Bin.')
+    '1 clip removed · sent to your system Recycle Bin.')
   // A no-op is not a success: "0 clips removed" in green was a lie about nothing.
-  assert.equal(removeClipsReport({ removed: 0, files_kept: 0 }), 'Nothing was removed — no clip matched.')
-  assert.equal(removeClipsReport({}), 'Nothing was removed — no clip matched.')
+  assert.equal(removeClipsReport({ removed: 0, files_kept: 0 }), 'Nothing was removed · no clip matched.')
+  assert.equal(removeClipsReport({}), 'Nothing was removed · no clip matched.')
   // The dangerous case: the row is gone from nothing, the file is still read by
   // the trainer. It must NOT wear the success wording.
   const partial = removeClipsReport({ removed: 2, files_kept: 1 })

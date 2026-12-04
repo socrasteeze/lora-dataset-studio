@@ -103,7 +103,7 @@ function LoraPresetCard({ preset, index, presets, save, loraScan,
         </button>
       </div>
       {rows.length === 0 && (
-        <p className="text-xs text-content-muted">Empty preset — add a LoRA below.</p>
+        <p className="text-xs text-content-muted">Empty preset · add a LoRA below.</p>
       )}
       {rows.map((row, i) => {
         const strength = Number.isFinite(Number(row?.strength)) ? Number(row.strength) : defaultStrength
@@ -202,7 +202,7 @@ function DefaultPresetField({ id, engineLabel, presets, value, onChange }) {
       <p className="mt-1 text-2xs text-content-subtle">
         Which preset the {engineLabel} tuning panel starts on when you open a dataset.
         “None” is the shipped default and keeps today’s behaviour exactly. You can still
-        pick another preset — or None — for a single run without changing this setting.
+        pick another preset · or None · for a single run without changing this setting.
       </p>
       {stale && (
         <p role="alert" className="mt-1 text-2xs text-amber-400">
@@ -225,10 +225,10 @@ function KleinLorasCard({ config, setField }) {
     <Card
       id="klein-generation-lora-presets"
       title="Klein generation LoRA presets (optional)"
-      help={`Named combinations of your own LoRA files, chained after the consistency LoRA on the local Klein engine — inside a preset the order is the chain order (max ${MAX_GENERATION_LORAS} LoRAs each). Pick each row from the LoRAs found under ComfyUI's models/loras (Klein-compatible ones are listed first; you can still type a path for a file not on disk yet) — any LoRA, any purpose. Per run, pick a preset in the workspace's Klein tuning panel — it opens on the default preset chosen below ("None" until you choose one), and picking something else there applies to that run only. Presets and LoRA autocomplete by @waltm (Discord).`}
+      help={`Named combinations of your own LoRA files, chained after the consistency LoRA on the local Klein engine · inside a preset the order is the chain order (max ${MAX_GENERATION_LORAS} LoRAs each). Pick each row from the LoRAs found under ComfyUI's models/loras (Klein-compatible ones are listed first; you can still type a path for a file not on disk yet) · any LoRA, any purpose. Per run, pick a preset in the workspace's Klein tuning panel · it opens on the default preset chosen below ("None" until you choose one), and picking something else there applies to that run only. Presets and LoRA autocomplete by @waltm (Discord).`}
     >
       {presets.length === 0 && (
-        <p className="text-sm text-content-muted">No presets yet — create your first combination below.</p>
+        <p className="text-sm text-content-muted">No presets yet · create your first combination below.</p>
       )}
       {presets.map((preset, i) => (
         <LoraPresetCard key={i} preset={preset} index={i} presets={presets} save={save}
@@ -260,16 +260,16 @@ function KleinLorasCard({ config, setField }) {
    Ported from socrasteeze's branch (GitHub #20). */
 const KLEIN_MODEL_SLOTS = [
   { key: 'klein-model-unet', cfg: 'unet', slot: 'unet', pick: 'klein_unet', label: 'Diffusion model (UNET)',
-    hint: 'Full path from anywhere, or relative to a diffusion-model folder — e.g. klein/flux-2-klein-9b-fp8.safetensors under models/unet (a bare filename for a file sitting at a folder root). A filename without "fp8" loads at full precision instead of being quantized.' },
+    hint: 'Full path from anywhere, or relative to a diffusion-model folder · e.g. klein/flux-2-klein-9b-fp8.safetensors under models/unet (a bare filename for a file sitting at a folder root). A filename without "fp8" loads at full precision instead of being quantized.' },
   { key: 'klein-model-text_encoder', cfg: 'text_encoder', slot: 'text_encoder', pick: 'klein_text_encoder', label: 'Text encoder',
-    hint: 'Full path, or relative to models/text_encoders — e.g. qwen_3_8b_fp8mixed.safetensors.' },
+    hint: 'Full path, or relative to models/text_encoders · e.g. qwen_3_8b_fp8mixed.safetensors.' },
   { key: 'klein-model-vae', cfg: 'vae', slot: 'vae', pick: 'klein_vae', label: 'VAE',
-    hint: 'Full path, or relative to models/vae — e.g. flux2-vae.safetensors.' },
+    hint: 'Full path, or relative to models/vae · e.g. flux2-vae.safetensors.' },
   { key: 'klein-model-consistency_lora', cfg: 'consistency_lora', slot: 'consistency_lora', pick: 'klein_consistency_lora',
     label: 'Consistency LoRA',
     placeholder: 'Empty = no consistency LoRA',
-    missText: 'Not found — at the shipped name the LoRA is simply skipped (Setup can download it); a name you chose yourself stops the engine instead',
-    hint: 'Full path, or relative to models/loras — the structure-anchoring LoRA chained onto the Klein edit graph. Unlike the three above, this one has a shipped default and clearing it disables the LoRA rather than turning on auto-detection.' },
+    missText: 'Not found · at the shipped name the LoRA is simply skipped (Setup can download it); a name you chose yourself stops the engine instead',
+    hint: 'Full path, or relative to models/loras · the structure-anchoring LoRA chained onto the Klein edit graph. Unlike the three above, this one has a shipped default and clearing it disables the LoRA rather than turning on auto-detection.' },
 ]
 
 /* One badge per resolve status from caps.comfyui.klein_overrides. Two wordings
@@ -286,9 +286,9 @@ function overrideBadge(st, missText) {
   if (st.found) return { cls: 'text-emerald-400', text: 'Found' }
   if (st.status === 'outside_roots') {
     return { cls: 'text-amber-400',
-             text: "Outside ComfyUI's model folders — move it under models/, or add its folder to extra_model_paths.yaml" }
+             text: "Outside ComfyUI's model folders · move it under models/, or add its folder to extra_model_paths.yaml" }
   }
-  return { cls: 'text-amber-400', text: missText || 'Not found — the engine will refuse to run until you fix or clear this' }
+  return { cls: 'text-amber-400', text: missText || 'Not found · the engine will refuse to run until you fix or clear this' }
 }
 
 /* ONE pinnable slot. Its own component because each row needs its OWN scan of a
@@ -326,7 +326,7 @@ function KleinModelFilesCard({ config, setField, caps }) {
     <Card
       id="klein-model-files"
       title="Klein model files (optional)"
-      help="Pin the exact files the Klein graph loads instead of relying on auto-detection (the canonical download names, then a narrow token scan). Each field takes a full absolute path OR a ComfyUI-relative loader name. A path under one of ComfyUI's model folders (extra_model_paths.yaml roots included) is converted automatically to what the loader needs; a path ComfyUI reaches through a link (a models folder pointing elsewhere, or one family folder sent to another drive) is recognised where it sits. A path outside every model folder is reported as such, with the folder to register — nothing is copied or moved on your behalf. Each field lists the files actually found in that ComfyUI folder — you can still type a name or a full path for a file that is not there yet. Leave a field empty to keep auto-detection for that slot. A pinned file that cannot be resolved STOPS the engine and says which one: it used to fall back to auto-detection, which meant the graph loaded a different file from the one shown here and nobody found out until the images came back wrong. Clearing the field is how you go back to auto-detection. Contributed by socrasteeze (GitHub)."
+      help="Pin the exact files the Klein graph loads instead of relying on auto-detection (the canonical download names, then a narrow token scan). Each field takes a full absolute path OR a ComfyUI-relative loader name. A path under one of ComfyUI's model folders (extra_model_paths.yaml roots included) is converted automatically to what the loader needs; a path ComfyUI reaches through a link (a models folder pointing elsewhere, or one family folder sent to another drive) is recognised where it sits. A path outside every model folder is reported as such, with the folder to register · nothing is copied or moved on your behalf. Each field lists the files actually found in that ComfyUI folder · you can still type a name or a full path for a file that is not there yet. Leave a field empty to keep auto-detection for that slot. A pinned file that cannot be resolved STOPS the engine and says which one: it used to fall back to auto-detection, which meant the graph loaded a different file from the one shown here and nobody found out until the images came back wrong. Clearing the field is how you go back to auto-detection. Contributed by socrasteeze (GitHub)."
     >
       {KLEIN_MODEL_SLOTS.map((s) => (
         <KleinModelSlotRow key={s.key} spec={s} config={config} setField={setField}
@@ -362,7 +362,7 @@ function KleinGenerationCard({ config, setField, configDefaults }) {
     <Card
       id="klein-generation"
       title="Klein generation quality"
-      help="How many sampler steps the local Klein engine spends on each generated variation, and how much of the enhancement LoRA it mixes in. 5 steps is the value the app used before this was exposed, so leaving it alone keeps today's result. More steps render more cleanly but take proportionally longer — 10 steps is roughly twice the wait per image. It will not fix a wrong prompt: anatomy problems (extra limbs, tails) come from the identity prompt, not from the step count. Raised by ashish.sinha (Discord)."
+      help="How many sampler steps the local Klein engine spends on each generated variation, and how much of the enhancement LoRA it mixes in. 5 steps is the value the app used before this was exposed, so leaving it alone keeps today's result. More steps render more cleanly but take proportionally longer · 10 steps is roughly twice the wait per image. It will not fix a wrong prompt: anatomy problems (extra limbs, tails) come from the identity prompt, not from the step count. Raised by ashish.sinha (Discord)."
     >
       <div className="sm:max-w-xs">
         <label htmlFor="klein-generation-steps" className="block text-xs font-medium text-content">
@@ -380,8 +380,8 @@ function KleinGenerationCard({ config, setField, configDefaults }) {
           className={INPUT_CLASS}
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          {shipped} = the shipped value. More steps = slower, usually cleaner; 1–{KLEIN_GENERATION_STEPS_MAX}.
-          Applies to variations, regenerations and the small-image rescue — not to
+          {shipped} = the shipped value. More steps = slower, usually cleaner; 1-{KLEIN_GENERATION_STEPS_MAX}.
+          Applies to variations, regenerations and the small-image rescue · not to
           the optional Improve &amp; upscale plug-in, which owns its own Steps.
         </p>
         <ResetToDefault label="Generation steps" section="klein" field="generation_steps"
@@ -404,7 +404,7 @@ function KleinGenerationCard({ config, setField, configDefaults }) {
         />
         <p className="mt-1 text-2xs text-content-subtle">
           0 = off. The workflow carries a detail LoRA (klein/realistic.safetensors) at
-          0.8, and until now nothing turned it down on an edit — it pulled results
+          0.8, and until now nothing turned it down on an edit · it pulled results
           away from the instruction you typed. Raise it to add its detail on purpose.
           Applies to reference edits, variations, regenerations and the small-image
           rescue. The optional Improve &amp; upscale plug-in has a separate enhancement strength.
@@ -457,7 +457,7 @@ function KreaCard({ config, setField, configDefaults, caps }) {
     <Card
       id="krea-engine"
       title="Krea 2 Edit (local)"
-      help="The second local engine. It re-stages your reference photo — new angle, framing, light, background — while keeping the face and the body, from that ONE photo and with no character LoRA, which is what makes it useful before a LoRA exists. It needs the comfyui-krea2edit custom-node pack plus four model files; the engine card in the workspace names whatever is still missing. Krea Fit v1.2 honors the selected shot card's framing and aspect ratio instead of copying the source photo's shape."
+      help="The second local engine. It re-stages your reference photo · new angle, framing, light, background · while keeping the face and the body, from that ONE photo and with no character LoRA, which is what makes it useful before a LoRA exists. It needs the comfyui-krea2edit custom-node pack plus four model files; the engine card in the workspace names whatever is still missing. Krea Fit v1.2 honors the selected shot card's framing and aspect ratio instead of copying the source photo's shape."
     >
       <div className="sm:max-w-md">
         <label htmlFor="krea-grounding" className="block text-xs font-medium text-content">
@@ -474,7 +474,7 @@ function KreaCard({ config, setField, configDefaults, caps }) {
           className="mt-1 w-full accent-violet-500"
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          The resolution your reference is shown to the model&rsquo;s vision encoder at — the
+          The resolution your reference is shown to the model&rsquo;s vision encoder at · the
           consistency ↔ prompt dial. At the low end it follows the shot description (more
           variety in pose, outfit and scene, looser likeness). <b>Higher</b> = it resembles
           the reference more, but can copy the pose and outfit you asked it to change.
@@ -529,7 +529,7 @@ function KreaCard({ config, setField, configDefaults, caps }) {
         />
         <p className="mt-1 text-2xs text-content-subtle">
           {refBoostDescription(refBoost)}. How hard the source latent is pushed back into the
-          model at every denoising step — the lever for &ldquo;the subject does not look enough
+          model at every denoising step · the lever for &ldquo;the subject does not look enough
           like my reference&rdquo;. High values also recopy the composition, pose and outfit the
           shot card asked it to change. Also on the workspace&rsquo;s Krea 2 Edit tuning panel,
           where you judge the result.
@@ -555,7 +555,7 @@ function KreaCard({ config, setField, configDefaults, caps }) {
         />
         <p className="mt-1 text-2xs text-content-subtle">
           {identityStrengthDescription(identityStrength)}. The weight of the Krea 2
-          identity-edit LoRA itself — the piece that carries the face across. Below 1 loosens
+          identity-edit LoRA itself · the piece that carries the face across. Below 1 loosens
           the likeness, 0 disables the face transfer, above 1 is past what the file was
           trained for and can posterize. Also on the workspace&rsquo;s Krea 2 Edit tuning panel.
         </p>
@@ -572,7 +572,7 @@ function KreaCard({ config, setField, configDefaults, caps }) {
           ariaLabel="Krea base model file"
           value={krea.base_model ?? ''}
           onChange={(v) => setField('krea', 'base_model', v)}
-          placeholder="auto — finds a Krea 2 Turbo/Raw build"
+          placeholder="auto · finds a Krea 2 Turbo/Raw build"
           {...baseScan}
         />
         <p className={`mt-1 font-mono text-2xs ${KREA_BASE_NOTE_CLASS[baseNote.tone]}`}>
@@ -606,7 +606,7 @@ function KreaCard({ config, setField, configDefaults, caps }) {
         />
         <p className="mt-1 text-2xs text-content-subtle">
           Blank = the app searches your LoRA folders for a krea2_identity_edit file, so a
-          renamed download still works. Name one here and that is the LoRA it loads — if it
+          renamed download still works. Name one here and that is the LoRA it loads · if it
           is not on disk, Krea refuses to run instead of substituting another face transfer.
         </p>
         <ResetToDefault label="Identity edit LoRA" section="krea" field="identity_lora" {...reset} />
@@ -635,7 +635,7 @@ const KREA_HIRES_STEPS_MAX = 50
 /** What the configured scale costs and buys, in the units people think in. A x2
  *  LATENT is x4 the pixels, which is the number that decides whether it fits. */
 function hiresScaleNote(scale, width = 1024, height = 1024) {
-  if (!(scale > 1)) return 'Off — the graph is built exactly as it is today, with a single pass.'
+  if (!(scale > 1)) return 'Off · the graph is built exactly as it is today, with a single pass.'
   const w = Math.round(width * scale), h = Math.round(height * scale)
   return `A ${width}x${height} first pass is re-sampled at ${w}x${h} `
     + `(${(scale * scale).toFixed(2)}x the pixels, so roughly that much again in time and VRAM).`
@@ -658,7 +658,7 @@ function KreaHiresCard({ config, setField, configDefaults }) {
     <Card
       id="krea-hires"
       title="Krea hi-res fix (local)"
-      help="A second sampling pass at a higher latent resolution, on the Krea generation graph — the Test Studio grid and the LoRA Canvas. Krea composes at the resolution it samples: asked for the final size in one pass it loses framing and starts duplicating subjects, kept small it caps the detail no upscaler can invent afterwards. Sampling small and re-sampling an upscaled latent lets the model DRAW that detail instead. Core ComfyUI nodes only — nothing to install. Off by default."
+      help="A second sampling pass at a higher latent resolution, on the Krea generation graph · the Test Studio grid and the LoRA Canvas. Krea composes at the resolution it samples: asked for the final size in one pass it loses framing and starts duplicating subjects, kept small it caps the detail no upscaler can invent afterwards. Sampling small and re-sampling an upscaled latent lets the model DRAW that detail instead. Core ComfyUI nodes only · nothing to install. Off by default."
     >
       <div className="sm:max-w-md">
         <label htmlFor="krea-hires-scale" className="block text-xs font-medium text-content">
@@ -749,10 +749,10 @@ function KreaLorasCard({ config, setField }) {
     <Card
       id="krea-generation-lora-presets"
       title="Krea 2 Edit generation LoRA presets (optional)"
-      help={`Named combinations of your own LoRA files, chained after the identity-edit LoRA when Krea 2 Edit generates dataset images — inside a preset the order is the chain order (max ${MAX_GENERATION_LORAS} LoRAs each). Pick each row from the LoRAs found under ComfyUI's models/loras; Krea-compatible ones are listed first, and a LoRA of another architecture is badged because ComfyUI would load it as a silent no-op here. Strength goes to 6, or to 20 for utility LoRAs whose filename says filter-bypass — those have no effect below ~10. Per run, pick a preset in the workspace's Krea 2 Edit tuning panel — it opens on the default preset chosen below ("None" until you choose one), and picking something else there applies to that run only. Only the model side is patched, so a LoRA's text-encoder weights are ignored. Preset mechanism by @waltm (Discord).`}
+      help={`Named combinations of your own LoRA files, chained after the identity-edit LoRA when Krea 2 Edit generates dataset images · inside a preset the order is the chain order (max ${MAX_GENERATION_LORAS} LoRAs each). Pick each row from the LoRAs found under ComfyUI's models/loras; Krea-compatible ones are listed first, and a LoRA of another architecture is badged because ComfyUI would load it as a silent no-op here. Strength goes to 6, or to 20 for utility LoRAs whose filename says filter-bypass · those have no effect below ~10. Per run, pick a preset in the workspace's Krea 2 Edit tuning panel · it opens on the default preset chosen below ("None" until you choose one), and picking something else there applies to that run only. Only the model side is patched, so a LoRA's text-encoder weights are ignored. Preset mechanism by @waltm (Discord).`}
     >
       {presets.length === 0 && (
-        <p className="text-sm text-content-muted">No presets yet — create your first combination below.</p>
+        <p className="text-sm text-content-muted">No presets yet · create your first combination below.</p>
       )}
       {presets.map((preset, i) => (
         <LoraPresetCard key={i} preset={preset} index={i} presets={presets} save={save}
@@ -820,14 +820,14 @@ function IdentityPromptsCard({ config, setField, promptDefaults, promptDefaultsB
     <Card
       id="identity-prompts"
       title="Identity, Klein & Krea 2 prompts (advanced)"
-      help="The hidden prompts that lock a subject's identity across generated variations, now editable. Pick the subject type first: each type (Human, Animal, Creature, Object, Other, Anime) has its OWN set, and a text you write for one never applies to another. Each box already holds the prompt in use: edit it to override, Reset to go back. Reproducibility note: as long as a box still matches the built-in text, nothing is stored and generation stays byte-identical to before — you also keep receiving improvements to that prompt. Feature request by @bbsorry (雨田壹); per-subject scoping reported by ashish.sinha."
+      help="The hidden prompts that lock a subject's identity across generated variations, now editable. Pick the subject type first: each type (Human, Animal, Creature, Object, Other, Anime) has its OWN set, and a text you write for one never applies to another. Each box already holds the prompt in use: edit it to override, Reset to go back. Reproducibility note: as long as a box still matches the built-in text, nothing is stored and generation stays byte-identical to before · you also keep receiving improvements to that prompt. Feature request by @bbsorry (雨田壹); per-subject scoping reported by ashish.sinha."
     >
       {/* flex-wrap: five chips fit one row on a laptop and wrap to two or three
           on a phone — never a row that overflows the card. */}
       <div>
         <span className="block text-sm font-medium text-content">Subject Type</span>
         <p className="mt-1 mb-2 text-xs text-content-muted">
-          Which datasets these three prompts apply to. Each subject type keeps its own texts —
+          Which datasets these three prompts apply to. Each subject type keeps its own texts ·
           editing the Animal ones leaves your Human datasets untouched. A dot marks a type you
           have already customised.
         </p>
@@ -873,7 +873,7 @@ function IdentityPromptsCard({ config, setField, promptDefaults, promptDefaultsB
           of these boxes is to change a part and see the whole move. */}
       <div id="prompt-part-render-tail" className="border-t border-border pt-4">
         <h4 className="text-sm font-medium text-content">
-          Klein &amp; Krea — the rest of the prompt ({SUBJECT_TYPE_LABELS[subject]})
+          Klein &amp; Krea · the rest of the prompt ({SUBJECT_TYPE_LABELS[subject]})
         </h4>
         <p className="mt-1 mb-3 text-xs text-content-muted">
           These follow the subject type selected above, like the identity locks: the tail asks

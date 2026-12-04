@@ -733,7 +733,7 @@ def video_studio_source_preview():
         return jsonify({'error': 'not a staged frame name'}), 400
     try:
         if not vts.restage_frame(name):
-            raise ValueError('That frame is no longer staged — pick it again.')
+            raise ValueError('That frame is no longer staged · pick it again.')
         path = vts.staged_frame_path(name)
     except (ValueError, RuntimeError) as exc:
         return _map_error(exc)
@@ -776,7 +776,7 @@ def video_studio_reference_stage():
                 raise ValueError('Upload a video or audio reference file.')
             if data.get('image'):
                 if not vts.restage_frame(data['image']):
-                    raise ValueError('That image is no longer staged — pick it again.')
+                    raise ValueError('That image is no longer staged · pick it again.')
                 source = vts.staged_frame_path(data['image'])
             else:
                 source, cleanup = _resolve_source(request)
@@ -942,7 +942,7 @@ def _dataset_clip_frame(dataset_id, filename):
         import av
         import tempfile
     except ImportError:
-        raise ValueError('reading a frame needs the video extras — install them '
+        raise ValueError('reading a frame needs the video extras · install them '
                          'from the Setup screen')
     fd, tmp = tempfile.mkstemp(suffix='.png')
     os.close(fd)
@@ -1045,7 +1045,7 @@ def video_studio_generate():
             present = False
         if not present:
             return jsonify({'ok': False,
-                            'error': f'that {role} frame is no longer staged — pick it again'}), 409
+                            'error': f'that {role} frame is no longer staged · pick it again'}), 409
     # ✨ Enrich at launch. Done HERE, before the graph is built, so the clip row
     # records the prompt that actually ran — a card naming a prompt the sampler
     # never read would be the one lie this screen cannot afford. A failed
@@ -1104,7 +1104,7 @@ def video_studio_generate():
         # and reached the sampler empty.
         return jsonify({'ok': False,
                         'error': 'The prompt carries no motion once its header and '
-                                 'labels are set aside — describe what you want to '
+                                 'labels are set aside · describe what you want to '
                                  'see move.'}), 400
     try:
         out = enqueue_video_clip(data, prompt, mode=mode, image=image, end_image=end_image,

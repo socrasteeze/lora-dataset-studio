@@ -164,7 +164,7 @@ export default function PassDialog({
                 <p className="m-0 font-medium text-content">
                   {spec.fixedScopeLine}
                   {countable && passScopeCount(payload, passId, DEFAULT_PASS_SCOPE, false) !== null
-                    && ` — ${passScopeCount(payload, passId, DEFAULT_PASS_SCOPE, false)} image(s)`}
+                    && ` · ${passScopeCount(payload, passId, DEFAULT_PASS_SCOPE, false)} image(s)`}
                 </p>
               </div>
             )}

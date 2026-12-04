@@ -47,7 +47,7 @@ def test_scenes_come_out_in_bank_order(app, tmp_path):
         'street at dawn', 'close on her face', 'rooftop chase']
     # The label carries the sequence number, so the order stays readable
     # wherever the card lands.
-    assert out['scenes'][2]['label'].startswith('Scene 3 — p002.jpg')
+    assert out['scenes'][2]['label'].startswith('Scene 3 · p002.jpg')
     assert out['skipped'] == {'no_caption': 0}
 
 
@@ -61,7 +61,7 @@ def test_a_page_without_a_caption_is_skipped_and_counted(app, tmp_path):
     assert [s['prompt'] for s in out['scenes']] == ['one', 'four']
     assert out['skipped']['no_caption'] == 2
     # Numbering follows the KEPT scenes, not the bank rows.
-    assert [s['label'].split(' — ')[0] for s in out['scenes']] == ['Scene 1', 'Scene 2']
+    assert [s['label'].split(' · ')[0] for s in out['scenes']] == ['Scene 1', 'Scene 2']
 
 
 def test_a_missing_framing_rides_as_body_instead_of_dropping_the_scene(app, tmp_path):

@@ -18,13 +18,13 @@ export function autoPhaseLabel(session) {
   const next = (Number(session.completed) || 0) + 1;
   if (session.can_abandon) return 'The previous step was interrupted. Stop Auto to end this session and keep any available clip.';
   if (session.draining || (!session.enabled && session.phase === 'generating')) {
-    return 'Finishing the current clip — no next clip will be started.';
+    return 'Finishing the current clip · no next clip will be started.';
   }
   switch (session.phase) {
     case 'extracting': return `Clip ${next} · Taking the last frame`;
     case 'writing': return `Clip ${next} · Analysing the frame and writing the next motion`;
     case 'generating': return `Clip ${next} · Generating`;
-    case 'paused': return 'Paused — resolve the problem, then Resume; or Stop Auto to end this take.';
+    case 'paused': return 'Paused · resolve the problem, then Resume; or Stop Auto to end this take.';
     case 'stopped': return 'Auto is off.';
     case 'complete': return 'The clip limit has been reached.';
     default: return 'Waiting for the next step';

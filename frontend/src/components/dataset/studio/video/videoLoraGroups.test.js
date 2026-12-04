@@ -17,7 +17,7 @@ test('engine parts are recognised by what the graph grafts, candidates are not',
 })
 
 test('a checkpoint filename reads as a name, a run and a step', () => {
-  assert.equal(shortLoraName('h3/lds/lds174_video_Harbour___stills_000001000.safetensors'), 'Harbour — stills')
+  assert.equal(shortLoraName('h3/lds/lds174_video_Harbour___stills_000001000.safetensors'), 'Harbour · stills')
   assert.equal(shortLoraName('lds171_video_absmoke-b.safetensors'), 'absmoke-b')
   assert.equal(shortLoraName('MiniMax_H3_Combat_LoRA.safetensors'), 'MiniMax H3 Combat LoRA')
   assert.equal(checkpointStep('lds174_video_Harbour___stills_000001000.safetensors'), 1000)
@@ -32,7 +32,7 @@ test('trained checkpoints group into one row per run, final first, newest run fi
     { run_id: 171, dataset_id: 3, filename: 'lds171_video_absmoke-b.safetensors', label: 'y' },
   ])
   assert.deepEqual(groups.map((g) => g.run_id), [174, 171])
-  assert.equal(groups[0].name, 'Harbour — stills')
+  assert.equal(groups[0].name, 'Harbour · stills')
   assert.deepEqual(groups[0].checkpoints.map((c) => [c.final, c.step]), [[true, null], [false, 1000]])
   assert.equal(groups[0].checkpoints[0].deployed_as, 'h3/lds/lds174_video_Harbour___stills.safetensors')
   assert.deepEqual(groups[1].checkpoints.map((c) => c.step), [null, 50])

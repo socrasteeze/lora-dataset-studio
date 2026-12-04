@@ -87,14 +87,14 @@ export function useLoraTestStudio(datasetId, family = null) {
       else if (d.scoring_error) {
         const { kind, detail } = d.scoring_error;
         toast.error(kind === 'unavailable'
-          ? 'Face scoring is not installed — run the Quality tools step in Setup.'
+          ? 'Face scoring is not installed · run the Quality tools step in Setup.'
           : kind === 'ref_unusable'
             ? `The reference photo is not usable for scoring: ${detail}`
             : `Face scoring failed: ${detail}`);
       } else if (!d.total) {
-        toast.info('Nothing to score yet — run a test with several checkpoints (same seed) first.');
+        toast.info('Nothing to score yet · run a test with several checkpoints (same seed) first.');
       } else {
-        toast.success(`Face scoring done — ${d.scored}/${d.total} cell(s) scored`);
+        toast.success(`Face scoring done · ${d.scored}/${d.total} cell(s) scored`);
       }
       await refresh();
       return d;
@@ -105,7 +105,7 @@ export function useLoraTestStudio(datasetId, family = null) {
 
   const cancel = useCallback(async () => {
     const d = await postJson(`/api/dataset/${datasetId}/lora-test/cancel`);
-    if (d.ok) toast.success(`${d.cancelled} generation(s) stopped — resumable`);
+    if (d.ok) toast.success(`${d.cancelled} generation(s) stopped · resumable`);
     else toast.error(d.error || 'Unexpected error');
     await refresh();
   }, [datasetId, refresh, toast]);
@@ -128,7 +128,7 @@ export function useLoraTestStudio(datasetId, family = null) {
       const d = await postJson(`/api/dataset/${datasetId}/lora-test/confirm-comfyui-restart`, {
         confirmed_comfyui_restart: true,
       });
-      if (d.ok) toast.success('ComfyUI restart confirmed — the paused cell is ready to resume.');
+      if (d.ok) toast.success('ComfyUI restart confirmed · the paused cell is ready to resume.');
       else toast.error(d.error || 'Could not confirm the ComfyUI restart');
       await refresh();
       return d;

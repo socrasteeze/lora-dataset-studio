@@ -24,23 +24,23 @@ export function enhanceBlocker(ollama, { capsLoading = false, customModel = '' }
       // someone to another application's menu when a button here would do it is the
       // same dead end this file exists to remove.
       return o.installed
-        ? 'LM Studio is not running — start it from Settings › Local tools.'
-        : 'LM Studio is not answering — open it, go to Developer and press Start Server.';
+        ? 'LM Studio is not running · start it from Settings › Local tools.'
+        : 'LM Studio is not answering · open it, go to Developer and press Start Server.';
     }
     if (!customModel && !o.vision_model_ready) {
-      return 'LM Studio has no usable model loaded — load a vision model in its Developer tab.';
+      return 'LM Studio has no usable model loaded · load a vision model in its Developer tab.';
     }
     return null;
   }
   if (!o.installed && !o.reachable) {
-    return 'Enhance needs Ollama — install it from Settings › Local tools.';
+    return 'Enhance needs Ollama · install it from Settings › Local tools.';
   }
   if (!o.reachable) {
-    return 'Ollama is installed but not running — start it from Settings › Local tools.';
+    return 'Ollama is installed but not running · start it from Settings › Local tools.';
   }
   if (!customModel && !o.vision_model_ready) {
     return `Ollama model "${o.vision_model || 'unset'}" is not downloaded yet `
-      + '— pull it from Settings › Local tools.';
+      + '· pull it from Settings › Local tools.';
   }
   return null;
 }

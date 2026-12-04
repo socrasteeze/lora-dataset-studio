@@ -53,7 +53,7 @@ test('a full match promises the analysis is kept', () => {
 test('a partial match warns with BOTH numbers and promises no deletion', () => {
   const s = relocationSummary(preview({ found: 6, missing: 4 }));
   assert.equal(s.tone, 'warn');
-  assert.match(s.headline, /6 of 10 image\(s\) found — 4 are not there/);
+  assert.match(s.headline, /6 of 10 image\(s\) found · 4 are not there/);
   assert.match(s.detail, /nothing is deleted/);
 });
 
@@ -123,5 +123,5 @@ test('the done toast reports what survived, and what is still absent', () => {
   assert.match(relocationDoneText({ found: 10, missing: 0 }),
     /10 image\(s\) found .*every analysis kept/);
   assert.match(relocationDoneText({ found: 6, missing: 4 }),
-    /4 file\(s\) are still not on disk — their rows were kept/);
+    /4 file\(s\) are still not on disk · their rows were kept/);
 });

@@ -21,7 +21,7 @@ test('silence is not a success', () => {
   // nothing, and closing on nothing is what destroyed the input.
   const out = submitAttemptOutcome({ fallback: 'Could not save the caption' })
   assert.equal(out.close, false)
-  assert.equal(out.error, 'Could not save the caption — no answer from the server.')
+  assert.equal(out.error, 'Could not save the caption · no answer from the server.')
 })
 
 test('a wordless refusal still says something', () => {
@@ -32,7 +32,7 @@ test('a wordless refusal still says something', () => {
 test('a hint rides the refusal instead of being dropped', () => {
   assert.deepEqual(
     submitAttemptOutcome({ response: { ok: false, error: 'Folder refused', hint: 'no images in it' } }),
-    { close: false, error: 'Folder refused — no images in it' })
+    { close: false, error: 'Folder refused · no images in it' })
 })
 
 test('a decline keeps the modal and says nothing', () => {

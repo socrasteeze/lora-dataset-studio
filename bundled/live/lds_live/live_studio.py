@@ -340,7 +340,7 @@ class LiveSession:
         self.params = params
         self.scenes = parse_scenes(params.get('scenes'))
         if not self.scenes:
-            raise LiveError('Write at least one scene — the channel has nothing to show.')
+            raise LiveError('Write at least one scene · the channel has nothing to show.')
         self.dir = live_root(create=True) / self.id
         self.dir.mkdir(parents=True, exist_ok=True)
         self.playlist_path = self.dir / 'stream.m3u8'
@@ -790,10 +790,10 @@ def start(app, user_id, params) -> LiveSession:
     global _session
     with _session_lock:
         if _session is not None and _session.state in ('starting', 'running', 'stopping'):
-            raise LiveError('A channel is already running — stop it first.')
+            raise LiveError('A channel is already running · stop it first.')
         facts = ffmpeg_facts()
         if not facts.get('path'):
-            raise LiveError('ffmpeg is not available — the stream cannot be encoded.')
+            raise LiveError('ffmpeg is not available · the stream cannot be encoded.')
         _sweep_root()
         session = LiveSession(app, user_id, params)
         session.start()

@@ -46,7 +46,7 @@ export function datasetConflictBlock(conflict) {
     title: '⛔ This bank sits on a dataset’s image folder',
     text: conflict.message
       || 'Deleting these files would delete images out of a dataset. A bank and a '
-      + 'dataset must never share files — open the dataset and use 🗃 Import to bank, '
+      + 'dataset must never share files · open the dataset and use 🗃 Import to bank, '
       + 'which copies them into a bank of their own.',
   }
 }
@@ -58,7 +58,7 @@ export function sharedFilesWarning(preview) {
   if (!shared.length) return null
   const parts = shared.map((s) => `${s.files} of them are also in “${s.name}”`)
   return `${parts.join('; ')}. Deleting them here removes them from that bank too `
-    + '— its own decisions on those images are lost with the files.'
+    + '· its own decisions on those images are lost with the files.'
 }
 
 /** Total files another bank would lose, across every overlapping bank. Used to
@@ -85,7 +85,7 @@ export function deletePreviewState(preview) {
       state: 'failed',
       title: '⚠ Could not check what this delete would do',
       text: 'The app could not ask where these files would go, nor whether another '
-        + 'bank shares them. Nothing is deleted while that is unknown — close this, '
+        + 'bank shares them. Nothing is deleted while that is unknown · close this, '
         + 'make sure the app is still running, and open it again.',
     }
   }
@@ -115,7 +115,7 @@ export function deleteRejectedStart(res, { destination, recoverable } = {}) {
     const n = Number(d.total) || 0
     return {
       type: 'info',
-      text: `Deleting ${n} rejected file(s) — progress shows in the bar at the top `
+      text: `Deleting ${n} rejected file(s) · progress shows in the bar at the top `
         + 'of the bank, and you can stop it there.',
     }
   }

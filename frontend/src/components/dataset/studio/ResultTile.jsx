@@ -42,7 +42,7 @@ export default function ResultTile({ cell, row, strength, variant, datasetId, on
           user knows WHY instead of relaunching blind (P0-b). */}
       {cell.status === 'failed' && (
         <div
-          title={cell.error || 'Generation failed — see the 🪵 Server log in Settings for details.'}
+          title={cell.error || 'Generation failed · see the 🪵 Server log in Settings for details.'}
           className="w-20 h-28 overflow-hidden rounded-md border border-red-500/50 bg-red-500/10 flex flex-col items-center justify-center gap-0.5 text-red-300 text-2xs cursor-help px-1 text-center">
           <span aria-hidden className="text-sm">⚠</span>
           <span>failed</span>
@@ -54,7 +54,7 @@ export default function ResultTile({ cell, row, strength, variant, datasetId, on
       )}
       {cell.status === 'done' && cell.filename && (
         <button type="button" onClick={() => onOpen(cell)}
-          title={`${row.label}${strength == null ? '' : ` @ ${fmt(strength)}`} (${variant.aspect || '—'}) seed ${cell.seed}${cell.batch_lora ? ` · + ${cell.batch_lora}` : ''} — open larger`}
+          title={`${row.label}${strength == null ? '' : ` @ ${fmt(strength)}`} (${variant.aspect || '-'}) seed ${cell.seed}${cell.batch_lora ? ` · + ${cell.batch_lora}` : ''} · open larger`}
           className="block p-0 m-0 border-0 bg-transparent cursor-pointer">
           {/* 80×112 CSS px — 256 covers it at 2× DPR with room to spare. The
               sweep grid is the densest picture surface in the app (a checkpoint
@@ -109,11 +109,11 @@ export default function ResultTile({ cell, row, strength, variant, datasetId, on
       {cell.status === 'done' && (
         <div className="flex items-center gap-1">
           <button type="button" aria-pressed={cell.rating === 1}
-            aria-label={`Like ${row.label}${strength == null ? '' : ` @ ${fmt(strength)}`} (${variant.aspect || '—'}) seed ${cell.seed}`}
+            aria-label={`Like ${row.label}${strength == null ? '' : ` @ ${fmt(strength)}`} (${variant.aspect || '-'}) seed ${cell.seed}`}
             onClick={() => onRate(cell.id, cell.rating === 1 ? 0 : 1)}
             className={`px-1.5 py-0.5 rounded text-xs border ${cell.rating === 1 ? 'border-green-400/60 bg-green-500/20' : 'border-border bg-surface opacity-70'}`}>+1</button>
           <button type="button" aria-pressed={cell.rating === -1}
-            aria-label={`Dislike ${row.label}${strength == null ? '' : ` @ ${fmt(strength)}`} (${variant.aspect || '—'}) seed ${cell.seed}`}
+            aria-label={`Dislike ${row.label}${strength == null ? '' : ` @ ${fmt(strength)}`} (${variant.aspect || '-'}) seed ${cell.seed}`}
             onClick={() => onRate(cell.id, cell.rating === -1 ? 0 : -1)}
             className={`px-1.5 py-0.5 rounded text-xs border ${cell.rating === -1 ? 'border-red-400/60 bg-red-500/20' : 'border-border bg-surface opacity-70'}`}>−1</button>
         </div>

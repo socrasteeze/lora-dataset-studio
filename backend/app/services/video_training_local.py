@@ -223,7 +223,7 @@ def resolution_note(video_ds) -> str | None:
         return None
     return (f'These clips are {int(width)}x{int(height)}, and {profile["label"]} '
             f'states {native} px for its own shortest edge. Training at this size '
-            'works, but it is well below what the model was trained on — expect '
+            'works, but it is well below what the model was trained on · expect '
             'less of it than a run at the stated size.')
 
 
@@ -286,7 +286,7 @@ def _assert_run_folder_matches(video_ds, arch):
             if was and was != profile:
                 raise ValueError(
                     f'this dataset was last trained here as {was!r} and is now '
-                    f'{profile!r} — ai-toolkit would resume the old LoRA into a '
+                    f'{profile!r} · ai-toolkit would resume the old LoRA into a '
                     f'different architecture. Move or delete {root} to start '
                     'this target from scratch.')
     root.mkdir(parents=True, exist_ok=True)
@@ -346,7 +346,7 @@ def start_video_training(user_id, video_dataset_id, steps=1000, base_model=None,
     clips = _count_clips(folder)
     if not clips:
         raise ValueError(
-            'this video dataset has no clips or stills on disk — there would '
+            'this video dataset has no clips or stills on disk · there would '
             'be nothing to train on. Promote it again from the bank.')
 
     n_steps = max(100, int(steps or 1000))
@@ -362,7 +362,7 @@ def start_video_training(user_id, video_dataset_id, steps=1000, base_model=None,
     if profile.get('requires_references') and not installed_arch_available(target_arch):
         raise video_training.VideoTrainingUnsupported(
             f'{profile.get("label", target_arch)} needs an ai-toolkit from '
-            '2026-08-13 or later — update the installed one (git pull in its '
+            '2026-08-13 or later · update the installed one (git pull in its '
             'folder), then relaunch')
     from . import video_bank_service as _vbs
     control_dirs = ([str(d) for d in _vbs.reference_dirs(ds)]
@@ -597,7 +597,7 @@ def training_preflight(user_id, video_dataset_id, lane='local') -> dict:
     _check('clips', 'Clips on disk',
            'ok' if clips else 'fail',
            f'{clips} clip(s) in the dataset folder' if clips
-           else 'no clip or still on disk — there would be nothing to train on; '
+           else 'no clip or still on disk · there would be nothing to train on; '
                 'promote the set again from its bank',
            target='clips')
     _check('target', 'Target model',
@@ -611,7 +611,7 @@ def training_preflight(user_id, video_dataset_id, lane='local') -> dict:
                'ok' if refs else 'fail',
                f'{len(refs)} reference(s) attached' if refs
                else f'{label} trains against reference images and this set has none '
-                    'attached — attach 1-4 in the References section',
+                    'attached · attach 1-4 in the References section',
                target='references')
     if profile.get('licence_note'):
         _check('licence', 'Licence', 'warn', str(profile['licence_note']),
@@ -621,7 +621,7 @@ def training_preflight(user_id, video_dataset_id, lane='local') -> dict:
         _check('resolution', 'Resolution', 'warn', note, target='clips')
     if gpu_speed.video_latent_rows(ds.frames) is None:
         _check('frames', 'Frame count', 'warn',
-               f'{ds.frames} frames is off the measured grid — the run trains, '
+               f'{ds.frames} frames is off the measured grid · the run trains, '
                'but no time or cost estimate can be given for it')
 
     # ---- this machine (local lane only) ----------------------------------------
@@ -630,20 +630,20 @@ def training_preflight(user_id, video_dataset_id, lane='local') -> dict:
         _check('aitoolkit', 'ai-toolkit',
                'ok' if installed else 'fail',
                'installed and configured' if installed
-               else 'ai-toolkit is not configured — set its folder in Settings',
+               else 'ai-toolkit is not configured · set its folder in Settings',
                scope='machine')
         if installed and arch:
             available = installed_arch_available(arch)
             _check('arch', f'{label} in the installed ai-toolkit',
                    'ok' if available else 'fail',
                    'this architecture is registered' if available
-                   else 'the installed ai-toolkit predates this architecture — '
+                   else 'the installed ai-toolkit predates this architecture · '
                         'update it (git pull in its folder), then relaunch',
                    scope='machine')
             if video_training.training_adapter_for(arch) and not supports_training_adapter(arch):
                 _check('adapter', 'Training adapter', 'warn',
                        'this ai-toolkit cannot load the training adapter this '
-                       'target prefers — the run trains without it',
+                       'target prefers · the run trains without it',
                        scope='machine')
             report = weights_report(arch)
             if report is not None:
@@ -651,7 +651,7 @@ def training_preflight(user_id, video_dataset_id, lane='local') -> dict:
                        'ok' if report['present'] else 'warn',
                        'present in the models folder' if report['present']
                        else f'about {report["gigabytes"]} GB will be downloaded from '
-                            f'{report["repo"]} on the first run — the launch asks first',
+                            f'{report["repo"]} on the first run · the launch asks first',
                        scope='machine')
 
     if lane == 'cloud':

@@ -83,7 +83,7 @@ export default function H3LoraPicker({ value, onChange, strength, onStrength, ap
       }
       await load();
       toast.success(r.already
-        ? `${r.label} was already in ComfyUI — selected.`
+        ? `${r.label} was already in ComfyUI · selected.`
         : `${r.label} imported into ComfyUI.`);
       setImportPath('');
       pick({ lora: r.filename, runId: null, datasetId: null });
@@ -141,7 +141,7 @@ export default function H3LoraPicker({ value, onChange, strength, onStrength, ap
             <span className="block truncate text-sm text-content" title={value || ''}>{selectedName}</span>
             <span className="block truncate text-2xs text-content-subtle">
               {value
-                ? (selectedGroup ? `trained here — run #${selectedGroup.run_id}` : 'from ComfyUI’s folder')
+                ? (selectedGroup ? `trained here · run #${selectedGroup.run_id}` : 'from ComfyUI’s folder')
                 : 'No LoRA applied'}
             </span>
           </span>
@@ -283,7 +283,7 @@ export default function H3LoraPicker({ value, onChange, strength, onStrength, ap
               empty panel. */}
           {!loading && !groups.length && !deployed.length && (
             <p className="text-xs text-content-subtle">
-              No H3 LoRA yet — import a trained checkpoint, or drop a
+              No H3 LoRA yet · import a trained checkpoint, or drop a
               .safetensors file into ComfyUI’s models/loras/h3 folder.
             </p>
           )}

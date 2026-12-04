@@ -85,7 +85,7 @@ export function relocationSummary(preview) {
   }
   return {
     tone: 'warn',
-    headline: `${found} of ${total} image(s) found — ${missing} are not there.`,
+    headline: `${found} of ${total} image(s) found · ${missing} are not there.`,
     detail: widenNote + 'You can still repoint the bank: nothing is deleted, the missing '
       + 'rows keep their analysis and simply read as missing until their files '
       + 'come back.' + extraNote,
@@ -109,7 +109,7 @@ export function relocationDoneText(result) {
   const found = Number(result?.found) || 0
   const missing = Number(result?.missing) || 0
   const tail = missing > 0
-    ? ` ${missing} file(s) are still not on disk — their rows were kept.` : ''
-  return `Bank repointed — ${found} image(s) found at the new folder, every `
+    ? ` ${missing} file(s) are still not on disk · their rows were kept.` : ''
+  return `Bank repointed · ${found} image(s) found at the new folder, every `
     + `analysis kept.${tail}`
 }

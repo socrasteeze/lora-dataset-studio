@@ -38,7 +38,7 @@ export function kreaBaseNote(pinned, resolved) {
     return got
       ? { tone: 'neutral', text: `Currently loading: ${got}` }
       : { tone: 'warn',
-          text: 'No compatible Krea 2 base found in your ComfyUI yet — the engine card '
+          text: 'No compatible Krea 2 base found in your ComfyUI yet · the engine card '
             + 'in the workspace says which files are missing.' };
   }
   if (!got) {
@@ -48,7 +48,7 @@ export function kreaBaseNote(pinned, resolved) {
   }
   if (tail(got).toLowerCase() !== tail(pin).toLowerCase()) {
     return { tone: 'warn',
-             text: `“${pin}” was not found under any krea folder — Krea 2 Edit will not run `
+             text: `“${pin}” was not found under any krea folder · Krea 2 Edit will not run `
                + 'until you fix the name or clear the field to pick a base automatically.' };
   }
   return { tone: 'ok', text: `Currently loading: ${got}` };

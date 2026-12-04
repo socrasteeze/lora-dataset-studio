@@ -90,7 +90,7 @@ export function useTrainingPresets({
       const notes = [];
       if (d.ignored?.length) notes.push(`unknown here, ignored: ${d.ignored.join(', ')}`);
       if (d.rejected?.length) notes.push(`rejected: ${d.rejected.map((r) => r.key).join(', ')}`);
-      if (notes.length) toast.warning(`Preset applied — ${notes.join(' · ')}`);
+      if (notes.length) toast.warning(`Preset applied · ${notes.join(' · ')}`);
       else toast.success(`Preset “${selPreset.name}” applied.`);
     } finally {
       setPresetBusy(false);
@@ -132,7 +132,7 @@ export function useTrainingPresets({
           settings: j.settings });
       if (d.ok === false) return toastTrainError(d, 'Preset import failed');
       await loadPresets(compatibleHere ? d.id : '');
-      if (compatibleHere) toast.success(`Preset “${j.name}” imported and selected — review, then Apply.`);
+      if (compatibleHere) toast.success(`Preset “${j.name}” imported and selected · review, then Apply.`);
       else toast.warning(`Preset “${j.name}” imported for ${importedMeta.train_type}/${importedMeta.dataset_kind}; it is hidden here because the current dataset is ${trainType}/${kind}.`);
     } catch {
       toast.error('Unreadable preset file.');

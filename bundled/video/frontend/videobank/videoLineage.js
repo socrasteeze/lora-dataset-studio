@@ -72,10 +72,10 @@ export function graphPillPreview(pill) {
  * image pill's says "tick it and 🎨 Generate will deploy it first", and there
  * is no such bar here. */
 export function videoDeployHint(pill) {
-  if (pill?.present === false) return ' — this save is no longer on disk'
-  if (pill?.render_capability?.ok) return ' — select for Generate previews; its LoRA is copied automatically'
-  if (pill?.testable === true) return ' — deployed to ComfyUI (the Video Studio lists it)'
-  return ' — not deployed — 📦 Deploy from its actions to test it in the Studio'
+  if (pill?.present === false) return ' · this save is no longer on disk'
+  if (pill?.render_capability?.ok) return ' · select for Generate previews; its LoRA is copied automatically'
+  if (pill?.testable === true) return ' · deployed to ComfyUI (the Video Studio lists it)'
+  return ' · not deployed · 📦 Deploy from its actions to test it in the Studio'
 }
 
 /** The samples of ONE step, prompt order — what the sample lightbox lists. */
@@ -98,4 +98,4 @@ export function graphSummary(tree) {
 export const PREVIEWS_NOTE = 'Select H3 checkpoints to render with the same prompt and seed using the Video Studio engine. '
   + 'Training samples remain available in each save’s actions. Wan, LTX and References renders are not available here yet.'
 
-export const EMPTY_GRAPH_NOTE = 'No run to draw yet — the graph appears once a training has saved something.'
+export const EMPTY_GRAPH_NOTE = 'No run to draw yet · the graph appears once a training has saved something.'

@@ -603,7 +603,7 @@ def _require_family_bases(family):
     models = family_base_models(family)
     if not models:
         label = FAMILY_LABELS.get(family, family)
-        raise ValueError(f'no {label} model available — configure its models in Settings or Setup')
+        raise ValueError(f'no {label} model available · configure its models in Settings or Setup')
     return models
 
 
@@ -618,7 +618,7 @@ def _select_base_models(models, z_model=None, z_models=None, *, family=None):
     requested = [None if m in ('', None) else m for m in requested]
     invalid = [m for m in requested if m not in models]
     if invalid:
-        raise ValueError('selected base model is unavailable for this family — choose an installed base')
+        raise ValueError('selected base model is unavailable for this family · choose an installed base')
     return list(dict.fromkeys(requested)) or [models[0]]
 
 
@@ -634,7 +634,7 @@ def _no_generation_lane(family: str) -> ValueError:
     a silent fallback."""
     label = FAMILY_LABELS.get((family or '').lower(), family or 'this family')
     return ValueError(
-        f'generating from the board is not supported for {label} yet — its '
+        f'generating from the board is not supported for {label} yet · its '
         'LoRAs train, deploy and show up as deployed, but the studio has no '
         f'{label} generation workflow. Use a family that has one, or generate '
         'from the dataset instead.')
@@ -1079,7 +1079,7 @@ def describe_test_prompt(image_bytes: bytes) -> str:
     try:
         webp = fds.normalize_to_webp(image_bytes, size=1024)
     except Exception as e:
-        raise ValueError('unreadable image — expected a webp, png or jpg file') from e
+        raise ValueError('unreadable image · expected a webp, png or jpg file') from e
     # The /describe-image route owns the one GPU-exclusive Vision window. Keep
     # this service callable without recursively claiming it a second time.
     from .vision_llm import describe_image as describe_image_ollama
@@ -1090,7 +1090,7 @@ def describe_test_prompt(image_bytes: bytes) -> str:
     text = (text or '').strip().strip('"').strip()
     if not text:
         raise RuntimeError(
-            'The vision model returned an empty description — check the configured '
+            'The vision model returned an empty description · check the configured '
             'vision model in Settings and the application log.')
     return text
 
@@ -1132,7 +1132,7 @@ def enhance_test_prompt(prompt: str, model: str | None = None) -> str:
     400 / 409 so the button never fails silently on an install without Ollama."""
     p = (prompt or '').strip()
     if not p:
-        raise ValueError('write a prompt first — there is nothing to enhance')
+        raise ValueError('write a prompt first · there is nothing to enhance')
     if len(p) > STUDIO_ENHANCE_MAX_CHARS:
         raise ValueError(f'prompt too long to enhance (max {STUDIO_ENHANCE_MAX_CHARS} characters)')
     from .vision_keepalive import keep_alive_for_isolated_call
@@ -1144,12 +1144,12 @@ def enhance_test_prompt(prompt: str, model: str | None = None) -> str:
         # user was a regression this wave introduced; saying "pull" to an LM Studio
         # user names an action their server does not have.
         if model:
-            fix = (' — pick another model from the ✨ Enhance ⚙️ options, or load this '
+            fix = (' · pick another model from the ✨ Enhance ⚙️ options, or load this '
                    'one in LM Studio first.' if label() == 'LM Studio'
-                   else ' — pick another model from the ✨ Enhance ⚙️ options, or pull '
+                   else ' · pick another model from the ✨ Enhance ⚙️ options, or pull '
                         'this one first.')
         else:
-            fix = (f' — Enhance needs the local {label()} model configured in '
+            fix = (f' · Enhance needs the local {label()} model configured in '
                    'Settings › Local tools.')
         raise RuntimeError((ready.get('error') or f'{label()} is unavailable') + fix)
     text = generate_text_ollama(STUDIO_ENHANCE_PROMPT.format(prompt=p), model=model,
@@ -1158,7 +1158,7 @@ def enhance_test_prompt(prompt: str, model: str | None = None) -> str:
     text = (text or '').strip().strip('"').strip()
     if not text:
         raise RuntimeError(
-            f'The model returned an empty prompt — check the configured {label()} model '
+            f'The model returned an empty prompt · check the configured {label()} model '
             'in Settings and the application log.')
     return text
 
@@ -1345,7 +1345,7 @@ def krea_default_base_entry() -> dict:
     Turbo numbers — cfg 1 / 8 steps on an undistilled base renders a blurry sketch
     people read as a failed training (GitHub #18, bobba84, on the Z-Image side)."""
     from .krea_edit_helper import KREA_ASSETS, KREA_CANONICAL_UNET
-    entry = {'value': '', 'label': 'Official – Krea 2 Turbo', 'note': None,
+    entry = {'value': '', 'label': 'Official · Krea 2 Turbo', 'note': None,
              'source': None}
     elected = krea_default_base()
     if not elected:
@@ -1354,7 +1354,7 @@ def krea_default_base_entry() -> dict:
     bare = _basename(elected)
     if bare.lower() == KREA_CANONICAL_UNET.lower():
         return entry
-    entry['label'] = f'Default – {bare.rsplit(".", 1)[0]}'
+    entry['label'] = f'Default · {bare.rsplit(".", 1)[0]}'
     notes = [f'The Krea 2 Turbo base Setup installs ({KREA_CANONICAL_UNET}) is not '
              f'on this machine, so the Studio renders on the best Krea 2 build it '
              f'found here: {bare}.']
@@ -1367,7 +1367,7 @@ def krea_default_base_entry() -> dict:
     notes.append(f'To render on the official base instead: Setup ▸ Install ▸ Krea 2 '
                  f'downloads {KREA_CANONICAL_UNET} into '
                  f'{KREA_ASSETS["krea_model"]["path"]}, and this entry goes back to '
-                 f'it on its own — nothing else to change.')
+                 f'it on its own · nothing else to change.')
     entry['note'] = ' '.join(notes)
     return entry
 
@@ -3263,7 +3263,7 @@ def _cmp_resolve_run_family(selections, base_family=None):
         # hid which choices conflicted, especially in combine mode.
         named = ' + '.join(_MODE_LABEL_BY_FAMILY.get(f, f) for f in sorted(fams))
         raise ValueError(
-            f'a test run cannot mix LoRA families ({named}) — they need different '
+            f'a test run cannot mix LoRA families ({named}) · they need different '
             'base models and workflows. Keep one family per run.')
     run_type = (next(iter(fams), None) or 'zimage').lower()
     models = _require_family_bases(run_type)
@@ -5408,12 +5408,12 @@ def enhance_with_instructions(instructions: str, model: str | None = None) -> st
         # user was a regression this wave introduced; saying "pull" to an LM Studio
         # user names an action their server does not have.
         if model:
-            fix = (' — pick another model from the ✨ Enhance ⚙️ options, or load this '
+            fix = (' · pick another model from the ✨ Enhance ⚙️ options, or load this '
                    'one in LM Studio first.' if label() == 'LM Studio'
-                   else ' — pick another model from the ✨ Enhance ⚙️ options, or pull '
+                   else ' · pick another model from the ✨ Enhance ⚙️ options, or pull '
                         'this one first.')
         else:
-            fix = (f' — Enhance needs the local {label()} model configured in '
+            fix = (f' · Enhance needs the local {label()} model configured in '
                    'Settings › Local tools.')
         raise RuntimeError((ready.get('error') or f'{label()} is unavailable') + fix)
     text = generate_text_ollama(instructions, model=model,
@@ -5422,6 +5422,6 @@ def enhance_with_instructions(instructions: str, model: str | None = None) -> st
     text = (text or '').strip().strip('"').strip()
     if not text:
         raise RuntimeError(
-            f'The model returned an empty prompt — check the configured {label()} model '
+            f'The model returned an empty prompt · check the configured {label()} model '
             'in Settings and the application log.')
     return text

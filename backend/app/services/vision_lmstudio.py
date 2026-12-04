@@ -393,7 +393,7 @@ def ensure_model_loaded(model: str, *, url: str | None = None,
         if resp.status_code >= 400:
             body = resp.text or ''
             if 'model_not_found' in body:
-                return False, (f'"{model}" is not downloaded yet — download it from '
+                return False, (f'"{model}" is not downloaded yet · download it from '
                                'Settings ▸ Local tools (or inside LM Studio), or name '
                                'a downloaded one there.')
             return False, failure_sentence(resp.status_code, body)

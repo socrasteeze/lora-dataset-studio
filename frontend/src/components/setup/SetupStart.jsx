@@ -168,7 +168,7 @@ export default function SetupStart({ onTools, onRecheck, scanned = false, detect
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium text-content">{item.title}<span className="sr-only">{item.ready ? ' — Ready' : currentStep ? ' — Next action' : ' — Later'}</span></span>
+                  <span className="block text-sm font-medium text-content">{item.title}<span className="sr-only">{item.ready ? ' · Ready' : currentStep ? ' · Next action' : ' · Later'}</span></span>
                   <span className="mt-1 block text-xs leading-relaxed text-content-muted">{item.description}</span>
                 </span>
               </li>
@@ -186,7 +186,7 @@ export default function SetupStart({ onTools, onRecheck, scanned = false, detect
           </section>}
           {(ready || plan.manual) && plan.first && <section className="lds-section space-y-3 py-4" aria-label="Your first try">
             <p className={'text-xs font-medium ' + (ready ? 'text-emerald-400' : 'text-content-muted')}>
-              {ready ? 'Ready for your first try' : 'First try — follow the plugin’s checks'}
+              {ready ? 'Ready for your first try' : 'First try · follow the plugin’s checks'}
             </p>
             <h2 className="text-xl font-semibold text-content">{plan.first.title}</h2>
             <p className="text-sm text-content-muted">{plan.first.description}</p>

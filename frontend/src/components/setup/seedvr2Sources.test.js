@@ -52,8 +52,21 @@ test('the pack link is offered AT the moment the card asks you to install it', (
   assert.match(html, /Prepare SeedVR2/)
   assert.ok(html.includes(`href="${PACK}" target="_blank" rel="noreferrer"`),
     'the node-pack source must be clickable while the card offers preparation')
-  assert.match(html, />Node pack →<\/a>/)
+  assert.match(html, />Node Pack<\/a>/)
   assert.doesNotMatch(setup, /Source: <span className="break-all">\{PACK_URL\}<\/span>/)
+})
+
+test('the Setup card gives both actions the same full-width grid and accent style', () => {
+  const html = render(MemoryRouter, { children: createElement(SeedVr2InstallCard, { caps: { comfyui: {
+    dir_valid: true, seedvr2_missing: ['seedvr2_model'],
+  } } }) })
+  const row = html.match(/<div class="[^"]*\bgrid w-full gap-2 grid-cols-2">(.*?)<\/div>/)?.[1] || ''
+  const buttons = [...row.matchAll(/<button type="button" class="([^"]+)">(Prepare SeedVR2|Re-check ComfyUI)<\/button>/g)]
+  assert.deepEqual(buttons.map(([, , label]) => label), ['Prepare SeedVR2', 'Re-check ComfyUI'])
+  assert.equal(buttons[0][1], buttons[1][1])
+  for (const token of ['h-10', 'lg:h-8', 'whitespace-nowrap', 'border-primary/50', 'bg-primary/10']) {
+    assert.ok(buttons[0][1].split(/\s+/).includes(token), `expected ${token}`)
+  }
 })
 
 test('the Settings card carries the same three sources', () => {

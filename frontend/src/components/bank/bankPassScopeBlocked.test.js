@@ -56,14 +56,14 @@ test('a scope with nothing blocked reads exactly as it did before', () => {
   // The bin's 25 464 rows all carry a score, so its line gains NOTHING. A note
   // that shows up on every line is a note nobody reads.
   const label = passScopeLineLabel(PAYLOAD, 'medium', 'reject');
-  assert.equal(label, '✕ Unkept only (the bin) — 25464 images');
+  assert.equal(label, '✕ Unkept only (the bin) · 25464 images');
   assert.equal(passScopeBlocked(PAYLOAD, 'medium', 'reject'), 0);
 });
 
 test('a pass that sends no blocked table is untouched', () => {
   assert.equal(passScopeBlocked(PAYLOAD, 'framing', ''), null);
   assert.equal(passScopeLineLabel(PAYLOAD, 'framing', ''),
-    'Kept + undecided — 2 images');
+    'Kept + undecided · 2 images');
 });
 
 test('a fully blocked run is refused before the click, with the fix named', () => {

@@ -68,12 +68,12 @@ export default function CanvasFilterMenu({ label, glyph = null, summary = '',
            is not nothing — the glyph stays, the COUNT stays (in its short form),
            and the accessible name is a full sentence in `title`/`aria-label`
            rather than an emoji, so a hidden word is never a lost one. */
-        title={`${label}${summary ? ` — ${summary}` : ''}`}
+        title={`${label}${summary ? ` · ${summary}` : ''}`}
         // The COUNT rides in the accessible name too. An `aria-label` replaces
         // everything inside the button, so labelling this "Datasets" would have
         // taken the "3/17" away from the one user who cannot see the chip light
         // up — the exact readout this bar exists to keep.
-        aria-label={`${label}${summary ? ` — ${summary}` : ''}`}
+        aria-label={`${label}${summary ? ` · ${summary}` : ''}`}
         className={'flex h-10 max-w-full items-center gap-1 md:gap-1.5 rounded-md border px-2 md:px-2.5 '
           + 'text-xs font-semibold disabled:opacity-40 lg:h-9 '
           + (active

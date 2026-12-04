@@ -6,8 +6,8 @@ import {
 } from './storageLocations.js';
 
 test('an unmeasured folder never reads as empty', () => {
-  assert.equal(formatSize(null), '—');
-  assert.equal(formatSize(undefined), '—');
+  assert.equal(formatSize(null), '-');
+  assert.equal(formatSize(undefined), '-');
   assert.equal(formatSize(0), 'empty');
   assert.equal(formatSize(4096), '4 KB');
   assert.equal(formatSize(5e8), '500 MB');
@@ -28,7 +28,7 @@ test('move progress is null until the job knows how much it has to carry', () =>
   assert.match(moveLabel({ phase: 'scanning' }), /Looking at/);
   assert.equal(moveLabel({ phase: 'error', error: 'disk full' }), 'disk full');
   assert.match(moveLabel({ phase: 'copying', files: 2, files_total: 4, bytes: 1, bytes_total: 2 }),
-    /2 \/ 4 files — 50%/);
+    /2 \/ 4 files · 50%/);
 });
 
 test('a rejected target offers no choice at all', () => {

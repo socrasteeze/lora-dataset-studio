@@ -26,8 +26,8 @@ export const MAX_EXTERNAL_LORAS = 16;
 export function contributions(...args) { return runtime().canvas.contributions(...args) }
 export const CARD_W = 264;
 export const DEPLOY_LEGEND = [
-  { tone: 'deployed', glyph: '●', short: 'deployed', label: 'deployed — ready to generate' },
-  { tone: 'on-disk', glyph: '○', short: 'on disk', label: 'on disk only — Generate deploys it first' },
+  { tone: 'deployed', glyph: '●', short: 'deployed', label: 'deployed · ready to generate' },
+  { tone: 'on-disk', glyph: '○', short: 'on disk', label: 'on disk only · Generate deploys it first' },
 ];
 export function GraphCard(props) { const host = runtime(); return host.React.createElement(host.canvas.GraphCard, props) }
 export function CheckpointPill(props) { const host = runtime(); return host.React.createElement(host.canvas.CheckpointPill, props) }

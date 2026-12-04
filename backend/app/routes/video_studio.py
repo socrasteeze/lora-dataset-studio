@@ -579,7 +579,7 @@ def _dataset_clip_frame(dataset_id, filename):
         import av
         import tempfile
     except ImportError:
-        raise ValueError('reading a frame needs the video extras — install them '
+        raise ValueError('reading a frame needs the video extras · install them '
                          'from the Setup screen')
     fd, tmp = tempfile.mkstemp(suffix='.png')
     os.close(fd)
@@ -697,7 +697,7 @@ def video_studio_generate():
         # and reached the sampler empty.
         return jsonify({'ok': False,
                         'error': 'The prompt carries no motion once its header and '
-                                 'labels are set aside — describe what you want to '
+                                 'labels are set aside · describe what you want to '
                                  'see move.'}), 400
     lora = data.get('lora') or None
     if lora and lts._is_unsafe_external_lora_name(lora):
@@ -815,7 +815,7 @@ def video_studio_clip_comparison(clip_id):
     from ..models import VideoTestClip
     clip = VideoTestClip.query.filter_by(id=clip_id).first()
     if clip is None or not clip.filename or not clip.nr_of:
-        return jsonify({'error': 'this clip is not a neural render — nothing to compare'}), 404
+        return jsonify({'error': 'this clip is not a neural render · nothing to compare'}), 404
     source = VideoTestClip.query.filter_by(id=clip.nr_of).first()
     if source is None or not source.filename:
         return jsonify({'error': 'the clip this render came from is gone'}), 404

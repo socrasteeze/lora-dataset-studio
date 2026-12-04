@@ -71,7 +71,7 @@ function BackupOverlay({ job, onDownload, onOpenFolder, onDismiss }) {
           <p className="text-sm text-content-muted">{describeProgress(job) || 'Preparing'}</p>
           <ProgressBar status={job} />
           <p className="text-xs text-content-subtle">
-            You can keep working — this runs in the background.
+            You can keep working · this runs in the background.
           </p>
         </>
       )}
@@ -198,7 +198,7 @@ export default function FullBackupControls({ backup, onRestore }) {
           {onRestore && (
             <button type="button"
               onClick={() => { closeMenu(); restoreRef.current?.click(); }}
-              title="Import a portable dataset backup — a new dataset will be created"
+              title="Import a portable dataset backup · a new dataset will be created"
               className={MENU_ITEM}>
               <span className="whitespace-nowrap inline-flex items-center gap-1.5"><Package aria-hidden="true" className="h-4 w-4" /> Import backup</span>
               <span className="ml-auto shrink-0 text-content-subtle text-2xs">.zip archive</span>

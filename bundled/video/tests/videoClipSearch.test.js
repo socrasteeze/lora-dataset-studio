@@ -77,8 +77,8 @@ test('a timestamp is minutes and seconds, not raw float seconds', () => {
   assert.equal(formatTimestamp(83.4), '1:23.4')
   assert.equal(formatTimestamp(4), '0:04.0')
   assert.equal(formatTimestamp(3671.2), '61:11.2')
-  assert.equal(formatTimestamp(null), '—')
-  assert.equal(formatTimestamp('nope'), '—')
+  assert.equal(formatTimestamp(null), '-')
+  assert.equal(formatTimestamp('nope'), '-')
 })
 
 test('the frame that matched is described in words, not by its internal label', () => {

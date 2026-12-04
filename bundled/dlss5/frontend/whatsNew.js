@@ -31,11 +31,11 @@ export const WHATS_NEW = [
     blurb:
       'The ⇔ comparison has an ⬇ Export button: the original and its neural '
       + 'render are encoded into ONE mp4, side by side and labelled, so a '
-      + 'before/after can be shown to somebody who does not have the app — on a '
+      + 'before/after can be shown to somebody who does not have the app · on a '
       + 'rendered clip of a training set and on a render in the Test Studio '
       + 'alike. The exported file starts with no metadata at all, because a '
-      + 'clip out of the studio carries the whole generation workflow — prompts '
-      + 'and folder paths included — in a tag nothing displays.',
+      + 'clip out of the studio carries the whole generation workflow · prompts '
+      + 'and folder paths included · in a tag nothing displays.',
     to: '/studio?lane=video',
   },
 

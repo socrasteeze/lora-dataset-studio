@@ -93,7 +93,7 @@ export function canvasPresetApplied(result, preset) {
   const images = Number(result?.applied?.images) || 0;
   const wantCards = Number(preset?.cards) || 0;
   const wantImages = Number(preset?.images) || 0;
-  const head = `Layout “${preset?.name || 'preset'}” restored — `
+  const head = `Layout “${preset?.name || 'preset'}” restored · `
     + `${cards} card${cards === 1 ? '' : 's'}, ${images} picture${images === 1 ? '' : 's'}`;
   const lostCards = Math.max(0, wantCards - cards);
   const lostImages = Math.max(0, wantImages - images);

@@ -74,9 +74,9 @@ test('the canvas lifts ONE state to both the blend panel and the run panel', () 
 
 test('the stack surfaces stop promising an injection the box cancels', () => {
   assert.match(canvasBlend, /injectTrigger = true/);
-  assert.match(canvasBlend, /unticked — no trigger word is added/);
+  assert.match(canvasBlend, /unticked · no trigger word is added/);
   assert.match(stackPanel, /injectTrigger = true/);
-  assert.match(stackPanel, /unticked — no trigger words are injected/);
+  assert.match(stackPanel, /unticked · no trigger words are injected/);
   // Compare page passes its live state to the launch-side stack panel…
   assert.match(comparison, /<LoraStackPanel[\s\S]*?injectTrigger=\{injectTrigger\}/);
   // …and the RUN-side composition panel reads the run's own cells, not the box.

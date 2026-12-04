@@ -14,7 +14,7 @@ import {
 // (ready_timeout_minutes: 25).
 const BOOTING = {
   active_step: 'boot',
-  detail: 'Waiting for the pod to boot — pod up — waiting for the UI to answer',
+  detail: 'Waiting for the pod to boot · pod up · waiting for the UI to answer',
   elapsed_seconds: 8 * 60 + 12,
   steps: [
     { key: 'staging', label: 'Preparing the dataset', state: 'done' },
@@ -29,9 +29,9 @@ const BOOTING = {
 
 test('a booting pod reads as a step plus a clock, not as a frozen sentence', () => {
   const v = launchProgressView(BOOTING);
-  assert.equal(v.headline, 'Renting the machine and booting the pod — 8m elapsed');
+  assert.equal(v.headline, 'Renting the machine and booting the pod · 8m elapsed');
   assert.equal(v.activeKey, 'boot');
-  assert.equal(v.detail, 'Waiting for the pod to boot — pod up — waiting for the UI to answer');
+  assert.equal(v.detail, 'Waiting for the pod to boot · pod up · waiting for the UI to answer');
 });
 
 test('the boot step announces its deadline — the answer run #134 never gave', () => {

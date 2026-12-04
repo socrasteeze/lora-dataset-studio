@@ -293,7 +293,7 @@ def start_pull(model: str) -> dict:
                 'error': _MODEL_REF_ERROR}
     if not _reachable(_url()):
         return {**_pull_snapshot(), 'ok': False,
-                'error': 'Ollama is not reachable — start it first.'}
+                'error': 'Ollama is not reachable · start it first.'}
     with _pull_lock:
         if _pull is not None and _pull['state'] == 'running':
             active = _pull_snapshot()

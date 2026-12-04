@@ -23,7 +23,7 @@ export default function StudioPreflightBanner({ missing, archMismatch, onDismiss
         className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200 flex items-start gap-2">
         <span aria-hidden className="text-base leading-none">⚠</span>
         <p className="m-0">
-          <b className="font-semibold">“{name}” is a {det} LoRA</b>, but this is the {fam} Studio —
+          <b className="font-semibold">“{name}” is a {det} LoRA</b>, but this is the {fam} Studio ·
           ComfyUI would silently drop it and every tile would render as if the LoRA were off.
           Test it in the {det} Studio, or re-deploy it under the {det} family.
         </p>
@@ -48,7 +48,7 @@ export default function StudioPreflightBanner({ missing, archMismatch, onDismiss
       <div className="flex items-start gap-2">
         <span aria-hidden className="text-base leading-none">⚠</span>
         <p className="m-0 font-semibold">
-          The {fam} test pipeline can’t run — your ComfyUI is missing the assets below.
+          The {fam} test pipeline can’t run · your ComfyUI is missing the assets below.
           Add them, then relaunch the test.
         </p>
         {onDismiss && (
@@ -60,7 +60,7 @@ export default function StudioPreflightBanner({ missing, archMismatch, onDismiss
       {files.length > 0 && (
         <div className="flex flex-col gap-1">
           <span className="text-red-200/80 text-2xs uppercase tracking-wide">
-            Missing model file{files.length > 1 ? 's' : ''} — place at
+            Missing model file{files.length > 1 ? 's' : ''} · place at
           </span>
           <ul className="m-0 flex flex-col gap-0.5">
             {files.map((f) => (

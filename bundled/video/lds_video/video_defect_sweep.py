@@ -221,7 +221,7 @@ def unavailable_reason():
     verdict = ffmpeg_tools.ffmpeg_ready()
     if verdict['ok']:
         return None
-    return (f'the defect sweep needs ffmpeg and it is not usable here — '
+    return (f'the defect sweep needs ffmpeg and it is not usable here · '
             f'{verdict["reason"]}')
 
 

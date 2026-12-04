@@ -147,7 +147,7 @@ test('the overview header and live total stay visible while its details fold', (
 
 test('the overview has an explicit unavailable state before bank data arrives', () => {
   assert.match(overview, /!model\.available \? \(/)
-  assert.match(overview, /Overview unavailable — waiting for bank data/)
+  assert.match(overview, /Overview unavailable · waiting for bank data/)
   assert.match(overview, /'Total unavailable'/)
 })
 

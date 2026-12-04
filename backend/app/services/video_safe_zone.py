@@ -171,7 +171,7 @@ def text_engine_reason():
     probe = probe_video_text()
     if probe.get('ok'):
         return None
-    return (f'burned-in text was not read — {probe.get("detail")}'
+    return (f'burned-in text was not read · {probe.get("detail")}'
             if probe.get('detail') else 'burned-in text was not read')
 
 
@@ -297,7 +297,7 @@ def read_text_boxes(frames, *, timeout=None, should_stop=None, on_progress=None,
         # convention as the look score and the ffmpeg drivers.
         logger.warning('safe zone: no JSON from the text reader (rc=%s, timed_out=%s) '
                        'stderr=%s', rc, timed_out, stderr_tail(stderr_lines))
-        raise RuntimeError('the text reader produced no result — check the '
+        raise RuntimeError('the text reader produced no result · check the '
                            'burned-in text extra in Setup')
     if not data.get('ok'):
         raise RuntimeError(str(data.get('error') or 'unknown text-reader error'))

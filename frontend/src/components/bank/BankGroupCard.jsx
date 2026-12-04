@@ -46,7 +46,7 @@ export default function BankGroupCard({
 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => onQueue?.(row)}
-          title="Queue every bank in this group — one entry each, and only ever one of them running at a time"
+          title="Queue every bank in this group · one entry each, and only ever one of them running at a time"
           className={`${btnShape({ size: 'sm' })} border border-indigo-400/50 font-semibold text-indigo-200 hover:bg-indigo-500/10`}>
           ⏳ Queue the group
         </button>
@@ -75,7 +75,7 @@ export default function BankGroupCard({
                   </span>}
                   <button type="button" onClick={() => onRename?.(m)}
                     aria-label={`Rename bank ${m.name}`}
-                    title="Rename — renaming it away from this name leaves the group"
+                    title="Rename · renaming it away from this name leaves the group"
                     className="ml-auto px-1 text-content-subtle hover:text-content">✏️</button>
                   <button type="button" onClick={() => onRelocate?.(m)}
                     aria-label={`Move the folder of bank ${m.name}`}

@@ -114,7 +114,7 @@ export default function ImproveModal({ img, host = 'library', datasetId = null,
     if (phase === 'generating') {
       // Leaving is fine and the sentence says why — the surface's own refresh
       // delivers the result; nothing is lost with the dialog.
-      toast.success(`✨ Still rendering — the result lands in ${routes.dest}.`);
+      toast.success(`✨ Still rendering · the result lands in ${routes.dest}.`);
     }
     onClose?.();
   };

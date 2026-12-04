@@ -27,10 +27,10 @@ export default function VideoContinuationNotice({ state, mode, isReference = fal
               behind its own parent — a sentence written for one join says
               something false about that (verification, 2026-09-07). */}
           ⏭ {used.map((id) => `clip #${id}`).join(', ')}: {used.length > 1
-            ? 'each render lands joined behind its own clip — one video per start frame, that clip then the new motion.'
-            : 'the render lands joined behind it — one video, that clip then the new motion.'}
+            ? 'each render lands joined behind its own clip · one video per start frame, that clip then the new motion.'
+            : 'the render lands joined behind it · one video, that clip then the new motion.'}
           {isReference
-            ? ' It runs with the references that clip was made with, starting on its last frame — the first frame guide below.'
+            ? ' It runs with the references that clip was made with, starting on its last frame · the first frame guide below.'
             : ' Remove the frame from the strip to launch a plain clip instead.'}
         </p>
       )}

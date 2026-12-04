@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiFetch, postJson, useToast, HelpBadge } from '@lds/plugin-sdk'
+import { controlHeight } from '@lds/plugin-sdk/ui'
 import {
   INSTALL_ALL_ACTION_LABELS, SEEDVR2_ACTIONS, seedvr2InstallPlan, seedvr2NeedsComfyuiRestart,
   seedvr2PreparationPlan, seedvr2PreparationState, seedvr2PreparationError,
 } from '../lib/setup.js'
-import { ceilingLine, tilingStatus, TTP_PACK, TTP_URL } from '../lib/seedvr2Tiling.js'
+import { tilingStatus, TTP_URL } from '../lib/seedvr2Tiling.js'
 import { fmtSize } from '@lds/plugin-sdk/setup'
 
 const POLL_MS = 1200
@@ -13,6 +14,12 @@ const PACK_URL = 'https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler'
 const WEIGHTS_URL = 'https://huggingface.co/numz/SeedVR2_comfyUI'
 const PROJECT_URL = 'https://github.com/ByteDance-Seed/SeedVR'
 const STATUS_WORDS = { idle: 'waiting', queued: 'queued', running: 'preparing', success: 'prepared', error: 'needs attention' }
+const TILING_LABELS = {
+  ready: 'Tiling Ready',
+  restart: 'Update Tiling Nodes',
+  absent: 'Optional Pack Missing',
+  unknown: 'Tiling Status Unknown',
+}
 
 export default function SeedVr2InstallCard({ caps, onDone }) {
   const toast = useToast()
@@ -30,10 +37,11 @@ export default function SeedVr2InstallCard({ caps, onDone }) {
   const ready = cu.seedvr2_ready === true
   const needsRestart = seedvr2NeedsComfyuiRestart(caps)
   const running = phase === 'running'
+  const showPrepare = running || (!ready && plan.length > 0)
+  const buttonClass = `${controlHeight()} inline-flex items-center justify-center whitespace-nowrap rounded-md border border-primary/50 bg-primary/10 px-2 text-sm font-semibold text-primary enabled:hover:bg-primary/20 disabled:opacity-50`
   const rows = ready && !running ? [] : phase === 'idle' ? plan : tracked
   const doneCount = rows.filter(action => statuses[action]?.state === 'success').length
-  const tiling = tilingStatus(caps)
-  const ceiling = ceilingLine(caps)
+  const ceiling = cu.seedvr2_ceiling_mp
   const current = token => mounted.current && generation.current === token
 
   const settle = (actions, st) => {
@@ -112,35 +120,28 @@ export default function SeedVr2InstallCard({ caps, onDone }) {
     <section className="lds-section py-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h3 className="text-base font-semibold text-content">
-          SeedVR2 — fidelity upscaler <HelpBadge topic="setup-seedvr2-install" className="ml-2" />
+          SeedVR2 Upscaler <HelpBadge topic="setup-seedvr2-install" className="ml-2" />
         </h3>
         {running && <span className="text-xs tabular-nums text-content-muted">Preparing {doneCount} / {rows.length || ''}</span>}
       </div>
-      <p className="mt-1 text-sm text-content-muted">
-        Restore detail at a higher resolution while preserving the image’s look.
-        Prepare the node pack, its dependencies and two model files (~3.9 GB) together.
-        Compatible files already present are reused. No other LDS plugin is required.
-      </p>
-      <p className="mt-2 text-xs text-content-subtle">
-        <a href={PACK_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Node pack →</a>
-        {' · '}
-        <a href={WEIGHTS_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Model weights →</a>
-        {' · '}
-        <a href={PROJECT_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">SeedVR2 by ByteDance-Seed →</a>
-        {' — Apache-2.0. Dependencies retain their own licences.'}
-      </p>
+      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 whitespace-nowrap text-xs text-content-subtle">
+        <a href={PACK_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Node Pack</a>
+        <a href={WEIGHTS_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Model Weights</a>
+        <a href={PROJECT_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">SeedVR2 Project</a>
+        <span>Apache-2.0</span>
+      </div>
 
-      {!cu.dir_valid ? <p className="mt-3 text-sm text-content-muted">Choose a supported local ComfyUI installation in Local tools first.</p> : (
+      {!cu.dir_valid ? <p className="mt-3 text-sm text-content-muted">Set ComfyUI in Local Tools.</p> : (
         <>
           {ready && !running ? <p className="mt-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-content">
-            ✓ SeedVR2 is ready — ComfyUI reports the required nodes and models.
+            ✓ SeedVR2 Ready
           </p> : !running && (needsRestart || phase === 'prepared' || plan.length === 0) && (
             <p className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-content">
               {phase === 'prepared' ? (plan.some(action => !tracked.includes(action))
-                ? 'Selected steps prepared. Other components still need preparation. ' : 'Files prepared. ') : ''}
+                ? 'More Steps Needed · ' : 'Files Prepared · ') : ''}
               {needsRestart || tracked.includes('seedvr2_nodes')
-                ? 'Restart ComfyUI, then re-check. The node pack is on disk but its required classes have not been confirmed.'
-                : 'Start ComfyUI and re-check. Its required nodes and models must be confirmed before SeedVR2 is ready.'}
+                ? 'Restart ComfyUI'
+                : cu.reachable ? 'Awaiting Readiness Check' : 'Start ComfyUI'}
             </p>
           )}
           {error && !ready && <p role="alert" className="mt-3 whitespace-pre-wrap break-words rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-content">{error}</p>}
@@ -161,29 +162,24 @@ export default function SeedVr2InstallCard({ caps, onDone }) {
               })}
             </ul>
           )}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {(running || (!ready && plan.length > 0)) && <button type="button" onClick={start} disabled={running}
-              className="w-full rounded-lg border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary disabled:opacity-50 sm:w-auto">
+          <div className={`mt-4 grid w-full gap-2 ${showPrepare && !running ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {showPrepare && <button type="button" onClick={start} disabled={running} className={buttonClass}>
               {running ? 'Preparing SeedVR2' : 'Prepare SeedVR2'}
             </button>}
-            {!running && <button type="button" onClick={recheck} disabled={checking}
-              className="rounded-lg border border-border px-4 py-2 text-sm text-content-muted disabled:opacity-50">
+            {!running && <button type="button" onClick={recheck} disabled={checking} className={buttonClass}>
               {checking ? 'Checking' : 'Re-check ComfyUI'}
             </button>}
           </div>
-          {!ready && !running && <p className="mt-2 text-xs text-content-subtle">
-            Preparation does not restart ComfyUI. Finish any work there before restarting it.
-          </p>}
         </>
       )}
 
       <details className="mt-4 rounded-md border border-border px-3 py-2 text-sm text-content">
-        <summary className="cursor-pointer font-medium">Advanced: optional high-resolution tiling</summary>
-        {ceiling && <p className="mt-2 text-content-muted">{ceiling}</p>}
-        <p className="mt-2 text-content-muted">{tiling.text}</p>
+        <summary className="cursor-pointer font-medium">High-Resolution Tiling</summary>
+        {typeof ceiling === 'number' && ceiling > 0 && <p className="mt-2 text-content-muted">Full-Frame Limit ≈ {ceiling} MP</p>}
+        <p className="mt-2 text-content-muted">{TILING_LABELS[tilingStatus(caps).state]}</p>
         <p className="mt-2 text-xs text-content-subtle">
-          <a href={TTP_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">{TTP_PACK} →</a>
-          {' — MIT. Tiling workflow contributed by SurpassHR (GitHub #32). This optional pack is not included in Prepare SeedVR2.'}
+          <a href={TTP_URL} target="_blank" rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">Tiling Pack</a>
+          {' · MIT · SurpassHR (#32)'}
         </p>
       </details>
     </section>

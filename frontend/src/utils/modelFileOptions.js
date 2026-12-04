@@ -133,7 +133,7 @@ export function pinnedModelGapReason(engineLabel, gaps) {
   const words = list
     .map((g) => `${PIN_SLOT_LABELS[g.slot] || g.slot} “${g.configured}”`)
     .join(' + ');
-  return `⚠ ${engineLabel}: the ${words} you pinned in Settings is not on disk — `
+  return `⚠ ${engineLabel}: the ${words} you pinned in Settings is not on disk · `
     + 'pick a file that exists, or clear the field to go back to auto-detection. '
     + 'Nothing else will be loaded in its place.';
 }
@@ -145,4 +145,4 @@ export const PINNED_MISSING_BADGE = 'not found';
 export const PINNED_MISSING_TITLE =
   'No file with this name was found in ComfyUI’s model folders. It is kept as you '
   + 'typed it and the engine will refuse to run rather than quietly load a different '
-  + 'file — clear the field to go back to auto-detection.';
+  + 'file · clear the field to go back to auto-detection.';

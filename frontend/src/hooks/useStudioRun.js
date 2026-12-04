@@ -62,7 +62,7 @@ export function useStudioRun(runId) {
   const cancel = useCallback(async () => {
     if (!runId) return undefined;
     const d = await postJson(`/api/studio/run/${runId}/cancel`);
-    if (d.ok) toast.success(`${d.cancelled} generation(s) stopped — resumable`);
+    if (d.ok) toast.success(`${d.cancelled} generation(s) stopped · resumable`);
     else toast.error(d.error);
     await refresh();
     return d;
@@ -93,7 +93,7 @@ export function useStudioRun(runId) {
       const d = await postJson(`/api/studio/run/${runId}/confirm-comfyui-restart`, {
         confirmed_comfyui_restart: true,
       });
-      toast.success('ComfyUI restart confirmed — the paused cell is ready to resume.');
+      toast.success('ComfyUI restart confirmed · the paused cell is ready to resume.');
       await refresh();
       return d;
     } catch (e) {

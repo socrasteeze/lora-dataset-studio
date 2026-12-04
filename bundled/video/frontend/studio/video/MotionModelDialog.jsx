@@ -148,7 +148,7 @@ export default function MotionModelDialog({ onClose, onSaved }) {
           {state && (
             <p className="text-xs text-content-subtle">
               {`Through ${state.label || 'your local LLM'}`}
-              {state.reachable ? '' : ' — not connected right now'}
+              {state.reachable ? '' : ' · not connected right now'}
             </p>
           )}
         </header>
@@ -177,7 +177,7 @@ export default function MotionModelDialog({ onClose, onSaved }) {
           {state && !models.length && (
             <p className="rounded-lg border border-dashed border-border px-3 py-4 text-xs text-content-muted">
               {state.reachable
-                ? 'No model listed — pull one in your local LLM and reopen this.'
+                ? 'No model listed · pull one in your local LLM and reopen this.'
                 : 'The server did not answer, so its models could not be listed. Your current choice is kept.'}
             </p>
           )}
@@ -195,8 +195,8 @@ export default function MotionModelDialog({ onClose, onSaved }) {
                 <span className="min-w-0">
                   <span className="font-semibold">Vision model</span>
                   <span className="block text-xs text-content-muted">
-                    The writer’s own vision model describes a still in a few sentences — its
-                    reasoning switched off, with a local model — and sums a video up from two
+                    The writer’s own vision model describes a still in a few sentences · its
+                    reasoning switched off, with a local model · and sums a video up from two
                     frames of the visible portion.
                   </span>
                 </span>
@@ -207,12 +207,12 @@ export default function MotionModelDialog({ onClose, onSaved }) {
                 <span className="min-w-0">
                   <span className="font-semibold">JoyCaption</span>
                   <span className="block text-xs text-content-muted">
-                    Every still is described on its own by JoyCaption — a frame or a picture
-                    in one description, a video as its first, middle and last frame — and
+                    Every still is described on its own by JoyCaption · a frame or a picture
+                    in one description, a video as its first, middle and last frame · and
                     handed whole to the writer, which reads the movement between a video’s
                     three. Explicit content is described as it is, nothing softened or
                     replaced. JoyCaption loads when a frame, the references, the writer or the
-                    clip length change — about 20 s per described frame on a 24 GB card; the
+                    clip length change · about 20 s per described frame on a 24 GB card; the
                     descriptions are kept for ten minutes, like the vision read.
                   </span>
                   {joyReady && observerState.joycaption?.weights_cached === false && (
@@ -222,7 +222,7 @@ export default function MotionModelDialog({ onClose, onSaved }) {
                   )}
                   {!joyReady && (
                     <span className="block text-xs text-amber-200">
-                      Not available here{observerState.joycaption?.detail ? ` — ${observerState.joycaption.detail}` : ''}.
+                      Not available here{observerState.joycaption?.detail ? ` · ${observerState.joycaption.detail}` : ''}.
                       Install JoyCaption from Setup → Captioning.
                     </span>
                   )}

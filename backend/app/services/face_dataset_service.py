@@ -290,14 +290,14 @@ def check_fanout_budget(dataset_id, total, *, generators=()):
 # toast instead of a bare 500. The dataset is left fully intact (DB + disk).
 _TRASH_LOCK_MESSAGE = (
     "Couldn't delete this because one of its files is still open in another "
-    "program — most often an antivirus scan of a just-cleaned image, or an open "
+    "program · most often an antivirus scan of a just-cleaned image, or an open "
     "preview. Close it or wait a few seconds, then try again.")
 # Shown when a delete is refused because a training run (local or cloud) is still
 # running on the dataset. Deleting under it would orphan the run's provenance row
 # and — for a cloud run — leave a paid vast pod training against images we just
 # trashed. RuntimeError -> 409 (routes._common._map_error); dataset untouched.
 _ACTIVE_RUN_TEMPLATE = (
-    'A training run is active on this dataset — stop it (or let it finish) '
+    'A training run is active on this dataset · stop it (or let it finish) '
     'before {action}.')
 _ACTIVE_RUN_MESSAGE = _ACTIVE_RUN_TEMPLATE.format(action='deleting')
 SMALL_IMAGE_SOURCE = 'small_image_source'
@@ -1033,11 +1033,11 @@ _CAPTION_VOCABULARIES = ('explicit', 'clinical', 'safe')
 _VOCABULARY_INSTRUCTION = {
     'explicit': (
         'Describe any sexual, nude or intimate content directly and explicitly, using '
-        'plain, crude anatomical terms. Do not censor, euphemise, hedge or soften — name '
+        'plain, crude anatomical terms. Do not censor, euphemise, hedge or soften · name '
         'the body parts and the acts as they are.'),
     'clinical': (
         'Describe any nude or sexual content in neutral, clinical, anatomical terms. '
-        'Avoid crude slang and euphemism alike — be precise and matter-of-fact.'),
+        'Avoid crude slang and euphemism alike · be precise and matter-of-fact.'),
     'safe': (
         'Keep the description strictly non-explicit. Do not use sexual or crude terms; '
         'refer to any nudity only in general, non-graphic language.'),
@@ -1065,13 +1065,13 @@ _LENGTH_INSTRUCTION = {
     'concise': (
         'Keep the caption SHORT: ONE single sentence of roughly 20 to 30 words, naming '
         'only the subject, the pose or action, the clothing and the setting. Write it as '
-        'a complete sentence in plain prose — never a comma-separated list of tags or key '
+        'a complete sentence in plain prose · never a comma-separated list of tags or key '
         'phrases. Do not add a second sentence, a list, or any commentary.'),
     'detailed': (
         'Write a DETAILED caption: several complete sentences in plain prose, covering the '
         'subject and pose, the expression, the clothing and accessories, the setting and '
         'background, the lighting, and the camera framing and angle. Describe only what is '
-        'clearly visible — do not speculate, and do not add commentary about the image.'),
+        'clearly visible · do not speculate, and do not add commentary about the image.'),
 }
 
 
@@ -4852,7 +4852,7 @@ def start_reference_edit(app, user_id, dataset_id, engine, prompt,
         local = local_engines[0]
         raise ValueError(
             f'{engine_labels().get(local, local)} has no slot for the extra reference images '
-            'added here — remove them, or pick an engine that takes one')
+            'added here · remove them, or pick an engine that takes one')
 
     # Validate every selected local lane before replacing the current results.
     for local in local_engines:
@@ -5101,7 +5101,7 @@ def link_completed_reference_edit(job_id, filename, failed=False, reason=None):
         if failed:
             reference_edit_jobs.set_failed(
                 dataset_id, entry['token'],
-                f"{entry['engine']}: {reason or 'the render failed — see 🪵 Server log in Settings'}")
+                f"{entry['engine']}: {reason or 'the render failed · see 🪵 Server log in Settings'}")
             return
         data = _read_comfy_output(filename)
         if not data:
@@ -8633,7 +8633,7 @@ def _store_pixai_hybrid_dataset_captions(ds, todo, *, token, dataset_id, force,
                 dataset_activity.bump(token)
                 continue
             dataset_activity.progress(
-                token, detail=f'Captioning with the local LLM — image {index}/{len(todo)}…')
+                token, detail=f'Captioning with the local LLM · image {index}/{len(todo)}…')
             with open(path, 'rb') as fh:
                 prose = describe_image(
                     fh.read(), base_prompt + '\n\n' + hybrid_grounding(tags),
@@ -8910,7 +8910,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                     # Settings must be told WHY (the exact missing deps + pip command),
                     # not get a silent 0 (only 'auto' is allowed to fall back to Ollama).
                     raise RuntimeError(
-                        'JoyCaption backend is not available — '
+                        'JoyCaption backend is not available · '
                         + (availability().get('detail') or 'check the ai-toolkit folder in Settings'))
                 else:  # auto: JoyCaption unavailable -> remember the reason, fall back to Ollama
                     joycaption_note = availability().get('detail') or 'JoyCaption unavailable'
@@ -8986,7 +8986,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                         # "It says 'Captioning with Ollama' even though it's
                         # configured to use LM Studio." The one running-progress
                         # sentence this sweep missed.
-                        detail=f'Captioning with {_llm_label()} — image {index}/{len(remaining)}…')
+                        detail=f'Captioning with {_llm_label()} · image {index}/{len(remaining)}…')
                     with open(p, 'rb') as fh:
                         cap = describe_image_ollama(
                             fh.read(), cap_prompt, num_predict=2000, model=ollama_model,
@@ -9174,7 +9174,7 @@ def caption_paths(paths, *, prompt=None, backend=None, ollama_model=None,
                                                on_progress=_joycaption_progress)
             elif backend == 'joycaption':
                 raise RuntimeError(
-                    'JoyCaption backend is not available — '
+                    'JoyCaption backend is not available · '
                     + (availability().get('detail') or 'check the ai-toolkit folder in Settings'))
             else:  # auto: unavailable → remember why, fall back to Ollama
                 joycaption_note = availability().get('detail') or 'JoyCaption unavailable'
@@ -10023,7 +10023,7 @@ def set_watermark_regions(user_id, dataset_id, image_id, regions) -> dict | None
     if not img:
         return None
     if img.watermark_state == 'cleaned':
-        raise RuntimeError('this image was already cleaned — undo the cleaning '
+        raise RuntimeError('this image was already cleaned · undo the cleaning '
                            'before masking it again')
     normalized = normalize_watermark_regions(regions)
     stored = json.dumps(normalized) if normalized is not None else None
@@ -10043,7 +10043,7 @@ def set_watermark_regions(user_id, dataset_id, image_id, regions) -> dict | None
         db.session.rollback()
         if owned_query.one_or_none() is None:
             return None
-        raise RuntimeError('this image was already cleaned — undo the cleaning '
+        raise RuntimeError('this image was already cleaned · undo the cleaning '
                            'before masking it again')
     db.session.commit()
     return _watermark_regions_payload(img)
@@ -10405,7 +10405,7 @@ def _detect_watermarks_vision(dataset_id, row_ids, *, include_dismissed,
         report['unanswered'] = unanswered
         report['unanswered_note'] = (
             f'{unanswered} image(s) got no answer from the vision model '
-            f'({_llm_label()}) — check it is running (Settings ▸ Local tools), '
+            f'({_llm_label()}) · check it is running (Settings ▸ Local tools), '
             'then run the scan again.')
     if vanished:
         logger.info('watermark detect: %s image(s) were deleted while the pass ran, '
@@ -10555,7 +10555,7 @@ def _detect_watermarks_detector(dataset_id, row_ids, *, include_dismissed,
         db.session.commit()
         logger.warning('dataset watermark detect: detector unavailable (%s)', e)
         raise RuntimeError(
-            f'the watermark detector could not run ({e}). Nothing was mis-flagged — '
+            f'the watermark detector could not run ({e}). Nothing was mis-flagged · '
             'the images it had not reached are still unscanned. Set Settings ▸ '
             'Captioning & quality ▸ Watermark detection to "Vision model" to finish '
             'the pass without it.') from e
@@ -11540,7 +11540,7 @@ def repair_image_region(user_id, dataset_id, image_id, boxes, prompt, *,
         # A blank prompt here is NOT the cleaning default: the caller asked for a
         # prompted repair, and silently reconstructing "a clean natural image"
         # instead would repaint the box with an intention nobody expressed.
-        raise ValueError('a prompt is required — say what should be painted in that area')
+        raise ValueError('a prompt is required · say what should be painted in that area')
     if len(text) > REPAIR_PROMPT_MAX:
         raise ValueError(f'the description must be at most {REPAIR_PROMPT_MAX} characters')
     # Both imported HERE, like every other user of them in this module. `keh` is
@@ -12454,12 +12454,12 @@ def _improve_existing_image_locked(user_id, image_id, engine=None):
 # tile mirrors them (frontend/src/components/dataset/improveRerun.js) so the
 # button explains itself BEFORE the click rather than through a 400 after it.
 REIMPROVE_PARENT_GONE = ('the source image this improvement came from was deleted '
-                         '— nothing left to re-improve from')
+                         '· nothing left to re-improve from')
 REIMPROVE_SOURCE_FILE_GONE = ('the source image file is missing on disk '
-                              '— nothing left to re-improve from')
+                              '· nothing left to re-improve from')
 REIMPROVE_IN_FLIGHT = 'this improvement is still generating'
 REIMPROVE_STATE_CHANGED = ('this improvement changed while it was being re-queued '
-                           '— review it and try again')
+                           '· review it and try again')
 
 
 def reimprove_image(user_id, image_id):
@@ -12846,7 +12846,7 @@ def _drain_improve_queue(user_id, dataset_id, image_ids, token, sleep=time.sleep
                 waiting_for = held or 'a free generation slot'
                 dataset_activity.progress(
                     token,
-                    detail=f'Queuing improvements… {queued}/{total} — waiting for '
+                    detail=f'Queuing improvements… {queued}/{total} · waiting for '
                            f'{waiting_for} ({total - index} left)')
                 sleep(IMPROVE_SLOT_POLL_SECONDS)
                 if held is None:

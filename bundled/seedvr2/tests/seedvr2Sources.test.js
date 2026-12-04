@@ -34,10 +34,10 @@ test('the Setup card links the pack, the weights and the original project', () =
   assert.match(setup, /<a href=\{PROJECT_URL\} target="_blank" rel="noreferrer"/)
 })
 
-test('the card prepares the complete product without legacy manual-package instructions', () => {
+test('the card offers grouped preparation without legacy manual-package instructions', () => {
   assert.match(setup, /Prepare SeedVR2/)
-  assert.match(setup, /node pack, its dependencies and two model files/)
-  assert.doesNotMatch(setup, /thirteen Python|does not install this one|Klein re-renders/)
+  assert.match(setup, /\/api\/setup\/install-group\/seedvr2/)
+  assert.doesNotMatch(setup, /—|thirteen Python|does not install this one|Klein re-renders/)
 })
 
 test('the Settings card carries the same three sources', () => {

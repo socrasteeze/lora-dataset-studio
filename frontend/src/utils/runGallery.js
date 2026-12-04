@@ -119,13 +119,13 @@ export function runGallerySummary(data) {
   const shown = Number(data?.shown) || 0;
   const steps = (data?.groups || []).length;
   if (count === 0) {
-    return 'Nothing generated from this run yet — tick a checkpoint below the card '
+    return 'Nothing generated from this run yet · tick a checkpoint below the card '
       + 'and run from the board.';
   }
   const head = `${count} image${count > 1 ? 's' : ''} across ${steps} step${
     steps > 1 ? 's' : ''}, most-trained first.`;
   return data?.truncated
-    ? `${head} Showing the newest ${shown} — open a step in the Test Studio for the rest.`
+    ? `${head} Showing the newest ${shown} · open a step in the Test Studio for the rest.`
     : head;
 }
 
@@ -159,6 +159,6 @@ export function unlinkedNote(count, scope = 'checkpoint') {
   const what = scope === 'run' ? 'a run' : 'a checkpoint';
   return `${n} older test image${n > 1 ? 's' : ''} could not be traced back to ${what} `
     + '(generated before the link was recorded, and the file name says nothing '
-    + 'certain). They are kept, just not shown under a node — they are in the '
+    + 'certain). They are kept, just not shown under a node · they are in the '
     + 'Test Studio.';
 }

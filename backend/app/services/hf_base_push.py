@@ -70,7 +70,7 @@ def base_repo_name(ds, family, base_model) -> str:
     tag = lt._custom_combo_hash(ds, base_model, family)
     if not tag:
         raise HfPublishError('no_custom_base',
-                             'this launch uses an official base — nothing to push')
+                             'this launch uses an official base · nothing to push')
     return 'lds-base-' + tag.lstrip('_')
 
 
@@ -113,12 +113,12 @@ def local_base_payload(family, base_model) -> dict:
     if family not in CLOUD_CUSTOM_BASE_FAMILIES:
         raise HfPublishError(
             'unsupported_family',
-            'custom weights are local-only for this family — the cloud custom '
+            'custom weights are local-only for this family · the cloud custom '
             'lane covers Z-Image, Krea 2 and FLUX.2 Klein')
     base_model = str(base_model or '').strip()
     if not base_model:
         raise HfPublishError('no_custom_base',
-                             'this launch uses an official base — nothing to push')
+                             'this launch uses an official base · nothing to push')
     if family == 'zimage':
         # Z-Image customs are ComfyUI merges converted ONCE to diffusers layout
         # (the same conversion local training uses) — the folder is the payload.
@@ -127,7 +127,7 @@ def local_base_payload(family, base_model) -> dict:
             raise HfPublishError(
                 'not_converted',
                 'this Z-Image base has not been converted to the diffusers '
-                'format yet — run "Convert" in the training panel first, then '
+                'format yet · run "Convert" in the training panel first, then '
                 'push it to your Hugging Face account')
         folder = zimage_convert.converted_dir(base_model)
         weights = os.path.join(folder, 'transformer',
@@ -138,7 +138,7 @@ def local_base_payload(family, base_model) -> dict:
     if not lt._is_custom_weights(base_model) or not os.path.isfile(base_model):
         raise HfPublishError(
             'weights_missing',
-            f'custom weights file not found on this machine: {base_model} — '
+            f'custom weights file not found on this machine: {base_model} · '
             'the one-time push needs the local file (already-pushed bases '
             'keep working without it)')
     size = os.path.getsize(base_model)
@@ -271,7 +271,7 @@ def require_base_repo(ds, family, variant, base_model, token) -> dict:
     family = fds.normalize_train_type(family)
     variant = normalized_variant(family, variant)
     if family not in CLOUD_CUSTOM_BASE_FAMILIES:
-        raise ValueError('custom weights are local-only — cloud training '
+        raise ValueError('custom weights are local-only · cloud training '
                          'uses the official Hugging Face bases')
     foreign = lt.foreign_base_message(family, base_model)
     if foreign:
@@ -279,7 +279,7 @@ def require_base_repo(ds, family, variant, base_model, token) -> dict:
     if not token:
         raise ValueError(
             'a custom base trains from a PRIVATE repo on your Hugging Face '
-            'account — add your HF_TOKEN in Settings ▸ API keys first')
+            'account · add your HF_TOKEN in Settings ▸ API keys first')
     try:
         repo_name = base_repo_name(ds, family, base_model)
     except HfPublishError as e:
@@ -299,7 +299,7 @@ def require_base_repo(ds, family, variant, base_model, token) -> dict:
             f'could not verify your Hugging Face token before launch: {e}') from e
     namespace = (who or {}).get('name')
     if not namespace:
-        raise ValueError('your Hugging Face token was rejected — paste a valid '
+        raise ValueError('your Hugging Face token was rejected · paste a valid '
                          'HF_TOKEN in Settings ▸ API keys')
     repo_id = f'{namespace}/{repo_name}'
     try:
@@ -309,20 +309,20 @@ def require_base_repo(ds, family, variant, base_model, token) -> dict:
         raise ValueError(e.message) from e
     if check['reason'] == 'not_pushed':
         raise ValueError(
-            f'your custom base is not on your Hugging Face account yet — use '
+            f'your custom base is not on your Hugging Face account yet · use '
             f'"Push custom base" in the cloud dialog first (one-time upload '
             f'to the private repo {repo_id}, reused for every future run)')
     if check['reason'] == 'file_missing':
         needed = ', '.join(expected_repo_files(family, variant, repo_name))
         raise ValueError(
-            f'the private repo {repo_id} exists but is missing {needed} — '
+            f'the private repo {repo_id} exists but is missing {needed} · '
             'push the custom base again from the cloud dialog (the FLUX.2 '
             'Klein 4B and 9B lanes use different file names)')
     if check['reason'] == 'size_mismatch':
         raise ValueError(
             f'your local custom base differs from the copy pushed to '
             f'{repo_id} ({local_weight_size} bytes local vs '
-            f'{check["remote_size_bytes"]} pushed) — push it again to update '
+            f'{check["remote_size_bytes"]} pushed) · push it again to update '
             'the private repo before training on it')
     if not check['ready']:
         raise ValueError(f'the pushed custom base at {repo_id} failed '
@@ -341,7 +341,7 @@ def push_base_to_hf(dataset_id, family, variant, base_model, token,
     family = fds.normalize_train_type(family)
     variant = normalized_variant(family, variant)
     if not token:
-        raise HfPublishError('no_token', 'no Hugging Face token configured — '
+        raise HfPublishError('no_token', 'no Hugging Face token configured · '
                              'paste an HF_TOKEN in Settings ▸ API keys')
     ds = fds.get_dataset(user_id, dataset_id)
     if not ds:
@@ -385,7 +385,7 @@ def push_base_to_hf(dataset_id, family, variant, base_model, token,
         status = _http_status(e)
         if status in (401, 403):
             raise HfPublishError(
-                'auth', 'Hugging Face refused to create the repo (401/403) — '
+                'auth', 'Hugging Face refused to create the repo (401/403) · '
                 'check the token has write access') from e
         raise HfPublishError('network', f'could not create the repo: {e}') from e
     _ensure_private(api, repo_id, None)
@@ -396,7 +396,7 @@ def push_base_to_hf(dataset_id, family, variant, base_model, token,
         status = _http_status(e)
         if status in (401, 403):
             raise HfPublishError(
-                'auth', 'Hugging Face rejected the upload (401/403) — '
+                'auth', 'Hugging Face rejected the upload (401/403) · '
                 'check the token has write access') from e
         # Quota / storage errors carry their explanation in the HF message —
         # surface it verbatim, it is the actionable part.
@@ -410,7 +410,7 @@ def push_base_to_hf(dataset_id, family, variant, base_model, token,
         raise HfPublishError(
             'verify_failed',
             f'the upload finished but the repo failed verification '
-            f'({check["reason"]}) — retry the push')
+            f'({check["reason"]}) · retry the push')
     return {'ok': True, 'repo_id': repo_id, 'repo_url': repo_url,
             'cached': False, 'size_bytes': payload['size_bytes']}
 
@@ -435,7 +435,7 @@ def _ensure_private(api, repo_id, known_private):
             raise HfPublishError(
                 'repo_public',
                 f'the repo {repo_id} is PUBLIC and could not be made private '
-                f'({e}) — make it private on huggingface.co, then retry') from e
+                f'({e}) · make it private on huggingface.co, then retry') from e
 
 
 # --- background job (multi-GB uploads outlive any request window) ---------------

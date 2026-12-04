@@ -62,5 +62,5 @@ export function peerChipTitle(a) {
  *  only the first character or two is visible. */
 export function peerTabTitle(a, baseTitle) {
   const base = String(baseTitle || '').trim() || 'LoRA Dataset Studio'
-  return isPeerWorking(a) ? `● Working — ${base}` : base
+  return isPeerWorking(a) ? `● Working · ${base}` : base
 }

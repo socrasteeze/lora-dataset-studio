@@ -143,7 +143,7 @@ class CaptionWorker:
             raise
         except Exception:  # noqa: BLE001
             _kill(proc)
-            raise CaptionError('the caption model produced no result — check the '
+            raise CaptionError('the caption model produced no result · check the '
                                '✨ Score interpreter') from None
         if not data.get('ok') or not data.get('ready'):
             _kill(proc)

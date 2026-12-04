@@ -100,7 +100,7 @@ export function boardExportRefusal(world) {
   const lanes = world?.lanes?.length || 0;
   if (!lanes) return 'There is nothing on the board to export yet.';
   if (!(Number(world?.width) > 0) || !(Number(world?.height) > 0)) {
-    return 'The board has no size yet — give the lanes a moment to load.';
+    return 'The board has no size yet · give the lanes a moment to load.';
   }
   return null;
 }

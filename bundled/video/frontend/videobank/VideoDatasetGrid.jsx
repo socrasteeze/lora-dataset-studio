@@ -52,7 +52,7 @@ export default function VideoDatasetGrid({
               isChosen ? 'border-primary ring-1 ring-inset ring-primary/60' : 'border-border'}`}>
             <button type="button" onClick={(e) => onOpen(clip, e)}
               aria-label={`${still ? 'View' : 'Play'} ${clip.filename}${
-                seconds ? ` — ${clipLabel(clip.start_s, clip.end_s)}` : ''}`}
+                seconds ? ` · ${clipLabel(clip.start_s, clip.end_s)}` : ''}`}
               className="relative block aspect-video w-full bg-surface-raised">
               {poster ? (
                 <img src={poster} alt="" loading="lazy"
@@ -72,7 +72,7 @@ export default function VideoDatasetGrid({
                   captioned tile would drown the three that still need one. */}
               {!hasCaption(clip) && (
                 <span className="pointer-events-none absolute left-1 top-1 rounded bg-amber-600/90 px-1 text-2xs font-bold text-white"
-                  title="No caption — this clip trains on the trigger word alone">
+                  title="No caption · this clip trains on the trigger word alone">
                   no caption
                 </span>
               )}
@@ -84,7 +84,7 @@ export default function VideoDatasetGrid({
                 className="h-4 w-4 shrink-0 accent-indigo-500" />
               <span className="min-w-0 truncate font-mono text-2xs text-content-subtle"
                 title={clip.src_relpath
-                  ? `${clip.filename} — cut from ${clip.src_relpath}`
+                  ? `${clip.filename} · cut from ${clip.src_relpath}`
                   : clip.filename}>
                 {clip.filename}
               </span>

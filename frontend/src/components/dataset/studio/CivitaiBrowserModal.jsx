@@ -107,7 +107,7 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
   const copyPrompt = async (text) => {
     const res = await copyText(text);
     if (res.ok) toast.success('Prompt copied');
-    else toast.error('Could not copy — select the text and copy it manually.');
+    else toast.error('Could not copy · select the text and copy it manually.');
   };
   const toggleExpand = (id) => setExpanded((cur) => {
     const next = new Set(cur);
@@ -181,7 +181,7 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
         )}
         {keyRejected && (
           <p className="m-0 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-red-300 text-2xs" role="alert">
-            Civitai refused the API key — check it in{' '}
+            Civitai refused the API key · check it in{' '}
             <Link to="/settings/scraping" onClick={onClose}
               className="underline decoration-dotted">Settings → Scraping &amp; sources</Link>.
           </p>
@@ -242,7 +242,7 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
                             data-testid="civitai-batch-toggle"
                             title={inBatch
                               ? 'Remove this prompt from the batch'
-                              : 'Add this prompt to the batch — one more pass of the next run, the field stays as it is'}
+                              : 'Add this prompt to the batch · one more pass of the next run, the field stays as it is'}
                             className={`px-2 py-1 min-h-10 lg:min-h-0 rounded border text-2xs ${inBatch
                               ? 'border-purple-400 bg-purple-500/25 text-purple-100'
                               : 'border-border bg-app text-content-muted hover:text-content'}`}>
@@ -269,7 +269,7 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
 
           {!loading && !error && items.length === 0 && (
             <p className="m-0 rounded-lg border border-border bg-surface px-3 py-6 text-center text-content-subtle text-xs">
-              Nothing to show — Civitai returned no{withPrompt && hasKey ? ' prompt-bearing' : ''} images
+              Nothing to show · Civitai returned no{withPrompt && hasKey ? ' prompt-bearing' : ''} images
               for these filters. Try a longer period{withPrompt && hasKey ? ' or untick “Only images with a prompt”' : ''}.
             </p>
           )}
@@ -299,7 +299,7 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
               <span className="rounded bg-purple-500/20 px-1.5 py-0.5 font-semibold text-purple-200 tabular-nums">
                 {picked.length} prompt{picked.length === 1 ? '' : 's'}
               </span>
-              {' '}in the batch — one pass each on the next run
+              {' '}in the batch · one pass each on the next run
             </span>
             <button type="button" onClick={onClose}
               className="px-3 py-1 min-h-10 lg:min-h-0 rounded-lg bg-gradient-primary text-gray-950 text-2xs font-semibold">

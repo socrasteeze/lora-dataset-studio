@@ -50,7 +50,7 @@ def test_scenes_come_out_in_dataset_order(app):
     assert out['dataset_name'] == 'Chapter'
     assert [s['prompt'] for s in out['scenes']] == [
         'street at dawn', 'close on her face', 'rooftop chase']
-    assert out['scenes'][2]['label'].startswith('Scene 3 — img_002.png')
+    assert out['scenes'][2]['label'].startswith('Scene 3 · img_002.png')
     assert out['skipped'] == {'no_caption': 0}
 
 
@@ -64,7 +64,7 @@ def test_an_image_without_a_caption_is_skipped_and_counted(app):
     assert [s['prompt'] for s in out['scenes']] == ['one', 'four']
     assert out['skipped']['no_caption'] == 2
     # Numbering follows the KEPT scenes, not the dataset rows.
-    assert [s['label'].split(' — ')[0] for s in out['scenes']] == ['Scene 1', 'Scene 2']
+    assert [s['label'].split(' · ')[0] for s in out['scenes']] == ['Scene 1', 'Scene 2']
 
 
 def test_a_missing_framing_rides_as_body_instead_of_dropping_the_scene(app):
@@ -125,7 +125,7 @@ def test_each_scene_carries_the_filename_its_thumbnail_is_addressed_by(app):
         out = svc.export_scene_captions(LOCAL_USER, ds_id)
     assert [s['filename'] for s in out['scenes']] == [
         'img_000.png', 'img_001.png', None]
-    assert out['scenes'][2]['label'].startswith('Scene 3 — image ')
+    assert out['scenes'][2]['label'].startswith('Scene 3 · image ')
 
 
 def test_scenes_route_serves_the_cards_and_404s_on_a_missing_dataset(app, client):

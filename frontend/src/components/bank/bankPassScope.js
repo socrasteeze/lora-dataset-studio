@@ -71,7 +71,7 @@ export const PASS_SCOPE_OPTIONS = [
     noun: 'unkept',
     label: '✕ Unkept only (the bin)',
     short: 'unkept',
-    hint: 'Images you already rejected. Nothing here is deleted — but this run '
+    hint: 'Images you already rejected. Nothing here is deleted · but this run '
       + 'spends its time on shots you set aside.',
     statuses: ['reject'],
     piles: ['reject'],
@@ -166,17 +166,17 @@ export function passScopeBlocked(payload, passId, scopeId, redo = false) {
 export function passScopeLineLabel(payload, passId, scopeId, redo = false) {
   const opt = passScopeOption(scopeId);
   const n = passScopeCount(payload, passId, scopeId, redo);
-  if (n === null) return `${opt.label} — counting`;
+  if (n === null) return `${opt.label} · counting`;
   const blocked = passScopeBlocked(payload, passId, scopeId, redo);
   // BOTH magnitudes, never one replacing the other. Showing only the feasible
   // count would trade a wrong number for a mute "0 images" — a dead button with
   // no explanation, which is the same defect wearing the opposite coat. So the
   // line reads "N in scope, M ready" and names the pass that closes the gap.
   const note = !blocked ? ''
-    : ` in scope, ${Math.max(0, n - blocked)} ready — ✨ Score has not reached `
+    : ` in scope, ${Math.max(0, n - blocked)} ready · ✨ Score has not reached `
       + `${blocked} of them`;
-  if (note) return `${opt.label} — ${n} ${n === 1 ? 'image' : 'images'}${note}`;
-  return `${opt.label} — ${n} ${n === 1 ? 'image' : 'images'}`;
+  if (note) return `${opt.label} · ${n} ${n === 1 ? 'image' : 'images'}${note}`;
+  return `${opt.label} · ${n} ${n === 1 ? 'image' : 'images'}`;
 }
 
 /** The launch button's words. It quotes the number it is about to move.
@@ -218,13 +218,13 @@ export function passLaunchDisabledReason({
   // seconds later, which is what read as "nothing happened".
   const blocked = passScopeBlocked(payload, passId, scopeId, redo);
   if (n > 0 && blocked >= n) {
-    return `${n} image(s) in scope, 0 ready — this pass reads the embeddings `
+    return `${n} image(s) in scope, 0 ready · this pass reads the embeddings `
       + '✨ Score computes and none of these has been scored, so it would write '
       + 'nothing. Run ✨ Score first, or pick a scope that has been scored.';
   }
   if (n === 0) {
     const opt = passScopeOption(scopeId);
-    return `Nothing to do in this scope — 0 ${opt.short === 'images' ? 'image' : opt.short} `
+    return `Nothing to do in this scope · 0 ${opt.short === 'images' ? 'image' : opt.short} `
       + 'would be touched. Pick another scope, or tick the line above to run it '
       + 'again on images that already have a result.';
   }
@@ -239,10 +239,10 @@ export function passBinWarning(scopeId, { free = false, cost = '' } = {}) {
   if (!passScopeTouchesBin(scopeId)) return '';
   if (free) {
     return 'This run reaches the images you rejected. Nothing is deleted or '
-      + 'un-rejected — and this pass costs no GPU time and re-reads no image, so '
+      + 'un-rejected · and this pass costs no GPU time and re-reads no image, so '
       + 'including the bin is free.';
   }
   return 'This run reaches the images you rejected. Nothing is deleted or '
     + 'un-rejected, but the work is spent on shots you already set aside'
-    + (cost ? ` — ${cost}.` : '.');
+    + (cost ? ` · ${cost}.` : '.');
 }

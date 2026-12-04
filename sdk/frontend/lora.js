@@ -184,7 +184,7 @@ export function fixedLoraDuplicateWarning(engine) {
   if (!slot) return '';
   return `Ignored: this is the ${slot.label} the engine already loads. `
     + `It is applied once at its own ${slot.strengthSetting}, and chaining it a `
-    + 'second time here would add both strengths together — past what the file '
+    + 'second time here would add both strengths together · past what the file '
     + 'was trained for (blocky, posterized output). Point this row at a different '
     + `file, or change the ${slot.strengthSetting} instead.`;
 }

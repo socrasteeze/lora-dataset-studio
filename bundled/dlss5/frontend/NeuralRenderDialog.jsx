@@ -88,7 +88,7 @@ export default function NeuralRenderDialog({
           ))}
         </div>
 
-        {dial('tone', 'Tone', 'How much the model relights. 0 keeps the clip\'s own tones — the setting for flat art, where 1 greys the whites.')}
+        {dial('tone', 'Tone', 'How much the model relights. 0 keeps the clip\'s own tones · the setting for flat art, where 1 greys the whites.')}
         {dial('structure', 'Structure', 'How much micro-detail is added to skin, hair and fabric.')}
 
         <label className="flex items-center gap-2 text-xs text-content-muted">
@@ -101,7 +101,7 @@ export default function NeuralRenderDialog({
             model's own answer (what the game mod calls Detail strength);
             passes feed the answer back through; 2x works on four times the
             pixels and delivers at the clip's size. Priced on the button. */}
-        {dial('strength', 'Strength', `1 is the model's picture. Above it carries on past it — the fastest way to a visible change; 2 roughly doubles the added detail, ${STRENGTH_MAX} triples it.`, STRENGTH_MAX, 0.1)}
+        {dial('strength', 'Strength', `1 is the model's picture. Above it carries on past it · the fastest way to a visible change; 2 roughly doubles the added detail, ${STRENGTH_MAX} triples it.`, STRENGTH_MAX, 0.1)}
         <fieldset className="flex flex-col gap-1">
           <legend className="text-xs text-content-muted">Passes</legend>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Passes">

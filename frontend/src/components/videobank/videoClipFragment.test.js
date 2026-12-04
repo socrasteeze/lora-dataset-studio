@@ -71,9 +71,9 @@ test('closing the lightbox unmounts the player', () => {
 // --- what the user reads ------------------------------------------------------
 
 test('a clip is labelled by its position in the source, not by an opaque id', () => {
-  assert.equal(clipLabel(41.2, 46.3), '0:41 – 0:46 (5.1s)');
+  assert.equal(clipLabel(41.2, 46.3), '0:41 · 0:46 (5.1s)');
 });
 
 test('a clip past the hour mark is still readable', () => {
-  assert.equal(clipLabel(3725.0, 3730.0), '1:02:05 – 1:02:10 (5.0s)');
+  assert.equal(clipLabel(3725.0, 3730.0), '1:02:05 · 1:02:10 (5.0s)');
 });

@@ -190,7 +190,7 @@ class KreaPinnedModelMissing(Exception):
     def __init__(self, gaps):
         self.gaps = list(gaps or [])
         super().__init__(
-            'Krea 2 Edit: pinned model file not found — '
+            'Krea 2 Edit: pinned model file not found · '
             + '; '.join(f"{g['key']} = {g['configured']!r}" for g in self.gaps)
             + '. Pick a file that exists, or clear the field to use auto-detection.')
 

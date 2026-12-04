@@ -13,7 +13,7 @@ const ZIMAGE_OFFICIAL_RECIPES = Object.freeze({
     baseLabel: 'Tongyi-MAI/Z-Image',
     adapterActive: false,
     adapterLabel: 'No training adapter',
-    inferenceHint: '28–50 steps · CFG 3–5',
+    inferenceHint: '28-50 steps · CFG 3-5',
   }),
   deturbo: Object.freeze({
     variant: 'deturbo',
@@ -21,7 +21,7 @@ const ZIMAGE_OFFICIAL_RECIPES = Object.freeze({
     baseLabel: 'ostris/Z-Image-De-Turbo',
     adapterActive: false,
     adapterLabel: 'No training adapter',
-    inferenceHint: '20–30 steps · CFG 2–3',
+    inferenceHint: '20-30 steps · CFG 2-3',
   }),
 });
 

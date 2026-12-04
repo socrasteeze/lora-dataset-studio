@@ -3,7 +3,7 @@ import { runtime } from './runtime.js'
 // Extracted from LDS under PolyForm-Noncommercial-1.0.0.
 
 export const SUPERSEDED_ANSWER_NOTICE =
-  'The ✨ answer to an earlier click arrived after you moved on — set aside, nothing was written.';
+  'The ✨ answer to an earlier click arrived after you moved on · set aside, nothing was written.';
 
 export function keepAnswer(run, tell) {
   if (!run?.current || run.current()) return true;

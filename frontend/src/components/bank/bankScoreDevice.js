@@ -29,15 +29,15 @@ export function scoreDeviceNote(info, installed = true) {
   if (!info.gpu_present) {
     return {
       tone: 'info',
-      text: `✨ Score runs on the CPU on this machine — no NVIDIA GPU detected.${cost}`,
+      text: `✨ Score runs on the CPU on this machine · no NVIDIA GPU detected.${cost}`,
     }
   }
   return {
     tone: 'warn',
-    text: `✨ Score runs on the CPU — about 20× slower than your GPU.${cost} `
+    text: `✨ Score runs on the CPU · about 20× slower than your GPU.${cost} `
       + `The scoring environment ships CPU-only PyTorch so a first install stays small. `
-      + `If another Python on this machine already has a working CUDA PyTorch — the one `
-      + `that trains your LoRAs, the one ComfyUI runs on — Score can borrow it and this `
+      + `If another Python on this machine already has a working CUDA PyTorch · the one `
+      + `that trains your LoRAs, the one ComfyUI runs on · Score can borrow it and this `
       + `pass takes minutes instead of hours, with nothing to download. Failing that, a `
       + `CUDA build (${CUDA_TORCH_DOWNLOAD}) into the scoring environment does the same job.`,
   }
@@ -68,7 +68,7 @@ export function scoreGpuHoldNote(info, installed = true) {
     : 'in the scoring environment'
   return {
     tone: 'info',
-    text: `✨ Score runs on the GPU ${where} — fast, but it takes the card `
+    text: `✨ Score runs on the GPU ${where} · fast, but it takes the card `
       + `exclusively: ComfyUI is unloaded before the pass and a training run cannot `
       + `start until it finishes. Other GPU passes and queued banks wait, saying `
       + `"GPU busy". `

@@ -165,7 +165,7 @@ export default function BankGroupComparison({ bankId, group, live = false, suspe
           <Button disabled={busy || loading || offset === 0} onClick={() => move(-1)}>Previous</Button>
           <Button disabled={busy || loading || offset + COMPARISON_PAGE_SIZE >= ids.length} onClick={() => move(1)}>Next</Button>
           <Button disabled={busy} onClick={() => { setError(null); setMissing(new Set()); setRetry((old) => old + 1); }}>Reload</Button>
-          <span className="text-xs tabular-nums text-content-muted">{ids.length ? offset + 1 : 0}–{Math.min(offset + COMPARISON_PAGE_SIZE, ids.length)} / {ids.length}</span>
+          <span className="text-xs tabular-nums text-content-muted">{ids.length ? offset + 1 : 0}-{Math.min(offset + COMPARISON_PAGE_SIZE, ids.length)} / {ids.length}</span>
         </div>
         {live && <p className="text-xs text-amber-300">A Bank pass is running. Decisions are temporarily unavailable.</p>}
         <p className="text-2xs text-content-subtle">K keep · R reject · U undecide · ← → pages · Esc close</p>

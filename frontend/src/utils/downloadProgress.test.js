@@ -11,7 +11,7 @@ const RUN_121 = {
 
 test('the real run-121 bar becomes a decidable line', () => {
   const f = formatDownloadProgress(RUN_121);
-  assert.equal(f.headline, 'Fetching model weights — 1.95G of 26.3G (7%)');
+  assert.equal(f.headline, 'Fetching model weights · 1.95G of 26.3G (7%)');
   assert.equal(f.detail, '2.58MB/s · ETA 2:37:06 · 15:30 elapsed');
   assert.equal(f.percent, 7);
 });
@@ -30,7 +30,7 @@ test('a bar with no estimate yet drops the detail line instead of showing ?', ()
     label: 'raw.safetensors', percent: 0, done: '0.00', total: '26.3G',
     elapsed: '00:00', eta: null, speed: null,
   });
-  assert.equal(f.headline, 'Fetching model weights — 0.00 of 26.3G (0%)');
+  assert.equal(f.headline, 'Fetching model weights · 0.00 of 26.3G (0%)');
   assert.equal(f.detail, '00:00 elapsed');
 });
 

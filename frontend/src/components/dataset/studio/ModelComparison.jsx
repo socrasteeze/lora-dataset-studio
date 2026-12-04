@@ -32,9 +32,9 @@ export default function ModelComparison({ items }) {
                   {m.z_model_label || 'Official'}
                 </td>
                 <td className="text-right tabular-nums text-content">
-                  {m.like_rate != null ? `${Math.round(m.like_rate * 100)}%` : '—'}
+                  {m.like_rate != null ? `${Math.round(m.like_rate * 100)}%` : '-'}
                   {m.low_confidence && m.voted > 0 && (
-                    <span className="text-amber-400" title="Few votes — low reliability"> ⚠</span>
+                    <span className="text-amber-400" title="Few votes · low reliability"> ⚠</span>
                   )}
                 </td>
                 <td className="text-right tabular-nums text-content-subtle">{m.voted}</td>

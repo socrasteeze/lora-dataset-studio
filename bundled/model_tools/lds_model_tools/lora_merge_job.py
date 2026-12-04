@@ -142,7 +142,7 @@ def reconcile() -> bool:
         **current,
         'status': 'error',
         'error': ('the app was restarted while this merge was running, so it did '
-                  'not finish. Nothing was overwritten — start it again.'),
+                  'not finish. Nothing was overwritten · start it again.'),
     }, ttl_seconds=_STATE_TTL)
     logger.info('lora merge state reconciled after a restart: %s',
                 current.get('destination_name'))
@@ -176,7 +176,7 @@ def space_error(free_bytes, output_bytes) -> str | None:
         return None
     return (f'not enough disk space where the merged model would go: '
             f'{free_bytes / 1000 ** 3:.1f} GB free, and this needs '
-            f'{need / 1000 ** 3:.1f} GB — the {int(output_bytes) / 1000 ** 3:.1f} GB '
+            f'{need / 1000 ** 3:.1f} GB · the {int(output_bytes) / 1000 ** 3:.1f} GB '
             f'model plus {WRITE_HEADROOM_BYTES / 1000 ** 3:.0f} GB of working '
             'headroom. Free up space, or write it to another folder.')
 
@@ -213,10 +213,10 @@ def _readable(ref, what, folder_types=()) -> str:
     path = resolve_ref(raw, folder_types)
     if not path:
         raise MergeJobError(
-            f'{os.path.basename(raw)} is not on this machine — give the full path '
+            f'{os.path.basename(raw)} is not on this machine · give the full path '
             'to it, or pick it from the list.')
     if not os.path.isfile(path):
-        raise MergeJobError(f'no file at {os.path.basename(path)} — check the path')
+        raise MergeJobError(f'no file at {os.path.basename(path)} · check the path')
     if not path.lower().endswith(_ACCEPTED_EXT):
         raise MergeJobError(f'{os.path.basename(path)} is not a .safetensors file')
     return path
@@ -240,7 +240,7 @@ def _check_weight(value, label) -> float:
     # not a number" would be a baffling thing to read after typing 0,8.
     if isinstance(value, str) and ',' in value:
         raise MergeJobError(
-            f'the weight for {label} is written "{value.strip()}" — use a dot for '
+            f'the weight for {label} is written "{value.strip()}" · use a dot for '
             'the decimal point (0.8, not 0,8).')
     try:
         weight = float(value)
@@ -252,12 +252,12 @@ def _check_weight(value, label) -> float:
         raise MergeJobError(f'the weight for {label} is not a number')
     if not (WEIGHT_MIN <= weight <= WEIGHT_MAX):
         raise MergeJobError(
-            f'the weight for {label} is {weight:g} — merge weights run from '
+            f'the weight for {label} is {weight:g} · merge weights run from '
             f'{WEIGHT_MIN:g} to {WEIGHT_MAX:g}. 1.0 applies the LoRA exactly as '
             'trained; the Turbo re-distillation LoRA is normally merged at 0.8-1.0.')
     if weight == 0:
         raise MergeJobError(
-            f'{label} is set to 0, so it would contribute nothing — the merge would '
+            f'{label} is set to 0, so it would contribute nothing · the merge would '
             'spend an hour writing a copy of the base. Remove it from the list, or '
             'give it a weight.')
     return weight
@@ -276,7 +276,7 @@ def plan(base, loras, *, destination=None, destination_dir=None,
         raise MergeJobError('choose at least one LoRA to merge into the base')
     if len(loras) > 8:
         raise MergeJobError(
-            f'{len(loras)} LoRAs at once is more than this merges in one pass — '
+            f'{len(loras)} LoRAs at once is more than this merges in one pass · '
             'stack up to 8, or merge in two rounds (the output of one merge is a '
             'valid base for the next).')
 
@@ -311,13 +311,13 @@ def plan(base, loras, *, destination=None, destination_dir=None,
             wall = ('its weights are stored alongside separate scale tensors, so '
                     'there is no full-precision weight in it to add a LoRA to')
         else:
-            wall = ('its weights are a low-precision copy — adding to them and '
+            wall = ('its weights are a low-precision copy · adding to them and '
                     'saving again would round the numbers twice, and the loss '
                     'compounds every time somebody does it')
         raise MergeJobError(
             f'{os.path.basename(base)} is already a quantized export ({signals}): '
             f'{wall}. Merge into the full-precision (bf16/fp16) version instead, '
-            'then quantize the merged model with the fp8 tool — that gives you the '
+            'then quantize the merged model with the fp8 tool · that gives you the '
             'same final file without the double loss.')
 
     base_header = lora_merge.read_header(base)          # raises MergeError -> mapped below
@@ -349,7 +349,7 @@ def plan(base, loras, *, destination=None, destination_dir=None,
         if key in seen:
             raise MergeJobError(
                 f'{item["name"]} is in the list twice. Merging a LoRA into itself '
-                'twice just doubles its weight — set the weight you want instead.')
+                'twice just doubles its weight · set the weight you want instead.')
         seen.add(key)
 
     shape = lora_merge.plan_merge(base_header, lora_headers, family=family)
@@ -370,7 +370,7 @@ def plan(base, loras, *, destination=None, destination_dir=None,
     exists = os.path.isfile(destination)
     if exists and not overwrite:
         raise MergeJobError(
-            f'{os.path.basename(destination)} already exists — delete it first, or '
+            f'{os.path.basename(destination)} already exists · delete it first, or '
             're-run with overwrite.')
 
     free = _free_bytes(destination)
@@ -416,7 +416,7 @@ def plan(base, loras, *, destination=None, destination_dir=None,
         # ~26 GB and is entitled to know before, not after.
         'on_failure': ('The merge writes to a .part file and only renames it when it '
                        'finishes. If it fails or is stopped, that partial file is '
-                       'deleted and nothing else changes — the base and the LoRAs are '
+                       'deleted and nothing else changes · the base and the LoRAs are '
                        'never modified.'),
     }
 
@@ -561,7 +561,7 @@ def start_async(app, base, loras, **kwargs) -> dict:
         if current.get('status') == 'running' and _running_here():
             raise MergeJobError(
                 f'a merge is already running ({current.get("destination_name") or ""})'
-                ' — wait for it to finish')
+                ' · wait for it to finish')
         _cancel.clear()
         _set('running', info, done=0, total=0)
 

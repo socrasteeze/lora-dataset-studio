@@ -7,5 +7,5 @@ export const SEEDVR2_ENGINE = {
     confirm: 'Create a separate SeedVR2 upscale candidate',
 
   ready: caps => caps?.comfyui?.seedvr2_ready === true,
-  blockedReason: 'SeedVR2 is not ready yet — open SeedVR2 Setup to prepare it.',
+  blockedReason: 'SeedVR2 is not ready yet · open SeedVR2 Setup to prepare it.',
 }

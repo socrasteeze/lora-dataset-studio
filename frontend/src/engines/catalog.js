@@ -56,7 +56,7 @@ export const CORE_ENGINE_CATALOG = [
     recommended: true, modelSettingKey: null,
     settingsLabel: 'Klein (ComfyUI, local)', shortLabel: 'Klein (local)',
     setupRow: { label: 'Klein (local)',
-      what: 'Generates test images in your own ComfyUI — no key, your GPU', topic: 'setup-comfyui' },
+      what: 'Generates test images in your own ComfyUI · no key, your GPU', topic: 'setup-comfyui' },
     accent: {
       card: 'border-indigo-400/60 bg-indigo-500/15 ring-1 ring-indigo-400/40',
       title: 'text-indigo-200', text: 'text-indigo-300', icon: 'text-indigo-300',

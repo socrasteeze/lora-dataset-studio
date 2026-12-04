@@ -60,7 +60,7 @@ test('each scope line quotes the pool that scope really walks', () => {
   assert.equal(passScopeCount(payload, 'watermark_crop', 'reject'), 9);
   assert.equal(passScopeCount(payload, 'watermark_crop', 'all'), 16);
   assert.match(passScopeLineLabel(payload, 'watermark_inpaint', 'pending'),
-    /Undecided only — 3 images/);
+    /Undecided only · 3 images/);
   assert.equal(passLaunchLabel({
     verb: BANK_PASSES.watermark_inpaint.verb, payload, passId: 'watermark_inpaint',
     scopeId: 'keep',

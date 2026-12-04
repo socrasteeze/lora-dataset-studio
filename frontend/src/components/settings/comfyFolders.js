@@ -75,9 +75,9 @@ export function folderWarning(info) {
   if (!info || !info.resolved) return null
   if (!info.exists) {
     if (info.source === 'override') {
-      return `Not found on disk: ${info.resolved} — the folder is used as typed, so generation will fail until it exists.`
+      return `Not found on disk: ${info.resolved} · the folder is used as typed, so generation will fail until it exists.`
     }
-    return `Not found on disk: ${info.resolved} — check the ComfyUI install directory above, or set an override here.`
+    return `Not found on disk: ${info.resolved} · check the ComfyUI install directory above, or set an override here.`
   }
   // Present but not usable FROM HERE — the half the old check certified without
   // testing. The app hands ComfyUI its source images through the input folder, so a

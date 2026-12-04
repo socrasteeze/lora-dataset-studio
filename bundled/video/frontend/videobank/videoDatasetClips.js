@@ -173,7 +173,7 @@ export function captionCoverageNote(counts, triggerWord) {
   const trigger = String(triggerWord || '').trim();
   const tail = trigger
     ? `train on the trigger word alone (“${trigger}”).`
-    : 'train on an EMPTY .txt — this set has no trigger word either.';
+    : 'train on an EMPTY .txt · this set has no trigger word either.';
   return `${captioned} of ${total} clips carry a caption; the other ${uncaptioned} ${tail}`;
 }
 
@@ -199,9 +199,9 @@ export function removeClipsConfirmation(names, { fromBank = true, mode } = {}) {
     ? `Remove “${list[0]}” from this dataset?`
     : `Remove ${list.length} clips from this dataset?`;
   const where = `The encoded file and its .txt caption go to ${deleteDestination(mode)}`
-    + (isRecoverable(mode) ? ' — recoverable until you empty it.' : '.');
+    + (isRecoverable(mode) ? ' · recoverable until you empty it.' : '.');
   const tail = fromBank
-    ? 'The bank they were cut from keeps every shot and every decision — you can promote them again without triaging anything.'
+    ? 'The bank they were cut from keeps every shot and every decision · you can promote them again without triaging anything.'
     : 'This set was built from an image dataset, so there is no bank to promote them from again. The images are still in that dataset; the captions written here are not.';
   return `${head}\n\n${where} ${tail}`;
 }
@@ -221,13 +221,13 @@ export function removeClipsConfirmation(names, { fromBank = true, mode } = {}) {
  * "0 clips removed" is a success toast about a no-op. */
 export function removeClipsReport({ removed = 0, files_kept: kept = 0, delete_mode: mode } = {}) {
   const n = `${removed} clip${removed === 1 ? '' : 's'}`;
-  if (!removed && !kept) return 'Nothing was removed — no clip matched.';
-  if (!kept) return `${n} removed — sent to ${deleteDestination(mode)}.`;
+  if (!removed && !kept) return 'Nothing was removed · no clip matched.';
+  if (!kept) return `${n} removed · sent to ${deleteDestination(mode)}.`;
   const k = `${kept} file${kept === 1 ? '' : 's'}`;
   if (!removed) {
-    return `Nothing was removed: ${k} could not be moved — still open somewhere (a player, an antivirus scan, or a training run reading this folder). Those clips stay in the set.`;
+    return `Nothing was removed: ${k} could not be moved · still open somewhere (a player, an antivirus scan, or a training run reading this folder). Those clips stay in the set.`;
   }
-  return `${n} removed, but ${k} could not be moved and stay in the folder — the trainer reads the folder, so those clips are still in the set. Close whatever is holding them and try again.`;
+  return `${n} removed, but ${k} could not be moved and stay in the folder · the trainer reads the folder, so those clips are still in the set. Close whatever is holding them and try again.`;
 }
 
 /** Whether a caption draft may be dropped after its save landed.

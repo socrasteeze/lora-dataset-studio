@@ -184,7 +184,7 @@ export function selectionTagsNotes(stats, unread = 0) {
       + 'mention that word.');
   }
   if (stats.uncaptioned > 0) {
-    out.push(`${stats.uncaptioned} selected image(s) have no caption yet — they `
+    out.push(`${stats.uncaptioned} selected image(s) have no caption yet · they `
       + 'count for nothing here. Run 🏷️ Caption on them and they join in.');
   }
   if (stats.wordless > 0) {

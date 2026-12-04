@@ -27,7 +27,7 @@
 // BELOW the folder holding training.log, which a run dead at boot never even
 // creates. Naming a button that sits right here keeps the two in sync.
 export const NO_ERROR_NOTE =
-  'No error line in this log — these are just its last lines. The full '
+  'No error line in this log · these are just its last lines. The full '
   + 'training.log is in the run folder (Open run folder).';
 
 export const FULL_LOG_NOTE =
@@ -36,7 +36,7 @@ export const FULL_LOG_NOTE =
 // A run can die before writing anything (a bad interpreter, a missing run.py):
 // then there are no "last lines" to point at either.
 export const EMPTY_LOG_NOTE =
-  'The run wrote nothing to its log before dying — ai-toolkit did not get far '
+  'The run wrote nothing to its log before dying · ai-toolkit did not get far '
   + 'enough to say why. Check the Python interpreter and ai-toolkit folder in '
   + 'Settings ▸ Local tools.';
 
@@ -70,7 +70,7 @@ export function failureView(error) {
   if (!error) return null;
   const rc = error.rc;
   const title = `The last training run failed${rc != null ? ` (ai-toolkit exited ${rc})` : ''}`
-    + ' — nothing is training now.';
+    + ' · nothing is training now.';
   const excerpt = error.excerpt && typeof error.excerpt === 'object' ? error.excerpt : null;
   // A payload without `excerpt` predates this feature (states live up to 1h):
   // fall back to the tail, but keep it neutral rather than re-asserting the old

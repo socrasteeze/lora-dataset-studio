@@ -59,7 +59,7 @@ test('a broken OPTIONAL file is named, and says the engine still works', () => {
   // …and honest about the stakes: nothing here is blocked. Matched on the badge
   // itself, not the loose word "optional" — the page says that about Krea too, so a
   // bare /optional/ would have been green before the fix.
-  assert.match(out, /On disk, unreadable — optional/)
+  assert.match(out, /On disk, unreadable · optional/)
   assert.match(out, /still works without it/i)
   // The action is there, so "informative" does not mean "dead end".
   assert.match(out, /Download again/)
@@ -69,7 +69,7 @@ test('the optional row is amber, the required one red — a colour that means so
   // The badge colour is the whole point of the defect: it is what made a screen
   // read as blocked. Assert the class actually rendered, per row.
   const optional = html([BROKEN('klein_lora', 'lora.safetensors')])
-  assert.match(optional, /text-amber-400[^"]*">\s*⚠ On disk, unreadable — optional/)
+  assert.match(optional, /text-amber-400[^"]*">\s*⚠ On disk, unreadable · optional/)
   assert.doesNotMatch(optional, /text-rose-300[^"]*">\s*⚠ On disk, unreadable</)
 
   const required = html([BROKEN('klein_model', 'unet.safetensors')])

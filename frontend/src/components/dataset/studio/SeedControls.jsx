@@ -28,7 +28,7 @@ export default function SeedControls({ seed, seedLocked, onReroll, onToggleLock,
         {seedLocked ? '🔒 seed' : '🔓 auto'}
       </button>
       <label className="flex items-center gap-1 text-2xs text-content-muted"
-        title="Number of images generated per config (different seeds) — batch">
+        title="Number of images generated per config (different seeds) · batch">
         ×
         <select value={genCount} onChange={(e) => onGenCount(Number(e.target.value))}
           className="px-1 py-0.5 rounded bg-surface border border-border text-content text-2xs">
@@ -45,7 +45,7 @@ export default function SeedControls({ seed, seedLocked, onReroll, onToggleLock,
           batchMult > 1 ? `Includes the ⚖ batch axis: each config runs once without and once with each batch-checked LoRA (×${batchMult})` : null,
           cost.measured
             ? `Estimated from the ${cost.secondsPerImage}s median of your recent test generations`
-            : 'Rough estimate — not enough finished generations yet to measure this machine',
+            : 'Rough estimate · not enough finished generations yet to measure this machine',
         ].filter(Boolean).join(' · ')}>
         {cost.cells} image(s) ({cost.measured ? '' : '~'}{cost.label})
         {batchMult > 1 && <span className="text-amber-300"> · ⚖ ×{batchMult}</span>}

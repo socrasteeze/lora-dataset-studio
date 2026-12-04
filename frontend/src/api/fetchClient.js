@@ -21,7 +21,7 @@ export function getCsrfToken() {
    automatic retry — never the cryptic "HTTP 400". Shared so apiFetch and
    useDataset's local postJson word it identically. */
 export const CSRF_EXPIRED_MESSAGE =
-  'Session token expired — refresh the page (Ctrl+Shift+R) and try again.';
+  'Session token expired · refresh the page (Ctrl+Shift+R) and try again.';
 
 /* Flask-WTF rejects a stale/missing CSRF token with a 400 whose body is an HTML
    page, NOT one of our JSON error envelopes (which are always application/json).

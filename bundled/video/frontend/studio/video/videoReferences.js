@@ -139,7 +139,7 @@ export function cutInterval(reference, start, duration) {
   const d = Number(duration);
   if (!Number.isFinite(total) || total <= 0) return { error: 'The video duration could not be read.' };
   if (String(start).trim() === '' || !Number.isFinite(s) || s < 0) return { error: 'Enter a start time of 0 seconds or later.' };
-  if (String(duration).trim() === '' || !Number.isFinite(d) || d < CUT_MIN_SECONDS || d > CUT_MAX_SECONDS) return { error: `Choose ${CUT_MIN_SECONDS}–${CUT_MAX_SECONDS} seconds.` };
+  if (String(duration).trim() === '' || !Number.isFinite(d) || d < CUT_MIN_SECONDS || d > CUT_MAX_SECONDS) return { error: `Choose ${CUT_MIN_SECONDS}-${CUT_MAX_SECONDS} seconds.` };
   if (s + d > total + 0.001) return { error: 'The interval extends past the end of this video.' };
   if (s <= 0.0005 && d >= total - 0.0005) return { error: 'Choose a shorter interval than the whole video.' };
   return { start: s, duration: d, error: '' };

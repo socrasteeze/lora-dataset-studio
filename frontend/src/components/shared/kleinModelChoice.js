@@ -33,7 +33,7 @@ export function readLegacyPick(storage) {
 
 export const MODEL_LINE_UNKNOWN = 'Runs on the Klein model Studio detects.';
 export const MODEL_LINE_NONE =
-  'No Klein model detected — improve cannot run until one is installed.';
+  'No Klein model detected · improve cannot run until one is installed.';
 
 /**
  * The sentence naming the model this dataset's Klein work will run on.

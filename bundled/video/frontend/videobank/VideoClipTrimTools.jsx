@@ -67,7 +67,7 @@ export default function VideoClipTrimTools({
       // 409 means a pass owns the bank — the thumbs pass would otherwise stamp a
       // thumbnail of the OLD span as current. Name it rather than say "failed".
       if (e?.status === 409) {
-        toast.warning('A pass is running on this bank — stop it before re-cutting.')
+        toast.warning('A pass is running on this bank · stop it before re-cutting.')
       } else {
         toast.error(e?.message || 'Could not save that cut.')
       }

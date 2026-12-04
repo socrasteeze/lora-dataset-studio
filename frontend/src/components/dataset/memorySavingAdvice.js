@@ -37,15 +37,15 @@ export function memoryAdviceText(advice) {
   const need = a.unquantised_vram_gb;
   const card = memoryCardLabel(a);
   if (a.verdict === 'can_disable' && card) {
-    return `${card} detected — this family needs roughly ${need} GB without them, `
+    return `${card} detected · this family needs roughly ${need} GB without them, `
       + 'so you can switch them off for better precision and a much faster run.';
   }
   if (a.verdict === 'keep_on' && card) {
-    return `${card} detected — this family needs roughly ${need} GB without them. `
+    return `${card} detected · this family needs roughly ${need} GB without them. `
       + 'Leave them on: with them off the run does not fail cleanly, it slows to a '
       + 'crawl for hours while the driver pages to system RAM.';
   }
-  return 'Card not detected — keep the defaults unless you know your VRAM. This '
+  return 'Card not detected · keep the defaults unless you know your VRAM. This '
     + `family needs roughly ${need || 24} GB with the savers off; below that a run `
     + 'does not fail cleanly, it slows to a crawl while the driver pages to system RAM.';
 }
@@ -55,8 +55,8 @@ export function memoryAdviceText(advice) {
    that they have left the calibrated recipe. */
 export function memoryStateLabel(effective) {
   const on = MEMORY_KEYS.filter((k) => (effective || {})[k]).length;
-  if (on === MEMORY_KEYS.length) return 'on — fits a 24 GB card';
-  if (on === 0) return 'all off — full precision, needs a big card';
+  if (on === MEMORY_KEYS.length) return 'on · fits a 24 GB card';
+  if (on === 0) return 'all off · full precision, needs a big card';
   return `partly off (${MEMORY_KEYS.length - on} of ${MEMORY_KEYS.length})`;
 }
 
@@ -99,12 +99,12 @@ export function memoryRiskLine(risk, familyLabel) {
   if (risk.verdict === 'can_disable') {
     // The card covers it — still worth stating, because the state is unusual and
     // the reason it is safe (the card) is not visible anywhere else on the panel.
-    return `${off} off — ${memoryCardLabel(risk) || 'your card'} covers the `
+    return `${off} off · ${memoryCardLabel(risk) || 'your card'} covers the `
       + `~${need} GB ${fam} needs without them.`;
   }
   const seen = risk.vram_gb ? `this card reports ${risk.vram_gb} GB`
     : 'no card was detected here';
   return `${off} off, but ${fam} needs roughly ${need} GB of VRAM without them `
-    + `and ${seen}. The run will not fail cleanly — it slows to a crawl for hours `
+    + `and ${seen}. The run will not fail cleanly · it slows to a crawl for hours `
     + 'while the driver pages to system RAM.';
 }

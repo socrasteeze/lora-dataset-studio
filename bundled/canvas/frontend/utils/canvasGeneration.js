@@ -212,7 +212,7 @@ export function describeCanvasLaunch(selection) {
   if (families.length > 1) {
     const named = families.map(famLabel).join(' + ');
     return { ...base, needsDeploy: false, blocked: true, label: 'Generate',
-      reason: `${named} cannot run together — they use different base models and `
+      reason: `${named} cannot run together · they use different base models and `
         + 'workflows, so a single run has no engine that can render both. '
         + 'Unpick one family.' };
   }

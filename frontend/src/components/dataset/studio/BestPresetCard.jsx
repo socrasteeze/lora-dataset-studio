@@ -16,7 +16,7 @@ export default function BestPresetCard({ preset, onMemorize, fmt }) {
         </span>
         {preset.low_confidence && (
           <span className="text-amber-300 text-2xs inline-flex items-center gap-1"
-            title="Recommendation based on few votes — keep voting to make it more reliable">
+            title="Recommendation based on few votes · keep voting to make it more reliable">
             ⚠ low sample
           </span>
         )}

@@ -142,7 +142,7 @@ test('several start frames: a pick appends to a strip, each frame has its ✕, a
   // (ref2va's `end` target sets ONE end frame instead of appending a strip),
   // but it is still exactly one hand-up per walk, in `finally`.
   assert.match(stage, /\} finally \{\n\s*fresh\.forEach\(\(pick\) => inFlight\.current\.delete\(pick\.key\)\);\n\s*if \(staged\.length\) \{\n\s*if \(effTarget === 'end'\) \{\n\s*releasePreview\(endFrame\);\n\s*onSetEnd\?\.\(\{ \.\.\.staged\[0\], key: `end:\$\{staged\[0\]\.key\}` \}\);\n\s*\} else onAdd\(staged\);/)
-  assert.match(stage, /`Staged \$\{staged\.length\} of \$\{fresh\.length\} — \$\{refusal\}`/)
+  assert.match(stage, /`Staged \$\{staged\.length\} of \$\{fresh\.length\} · \$\{refusal\}`/)
   assert.equal((stage.match(/onAdd\(/g) || []).length, 1, 'the parent is handed the batch exactly once')
   assert.equal((stage.match(/onSetEnd\?\.\(/g) || []).length, 1, 'the end frame is set exactly once')
   // Dedupe is by ORIGIN, before any request: the server stages every pick
@@ -160,8 +160,8 @@ test('several start frames: a pick appends to a strip, each frame has its ✕, a
   assert.match(PICKER, /onClick=\{\(\) => \{ releasePreview\(f\); onRemove\(f\.key\); \}\}/)
   assert.match(PICKER, /onClick=\{\(\) => \{ frames\.forEach\(releasePreview\); onClear\(\); \}\}/)
   // The two "already in the batch" sentences, the only sign a re-pick gives.
-  assert.match(stage, /'Already in the batch — remove it from the strip to pick it again\.'/)
-  assert.match(stage, /`\$\{dropped\} already in the batch — skipped\.`/)
+  assert.match(stage, /'Already in the batch · remove it from the strip to pick it again\.'/)
+  assert.match(stage, /`\$\{dropped\} already in the batch · skipped\.`/)
   assert.match(PICKER, /uploadKey\(file\)/)
   for (const key of ['`bank:${bankId}:${im.id}`', '`gallery:${g.id}`', '`clip:${datasetId}:${c.filename}`']) {
     assert.ok(PICKER.includes(key), `a tile is not keyed by its origin: ${key}`)
@@ -183,10 +183,10 @@ test('several start frames: a pick appends to a strip, each frame has its ✕, a
   assert.match(strip, /aria-label=\{`Remove start frame \$\{i \+ 1\}`\}/)
   assert.match(strip, /\{frames\.length > 1 && \(\n\s*<button type="button" onClick=\{\(\) => \{ frames\.forEach\(releasePreview\); onClear\(\); \}\}/)
   // One frame reads as it always did; several say what the click will do.
-  assert.match(strip, /Ready — staged into ComfyUI as/)
+  assert.match(strip, /Ready · staged into ComfyUI as/)
   // What ✨ reads is the prompt-mode control's sentence now (the first, or
   // each picture): the strip no longer states one of the two as a fact.
-  assert.match(strip, /\{frames\.length\} start frames — one clip each, on one seed\./)
+  assert.match(strip, /\{frames\.length\} start frames · one clip each, on one seed\./)
 })
 
 test('the clip list empties when the set changes, and a late reply is dropped', () => {

@@ -257,7 +257,7 @@ def load_model() -> dict:
         target = vision_lmstudio.resolve_model()
         if not target:
             return {'ok': False,
-                    'error': 'No vision model is downloaded in LM Studio yet — '
+                    'error': 'No vision model is downloaded in LM Studio yet · '
                              'download one there, then come back.'}
         ok, detail = vision_lmstudio.ensure_model_loaded(target)
         return ({'ok': True, 'model': target, 'detail': detail} if ok
@@ -315,7 +315,7 @@ def ensure_ready(model: str | None = None) -> dict:
         target = (model or '').strip() or vision_lmstudio.resolve_model()
         if not target:
             return {'ok': False,
-                    'error': 'No vision model is downloaded in LM Studio yet — '
+                    'error': 'No vision model is downloaded in LM Studio yet · '
                              'download one there, then come back.'}
         loaded, detail = vision_lmstudio.ensure_model_loaded(target)
         if not loaded:

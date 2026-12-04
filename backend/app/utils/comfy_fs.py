@@ -62,7 +62,7 @@ _KIND_LABELS = {'input': "ComfyUI's input folder", 'output': "ComfyUI's output f
 # way everywhere (staging error, Settings warning, Setup note) so it is recognisable.
 SHARED_FOLDER_HINT = (
     'If ComfyUI runs in another container, in WSL or on another machine, this folder '
-    'must be a shared volume visible to LoRA Dataset Studio at that exact path — '
+    'must be a shared volume visible to LoRA Dataset Studio at that exact path · '
     'pointing the app at ComfyUI\'s URL is not enough.'
 )
 
@@ -332,7 +332,7 @@ def _mismatch_message(what: str, input_dir) -> str:
     api = safe_path(redact_url_secrets((cfg.get('comfyui.api_url') or '').strip()))
     return (f'ComfyUI cannot see {what}. The app used {safe_path(input_dir)}, but '
             f'the ComfyUI answering at {api} reads its input folder somewhere else'
-            + (f' — {note}' if note else '') + '. '
+            + (f' · {note}' if note else '') + '. '
             + SHARED_FOLDER_HINT + ' ' + _SETTINGS_HINT)
 
 

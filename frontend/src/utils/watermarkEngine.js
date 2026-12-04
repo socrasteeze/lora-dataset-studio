@@ -76,7 +76,7 @@ export function withVisionModel(caps = {}, provider, model) {
 export function pullCopy(provider) {
   return provider === 'lmstudio'
     ? { button: '⏬ Download', busy: 'Downloading', inputLabel: 'LM Studio model to download',
-      placeholder: 'qwen/qwen3-vl-4b — or a huggingface.co model URL' }
+      placeholder: 'qwen/qwen3-vl-4b · or a huggingface.co model URL' }
     : { button: '⏬ Pull', busy: 'Pulling', inputLabel: 'Ollama model to pull',
       placeholder: 'qwen2.5vl:7b' };
 }

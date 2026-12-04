@@ -549,7 +549,7 @@ test('Video and Live expose their own preparation rows; DLSS has its own setting
     const row = (caps, label) => deriveCapabilitySummary(caps).find((s) => s.label === label);
     const DLSS = '✨ DLSS 5 neural rendering';
     const SMOOTH = '↗ Smooth (frame interpolation)';
-    const LIVE = 'Live — local generation';
+    const LIVE = 'Live · local generation';
     // Everything there.
     const on = { comfyui: { dir_valid: true, reachable: true, video_studio_ready: true,
       video_studio_options: { vfi: { available: true } } }, dlss5nr: { ready: true }, video_encode: true, live: { ready: true, encoder: true, missing: [] } };
@@ -577,9 +577,9 @@ test('Video and Live expose their own preparation rows; DLSS has its own setting
     // Weights there, ffmpeg not: Live names the gap and its door is the video
     // extra on the quality step, not the weights it already has.
     const noFfmpeg = { comfyui: { dir_valid: true, reachable: true }, live: { ready: true, encoder: false, missing: [] } };
-    assert.equal(row(noFfmpeg, 'Live — stream encoder').ok, false);
-    assert.match(row(noFfmpeg, 'Live — stream encoder').note, /ffmpeg/);
-    assert.equal(row(noFfmpeg, 'Live — stream encoder').topic, 'setup-live');
+    assert.equal(row(noFfmpeg, 'Live · stream encoder').ok, false);
+    assert.match(row(noFfmpeg, 'Live · stream encoder').note, /ffmpeg/);
+    assert.equal(row(noFfmpeg, 'Live · stream encoder').topic, 'setup-live');
     assert.equal(row(noFfmpeg, LIVE).ok, true, 'model readiness is independent of the encoder');
     // Weights missing: the door is the video install.
     const noWeights = { comfyui: { dir_valid: true, reachable: true, video_studio_ready: false,

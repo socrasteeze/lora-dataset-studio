@@ -26,7 +26,7 @@ export function defaultValueAt(configDefaults, section, field) {
 }
 
 export function formatSize(n) {
-  if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
+  if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
   const v = Number(n);
   if (v <= 0) return 'empty';
   if (v < 1e6) return `${Math.max(1, Math.round(v / 1e3))} KB`;
@@ -37,7 +37,7 @@ export function formatSize(n) {
 export function deleteDestination(mode) {
   if (mode === 'trash') return 'your system Recycle Bin';
   if (mode === 'app_trash') return "the app's Trash (Settings ▸ Storage)";
-  return 'nowhere — they are deleted for good';
+  return 'nowhere · they are deleted for good';
 }
 
 export function isRecoverable(mode) {

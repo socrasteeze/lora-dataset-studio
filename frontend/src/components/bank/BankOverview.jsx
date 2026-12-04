@@ -70,7 +70,7 @@ export default function BankOverview({ payload, compact = false }) {
       <div id={contentId} hidden={!open} className="space-y-3">
         {!model.available ? (
           <p role="status" className="text-xs text-amber-300/90">
-            Overview unavailable — waiting for bank data.
+            Overview unavailable · waiting for bank data.
           </p>
         ) : (
           <>
@@ -90,7 +90,7 @@ export default function BankOverview({ payload, compact = false }) {
               <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-2xs text-content-muted">
                 {model.status.map((row) => (
                   <li key={row.id} className="tabular-nums">
-                    {row.label} <span className="text-content">{row.value ?? '—'}</span>
+                    {row.label} <span className="text-content">{row.value ?? '-'}</span>
                     {row.percent != null && <span className="text-content-subtle"> · {row.percent}%</span>}
                   </li>
                 ))}

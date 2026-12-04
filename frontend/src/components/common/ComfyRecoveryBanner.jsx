@@ -70,7 +70,7 @@ export default function ComfyRecoveryBanner() {
     try {
       const res = await postJson('/api/system/comfyui-recovery/resolve',
         { confirmed_comfyui_restart: true })
-      if (res?.already_clear) toast.success('Nothing left to clear — you can generate again.')
+      if (res?.already_clear) toast.success('Nothing left to clear · you can generate again.')
       else toast.success('Paused job cleared. You can generate again.')
       await poll()
     } catch (e) {
@@ -96,7 +96,7 @@ export default function ComfyRecoveryBanner() {
       })
       if (res?.reachable) {
         toast.success(res.already_running
-          ? 'ComfyUI was already running — reconnected.'
+          ? 'ComfyUI was already running · reconnected.'
           : 'ComfyUI started. Your paused job resumes on its own.')
       } else if (res?.starting) {
         toast.info('ComfyUI is starting. This banner clears itself once it answers.')

@@ -248,7 +248,7 @@ export default function VideoCheckpointManager({ ds, refreshKey = 0, onSavesChan
       <details open className="lds-section py-2"
         data-probe-reading>
         <summary className="cursor-pointer text-xs font-semibold text-content">
-          ◉ Run graph{hasGraph ? ` — ${graphSummary(tree)}` : ''}
+          ◉ Run graph{hasGraph ? ` · ${graphSummary(tree)}` : ''}
         </summary>
         <p className="m-0 mt-1 mb-1.5 text-2xs text-content-muted">{hasGraph ? PREVIEWS_NOTE : EMPTY_GRAPH_NOTE}</p>
         {!hasGraph && previews.length > 0 && <button type="button" onClick={() => renderedPreviews()}

@@ -52,7 +52,7 @@ export default function DescribeImageModal({ open, onClose, onResult }) {
       // without the user re-picking it.
       await runGuarded((run) => send(file, run));
     } catch {
-      setError('Describe failed — check that the app can reach Ollama, then try again.');
+      setError('Describe failed · check that the app can reach Ollama, then try again.');
     } finally {
       setBusy(false);
     }
@@ -127,7 +127,7 @@ export default function DescribeImageModal({ open, onClose, onResult }) {
             <>
               <span className="inline-block w-6 h-6 border-2 border-purple-400/40 border-t-purple-400 rounded-full animate-spin" aria-hidden />
               <span className="text-content text-xs">Describing{fileName ? ` “${fileName}”` : ''}</span>
-              <span className="text-content-subtle text-2xs">The vision model may be loading — this can take a few seconds.</span>
+              <span className="text-content-subtle text-2xs">The vision model may be loading · this can take a few seconds.</span>
             </>
           ) : (
             <>

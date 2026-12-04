@@ -112,7 +112,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
     ? `The official base, dense: ${options?.default_steps || 20} steps, tens of minutes.`
     : picked?.available === false
       ? (picked.weight_present === false
-        ? `Not on this machine — Setup downloads it (${picked.setup_path || `Video Test Studio › ${picked.label}`}).`
+        ? `Not on this machine · Setup downloads it (${picked.setup_path || `Video Test Studio › ${picked.label}`}).`
         : needPack(picked))
       : (picked?.hint || `A few-step schedule: ${accelSteps} steps instead of ${options?.default_steps || 20}.`);
   /* ⚡ VDN-H3 owns the attention path the sparse pack also patches: the
@@ -155,7 +155,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
             <select disabled={fused} value={value.accel || ''} onChange={(e) => set({ accel: e.target.value, ...(e.target.value === 'vdn' ? { h3_attention: 'native', h3_spectrum: false, sparse: '' } : {}), steps: e.target.value === 'taomate_3step' ? 3 : '' })}
               aria-label="Acceleration"
               className="w-full rounded-md border border-border bg-app px-2 py-1 text-xs text-content min-h-10 lg:min-h-0">
-              <option value="">Off — dense base, {options?.default_steps || 20} steps</option>
+              <option value="">Off · dense base, {options?.default_steps || 20} steps</option>
               {accels.map((a) => (
                 <option key={a.id} value={a.id} disabled={a.available === false}>
                   {accelOptionText(a)}
@@ -170,7 +170,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
           <Toggle checked={value.eros} onChange={(v) => set({ eros: v, ...(v ? { light: false } : {}) })}
             icon={Flame} label="10Eros base" cost="its own faces"
             disabled={fused || (options && !options.eros_available)}
-            disabledHint="Not on this machine — the official base is used."
+            disabledHint="Not on this machine · the official base is used."
             hint="A third-party finetune in place of the official base; works against an identity test." />
           {/* 🪶 The official weights at 4-bit (W4A8 ConvRot): 12.5 GB instead of
               21, the same seconds per clip, 3.8 GB less VRAM at the peak once
@@ -184,7 +184,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
           <Toggle checked={value.light && !lightOff} onChange={(v) => set({ light: v, ...(v ? { eros: false } : {}) })}
             icon={Feather} label="Lighter base (W4A8)" cost="−3.8 GB VRAM resident"
             disabled={fused || lightOff}
-            disabledHint={options?.light?.hint || 'Not on this machine — Setup can fetch it.'}
+            disabledHint={options?.light?.hint || 'Not on this machine · Setup can fetch it.'}
             hint="The official weights at 4-bit: no slower, 3.8 GB less VRAM once loaded, 12.5 GB on disk. Not seed-compatible with the full base." />
           <Toggle checked={value.latentUpscale && !off('latent_upscale')}
             onChange={(v) => set({ latentUpscale: v })}
@@ -217,7 +217,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
         {!referenceMode && value.sparse && value.sparse !== 'max' && value.latentUpscale && (
           <p className="rounded-lg border border-border bg-app px-2.5 py-1.5 text-2xs leading-snug text-content-muted">
             With the upscale on, the first pass stays dense and only the upscale
-            samples sparse — the prompt keeps its say where it sets the
+            samples sparse · the prompt keeps its say where it sets the
             composition. Pick <strong>Max</strong> to accelerate both.
           </p>
         )}
@@ -256,7 +256,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
           {referenceMode && value.accel
             ? `This reference acceleration is trained for ${autoSteps} steps. Auto restores that profile; compare changes using the same references.`
             : value.accel
-            ? `The acceleration is trained for ${accelSteps} — going far above it `
+            ? `The acceleration is trained for ${accelSteps} · going far above it `
               + 'costs minutes without buying detail, and below 4 it ghosts on '
               + 'fast motion. An explicit count wins over its own.'
             : 'Dense sampling: more steps, more time, diminishing returns past '
@@ -324,7 +324,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
           </label>
         </div>
         <p className="text-2xs leading-snug text-content-subtle">
-          {seconds ? `${value.frames} frames at ${fps} fps — a ${seconds}s clip. ` : ''}
+          {seconds ? `${value.frames} frames at ${fps} fps · a ${seconds}s clip. ` : ''}
           Faces sharpen up to about 1 MP; past that the machine that runs the job
           decides whether it fits.
         </p>

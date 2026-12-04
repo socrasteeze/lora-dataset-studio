@@ -124,7 +124,7 @@ export default function TrainingProgress({ datasetId, base, trainType, variant,
   // exactly the kind of silent failure worth surfacing.
   const masksWarn = prog?.masks_skipped ? (
     <p className="m-0 rounded-md border border-amber-400/40 bg-amber-500/10 px-2 py-1 text-amber-200 text-2xs">
-      ⚠ Training <b>UNMASKED</b> — masks were requested but couldn&apos;t be generated (rembg missing or the mask pass failed), so the background isn&apos;t down-weighted for this run. Install the ML extras from the Setup tab, then re-run to train masked.
+      ⚠ Training <b>UNMASKED</b> · masks were requested but couldn&apos;t be generated (rembg missing or the mask pass failed), so the background isn&apos;t down-weighted for this run. Install the ML extras from the Setup tab, then re-run to train masked.
     </p>
   ) : null;
 
@@ -142,7 +142,7 @@ export default function TrainingProgress({ datasetId, base, trainType, variant,
           <LaunchProgress launch={prog.launch} />
         ) : cloud && prog?.phase && prog.active !== false ? (
           <p className="m-0 text-sky-300 text-2xs">
-            ☁ {prog.phase}{prog.phase_detail ? ` — ${prog.phase_detail}` : ''}
+            ☁ {prog.phase}{prog.phase_detail ? ` · ${prog.phase_detail}` : ''}
           </p>
         ) : (!cloud || prog?.active !== false) ? (
           <p className="m-0 text-content-subtle text-2xs">
@@ -158,7 +158,7 @@ export default function TrainingProgress({ datasetId, base, trainType, variant,
     <div className="lds-section flex flex-col gap-2 py-2">
       {masksWarn}
       {cloud && showLaunch && prog.launch ? <LaunchProgress launch={prog.launch} /> : cloud && prog.phase && (
-        <p className="m-0 text-sky-300 text-2xs">{prog.phase}{prog.phase_detail ? ` — ${prog.phase_detail}` : ''}</p>
+        <p className="m-0 text-sky-300 text-2xs">{prog.phase}{prog.phase_detail ? ` · ${prog.phase_detail}` : ''}</p>
       )}
       <DownloadProgress download={prog.download} />
       {pct != null && (
@@ -180,7 +180,7 @@ export default function TrainingProgress({ datasetId, base, trainType, variant,
       {samples.length > 0 && (
         <div className="flex flex-col gap-1">
           <span className="text-content-muted text-2xs uppercase">
-            Samples (auto-generated during the run — newest first)
+            Samples (auto-generated during the run · newest first)
           </span>
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             {samples.map((s) => {
@@ -192,7 +192,7 @@ export default function TrainingProgress({ datasetId, base, trainType, variant,
               const url = `/api/dataset/${datasetId}/train/${cloud ? 'cloud/' : ''}sample/${encodeURIComponent(s.filename)}?${qs}`;
               return (
                 <a key={s.filename} href={url} target="_blank" rel="noreferrer"
-                  title={`Step ${s.step} — prompt ${s.prompt_idx + 1} (open full size)`}
+                  title={`Step ${s.step} · prompt ${s.prompt_idx + 1} (open full size)`}
                   className="relative shrink-0 w-20 h-20 rounded border border-border overflow-hidden hover:border-indigo-400">
                   <img src={url} alt={`Training sample at step ${s.step}`} loading="lazy"
                     className="w-full h-full object-cover" />

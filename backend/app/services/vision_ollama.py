@@ -385,7 +385,7 @@ def describe_image_ollama(image_bytes: bytes, prompt: str, *,
                 max_side=max_side)
             if not retried:
                 raise RuntimeError(
-                    'Ollama did not return a caption after restart — check the configured '
+                    'Ollama did not return a caption after restart · check the configured '
                     'vision model and the application log.') from e
             return retried
         # Best-effort call: contract is to return "" — but still log the concrete

@@ -544,7 +544,7 @@ export default function CheckpointTimelinePanel({ recordId, onClose }) {
               <span aria-hidden>🎞</span> Checkpoint timeline · run #{recordId}
             </h2>
             <p className="m-0 mt-1 text-2xs text-content-muted">
-              Visual crossfade only — LoRA weights are never interpolated.
+              Visual crossfade only · LoRA weights are never interpolated.
             </p>
           </div>
           <button type="button" onClick={close} aria-label="Close timeline"

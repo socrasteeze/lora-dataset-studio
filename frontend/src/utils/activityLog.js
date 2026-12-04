@@ -28,7 +28,7 @@ export function stallState(stale) {
   if (stale == null || Number.isNaN(Number(stale))) return null
   const s = Number(stale)
   if (s >= STUCK_AFTER_SECONDS) {
-    return { tone: 'error', label: `no update for ${formatAge(s)} — probably stuck` }
+    return { tone: 'error', label: `no update for ${formatAge(s)} · probably stuck` }
   }
   if (s >= SLOW_AFTER_SECONDS) {
     return { tone: 'warn', label: `no update for ${formatAge(s)}` }
@@ -63,10 +63,10 @@ export function activityHeadline(snapshot) {
     if (flags.vision_in_progress || flags.training_in_progress) {
       return {
         tone: 'warn',
-        text: 'Nothing is running, but the GPU is still marked busy — that flag is stale.',
+        text: 'Nothing is running, but the GPU is still marked busy · that flag is stale.',
       }
     }
-    return { tone: 'ok', text: queued ? `Idle — ${queued} bank(s) waiting.` : 'Idle.' }
+    return { tone: 'ok', text: queued ? `Idle · ${queued} bank(s) waiting.` : 'Idle.' }
   }
   const tail = queued ? `, ${queued} waiting` : ''
   return { tone: 'ok', text: `${running.length} running${tail}.` }

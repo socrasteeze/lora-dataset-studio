@@ -71,7 +71,7 @@ export function shouldRemountPlayer(current, next) {
  * Position first, because that is what lets someone find the moment in the
  * original file; the id of a row means nothing to them. */
 export function clipLabel(startS, endS) {
-  return `${timecode(startS)} – ${timecode(endS)} (${(endS - startS).toFixed(1)}s)`
+  return `${timecode(startS)} · ${timecode(endS)} (${(endS - startS).toFixed(1)}s)`
 }
 
 /** m:ss, or h:mm:ss past the hour — rushes are routinely longer than an hour. */

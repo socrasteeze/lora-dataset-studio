@@ -103,7 +103,7 @@ export default function CanvasBlendPanel({
               one that surprises everybody who expected "both people". Saying it
               here costs a line; not saying it costs a GPU hour and a bug report. */}
           <p className="m-0 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-content-muted text-2xs">
-            <span aria-hidden>💡</span> Two identity LoRAs blend into a hybrid person —
+            <span aria-hidden>💡</span> Two identity LoRAs blend into a hybrid person ·
             neither of the two, sometimes exactly what you want. The usual sweet spot is
             identity + style, or identity + concept.
           </p>
@@ -117,7 +117,7 @@ export default function CanvasBlendPanel({
                   key={k}
                   index={i + 1}
                   label={`${e.datasetName || `Dataset ${e.datasetId}`} · ${label}`}
-                  title={`${e.datasetName || `Dataset ${e.datasetId}`} — run ${runNumber({ record_id: e.recordId })}, step ${e.step}`}
+                  title={`${e.datasetName || `Dataset ${e.datasetId}`} · run ${runNumber({ record_id: e.recordId })}, step ${e.step}`}
                   weight={canvasStackWeight(weights, e)}
                   onWeight={(v) => onWeight(k, v)}
                   set={canvasStackWeightSet(sets, e)}
@@ -128,7 +128,7 @@ export default function CanvasBlendPanel({
                     </code>
                   ) : (
                     <span className="shrink-0 text-amber-300/80 text-2xs"
-                      title="This dataset has no trigger word — nothing of it is added to the prompt">
+                      title="This dataset has no trigger word · nothing of it is added to the prompt">
                       no trigger
                     </span>
                   )}
@@ -144,7 +144,7 @@ export default function CanvasBlendPanel({
               prompt is typed below, in the order they will be prefixed in. */}
           <p className="m-0 text-content-subtle text-2xs" data-testid="canvas-blend-triggers">
             {!injectTrigger
-              ? 'The Trigger word box below is unticked — no trigger word is added to your prompt.'
+              ? 'The Trigger word box below is unticked · no trigger word is added to your prompt.'
               : triggers.length
                 ? (
                   <>

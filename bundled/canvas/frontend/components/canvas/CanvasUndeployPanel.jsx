@@ -82,12 +82,12 @@ export default function CanvasUndeployPanel({ open, onClose, onChanged }) {
       // The refusals are NAMED, not just counted: "1 refused" with no file name
       // leaves nothing to act on.
       for (const f of (ledger?.failed || []).slice(0, 3)) {
-        toast.error(`${f.filename || 'a file'} — ${f.error || 'refused'}`);
+        toast.error(`${f.filename || 'a file'} · ${f.error || 'refused'}`);
       }
       await load();
       await onChanged?.();
     } catch (err) {
-      toast.error(err?.message || 'Could not undeploy — nothing was changed.');
+      toast.error(err?.message || 'Could not undeploy · nothing was changed.');
     } finally {
       setBusy(false);
     }
@@ -118,7 +118,7 @@ export default function CanvasUndeployPanel({ open, onClose, onChanged }) {
 
         {/* Said once, at the top, because it is what makes ticking freely safe. */}
         <p className="m-0 rounded-lg border border-border bg-app/60 px-3 py-2 text-2xs leading-snug text-content-subtle">
-          Only LoRAs <b>this app deployed</b> are listed — anything you downloaded into the
+          Only LoRAs <b>this app deployed</b> are listed · anything you downloaded into the
           same folder is never touched. Your training saves are kept, so every one of these
           can be deployed again from its checkpoint.
         </p>
@@ -142,7 +142,7 @@ export default function CanvasUndeployPanel({ open, onClose, onChanged }) {
 
         {!loading && !error && rows.length === 0 && (
           <p className="m-0 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200" role="status">
-            Nothing to undeploy — this app has no LoRA in ComfyUI's loras folders right now.
+            Nothing to undeploy · this app has no LoRA in ComfyUI's loras folders right now.
           </p>
         )}
 

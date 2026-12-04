@@ -31,20 +31,20 @@ export function runsHubContinueLanes(run, opts = {}) {
 
   const localReason =
     aitoolkitValid === false
-      ? 'Local training needs ai-toolkit — set it up in Settings.'
+      ? 'Local training needs ai-toolkit · set it up in Settings.'
     // A legacy row with no dataset can't address a local run dir — say so
     // instead of firing a request that would 404.
     : run.dataset_id == null
       ? 'This run’s dataset is unknown, so it cannot be continued on this machine.'
     : localActive
-      ? 'A training is already running on this machine — wait for it to finish.'
+      ? 'A training is already running on this machine · wait for it to finish.'
     : null;
 
   const cloudReason =
     !configured
-      ? 'This build trains on your own machine only — rented-GPU training was removed.'
+      ? 'This build trains on your own machine only · rented-GPU training was removed.'
     : actives.length >= limit
-      ? `Cloud run limit reached (${actives.length}/${limit}) — stop one or raise the limit in Settings`
+      ? `Cloud run limit reached (${actives.length}/${limit}) · stop one or raise the limit in Settings`
     : null;
 
   return {

@@ -80,12 +80,12 @@ test('the busy refusal now says how long the blocker needs', () => {
       eta_state: 'ready', eta_seconds: 1500, eta_scope: 'job',
     },
   });
-  assert.equal(line, '✨ Score pass is running on this bank — 137 / 412 · about 25 minutes left');
+  assert.equal(line, '✨ Score pass is running on this bank · 137 / 412 · about 25 minutes left');
 });
 
 test('the busy refusal keeps its shape when there is no estimate yet', () => {
   const line = busyLine({
     activity: { kind: 'score', done: 137, total: 412, eta_state: 'none' },
   });
-  assert.equal(line, '✨ Score pass is running on this bank — 137 / 412');
+  assert.equal(line, '✨ Score pass is running on this bank · 137 / 412');
 });

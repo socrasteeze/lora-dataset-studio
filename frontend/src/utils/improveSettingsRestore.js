@@ -152,11 +152,11 @@ export function restoreImproveMessage(report = {}) {
       + '(it predates that) and were left unchanged';
   if (report.unmatchedLoras) {
     return `${promptPart}${knobsPart}. Its LoRAs match none of your presets `
-      + '(renamed or deleted since) — the preset setting was left unchanged.';
+      + '(renamed or deleted since) · the preset setting was left unchanged.';
   }
   const presetPart = report.hadLoras
     ? ` · LoRA preset set to “${report.preset}”`
     : ' · LoRA preset set to None (this pass chained none)';
-  return `${promptPart}${presetPart}${knobsPart} — app-wide, for every ✨ `
+  return `${promptPart}${presetPart}${knobsPart} · app-wide, for every ✨ `
     + 'improve from now on.';
 }

@@ -201,14 +201,14 @@ const stopLocal = async () => {
         run_token: local.current.run_token,
       });
       if (d.ok === false) {
-        toast.error(d.error || 'Could not stop the local run — it may have already finished.');
+        toast.error(d.error || 'Could not stop the local run · it may have already finished.');
         return;
       }
       // The stop endpoint is synchronous: once it answers, the process is gone
       // and the backend flag is clear. Remove the live card immediately instead
       // of waiting up to POLL_MS for the next refresh.
       setData((current) => current ? { ...current, local_active: null } : current);
-      toast.success('Local training stopped — ComfyUI is re-enabled.');
+      toast.success('Local training stopped · ComfyUI is re-enabled.');
     } catch (error) {
       toast.error(error?.message
         ? `Could not stop the local run: ${error.message}`
@@ -237,8 +237,8 @@ const retry = async (run) => {
         'Retry anyway (force)', RETRY_CONFIRMABLE_REFUSALS);
       if (!d) return;                              // declined at a confirm prompt
       toast.success(isLocal
-        ? 'Run relaunched locally — watch it under In progress'
-        : 'Run relaunched — provisioning a fresh pod');
+        ? 'Run relaunched locally · watch it under In progress'
+        : 'Run relaunched · provisioning a fresh pod');
       poll();
     } catch (e) {
       toast.error(e?.message
@@ -253,7 +253,7 @@ const shareConfig = async (run) => {
     try {
       const r = await fetch(`/api/dataset/train/runs/${encodeURIComponent(run.share_key)}/share`,
         { credentials: 'include' });
-      if (!r.ok) { toast.error('Could not build the config file — please retry.'); return; }
+      if (!r.ok) { toast.error('Could not build the config file · please retry.'); return; }
       const blob = await r.blob();
       const cd = r.headers.get('Content-Disposition') || '';
       const m = /filename="?([^"]+)"?/.exec(cd);
@@ -337,7 +337,7 @@ const renderRunCard = (run, i) => {
             {!fullModel && run.resumed_from != null && (
               <button type="button"
                 onClick={() => run.record_id != null && toggleLineage(run.record_id)}
-                title="This run resumed from an earlier checkpoint — open its lineage"
+                title="This run resumed from an earlier checkpoint · open its lineage"
                 className="rounded border border-border px-1 py-0.5 text-content-subtle text-2xs hover:text-content">
                 ↳ from step {run.resumed_from}
               </button>
@@ -438,7 +438,7 @@ const renderRunCard = (run, i) => {
                   ? 'Disabled: this legacy/incompatible Z-Image checkpoint cannot be continued safely; start a fresh run'
                   : fullModel
                     ? (denseContinueBlocker(run, hubPresence[run.run_id])
-                      || "Resume this full model on a fresh pod — pick how its 26 GB gets there")
+                      || "Resume this full model on a fresh pod · pick how its 26 GB gets there")
                     : "Resume from any of this run's checkpoints for more steps, on a fresh pod"}
                 className={`${controlHeight('sm')} rounded-lg bg-sky-600/80 px-3 py-0 text-xs font-semibold text-white hover:bg-sky-600 disabled:opacity-40`}>
                 {continuing[run.run_id] ? '▶ Continuing' : '▶ Continue'}
@@ -465,8 +465,8 @@ const renderRunCard = (run, i) => {
               <button type="button" onClick={() => toggleLineage(run.record_id)}
                 aria-expanded={!!lineageOpen[run.record_id]}
                 title={run.lineage
-                  ? "Show this run's lineage — the runs it continued from or that branched off it"
-                  : "Show this run's checkpoints as a graph — import / generate / download / continue from any of them"}
+                  ? "Show this run's lineage · the runs it continued from or that branched off it"
+                  : "Show this run's checkpoints as a graph · import / generate / download / continue from any of them"}
                 className={`${controlHeight('sm')} rounded-lg border px-2 py-0 text-xs font-semibold transition-colors `
                   + (lineageOpen[run.record_id]
                     ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 '
@@ -609,13 +609,13 @@ const renderRunCard = (run, i) => {
                 className="flex items-center gap-1.5 text-content-muted hover:text-content text-xs font-semibold uppercase tracking-wide">
                 <span aria-hidden className="text-2xs leading-none">{recentCollapsed ? '▸' : '▾'}</span>
                 Recent{recent.length ? ` (${recent.length})` : ''}
-                <span className="sr-only">{recentCollapsed ? ' — collapsed' : ' — expanded'}</span>
+                <span className="sr-only">{recentCollapsed ? ' · collapsed' : ' · expanded'}</span>
               </button>
             </h2>
             {/* the fold must not hide an active billing warning entirely */}
             {recentCollapsed && recent.some((r) => r.status === 'error_pod_kept') && (
               <span className="text-amber-300 text-2xs">
-                ⚠ a kept pod is still billing — expand for details
+                ⚠ a kept pod is still billing · expand for details
               </span>
             )}
             {!recentCollapsed && cloud?.historyAction}

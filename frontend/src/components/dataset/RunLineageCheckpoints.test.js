@@ -77,7 +77,7 @@ test('the canvas refuses mixed families and deploys before generating — in the
   assert.match(rules, /different base models/);
   assert.match(rules, /Deploy \$\{n\} checkpoint/);
   // A failed deploy ABORTS: half a comparison answers a different question.
-  assert.match(canvas, /Deploy failed — nothing was generated/);
+  assert.match(canvas, /Deploy failed · nothing was generated/);
 });
 
 test('the canvas moves cards through the PURE placement layer, not by hand', () => {

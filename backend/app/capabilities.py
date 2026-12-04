@@ -355,11 +355,11 @@ def comfyui_down_message(status, waited) -> str:
     himself). So the slow case names the delay, says the server IS up, and points
     at the knob that fixes it."""
     if status == 'timeout':
-        return (f'ComfyUI took more than {waited}s to answer. It is running — it is '
+        return (f'ComfyUI took more than {waited}s to answer. It is running · it is '
                 f'slow to enumerate its nodes and model files, which is normal on an '
                 f'install with many custom nodes. Raise "ComfyUI response timeout" in '
                 f'Settings ▸ Local tools ▸ ComfyUI.')
-    return ('No answer from ComfyUI — nothing is listening at that address. Start '
+    return ('No answer from ComfyUI · nothing is listening at that address. Start '
             'ComfyUI, or correct the ComfyUI API URL in Settings ▸ Local tools.')
 
 
@@ -644,7 +644,7 @@ def probe_lmstudio_model(reachable=None, model=None) -> dict:
         if listed['surface'] == 'openai':
             if wanted in {m['id'] for m in listed['models']}:
                 return {'ok': True,
-                        'detail': f'{wanted} — this server cannot confirm what is '
+                        'detail': f'{wanted} · this server cannot confirm what is '
                                   'loaded, so this is taken on trust'}
             return {'ok': False, 'detail': f'{wanted} is not offered by this server'}
         ok = wanted in loaded
@@ -660,9 +660,9 @@ def probe_lmstudio_model(reachable=None, model=None) -> dict:
         # says the residency is unverified rather than pretending it was checked.
         return {'ok': False,
                 'detail': 'this server answers only the OpenAI-compatible API, which '
-                          'cannot report what is loaded — name a model in Settings'}
+                          'cannot report what is loaded · name a model in Settings'}
     return {'ok': False,
-            'detail': 'no model is loaded — load one in LM Studio (Developer tab)'}
+            'detail': 'no model is loaded · load one in LM Studio (Developer tab)'}
 
 
 def probe_lmstudio_connection() -> dict:
@@ -845,7 +845,7 @@ def probe_aitoolkit() -> dict:
         # answers "No module named manager". Presence on disk, never a date.
         from .services.training_diagnostics import has_aitoolkit_manager
         detail = (f'ai-toolkit found at {d} but no Python interpreter found '
-                  'inside — create a venv there, or set its Python interpreter '
+                  'inside · create a venv there, or set its Python interpreter '
                   'in Settings → Local tools')
         if found:
             detail += f' (candidate: {found[0]})'
@@ -982,7 +982,7 @@ def probe_joycaption(aitoolkit: dict | None = None) -> dict:
         return {'ok': True, 'detail': 'JoyCaption deps import OK'}
     return {'ok': False,
             'detail': (f'JoyCaption deps ({_JOYCAPTION_INSTALL.replace(" ", ", ")}) '
-                       f'are not importable in the ai-toolkit venv — run: '
+                       f'are not importable in the ai-toolkit venv · run: '
                        f'"{venv_python}" -m pip install {_JOYCAPTION_INSTALL}')}
 
 
@@ -1206,7 +1206,7 @@ def probe_video() -> dict:
     if not detect:
         missing.append('shot detection (transnetv2-pytorch)')
     if not encode:
-        missing.append(f"ffmpeg (clip encoding) — {encoder['reason']}")
+        missing.append(f"ffmpeg (clip encoding) · {encoder['reason']}")
     return {
         'ok': bool(decode and detect and encode),
         'detail': 'video extra ready' if not missing else 'missing: ' + ', '.join(missing),
@@ -1467,7 +1467,7 @@ def python_ml_status() -> dict:
     return {
         'version': f'{v.major}.{v.minor}.{v.micro}',
         'ml_supported': _ML_PY_MIN <= (v.major, v.minor) <= _ML_PY_MAX,
-        'ml_range': f'{_ML_PY_MIN[0]}.{_ML_PY_MIN[1]}–{_ML_PY_MAX[0]}.{_ML_PY_MAX[1]}',
+        'ml_range': f'{_ML_PY_MIN[0]}.{_ML_PY_MIN[1]}-{_ML_PY_MAX[0]}.{_ML_PY_MAX[1]}',
     }
 
 

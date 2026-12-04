@@ -34,9 +34,9 @@ export const ENGINES_GROUPS = [
   // follows the fact that the group now holds TWO different Krea graphs: the
   // Edit engine, and the hi-res fix that belongs to the generation one.
   { id: 'krea', title: 'Krea 2 (local)', icon: SlidersVertical,
-    blurb: 'The Edit engine — base model, identity LoRA and its dials — and the generation hi-res fix.' },
+    blurb: 'The Edit engine · base model, identity LoRA and its dials · and the generation hi-res fix.' },
   { id: 'lora-presets', title: 'Generation LoRA presets', icon: Puzzle,
-    blurb: 'Named LoRA chains you pick per run — one list per local engine.' },
+    blurb: 'Named LoRA chains you pick per run · one list per local engine.' },
   // Id unchanged (localStorage + deep links); the label follows the card that
   // joined it — the finishing pass belongs to the improve OUTPUT, not to either
   // engine, so it has nowhere better to live.
@@ -49,14 +49,14 @@ export const ENGINES_GROUPS = [
 /** Local tools and their shared processing/network budgets. */
 export const LOCAL_TOOLS_GROUPS = [
   { id: 'comfyui', title: 'ComfyUI', icon: Puzzle,
-    blurb: 'The local generation backend — API URL, install folder, model paths.' },
+    blurb: 'The local generation backend · API URL, install folder, model paths.' },
   // The id stays 'ollama' on purpose — it is persisted in localStorage as the
   // group's open/closed state and used by the settings deep links. Only the
   // label follows the fact that there are now two providers behind it.
   { id: 'ollama', title: 'Local LLM', icon: Bot,
-    blurb: 'Ollama or LM Studio — captions, descriptions, framing, prompt help.' },
+    blurb: 'Ollama or LM Studio · captions, descriptions, framing, prompt help.' },
   { id: 'aitoolkit', title: 'ai-toolkit', icon: Dumbbell,
-    blurb: 'The local trainer — install folder and its Python.' },
+    blurb: 'The local trainer · install folder and its Python.' },
   { id: 'timeouts', title: 'Time limits', icon: SlidersHorizontal,
     blurb: 'Repair, processing and network waits for slow or busy hardware.' },
 ]
@@ -64,11 +64,11 @@ export const LOCAL_TOOLS_GROUPS = [
 /** ✍️ Captioning & quality. */
 export const CAPTIONING_GROUPS = [
   { id: 'import', title: 'Import & image size', icon: ImageDown,
-    blurb: 'What happens to a photo as it enters — stored format, resolution budgets.' },
+    blurb: 'What happens to a photo as it enters · stored format, resolution budgets.' },
   { id: 'captioning', title: 'Captioning', icon: PenLine,
     blurb: 'Which captioner writes the training captions, and how.' },
   { id: 'watermarks', title: 'Watermark inpainting', icon: Eraser,
-    blurb: 'The clean-watermarks pass — engine and behaviour.' },
+    blurb: 'The clean-watermarks pass · engine and behaviour.' },
   { id: 'quality', title: 'Quality scoring & triage', icon: BarChart3,
     blurb: 'Face similarity and the bank triage thresholds.' },
 ]

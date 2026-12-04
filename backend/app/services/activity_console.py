@@ -242,7 +242,7 @@ def _format_running_line(row: dict, *, tick: bool = False) -> str:
     head = f'{kind}'
     if name:
         head = f'{kind} {name}'
-    return f'[i] {head}{progress}{where} — {verb}{stale_bit}'
+    return f'[i] {head}{progress}{where} · {verb}{stale_bit}'
 
 
 def _heartbeat_loop(app) -> None:

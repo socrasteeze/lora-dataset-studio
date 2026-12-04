@@ -67,7 +67,7 @@ test('one launch per frame, in order, and what the server ran first — seed AND
   // The rest of the launch travels unchanged into every clip.
   assert.ok(bodies.every((b) => b.frames === 56))
   assert.deepEqual(progress, ['1/3', '2/3', '3/3'])
-  assert.equal(queuedNotice(out), 'Queued 3 clips — seed 4242, 56 frames.')
+  assert.equal(queuedNotice(out), 'Queued 3 clips · seed 4242, 56 frames.')
 })
 
 test('enrichment: the server\'s refusal is kept as said; a reply that names no prompt is said too; no enrich, no carry', async () => {
@@ -119,7 +119,7 @@ test('a seed typed by hand is sent as typed to every clip; a reply without a see
   const negative = await queueClips([frame('a'), frame('b')], { mode: 'i2v', prompt: 'p', seed: '-1' },
     async (b) => { bodies.push(b); return { seed: 555, frames: 39 } })
   assert.deepEqual(bodies.map((b) => b.seed), [-1, 555])
-  assert.equal(queuedNotice(negative), 'Queued 2 clips — seed 555, 39 frames.')
+  assert.equal(queuedNotice(negative), 'Queued 2 clips · seed 555, 39 frames.')
   bodies.length = 0
   const random = await queueClips([frame('a'), frame('b')], { mode: 'i2v', prompt: 'p', seed: '' }, post)
   // No seed came back: nothing to carry, and nothing invented — the later
@@ -128,12 +128,12 @@ test('a seed typed by hand is sent as typed to every clip; a reply without a see
   // (refuted 2026-09-02 — three clips, three draws, a notice that said
   // nothing). A seed of 0 is a seed, not an absence.
   assert.ok(bodies.every((b) => !('seed' in b)))
-  assert.equal(queuedNotice(random), 'Queued 2 clips — independent seeds (the server did not return the first), 39 frames.')
+  assert.equal(queuedNotice(random), 'Queued 2 clips · independent seeds (the server did not return the first), 39 frames.')
   const single = await queueClips([frame('a')], { mode: 'i2v', prompt: 'p', seed: '' }, post)
-  assert.equal(queuedNotice(single), 'Queued — 39 frames.', 'one clip has nothing to share')
+  assert.equal(queuedNotice(single), 'Queued · 39 frames.', 'one clip has nothing to share')
   const zero = await queueClips([frame('a'), frame('b')], { mode: 'i2v', prompt: 'p', seed: '' },
     async () => ({ seed: 0, frames: 39 }))
-  assert.equal(queuedNotice(zero), 'Queued 2 clips — seed 0, 39 frames.')
+  assert.equal(queuedNotice(zero), 'Queued 2 clips · seed 0, 39 frames.')
 })
 
 test('the first refusal ends the walk, keeps what queued, and the notice counts it', async () => {
@@ -152,7 +152,7 @@ test('the first refusal ends the walk, keeps what queued, and the notice counts 
   // The counter never advances on the launch that was refused.
   assert.deepEqual(progress, ['1/4', '2/4'])
   assert.equal(out.failed.message, 'ComfyUI is not reachable')
-  assert.equal(failureNotice(out), 'Queued 2 of 4 — ComfyUI is not reachable')
+  assert.equal(failureNotice(out), 'Queued 2 of 4 · ComfyUI is not reachable')
   // Nothing went through: the sentence alone, as the single-clip panel said it.
   const none = await queueClips([frame('a')], { mode: 'i2v', prompt: 'p' },
     async () => { throw new Error('no LoRA') })
@@ -167,7 +167,7 @@ test('text-only is one launch without a picture, whatever the strip holds', asyn
   assert.equal(bodies.length, 1)
   assert.equal('image' in bodies[0], false)
   assert.equal(bodies[0].aspect, 'portrait')
-  assert.equal(queuedNotice(out), 'Queued — seed 1, 56 frames.')
+  assert.equal(queuedNotice(out), 'Queued · seed 1, 56 frames.')
   // An empty list is the same single launch — the panel never sends nothing.
   bodies.length = 0
   await queueClips([], { mode: 't2v', prompt: 'p' }, post)
@@ -180,7 +180,7 @@ test('"queued without enrichment" is kept once for the batch, not once per clip'
   assert.equal(out.enrichSkipped, 'the fence is up')
   const clean = await queueClips([frame('a')], { mode: 'i2v', prompt: 'p' }, async () => ({ seed: 1 }))
   assert.equal(clean.enrichSkipped, null)
-  assert.equal(queuedNotice(clean), 'Queued — seed 1.')
+  assert.equal(queuedNotice(clean), 'Queued · seed 1.')
 })
 
 test('the button counts the clips a click queues, and where the walk is while it queues', () => {

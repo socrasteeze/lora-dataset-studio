@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { jobKey, stopLabel, stopNote, stopRequested } from './passStop.js';
+import { jobKey, stopLabel, stopRequested } from './passStop.js';
 
 const running = (o = {}) => ({
   kind: 'score', done: 2200, total: 36925, finished: false, cancelled: false,
@@ -51,35 +51,7 @@ test('a pipeline keeps its requested state across its steps', () => {
   assert.equal(stopRequested(step3, jobKey(step2)), true);
 });
 
-test('before the click the line is the PRICE, verbatim from the phase', () => {
-  assert.equal(stopNote(running(), false), 'Scores already written stay.');
-});
-
-test('after the click the line is what the pass is finishing', () => {
-  assert.equal(
-    stopNote(running(), true),
-    'Stopping — finishing the current batch of 200 rows, then saving.');
-});
-
-test('a phase that promises nothing says nothing before the click', () => {
-  // Requirement: the sentence VARIES per phase or it is absent. A generic
-  // "some work may be lost" would be a guess dressed as information — and the
-  // front end cannot do better, it only knows `kind`.
-  assert.equal(stopNote(running({ stop_cost: null, stop_wait: null }), false), '');
-  assert.equal(stopNote({ kind: 'caption', started_at: 1 }, false), '');
-});
-
-test('after the click, even a silent phase confirms the request was taken', () => {
-  const seen = stopNote(running({ stop_wait: null }), true);
-  assert.match(seen, /stopping/i);
-  // No invented duration: "in a few seconds" is exactly the promise this layer
-  // has no way to keep.
-  assert.doesNotMatch(seen, /\bsecond|\bminute|\bsoon\b/i);
-});
-
-test('no job means no note and no key', () => {
-  assert.equal(stopNote(null, true), '');
-  assert.equal(stopNote(null, false), '');
+test('no job means no key', () => {
   assert.equal(jobKey(null), null);
   assert.equal(stopRequested(null, 'score:1'), false);
 });

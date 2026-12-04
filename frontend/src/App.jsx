@@ -113,7 +113,7 @@ function HelpModeToggle({ onToggle }) {
     <button type="button" onClick={() => { toggle(); onToggle?.() }}
       aria-pressed={enabled}
       title={enabled
-        ? 'Help mode is on — click any ? badge to jump to the guide'
+        ? 'Help mode is on · click any ? badge to jump to the guide'
         : 'Turn on Help mode to reveal ? badges that link to the guide'}
       className={`${NAV_ITEM_BASE} inline-flex items-center gap-1.5 leading-none ${enabled
         ? 'bg-indigo-500/20 text-indigo-200 ring-1 ring-inset ring-indigo-400/50'

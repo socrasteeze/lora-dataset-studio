@@ -67,7 +67,7 @@ function checkShot(raw, { index = 1, reserved = new Set(), taken = new Set(), se
     return bad('label_too_long', `${named}: the label is ${label.length} characters, the limit is ${MAX_LABEL_LEN}.`);
   }
   if (!isText(raw.prompt)) {
-    return bad('missing_prompt', `${named} has no "prompt" — that is the text sent to the image engine.`);
+    return bad('missing_prompt', `${named} has no "prompt" · that is the text sent to the image engine.`);
   }
   const prompt = raw.prompt.trim();
   if (prompt.length > MAX_PROMPT_LEN) {
@@ -87,13 +87,13 @@ function checkShot(raw, { index = 1, reserved = new Set(), taken = new Set(), se
   const k = key(label);
   if (reserved.has(k)) {
     return bad('label_collides_builtin',
-      `${named} is already a built-in shot label — rename it. Two shots sharing a label make the app resolve the wrong prompt when one is regenerated.`);
+      `${named} is already a built-in shot label · rename it. Two shots sharing a label make the app resolve the wrong prompt when one is regenerated.`);
   }
   if (taken.has(k)) {
-    return bad('label_collides_existing', `${named} is already one of your imported shots — rename it or remove the old one first.`);
+    return bad('label_collides_existing', `${named} is already one of your imported shots · rename it or remove the old one first.`);
   }
   if (seen.has(k)) {
-    return bad('duplicate_label_in_file', `${named} appears twice in this file — labels must be unique.`);
+    return bad('duplicate_label_in_file', `${named} appears twice in this file · labels must be unique.`);
   }
   return { shot: { label, prompt, framing, ...(raw.nsfw === true ? { nsfw: true } : {}) } };
 }
@@ -119,7 +119,7 @@ export function parseShotImport(text, opts = {}) {
   const size = byteLength == null ? String(text ?? '').length : byteLength;
   if (size > MAX_IMPORT_BYTES) {
     return blocked('too_large',
-      `That file is ${Math.round(size / 1024)} KB — the limit is ${Math.round(MAX_IMPORT_BYTES / 1024)} KB. A shot catalog is a short list of prompts, not a data dump.`);
+      `That file is ${Math.round(size / 1024)} KB · the limit is ${Math.round(MAX_IMPORT_BYTES / 1024)} KB. A shot catalog is a short list of prompts, not a data dump.`);
   }
 
   let payload;
@@ -130,18 +130,18 @@ export function parseShotImport(text, opts = {}) {
   }
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     return blocked('not_object',
-      'The file must be a JSON object with a "shots" array — not an array or a bare value.');
+      'The file must be a JSON object with a "shots" array · not an array or a bare value.');
   }
   const shots = payload.shots;
   if (!Array.isArray(shots)) {
     return blocked('no_shots', 'The file has no "shots" array. Export your catalog to see the expected shape.');
   }
   if (!shots.length) {
-    return blocked('empty', 'The "shots" array is empty — there is nothing to import.');
+    return blocked('empty', 'The "shots" array is empty · there is nothing to import.');
   }
   if (shots.length > MAX_IMPORT_SHOTS) {
     return blocked('too_many',
-      `That file holds ${shots.length} shots — the limit is ${MAX_IMPORT_SHOTS}. Split it, or trim it down.`);
+      `That file holds ${shots.length} shots · the limit is ${MAX_IMPORT_SHOTS}. Split it, or trim it down.`);
   }
   const fileSubject = isText(payload.subject_type) ? payload.subject_type.trim() : null;
   if (fileSubject && subjectType && fileSubject !== subjectType) {
@@ -263,7 +263,7 @@ export function buildShotExport({ subjectType, shots = [], catalog = [] }) {
   return `${JSON.stringify({
     format: SHOT_IMPORT_FORMAT,
     subject_type: subjectType,
-    instructions: `Add shots to the "shots" array. Each shot needs a unique "label" (max ${MAX_LABEL_LEN} chars), a "framing" among ${FRAMING_LIST}, and a "prompt" (max ${MAX_PROMPT_LEN} chars) describing the image to produce. Add "nsfw": true only on shots that are explicit. Labels must not repeat a built-in label — see "examples", which this app ignores on import.`,
+    instructions: `Add shots to the "shots" array. Each shot needs a unique "label" (max ${MAX_LABEL_LEN} chars), a "framing" among ${FRAMING_LIST}, and a "prompt" (max ${MAX_PROMPT_LEN} chars) describing the image to produce. Add "nsfw": true only on shots that are explicit. Labels must not repeat a built-in label · see "examples", which this app ignores on import.`,
     shots: shots.map(({ label, framing, prompt, nsfw }) => ({
       label, framing, prompt, ...(nsfw ? { nsfw: true } : {}),
     })),

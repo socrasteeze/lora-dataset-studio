@@ -111,9 +111,9 @@ def test_the_infer_driver_names_the_load_then_takes_it_back(app, monkeypatch):
         ], busy_detail='scoring pass (CUDA)')
 
     details = [c['detail'] for c in calls if c['detail']]
-    assert 'scoring pass (CUDA) — loading the model' in details, details
+    assert 'scoring pass (CUDA) · loading the model' in details, details
     # Said ONCE, not on every pre-progress line.
-    assert details.count('scoring pass (CUDA) — loading the model') == 1
+    assert details.count('scoring pass (CUDA) · loading the model') == 1
     # Restored on the first counted image, so it cannot survive to 9/9…
     assert 'scoring pass (CUDA)' in details
     # …and not re-set afterwards.
@@ -131,7 +131,7 @@ def test_a_caller_that_does_not_opt_in_is_untouched(app, monkeypatch):
 
 
 def test_the_resuming_hint_still_wins_over_the_loading_note(app, monkeypatch):
-    """"resuming — 3 of 9 already cached" says strictly more, so it must not be
+    """"resuming · 3 of 9 already cached" says strictly more, so it must not be
     overwritten by the generic loading note."""
     from app.services import image_bank_service as banks
     with app.app_context():
@@ -140,7 +140,7 @@ def test_the_resuming_hint_still_wins_over_the_loading_note(app, monkeypatch):
             '[score] 1/9 ok\n',
         ], busy_detail='scoring pass (CPU)')
     details = [c['detail'] for c in calls if c['detail']]
-    assert any('resuming — 3 of 9 already cached' in d for d in details), details
-    assert details.index('scoring pass (CPU) — loading the model') < \
+    assert any('resuming · 3 of 9 already cached' in d for d in details), details
+    assert details.index('scoring pass (CPU) · loading the model') < \
         next(i for i, d in enumerate(details) if 'resuming' in d), \
         'the hint must land after, and therefore win'

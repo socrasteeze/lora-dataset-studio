@@ -67,7 +67,7 @@ export function spreadLabel(range, poolMedian) {
   }
   const lift = top - median
   if (lift <= 0 || lift / top < FLAT_LIFT_RATIO) {
-    return 'barely above what any image here scores — the order is a hint at best'
+    return 'barely above what any image here scores · the order is a hint at best'
   }
   const ratio = (top - bottom) / lift
   return (SPREAD_BANDS.find((b) => ratio <= b.maxRatio)
@@ -94,7 +94,7 @@ export function summarize(result, engine = 'clip') {
     // Raw cosines, shown as what they are and never as a percentage: on this
     // model even a perfect match tops out around 0.2, so "22%" would read as a
     // failure. The SPREAD is the part that is actually actionable.
-    `Similarity ${fmt(r.top)} down to ${fmt(r.bottom)}${spread ? ` — ${spread}` : ''}.`,
+    `Similarity ${fmt(r.top)} down to ${fmt(r.bottom)}${spread ? ` · ${spread}` : ''}.`,
     'Search brings the likeliest images to the front; it does not select them. '
       + 'Every image scores something against every phrase.',
   ]
@@ -105,7 +105,7 @@ export function summarize(result, engine = 'clip') {
 
 function fmt(v) {
   const n = Number(v)
-  return Number.isFinite(n) ? n.toFixed(2) : '—'
+  return Number.isFinite(n) ? n.toFixed(2) : '-'
 }
 
 /**
@@ -122,7 +122,7 @@ export function unsearchableNote(result, engine = 'clip') {
     ? 'build or complete the SigLIP 2 semantic index'
     : 'run ✨ Score'
   return `${missing} of ${result.filtered} image(s) in this filter have no ${label} `
-    + `semantic embedding yet and could NOT be searched — ${action} to include them.`
+    + `semantic embedding yet and could NOT be searched · ${action} to include them.`
 }
 
 /**
@@ -137,7 +137,7 @@ export function readinessHint(status, engine = 'clip') {
     return status.reason || 'Text search is unavailable on this install.'
   }
   if (status.weights_warning) return status.weights_warning
-  if (status.warm) return `${label} search model is loaded — results are instant.`
+  if (status.warm) return `${label} search model is loaded · results are instant.`
   return `First search loads the ${label} search model (about 10 seconds, on the CPU). `
     + 'After that, searches are instant.'
 }
@@ -165,16 +165,16 @@ export function pendingLabel(status) {
 //    with no signal that anything went wrong. Hence the phrasing advice below —
 //    describe what IS in the frame.
 export const CLIP_LIMITS = [
-  'Counting — “two people” barely outranks one person; expect “one vs several” at best.',
-  'Negation — “without glasses” returns glasses. Use the Push down field instead: '
+  'Counting · “two people” barely outranks one person; expect “one vs several” at best.',
+  'Negation · “without glasses” returns glasses. Use the Push down field instead: '
     + 'it subtracts the unwanted phrase from the score rather than speaking it.',
-  'Spatial relations — “to the left of” carries almost no meaning.',
+  'Spatial relations · “to the left of” carries almost no meaning.',
 ]
 
 export function limitsSentence(engine = 'clip') {
   const label = semanticEngineLabel(engine)
   return `${label} is best at subjects, settings, styles and framing. It cannot count and `
-    + 'ignores left/right — so describe what IS in the shot. To get rid of '
+    + 'ignores left/right · so describe what IS in the shot. To get rid of '
     + `something, use Push down rather than the word “without”, which ${label} `
     + 'ignores.'
 }
@@ -202,7 +202,7 @@ export const PUSH_DOWN_DEFAULT_STRENGTH = 0.6
 
 /** The promise, in the panel, in the words the backend can actually keep. */
 export function pushDownCaveat() {
-  return 'Pushes down images that look like this — it cannot guarantee they are '
+  return 'Pushes down images that look like this · it cannot guarantee they are '
     + 'absent. Nothing is filtered out; things only move.'
 }
 
@@ -253,7 +253,7 @@ export function pushDownNote(result) {
   const pool = Number(med.pool)
   const got = Number(med.results)
   if (Number.isFinite(moved) && moved === 0) {
-    return `Pushing “${result.push_down}” down changed nothing here — these were `
+    return `Pushing “${result.push_down}” down changed nothing here · these were `
       + 'already the closest images. Try a stronger push, or different words.'
   }
   const parts = []
@@ -272,7 +272,7 @@ export function pushDownNote(result) {
       : 'level with'
     parts.push(`These score ${got.toFixed(2)} against “${result.push_down}”, `
       + `${verdict} the ${pool.toFixed(2)} a typical image here scores`
-      + (got < pool ? '.' : ' — the two ideas are too tangled here to separate.'))
+      + (got < pool ? '.' : ' · the two ideas are too tangled here to separate.'))
   }
   parts.push('It is a re-ranking, not a filter: nothing was removed.')
   return parts.join(' ')

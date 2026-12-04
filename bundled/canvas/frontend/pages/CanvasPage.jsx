@@ -572,7 +572,7 @@ export default function CanvasPage() {
               with which lanes are currently in view. ml-auto keeps it off the
               title at every width. */}
           <button type="button" onClick={() => setUndeployOpen(true)}
-            title="List every LoRA this app deployed into ComfyUI and remove the ones you tick. Your training saves are kept — each one can be deployed again."
+            title="List every LoRA this app deployed into ComfyUI and remove the ones you tick. Your training saves are kept · each one can be deployed again."
             className="ml-auto rounded-md border border-border px-2 py-1 text-2xs font-medium text-content-muted hover:bg-surface-raised hover:text-content">
             <span aria-hidden>⏏</span> Undeploy
           </button>

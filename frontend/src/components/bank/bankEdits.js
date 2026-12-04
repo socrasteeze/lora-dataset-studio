@@ -76,8 +76,8 @@ export function editBadge(img) {
     text: method === 'improve' ? '✨' : '✂',
     label: EDIT_LABEL[method] || method,
     title: method === 'improve'
-      ? 'Upscaled & improved in this Bank. Your own file was not modified — ↩ Revert brings the original back.'
-      : 'Cropped in this Bank. Your own file was not modified — ↩ Revert brings the original back.',
+      ? 'Upscaled & improved in this Bank. Your own file was not modified · ↩ Revert brings the original back.'
+      : 'Cropped in this Bank. Your own file was not modified · ↩ Revert brings the original back.',
   };
 }
 
@@ -143,7 +143,7 @@ export function bankImproveEngines(caps, { engines = null, live = false, todo = 
 /** Said under both engine buttons, and the reason this module does not reuse the
     dataset's confirm text. */
 export const BANK_IMPROVE_PROMISE =
-  'The result replaces what this Bank shows for that image — your own file is never'
+  'The result replaces what this Bank shows for that image · your own file is never'
   + ' modified, and ↩ Revert brings the original back.';
 
 /** What a finished crop should say. Quotes the NEW size: a crop that landed one
@@ -163,7 +163,7 @@ export function revertConfirmMessage(payload, ids = null) {
     ? `the ${n} selected image(s)`
     : `all ${n} image(s) edited in this bank`;
   return `Throw away the ✂ crops and ✨ upscales of ${what}?\n\n`
-    + 'Only copies made by the app are deleted — your own files were never modified,'
+    + 'Only copies made by the app are deleted · your own files were never modified,'
     + ' so this simply brings the original framing back. Any rotation the edit'
     + ' absorbed is given back to the image.\n\n'
     + 'The measurements taken from the edited pixels go with them, so the analysis'
@@ -178,7 +178,7 @@ export function revertOutcomeMessage(result) {
   if (!n) {
     return {
       type: 'info',
-      text: 'Nothing to revert — none of those images carries a ✂ crop or a ✨ upscale'
+      text: 'Nothing to revert · none of those images carries a ✂ crop or a ✨ upscale'
         + ' made in this bank.',
     };
   }

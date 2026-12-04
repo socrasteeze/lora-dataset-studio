@@ -147,7 +147,7 @@ export default function SystemStatsReadout({ testId, helpTopic }) {
         title={armedKind === 'free'
           ? "Press again to interrupt LDS's render and free the memory; the render is dropped. The offer expires after a minute."
           : "Clear VRAM: unload the models ComfyUI keeps cached in RAM and VRAM, and the vision model LDS loaded. They reload on the next job. Refused while something is rendering or training; when the render is LDS's own, press again within a minute to interrupt it and free."}
-        aria-label={armedKind === 'free' ? "Clear VRAM — press again to interrupt LDS's render" : 'Clear VRAM'}
+        aria-label={armedKind === 'free' ? "Clear VRAM · press again to interrupt LDS's render" : 'Clear VRAM'}
         className={`flex h-10 items-center gap-1 whitespace-nowrap rounded border px-1.5 text-2xs hover:text-content disabled:cursor-wait disabled:opacity-60 lg:h-6 lg:px-1.5 ${
           armedKind === 'free' ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-border bg-app/40 text-content-subtle'}`}>
         {freeing ? 'Clearing' : 'Clear VRAM'}

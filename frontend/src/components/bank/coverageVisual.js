@@ -49,8 +49,8 @@ export function spreadReadout(visual, engine = 'clip') {
       tone: 'info',
       label: 'Not measured',
       detail: actualEngine === 'siglip2'
-        ? 'Build the SigLIP 2 semantic index — visual variety is read from that cache.'
-        : 'Run ✨ Score — visual variety is read from the CLIP semantic index it produces.',
+        ? 'Build the SigLIP 2 semantic index · visual variety is read from that cache.'
+        : 'Run ✨ Score · visual variety is read from the CLIP semantic index it produces.',
     }
   }
   if (visual.similarity == null) {
@@ -58,7 +58,7 @@ export function spreadReadout(visual, engine = 'clip') {
       measured: false,
       tone: 'info',
       label: 'Not measured',
-      detail: `Only ${indexed} image${indexed === 1 ? '' : 's'} with ${label} embeddings — too few to judge how alike they look.`,
+      detail: `Only ${indexed} image${indexed === 1 ? '' : 's'} with ${label} embeddings · too few to judge how alike they look.`,
     }
   }
   const band = visual.calibrated === false ? null : BAND_TEXT[visual.band]
@@ -68,7 +68,7 @@ export function spreadReadout(visual, engine = 'clip') {
       tone: 'info',
       label: 'Measured · not calibrated',
       percent: Math.round(100 * visual.similarity),
-      detail: `${Math.round(100 * visual.similarity)}% average similarity across ${indexed.toLocaleString()} image${indexed === 1 ? '' : 's'} with ${label} embeddings — no honest “varied/alike” band is calibrated for this engine yet.`,
+      detail: `${Math.round(100 * visual.similarity)}% average similarity across ${indexed.toLocaleString()} image${indexed === 1 ? '' : 's'} with ${label} embeddings · no honest “varied/alike” band is calibrated for this engine yet.`,
     }
   }
   return {
@@ -80,7 +80,7 @@ export function spreadReadout(visual, engine = 'clip') {
     // counter means "has an aesthetic/NSFW score in the DB", which is a DIFFERENT
     // set — the aesthetic head can fail while the embeddings land fine. Reusing
     // the word would make this line contradict the counter beside it.
-    detail: `${Math.round(100 * visual.similarity)}% average similarity across ${indexed.toLocaleString()} image${indexed === 1 ? '' : 's'} with ${label} embeddings — ${band.hint}.`,
+    detail: `${Math.round(100 * visual.similarity)}% average similarity across ${indexed.toLocaleString()} image${indexed === 1 ? '' : 's'} with ${label} embeddings · ${band.hint}.`,
   }
 }
 
@@ -91,5 +91,5 @@ export function spreadCoverageNote(visual, total, engine = 'clip') {
   if (!indexed || !total) return ''
   if (indexed >= total) return ''
   const label = semanticEngineLabel(visual?.engine || engine)
-  return `Read from ${indexed.toLocaleString()} of ${total.toLocaleString()} images — the rest are not indexed by ${label} yet.`
+  return `Read from ${indexed.toLocaleString()} of ${total.toLocaleString()} images · the rest are not indexed by ${label} yet.`
 }

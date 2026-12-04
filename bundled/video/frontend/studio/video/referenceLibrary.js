@@ -44,7 +44,7 @@ export function librarySelectionError(kind, selection, held = []) {
     if (kind === 'audio' && selection.item.has_audio === false) return 'This clip has no audio track.';
     if (!Number.isFinite(total) || total <= 0) return 'The clip duration could not be read.';
     if (String(selection.start).trim() === '' || !Number.isFinite(start) || start < 0) return 'Enter a start time of 0 seconds or later.';
-    if (String(selection.duration).trim() === '' || !Number.isFinite(duration) || duration < min || duration > 15) return `Choose ${min}–15 seconds.`;
+    if (String(selection.duration).trim() === '' || !Number.isFinite(duration) || duration < min || duration > 15) return `Choose ${min}-15 seconds.`;
     if (start + duration > total + 0.001) return 'The excerpt extends past the end of this clip.';
   }
   if (held.includes(librarySelectionKey(kind, selection))) return 'This reference is already added. Choose another frame or excerpt.';

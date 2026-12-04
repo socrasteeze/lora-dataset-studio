@@ -137,7 +137,7 @@ test('the Setup step describes the provider this install actually uses', () => {
   // trusts most.
   const step = read('hooks/useSetupSteps.js')
   assert.match(step, /isLmStudio/, 'ollamaStep does not know which provider is selected')
-  assert.match(step, /LM Studio — captioning & auto-framing/, 'the step title still names only Ollama')
+  assert.match(step, /LM Studio · captioning & auto-framing/, 'the step title still names only Ollama')
   assert.match(step, /has no usable model loaded/,
     'the gate does not explain LM Studio\'s own readiness question (loaded, not pulled)')
 

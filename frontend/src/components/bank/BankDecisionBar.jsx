@@ -123,7 +123,7 @@ export default function BankDecisionBar({
           <p className="m-0 min-w-0 grow basis-full sm:basis-auto">
             <span aria-hidden>↩</span>{' '}
             <span className="font-semibold">{undoBannerText(undoOffer)}</span>
-            <span className="block text-xs text-content-muted sm:inline sm:before:content-['_—_']">
+            <span className="block text-xs text-content-muted sm:inline sm:before:content-['_·_']">
               {UNDO_HINT}
             </span>
           </p>

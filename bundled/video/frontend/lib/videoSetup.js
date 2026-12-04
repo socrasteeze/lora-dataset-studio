@@ -33,13 +33,13 @@ export function videoSetupRows(caps) {
     // tab ships to every install, so a machine without the weights must read
     // "not ready, here is the install" rather than vanish from the denominator.
     // Its OPTIONS are not counted — each one degrades a checkbox, not the lane.
-    { label: '🎬 Video Test Studio (beta)', what: 'Tests a LoRA in motion — image- or text-to-video clips with MiniMax H3', ok: !!cu.video_studio_ready,
+    { label: '🎬 Video Test Studio (beta)', what: 'Tests a LoRA in motion · image- or text-to-video clips with MiniMax H3', ok: !!cu.video_studio_ready,
       topic: 'setup-video-studio', waitingTopic: WAITING,
       ...(!cu.video_studio_ready
         && !(Array.isArray(cu.video_studio_missing) && cu.video_studio_missing.length)
         && comfyOff ? { pending: true, note: NOTE } : {}) },
     { label: '↗ Smooth (frame interpolation)', ok: smoothOk,
-      what: "Doubles or triples a clip's frame rate — RIFE, two ComfyUI node packs",
+      what: "Doubles or triples a clip's frame rate · RIFE, two ComfyUI node packs",
       topic: 'setup-video-studio', waitingTopic: WAITING,
       ...(!smoothOk && videoWeightsThere && comfyOff ? { pending: true, note: NOTE } : {}) },
     // Counted for the same reason Krea is: the final screen used to certify
@@ -47,8 +47,8 @@ export function videoSetupRows(caps) {
     // A capability that is absent must be visible and counted, never removed
     // from the denominator.
     { label: 'Video tools in LDS', what: 'Reading, analysis and video downloads inside LDS', ok: !!c.video_host_ready, topic: 'setup-quality' },
-    { label: 'Video bank — reading files', what: 'Opens video files: length, thumbnails, quality, cuts (PyAV)', ok: !!c.video_decode, topic: 'setup-quality' },
-    { label: 'Video bank — shot detection', what: 'Splits a video at its shot boundaries (TransNetV2)', ok: !!c.video_detect, topic: 'setup-quality' },
+    { label: 'Video bank · reading files', what: 'Opens video files: length, thumbnails, quality, cuts (PyAV)', ok: !!c.video_decode, topic: 'setup-quality' },
+    { label: 'Video bank · shot detection', what: 'Splits a video at its shot boundaries (TransNetV2)', ok: !!c.video_detect, topic: 'setup-quality' },
     // The THIRD video piece. capabilities.probe_video() reports decode / detect /
     // encode apart on purpose ("a single boolean would be a lie here"), and the
     // encoder fails on its own for a documented reason: imageio-ffmpeg answers
@@ -57,7 +57,7 @@ export function videoSetupRows(caps) {
     // as decoding (`video` = PyAV + imageio-ffmpeg), so the fix is one ↻
     // Reinstall on the quality step, but it is a separate row because a green
     // "reading files" is not the answer to it.
-    { label: 'Video bank — clip encoding', what: 'Cuts and exports clips (ffmpeg)', ok: !!c.video_encode, topic: 'setup-quality' },
+    { label: 'Video bank · clip encoding', what: 'Cuts and exports clips (ffmpeg)', ok: !!c.video_encode, topic: 'setup-quality' },
   ]
 }
 
@@ -151,5 +151,5 @@ export const VIDEO_ML_CARDS = [
     body: 'Repairs file reading, thumbnails, analysis and video downloads in LDS itself. Use this when the configured Video interpreter works but these tools are missing in LDS. This button installs only into the LDS interpreter.' },
   { before: 'video_text', action: 'shot_detect', cap: 'video_detect', icon: '🎞️',
     title: 'Shot detection (triage shots, not whole rushes)',
-    body: 'Cuts each video at its shot boundaries (TransNetV2) so a two-hour file becomes hundreds of individually reviewable shots. Installs torch (CPU is fine — the network reads 48×27 frames) and one small package into the scoring Python it shares with ✨ Score. Without it you can still watch and triage whole files; you just cannot split them.' }
+    body: 'Cuts each video at its shot boundaries (TransNetV2) so a two-hour file becomes hundreds of individually reviewable shots. Installs torch (CPU is fine · the network reads 48×27 frames) and one small package into the scoring Python it shares with ✨ Score. Without it you can still watch and triage whole files; you just cannot split them.' }
 ]

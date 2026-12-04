@@ -249,7 +249,7 @@ export default function BankCollectionsDialog({ bankId, bankName, initialIds = [
             <Button disabled={busy || offset === 0} onClick={() => setOffset((old) => old - PAGE_SIZE)}>Previous</Button>
             <Button disabled={busy || offset + PAGE_SIZE >= count} onClick={() => setOffset((old) => old + PAGE_SIZE)}>Next</Button>
             <Button disabled={busy || !selection.size} onClick={() => setSelection(new Set())}>Clear Selection</Button>
-            <span className="text-xs text-content-muted">{selection.size} selected · {count ? offset + 1 : 0}–{Math.min(offset + PAGE_SIZE, count)} / {count}</span>
+            <span className="text-xs text-content-muted">{selection.size} selected · {count ? offset + 1 : 0}-{Math.min(offset + PAGE_SIZE, count)} / {count}</span>
           </div>
         </footer>}
       </main>

@@ -27,7 +27,7 @@ const CHAPTERS = [
   { id: 'getting-started', num: '1', title: 'Getting started', description: 'Install the app, connect the tools you need, and understand the workspace.', source: gettingStarted },
   { id: 'using-the-app', num: '2', title: 'Using the app', description: 'Follow the complete workflow for character, concept, and style datasets.', source: usingTheApp },
   { id: 'dataset-guide', num: '3', title: 'Building a good dataset', description: 'Make stronger choices about images, captions, settings, and checkpoints.', source: datasetGuide },
-  { id: 'settings-reference', num: '4', title: 'Settings reference', description: 'Every setting explained — what it does, its default, and when to change it.', source: settingsReference },
+  { id: 'settings-reference', num: '4', title: 'Settings reference', description: 'Every setting explained · what it does, its default, and when to change it.', source: settingsReference },
   { id: 'troubleshooting', num: '5', title: 'Troubleshooting', description: 'Find a symptom, understand the cause, and apply the shortest reliable fix.', source: troubleshooting },
 ]
 const HELP_CHAPTER = { id: 'getting-help', num: '6', title: 'Getting help', description: 'Create a useful report and share the details needed to solve a problem.', source: gettingHelp, extra: 'diagnostic' }

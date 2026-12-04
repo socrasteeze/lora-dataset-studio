@@ -468,7 +468,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Last Launch-all run —",
+    "Last Launch-all run ·",
     1
   ],
   [
@@ -476,7 +476,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Measure sharpness, noise, flatness, size and detail, hash every image and group the exact duplicates — CPU only. Opens the launch window.",
+    "Measure sharpness, noise, flatness, size and detail, hash every image and group the exact duplicates · CPU only. Opens the launch window.",
     1
   ],
   [
@@ -508,7 +508,7 @@ export const BANK_SURFACES = [
     2
   ],
   [
-    "Open this image full size, as the Bank shows it — your own file on disk is never modified",
+    "Open this image full size, as the Bank shows it · your own file on disk is never modified",
     1
   ],
   [
@@ -536,7 +536,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Re-check every interpreter — use this right after installing a package",
+    "Re-check every interpreter · use this right after installing a package",
     1
   ],
   [
@@ -568,11 +568,11 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Resolve ALL — keep best",
+    "Resolve ALL · keep best",
     1
   ],
   [
-    "Resolve ALL — keep first",
+    "Resolve ALL · keep first",
     1
   ],
   [
@@ -580,7 +580,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Review from this image — full size, one at a time, with Keep/Reject/Skip",
+    "Review from this image · full size, one at a time, with Keep/Reject/Skip",
     1
   ],
   [
@@ -636,7 +636,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "See what your kept set leans on and what's thin for a good LoRA — advice only, nothing is kept or rejected.",
+    "See what your kept set leans on and what's thin for a good LoRA · advice only, nothing is kept or rejected.",
     1
   ],
   [

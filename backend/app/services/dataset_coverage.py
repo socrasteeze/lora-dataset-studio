@@ -77,7 +77,7 @@ def coverage(user_id, dataset_id) -> dict | None:
     if imgs and report['unframed']:
         notes.insert(0, {
             'tone': 'info',
-            'text': f'{report["unframed"]} of {len(imgs)} images have no shot type yet — '
+            'text': f'{report["unframed"]} of {len(imgs)} images have no shot type yet · '
                     f'they count for nothing in the composition bar above. Run the '
                     f'📐 classify pass to bring them in.'})
     report['advice'] = notes

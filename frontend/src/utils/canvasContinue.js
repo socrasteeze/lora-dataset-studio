@@ -79,7 +79,7 @@ export function canvasContinueRefusal(node, pill) {
   }
   if (pill && pill.step == null) return 'This save has no step to resume from.';
   if (!canvasContinueSteps(node).length) {
-    return 'This run holds no checkpoint to resume from — its saves are gone.';
+    return 'This run holds no checkpoint to resume from · its saves are gone.';
   }
   return null;
 }
@@ -113,14 +113,14 @@ export function canvasContinueLanes(node, pill, opts = {}) {
 
   if (!cloudRun && node.source === 'cloud') {
     lanes.cloud = { available: false,
-      reason: 'This cloud run is not linked on this machine, so there is no run to relaunch — '
+      reason: 'This cloud run is not linked on this machine, so there is no run to relaunch · '
         + 'continue it on this machine instead if its save is here.' };
   } else if (!cloudRun && node.dataset_id == null) {
     lanes.cloud = { available: false,
       reason: 'This run’s dataset is unknown on this machine, so no pod can be seeded from it.' };
   } else if (!cloudRun && gone) {
     lanes.cloud = { available: false,
-      reason: 'This save is no longer on this machine, so there is no file to send to a pod — '
+      reason: 'This save is no longer on this machine, so there is no file to send to a pod · '
         + 'continue from a save that is still here.' };
   }
 
@@ -128,8 +128,8 @@ export function canvasContinueLanes(node, pill, opts = {}) {
     lanes.local = { available: false,
       reason: 'This save is no longer on this machine'
         + (cloudRun
-          ? ' — continue in the cloud instead: a fresh pod is seeded from this run’s own staging.'
-          : ' — continue from a save that is still here.') };
+          ? ' · continue in the cloud instead: a fresh pod is seeded from this run’s own staging.'
+          : ' · continue from a save that is still here.') };
   }
   return lanes;
 }

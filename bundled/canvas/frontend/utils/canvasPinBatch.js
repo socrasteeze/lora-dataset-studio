@@ -830,9 +830,9 @@ export function pinBatchLabel(count) {
 export function pinBatchAnnouncement(result) {
   const placed = result?.placed?.length || 0;
   const left = result?.skipped?.length || 0;
-  if (!placed && !left) return 'Nothing to pin — these images are already on the board.';
+  if (!placed && !left) return 'Nothing to pin · these images are already on the board.';
   const head = placed === 1 ? '1 image pinned' : `${placed} images pinned`;
   if (!left) return `${head} to the board.`;
-  return `${head} to the board — ${left} left out (${PIN_BATCH_MAX} at a time). `
+  return `${head} to the board · ${left} left out (${PIN_BATCH_MAX} at a time). `
     + 'Pin the rest from the checkpoint gallery.';
 }

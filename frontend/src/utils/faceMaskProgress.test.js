@@ -51,7 +51,7 @@ test('an interruption before any image says so instead of promising a resume', (
 
 test('the start button offers the resume the interruption banked', () => {
   assert.equal(previewStartLabel({ done: 97, total: 138 }, false),
-               '▶ Resume — 97 of 138 already analyzed');
+               '▶ Resume · 97 of 138 already analyzed');
 });
 
 test('a plain stop keeps its own wording', () => {

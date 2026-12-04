@@ -134,7 +134,7 @@ export default function ActivityPanel({ onClose }) {
             <p className="text-2xs text-content-subtle">
               Waiting: {queued.map((q) => (
                 q.device_id && q.device_id !== 'local' ? `#${q.bank_id} (remote)` : `#${q.bank_id}`
-              )).join(', ')} — one at a time per machine.
+              )).join(', ')} · one at a time per machine.
             </p>
           )}
         </div>
@@ -148,14 +148,14 @@ export default function ActivityPanel({ onClose }) {
             className="min-h-0 flex-1 overflow-y-auto rounded-md border border-border bg-app/60 p-2 font-mono text-2xs leading-relaxed">
             {events.length === 0 ? (
               <p className="text-content-subtle">
-                Nothing yet — this fills up as passes start, finish and fail.
+                Nothing yet · this fills up as passes start, finish and fail.
               </p>
             ) : events.map((e) => (
               <div key={e.id} className="flex gap-2">
                 <span className="shrink-0 text-content-subtle">{formatClock(e.at)}</span>
                 <span className="shrink-0 text-content-subtle">[{eventPrefix(e)}]</span>
                 <span className={TONE[e.level] || TONE.info}>
-                  {e.message}{e.detail ? ` — ${e.detail}` : ''}
+                  {e.message}{e.detail ? ` · ${e.detail}` : ''}
                 </span>
               </div>
             ))}

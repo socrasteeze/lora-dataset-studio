@@ -122,7 +122,7 @@ def delete_video_run(user_id, dataset_id, run_id):
             or not db.session.execute(select(owner)).scalar()):
         raise LookupError('unknown video cloud run')
     if run.status not in _TERMINAL:
-        raise RuntimeError('that run is still on a pod — stop it before deleting it')
+        raise RuntimeError('that run is still on a pod · stop it before deleting it')
     if not _rental_released(run):
         raise RuntimeError('The previous rental cleanup is not confirmed. '
                            'Enable Cloud and let its recovery confirm release before deleting this run.')

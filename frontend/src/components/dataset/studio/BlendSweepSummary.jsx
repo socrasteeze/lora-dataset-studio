@@ -23,7 +23,7 @@ export default function BlendSweepSummary({ configCount, count = 1, batchMult = 
       {' → '}<strong className="tabular-nums">{cost.cells}</strong> image
       {cost.cells > 1 ? 's' : ''}, about {cost.label}
       {cost.measured ? ' at your current pace' : ''}.
-      {cost.warn && ' That is a long queue — untick a few weights if you did not mean it.'}
+      {cost.warn && ' That is a long queue · untick a few weights if you did not mean it.'}
     </p>
   );
 }

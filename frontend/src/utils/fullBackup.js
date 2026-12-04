@@ -39,10 +39,10 @@ export function summarizeBackupResult(result) {
   if (!result) return { headline: 'Backup ready', notes: [] };
   const n = result.datasets_backed_up ?? 0;
   const size = formatBytes(result.size_bytes || 0);
-  const headline = `Backup ready — ${plural(n, 'dataset')}, ${size}`;
+  const headline = `Backup ready · ${plural(n, 'dataset')}, ${size}`;
   const notes = [];
   const runs = result.runs_total ?? 0;
-  if (runs) notes.push(`Training history included (${plural(runs, 'run')}) — restores your “Trained” status.`);
+  if (runs) notes.push(`Training history included (${plural(runs, 'run')}) · restores your “Trained” status.`);
   if (result.loras_included) {
     const loras = result.loras_total ?? 0;
     notes.push(loras
@@ -52,7 +52,7 @@ export function summarizeBackupResult(result) {
   const skipped = result.skipped || [];
   if (skipped.length) {
     notes.push(`${plural(skipped.length, 'dataset')} skipped:`);
-    for (const s of skipped) notes.push(`• ${s.name || 'dataset'} — ${s.reason || 'could not be read'}`);
+    for (const s of skipped) notes.push(`• ${s.name || 'dataset'} · ${s.reason || 'could not be read'}`);
   }
   return { headline, notes };
 }
@@ -69,23 +69,23 @@ export function summarizeRestoreReport(result) {
   const headline = `Restored ${restored} of ${plural(total, 'dataset')}`;
   const notes = [];
   const runs = result.runs_restored ?? 0;
-  if (runs) notes.push(`Training history restored (${plural(runs, 'run')}) — your datasets are back under “Trained”.`);
+  if (runs) notes.push(`Training history restored (${plural(runs, 'run')}) · your datasets are back under “Trained”.`);
   const resynced = result.runs_resynced ?? 0;
   if (resynced) notes.push(`${plural(resynced, 'dataset')} re-detected as trained from files already on this machine.`);
   const loras = result.loras_restored ?? 0;
   if (loras) notes.push(`${plural(loras, 'trained LoRA')} re-deployed to ComfyUI.`);
-  if (result.config_restored) notes.push('Settings restored — re-enter your API keys on this install.');
+  if (result.config_restored) notes.push('Settings restored · re-enter your API keys on this install.');
   const renamed = result.renamed || [];
   for (const r of renamed) notes.push(`• Renamed “${r.from}” → “${r.to}” (a dataset by that name already existed)`);
   const skipped = result.skipped || [];
   if (skipped.length) {
     notes.push(`${plural(skipped.length, 'dataset')} skipped:`);
-    for (const s of skipped) notes.push(`• ${s.entry || 'entry'} — ${s.reason || 'could not be restored'}`);
+    for (const s of skipped) notes.push(`• ${s.entry || 'entry'} · ${s.reason || 'could not be restored'}`);
   }
   const lorasSkipped = result.loras_skipped || [];
   if (lorasSkipped.length) {
     notes.push(`${plural(lorasSkipped.length, 'LoRA file')} not restored:`);
-    for (const s of lorasSkipped) notes.push(`• ${s.name || 'file'} — ${s.reason || 'could not be restored'}`);
+    for (const s of lorasSkipped) notes.push(`• ${s.name || 'file'} · ${s.reason || 'could not be restored'}`);
   }
   return { headline, notes };
 }

@@ -37,7 +37,7 @@ test('a seed is never grouped or localised — it has to be pasteable', () => {
 
 test('an image with no seed says so instead of dropping the row', () => {
   const [seed] = imageHeadlineFacts({});
-  assert.equal(seed.value, '—');
+  assert.equal(seed.value, '-');
   assert.equal(seed.copy, null);
 });
 

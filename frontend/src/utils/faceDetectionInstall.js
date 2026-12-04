@@ -29,7 +29,7 @@ export const FACE_DETECTION_LABEL = 'Face detection (InsightFace)';
  *  + headless OpenCV) plus the antelopev2 model the first run fetches. */
 const FACE_DETECTION_COST = '~400 MB, a few minutes';
 
-const READY_DETAIL = 'InsightFace is installed — face masking is available.';
+const READY_DETAIL = 'InsightFace is installed · face masking is available.';
 
 /** Decide what to show where face detection is USED (the Mask faces option, its
  *  preview), from the live capabilities.
@@ -60,7 +60,7 @@ export function faceDetectionInstallState({ capable, capsLoading, python } = {})
   // lie — say what is wrong and what the way out is instead.
   if (python && python.ml_supported === false) {
     const version = python.version || 'this Python';
-    const range = python.ml_range || '3.10–3.12';
+    const range = python.ml_range || '3.10-3.12';
     return {
       ...base,
       status: 'unsupported_python',
@@ -78,6 +78,6 @@ export function faceDetectionInstallState({ capable, capsLoading, python } = {})
     canInstall: true,
     headline: `${FACE_DETECTION_LABEL} isn't installed`,
     detail: `Optional download (${FACE_DETECTION_COST}). Without it the app works `
-      + 'exactly as it does now — this one option just stays off.',
+      + 'exactly as it does now · this one option just stays off.',
   };
 }

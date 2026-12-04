@@ -145,9 +145,9 @@ test('the accessible label says the state AND where the row leads', () => {
   }
   // Local-only fork (Divergence 1): both engines are ComfyUI-backed, so a
   // ComfyUI that is down is what makes them unavailable — there is no API lane.
-  assert.match(label('Klein (local)'), /^Klein \(local\) — launch ComfyUI to enable, /)
+  assert.match(label('Klein (local)'), /^Klein \(local\) · launch ComfyUI to enable, /)
   const ready = deriveCapabilitySummary(CAPS_FULL).find((r) => r.label === 'Klein (local)')
-  assert.match(capabilityDestination(ready).announce, /^Klein \(local\) — ready, /)
+  assert.match(capabilityDestination(ready).announce, /^Klein \(local\) · ready, /)
 })
 
 test('both screens keep each capability description', () => {

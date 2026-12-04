@@ -539,7 +539,7 @@ export function useDataset() {
     const skipped = {};
     for (let i = 0; i < items.length; i += BATCH) {
       if (items.length > BATCH) {
-        toast.info(`Importing ${i + 1}–${Math.min(i + BATCH, items.length)} of ${items.length}`);
+        toast.info(`Importing ${i + 1}-${Math.min(i + BATCH, items.length)} of ${items.length}`);
       }
       const d = await postJson(`/api/dataset/${currentId}/scrape-import`,
         { items: items.slice(i, i + BATCH), rescue_small: !!rescueSmall });

@@ -12,9 +12,9 @@ The [Qwen Research licence](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main
 
 ### Qwen generation settings
 
-The recommended recipe is **25 sampling steps**, **CFG 3**, **res_multistep / simple**. Sampling steps accept 1–100; CFG accepts 0–30. More steps cost more GPU time. Guidance changes how strongly the text conditions the image. The sampler can also use euler or dpmpp_2m; the scheduler can use normal or karras. Those alternatives change the denoising trajectory. **Restore recommended sampling** resets those four values; press Save to apply your changes.
+The recommended recipe is **25 sampling steps**, **CFG 3**, **res_multistep / simple**. Sampling steps accept 1-100; CFG accepts 0-30. More steps cost more GPU time. Guidance changes how strongly the text conditions the image. The sampler can also use euler or dpmpp_2m; the scheduler can use normal or karras. Those alternatives change the denoising trajectory. **Restore recommended sampling** resets those four values; press Save to apply your changes.
 
-**Reference resolution** defaults to 1024 and accepts 256–2048 in multiples of 32. It controls reference encoding and memory use, not the output size. **Output size (MP)** stays in Generate variations and is shared by local engines; each shot keeps its selected aspect ratio. Start with a small set to check likeness before a long run.
+**Reference resolution** defaults to 1024 and accepts 256-2048 in multiples of 32. It controls reference encoding and memory use, not the output size. **Output size (MP)** stays in Generate variations and is shared by local engines; each shot keeps its selected aspect ratio. Start with a small set to check likeness before a long run.
 
 The primary reference and additional dataset reference views guide the same subject, up to ten photos total. Add a useful side or profile view when the main photo hides those features. **Negative prompt** is optional text describing unwanted traits. Dataset prompt suffixes and the selected shot still supply the positive direction.
 

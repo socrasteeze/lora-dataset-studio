@@ -73,7 +73,7 @@ export default function ImproveResultView({ url, alt = 'Improved result' }) {
         /* touch-none: without it the browser claims the pinch and zooms the
            whole PAGE over a dialog that was already zooming the picture. */
         className="absolute inset-0 flex touch-none select-none items-center justify-center overflow-hidden rounded-lg"
-        title="Scroll to zoom, pinch on a touchscreen — double-tap to fit again"
+        title="Scroll to zoom, pinch on a touchscreen · double-tap to fit again"
         {...zoom.handlers}
       >
         <img

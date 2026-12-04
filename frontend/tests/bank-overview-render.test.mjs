@@ -32,6 +32,6 @@ test('the unavailable Bank overview keeps the same usable header and total contr
   assert.match(html, /Bank overview/)
   assert.match(html, /Total unavailable/)
   assert.match(html, /role="status"/)
-  assert.match(html, /Overview unavailable — waiting for bank data/)
+  assert.match(html, /Overview unavailable · waiting for bank data/)
   assert.doesNotMatch(html, /Pass coverage/)
 })

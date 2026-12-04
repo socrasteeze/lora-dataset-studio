@@ -102,7 +102,7 @@ function LocationEditor({
   return (
     <Card title={label} help={help}>
       <p className="break-all text-xs text-content-subtle">
-        <span className="text-content-muted">In use now:</span> {current || '—'}
+        <span className="text-content-muted">In use now:</span> {current || '-'}
       </p>
       <div>
         <label htmlFor={id} className="block text-sm font-medium text-content">
@@ -203,7 +203,7 @@ function TrashCard({ reloadKey }) {
     }
   }
   const empty = async () => {
-    if (!window.confirm('Permanently delete everything in the trash?\n\nThis is the ONLY destructive action — deleted files cannot be recovered afterwards.')) return
+    if (!window.confirm('Permanently delete everything in the trash?\n\nThis is the ONLY destructive action · deleted files cannot be recovered afterwards.')) return
     setBusy(true)
     try {
       const d = await postJson('/api/trash/empty', {})
@@ -213,7 +213,7 @@ function TrashCard({ reloadKey }) {
     }
   }
   return (
-    <Card title="Trash" help="Everything the app deletes is moved here first — emptying it is the only action that actually destroys files. It sits on the same disk, so space returns only when you empty it.">
+    <Card title="Trash" help="Everything the app deletes is moved here first · emptying it is the only action that actually destroys files. It sits on the same disk, so space returns only when you empty it.">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-content">
           <span aria-hidden>🗑</span> Trash size:{' '}
@@ -249,7 +249,7 @@ function RunArchiveCard() {
     return () => { alive = false }
   }, [])
   const clear = async () => {
-    if (!window.confirm('Delete every archived training image?\n\nYour runs, their settings and their captions are kept — you just lose the ability to look at images that have since been deleted from their dataset.')) return
+    if (!window.confirm('Delete every archived training image?\n\nYour runs, their settings and their captions are kept · you just lose the ability to look at images that have since been deleted from their dataset.')) return
     setBusy(true)
     try {
       const d = await postJson('/api/run-archive/clear', {})
@@ -334,7 +334,7 @@ export default function StorageSection({
 
       <SettingsGroup {...groupProps(overviewGroup)}>
       <Card title="What lives where"
-        help="Every folder this app writes to, with the drive it sits on. Sizes are measured only when you ask — walking a hundred gigabytes of datasets is not something a page should do while you read it.">
+        help="Every folder this app writes to, with the drive it sits on. Sizes are measured only when you ask · walking a hundred gigabytes of datasets is not something a page should do while you read it.">
         <div className="flex flex-wrap items-center gap-3">
           <button id="storage-measure" type="button" onClick={measure} disabled={measuring}
             className="rounded-md border border-border-strong px-3 py-1.5 text-sm font-medium text-content hover:bg-surface-raised disabled:opacity-50">

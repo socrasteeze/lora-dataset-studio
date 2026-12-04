@@ -83,11 +83,11 @@ test('the writer keys are the backend contract, and the copy is complete', () =>
 test('refused images are named with the reason the engine gave', () => {
   const reason = 'bank image rejects images above 8192 px per side or 16777216 pixels (got 3840x5760)';
   assert.equal(`37 captioned${captionSkippedSuffix({ skipped: 52, skipped_reason: reason })}`,
-    `37 captioned — 52 skipped: ${reason}`);
+    `37 captioned · 52 skipped: ${reason}`);
 });
 
 test('a skip with no reason still gets counted, and a clean pass adds nothing', () => {
-  assert.equal(captionSkippedSuffix({ skipped: 2, skipped_reason: '' }), ' — 2 skipped');
+  assert.equal(captionSkippedSuffix({ skipped: 2, skipped_reason: '' }), ' · 2 skipped');
   assert.equal(captionSkippedSuffix({ skipped: 0, skipped_reason: 'ignored' }), '');
   assert.equal(captionSkippedSuffix({}), '');
   // An older backend that sends no counts at all must not print "NaN skipped".

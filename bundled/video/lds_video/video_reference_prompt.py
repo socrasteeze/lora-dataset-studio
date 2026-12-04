@@ -242,7 +242,7 @@ def _guide_path(name):
 
     check(candidate)
     if not vts.restage_frame(name):
-        raise ValueError('That guide frame is no longer staged — pick it again.')
+        raise ValueError('That guide frame is no longer staged · pick it again.')
     path = vts.staged_frame_path(name)
     check(path)
     return path
@@ -496,7 +496,7 @@ def _joycaption_observations(stills, single=(), what='the reference videos') -> 
     ready = joycaption.availability()
     if not ready.get('ok'):
         raise JoyCaptionError(
-            f'JoyCaption is not available to read {what} — '
+            f'JoyCaption is not available to read {what} · '
             f"{ready.get('detail') or 'check the ai-toolkit folder in Settings'}. "
             'Install it from Setup, or switch Motion → ⚙ back to the vision model.')
     released, release_why = _release_local_runner()
@@ -525,7 +525,7 @@ def _joycaption_observations(stills, single=(), what='the reference videos') -> 
         if diag.get('timed_out') or time.monotonic() - started >= timeout - 5:
             raise JoyCaptionError(
                 f'JoyCaption did not finish within {timeout} s'
-                + (' — a first run downloads its ~7 GB model, and what was downloaded is kept, '
+                + (' · a first run downloads its ~7 GB model, and what was downloaded is kept, '
                    'so try again' if cached is False else '')
                 + '. The app log carries its output; otherwise switch Motion → ⚙ back to the '
                 'vision model.')
@@ -534,7 +534,7 @@ def _joycaption_observations(stills, single=(), what='the reference videos') -> 
         raise JoyCaptionError(
             f'JoyCaption stopped before describing {what}'
             + (f' (exit code {code})' if code not in (None, 0) else '')
-            + (f': {last}' if last else ' — the app log carries its output')
+            + (f': {last}' if last else ' · the app log carries its output')
             + ('' if released else f'. A local model could not be released first ({release_why}); '
                                     'unload it, then try again')
             + '. Try again, or switch Motion → ⚙ back to the vision model.')
@@ -797,12 +797,12 @@ def write(references, *, instruction=None, model=None, seconds=None, shots=1,
         raise ValueError('Select at least one reference first.')
     intent = str(instruction or '').strip()
     if gesture == 'enhance' and len(intent) < motion.MIN_ASK_CHARS:
-        raise ValueError('Write a motion first — there is nothing to enrich.')
+        raise ValueError('Write a motion first · there is nothing to enrich.')
     validate_prompt_references(intent, refs)
     chosen = motion._writer_model(model)
     ok, why = motion._writer_available(chosen)
     if not ok:
-        raise ValueError(f'No model to write the reference prompt — {why}')
+        raise ValueError(f'No model to write the reference prompt · {why}')
     context = build_context(refs, model=chosen, image=image, end_image=end_image, seconds=seconds)
     task = ('ENRICH: preserve the supplied action, dialogue, visible text and intent, except '
             'where CURRENT_REFERENCE_ROLES update casting, grouping or transferred movement, '

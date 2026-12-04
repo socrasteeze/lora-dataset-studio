@@ -41,7 +41,7 @@ export default function ForgetMissingDialog({ bankId, bankName, onClose, onDone 
     setError(null)
     try {
       const d = await postJson(`/api/bank/${bankId}/forget-missing`, { confirm: true })
-      toast.success(`${d.removed} missing row(s) forgotten — this bank now lists `
+      toast.success(`${d.removed} missing row(s) forgotten · this bank now lists `
         + `the ${Number(d.remaining).toLocaleString('en-US')} image(s) that are on disk.`)
       onDone?.(d)
       onClose?.()
@@ -61,7 +61,7 @@ export default function ForgetMissingDialog({ bankId, bankName, onClose, onDone 
           <span className="font-semibold text-content">{bankName}</span>&apos;s folder
           leave their rows behind: they fail to load, muddy the counters and still
           count against the bank&apos;s image ceiling. This drops exactly those rows.
-          Nothing on disk is touched — if the folder simply moved, use 📦 Move
+          Nothing on disk is touched · if the folder simply moved, use 📦 Move
           folder instead, which keeps every row.
         </p>
 
@@ -77,7 +77,7 @@ export default function ForgetMissingDialog({ bankId, bankName, onClose, onDone 
           <div className="rounded-md border border-amber-500/60 bg-amber-500/10 px-3 py-2 text-sm text-amber-200 space-y-1">
             <p className="font-semibold">
               {missing.toLocaleString('en-US')} row(s) point at a file that is no
-              longer in the folder — {present.toLocaleString('en-US')} image(s) are
+              longer in the folder · {present.toLocaleString('en-US')} image(s) are
               on disk and stay exactly as they are.
             </p>
             <p className="opacity-90">
@@ -97,7 +97,7 @@ export default function ForgetMissingDialog({ bankId, bankName, onClose, onDone 
           </div>
         ) : (
           <p className="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
-            Every row&apos;s file is on disk — there is nothing to forget.
+            Every row&apos;s file is on disk · there is nothing to forget.
           </p>
         ))}
 

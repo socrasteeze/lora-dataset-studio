@@ -35,7 +35,7 @@
 /** The message shown when the server answers without an id list. Exported so the
  *  test pins the remedy, not just the fact that something was thrown. */
 export const STALE_BACKEND_MESSAGE =
-  'The server did not answer with a list of images — it is probably running an '
+  'The server did not answer with a list of images · it is probably running an '
   + 'older version than this page. Restart LDS and try again.'
 
 /**

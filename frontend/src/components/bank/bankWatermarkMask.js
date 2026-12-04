@@ -50,21 +50,21 @@ export function maskStatus({ regions, manual } = {}) {
   const count = Array.isArray(regions) ? regions.length : 0
   if (manual && count === 0) {
     return { tone: 'warn',
-      text: 'Empty mask — cleaning will repaint nothing on this image. Draw a zone, '
+      text: 'Empty mask · cleaning will repaint nothing on this image. Draw a zone, '
         + 'reset it to the detected box, or mark it “not a watermark”.' }
   }
   if (manual) {
     return { tone: 'ok',
-      text: `${count} hand-drawn zone${count === 1 ? '' : 's'} — 🧽 Inpaint repaints `
+      text: `${count} hand-drawn zone${count === 1 ? '' : 's'} · 🧽 Inpaint repaints `
         + 'exactly these; ✂ Auto-crop skips this image.' }
   }
   if (count) {
     return { tone: 'info',
-      text: 'Detected zone — drag or resize it if the box is off, or add zones. '
+      text: 'Detected zone · drag or resize it if the box is off, or add zones. '
         + 'Your edits become the mask both cleaning levels use.' }
   }
   return { tone: 'warn',
-    text: 'No zone recorded for this image — draw the watermark yourself to make it '
+    text: 'No zone recorded for this image · draw the watermark yourself to make it '
       + 'cleanable.' }
 }
 

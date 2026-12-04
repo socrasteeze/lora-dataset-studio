@@ -70,7 +70,7 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
     >
       <p className={ready ? 'text-2xs text-emerald-300' : 'text-2xs text-amber-300'}>
         {ready
-          ? 'Ready — SeedVR2 appears in the workspace bulk actions.'
+          ? 'Ready · SeedVR2 appears in the workspace bulk actions.'
           : 'Not ready yet. Open Preparation above, connect a compatible ComfyUI Windows portable, then review and install the node pack and model files together. Restart ComfyUI when idle and re-check. Other ComfyUI installations show their manual preparation steps.'}
       </p>
 
@@ -83,7 +83,7 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
         {' · '}
         <a href="https://github.com/ByteDance-Seed/SeedVR" target="_blank"
           rel="noreferrer" className="text-sky-300 underline hover:text-sky-200">SeedVR2 by ByteDance-Seed →</a>
-        {' — all Apache-2.0.'}
+        {' · all Apache-2.0.'}
       </p>
 
       <div className="mt-3 sm:max-w-md">
@@ -96,20 +96,20 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
           onChange={(e) => setField('seedvr2', 'model', e.target.value)}
           className={INPUT_CLASS}
         >
-          <option value="">auto — the 3B FP8 build, or whatever is installed</option>
+          <option value="">auto · the 3B FP8 build, or whatever is installed</option>
           {installed.map((name) => <option key={name} value={name}>{name}</option>)}
         </select>
         <p className="mt-1 text-2xs text-content-subtle">
           Only builds already in your ComfyUI&rsquo;s <code>models/SEEDVR2</code> folder are
           listed: the pack&rsquo;s loader downloads an unknown name on first use, and a
           dropdown must not start a multi-gigabyte download. To use another build, put the
-          file in that folder — it then appears here.
+          file in that folder · it then appears here.
         </p>
         {catalog.length > 0 && (
           <ul className="mt-1 space-y-0.5 text-2xs text-content-subtle">
             {catalog.map((v) => (
               <li key={v.file}>
-                {v.installed ? '✓' : '·'} <b>{v.label}</b> — {v.size_gb} GB, ~{v.vram_gb} GB
+                {v.installed ? '✓' : '·'} <b>{v.label}</b> · {v.size_gb} GB, ~{v.vram_gb} GB
                 {' '}VRAM{v.recommended ? ' (recommended)' : ''}
               </li>
             ))}
@@ -140,7 +140,7 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
           title="Use Auto unless the VAE filename lacks “vae”."
           className={INPUT_CLASS}
         >
-          <option value="">auto — ema_vae_fp16, or the first VAE in the folder</option>
+          <option value="">auto · ema_vae_fp16, or the first VAE in the folder</option>
           {vaeLikely.map((v) => <option key={v.file} value={v.file}>{v.file}</option>)}
           {vaeOther.length > 0 && (
             <optgroup label="Other files in models/SEEDVR2 (not named like a VAE)">

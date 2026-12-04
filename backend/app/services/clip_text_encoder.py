@@ -471,14 +471,14 @@ def unavailable_reason(engine='clip'):
                 'SigLIP2 text search needs the Quality tools step in Setup')
         except Exception as e:  # noqa: BLE001
             return (f'the SigLIP2 environment could not be verified '
-                    f'({type(e).__name__}) — text search needs it')
+                    f'({type(e).__name__}) · text search needs it')
     try:
         from ..capabilities import probe_bank_scoring
         if probe_bank_scoring().get('ok'):
             return None
     except Exception as e:  # noqa: BLE001
         return (f'the ✨ Score environment could not be verified '
-                f'({type(e).__name__}) — text search needs it')
+                f'({type(e).__name__}) · text search needs it')
     return ('text search needs the same environment as ✨ Score '
             '(torch + open_clip). Install the Quality tools step in Setup, or '
             'point ✨ Score at a Python that already has them.')
@@ -750,7 +750,7 @@ def _readline_with_timeout(proc, timeout, budget=None):
         raise TextEncodeError(
             f'the text encoder did not answer within '
             f'{int((budget or timeout) // 60)} minutes '
-            '— loading CLIP on this machine is unusually slow')
+            '· loading CLIP on this machine is unusually slow')
     line = box.get('line') or ''
     if not line.strip():
         raise TextEncodeError('the text encoder exited before answering')
@@ -856,8 +856,8 @@ def _transcript(proc, noise=None):
     if err:
         chunks.append(f'its error output ends with "{err}"')
     if not chunks:
-        return ' — it printed nothing at all (see 🪵 Server log in Settings)'
-    return ' — ' + '; '.join(chunks)
+        return ' · it printed nothing at all (see 🪵 Server log in Settings)'
+    return ' · ' + '; '.join(chunks)
 
 
 @contextmanager

@@ -49,7 +49,7 @@ test('the chip prints ONE number — the record id, cloud id as tooltip fallback
   assert.match(chip, /const id = recordId \?\? cloudId/)
   // The legacy run keeps the only number it has, and the tooltip names its
   // kind instead of letting it silently wear a record id it does not have.
-  assert.match(chip, /Cloud run #\$\{cloudId\} — from before run tracking/)
+  assert.match(chip, /Cloud run #\$\{cloudId\} · from before run tracking/)
   // The record-backed tooltip carries the cloud id as CONTEXT.
   assert.match(chip, /\(cloud run #\$\{cloudId\}\)/)
 })

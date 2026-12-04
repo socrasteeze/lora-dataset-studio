@@ -23,15 +23,15 @@ import LocalLlmModelSelect from './LocalLlmModelSelect'
    setups never need it, which is why it sits at the bottom of the card. */
 const LMSTUDIO_SECRET = {
   key: 'LMSTUDIO_API_KEY', label: 'LM Studio API key (optional)', testTarget: null,
-  help: 'Only if you turned on authentication in LM Studio. Left empty — the usual '
-    + 'case for a local server — no Authorization header is sent at all.',
+  help: 'Only if you turned on authentication in LM Studio. Left empty · the usual '
+    + 'case for a local server · no Authorization header is sent at all.',
 }
 
 const HF_SECRET = {
   key: 'HF_TOKEN', label: 'Hugging Face token', testTarget: null,
   help: (
     <>
-      Needed for gated training bases (Krea 2, FLUX.1, FLUX.2 Klein) and to read your private custom-base cloud repos — accept each model license, then create a token with the{' '}
+      Needed for gated training bases (Krea 2, FLUX.1, FLUX.2 Klein) and to read your private custom-base cloud repos · accept each model license, then create a token with the{' '}
       <strong className="font-semibold text-content">read</strong>
       {' role. Local Klein generation (9B KV) downloads without a token.'}
     </>
@@ -70,7 +70,7 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
     try {
       const r = await postJson('/api/local-llm/load', {})
       if (r.ok) {
-        toast?.success(`Model ready — ${r.model || 'loaded'}.`)
+        toast?.success(`Model ready · ${r.model || 'loaded'}.`)
         await refreshCaps?.(true)
       } else {
         toast?.error(r.error || 'The model could not be loaded.')
@@ -90,7 +90,7 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
         toast?.success(r.already_running ? 'LM Studio is already running.' : 'LM Studio is running.')
         await refreshCaps?.(true)   // force re-probe → the card flips, no app restart
       } else {
-        toast?.error(r.error || 'LM Studio did not start — start its server from the app.')
+        toast?.error(r.error || 'LM Studio did not start · start its server from the app.')
       }
     } catch (e) {
       toast?.error(e.message || 'Could not start LM Studio.')
@@ -101,7 +101,7 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
   if (!active) {
     return (
       <p className="text-xs text-content-muted">
-        <span aria-hidden="true">○</span> Not the provider in use — press Test to check it
+        <span aria-hidden="true">○</span> Not the provider in use · press Test to check it
         without switching.
       </p>
     )
@@ -131,7 +131,7 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
     // is a scary sentence about nothing — say what is actually true instead.
     return (
       <p className="text-xs text-content-muted">
-        <span aria-hidden="true">○</span> Selected — save to check it, or press Test now.
+        <span aria-hidden="true">○</span> Selected · save to check it, or press Test now.
       </p>
     )
   }
@@ -143,7 +143,7 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
         </p>
         <p className="text-xs text-content-muted">
           Restarting the server leaves a model you already had loaded alone. If LM
-          Studio was fully closed it comes back empty — load a model in its
+          Studio was fully closed it comes back empty · load a model in its
           Developer tab afterwards.
         </p>
         <button
@@ -159,7 +159,7 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
   }
   return (
     <p className="text-xs text-content-muted">
-      <span aria-hidden="true">✗</span> Not answering at {l.url || 'the configured URL'} — open
+      <span aria-hidden="true">✗</span> Not answering at {l.url || 'the configured URL'} · open
       LM Studio, go to <span className="font-medium text-content">Developer</span> and press
       Start Server.
     </p>
@@ -178,7 +178,7 @@ function OllamaStatus({ caps, refreshCaps, toast }) {
         toast?.success('Ollama is running.')
         await refreshCaps?.(true)   // force re-probe → state flips to green, no restart
       } else {
-        toast?.error(r.error || 'Ollama did not start — check the log or start it manually.')
+        toast?.error(r.error || 'Ollama did not start · check the log or start it manually.')
       }
     } catch (e) {
       toast?.error(e.message || 'Could not start Ollama.')
@@ -403,14 +403,14 @@ export default function LocalToolsSection(props) {
           >
             <option value="15">15 seconds</option>
             <option value="30">30 seconds</option>
-            <option value="45">45 seconds — recommended</option>
+            <option value="45">45 seconds · recommended</option>
             <option value="90">90 seconds</option>
-            <option value="180">3 minutes — very large install</option>
+            <option value="180">3 minutes · very large install</option>
           </select>
           <p className="mt-1 text-xs text-content-muted">
             How long ComfyUI may take to list its nodes and model files. That list
             grows with every custom-node pack and every weight you install, so a
-            heavily-loaded ComfyUI can need 15 seconds or more — and when the app gave
+            heavily-loaded ComfyUI can need 15 seconds or more · and when the app gave
             up too early it wrongly reported ComfyUI as not running. Raise this if you
             see “ComfyUI is answering too slowly”. A ComfyUI that is genuinely stopped
             is detected in a couple of seconds either way, so a high value here costs
@@ -461,12 +461,12 @@ export default function LocalToolsSection(props) {
             onChange={(e) => setField('local_llm', 'provider', e.target.value)}
             className={INPUT_CLASS}
           >
-            <option value="ollama">Ollama — the default</option>
+            <option value="ollama">Ollama · the default</option>
             <option value="lmstudio">LM Studio</option>
           </select>
           <p className="mt-1 text-xs text-content-muted">
             Both cards below stay editable whichever you pick, so you can set the other one up
-            and press Test before switching to it. Only the selected provider is used — and only
+            and press Test before switching to it. Only the selected provider is used · and only
             it is checked when the app refreshes its status. Each model list below reads its
             own server, so you can prepare either provider before switching.
           </p>
@@ -478,9 +478,9 @@ export default function LocalToolsSection(props) {
         // cards staying editable is deliberate (configure and Test the other
         // provider before switching), so both titles now say which one is live,
         // instead of only LM Studio's.
-        title={provider === 'ollama' ? 'Ollama — in use'
-          : 'Ollama — not in use (Test still works)'}
-        help="Lightweight local vision backend — captioning, framing auto-classify and head-crop."
+        title={provider === 'ollama' ? 'Ollama · in use'
+          : 'Ollama · not in use (Test still works)'}
+        help="Lightweight local vision backend · captioning, framing auto-classify and head-crop."
       >
         <OllamaStatus caps={caps} refreshCaps={refreshCaps} toast={toast} />
         <div className="flex items-end gap-3">
@@ -540,16 +540,16 @@ export default function LocalToolsSection(props) {
             onChange={(e) => setField('ollama', 'vision_keep_warm_seconds', Number(e.target.value))}
             className={INPUT_CLASS}
           >
-            <option value="0">Off — unload after every single image</option>
+            <option value="0">Off · unload after every single image</option>
             <option value="60">1 minute</option>
-            <option value="120">2 minutes — recommended</option>
+            <option value="120">2 minutes · recommended</option>
             <option value="300">5 minutes</option>
             <option value="600">10 minutes</option>
           </select>
           <p className="mt-1 text-xs text-content-muted">
             Loading the vision model takes about 13 seconds; describing an image once
-            it's loaded takes half a second. One-off jobs — the automatic head crop on a
-            reference photo, Describe in Test Studio — used to unload it straight away,
+            it's loaded takes half a second. One-off jobs · the automatic head crop on a
+            reference photo, Describe in Test Studio · used to unload it straight away,
             so doing several in a row paid that load every time. The app now keeps it
             loaded for this long, but only while nothing else needs the graphics card,
             and hands the memory straight back the moment a generation or a training run
@@ -561,8 +561,8 @@ export default function LocalToolsSection(props) {
       </Card>
 
       <Card
-        title={provider === 'lmstudio' ? 'LM Studio — in use'
-          : 'LM Studio — not in use (Test still works)'}
+        title={provider === 'lmstudio' ? 'LM Studio · in use'
+          : 'LM Studio · not in use (Test still works)'}
         help="A local model server with a graphical app. Choose a detected model, or keep automatic selection."
       >
         <LmStudioStatus caps={caps} active={provider === 'lmstudio'}
@@ -575,7 +575,7 @@ export default function LocalToolsSection(props) {
               value={(config.lmstudio || {}).url || ''}
               onChange={(v) => setField('lmstudio', 'url', v)}
               placeholder="http://127.0.0.1:1234"
-              help="The server root. LM Studio's Developer tab shows it with /v1 on the end — either form is accepted."
+              help="The server root. LM Studio's Developer tab shows it with /v1 on the end · either form is accepted."
             />
             <LocalLlmModelSelect
               id="lmstudio-vision-model"
@@ -639,9 +639,9 @@ export default function LocalToolsSection(props) {
             onChange={(e) => setField('lmstudio', 'vision_keep_warm_seconds', Number(e.target.value))}
             className={INPUT_CLASS}
           >
-            <option value="0">Off — unload after every single image</option>
+            <option value="0">Off · unload after every single image</option>
             <option value="60">1 minute</option>
-            <option value="120">2 minutes — recommended</option>
+            <option value="120">2 minutes · recommended</option>
             <option value="300">5 minutes</option>
             <option value="600">10 minutes</option>
           </select>
@@ -649,7 +649,7 @@ export default function LocalToolsSection(props) {
             Honoured differently from Ollama&rsquo;s, and worth knowing: Ollama takes a
             per-request keep-alive, while LM Studio has no expiry of its own and holds a
             loaded model until something unloads it. So this is how long the app waits
-            before actively unloading &mdash; and unlike Ollama, that unload really does hand
+            before actively unloading · and unlike Ollama, that unload really does hand
             the memory back. A model you loaded yourself is never unloaded by this.
           </p>
           <ResetToDefault label="Keep the vision model warm" section="lmstudio" field="vision_keep_warm_seconds"
@@ -662,7 +662,7 @@ export default function LocalToolsSection(props) {
       <SettingsGroup {...groupProps(aitkGroup)}>
       <Card
         title="ai-toolkit"
-        help="The training engine. Point at the folder containing run.py — its venv/ or .venv/ is detected automatically."
+        help="The training engine. Point at the folder containing run.py · its venv/ or .venv/ is detected automatically."
       >
         <div className="flex items-end gap-3">
           <div className="flex-1">
@@ -683,7 +683,7 @@ export default function LocalToolsSection(props) {
           label="Python interpreter (optional)"
           value={config.aitoolkit.python}
           onChange={(v) => setField('aitoolkit', 'python', v)}
-          placeholder="Auto — only needed when ai-toolkit has no venv/.venv (conda, uv, system Python)"
+          placeholder="Auto · only needed when ai-toolkit has no venv/.venv (conda, uv, system Python)"
           help="Full path to the python executable ai-toolkit should run with, e.g. C:\miniconda3\envs\aitk\python.exe."
         />
 

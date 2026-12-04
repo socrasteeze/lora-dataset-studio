@@ -451,7 +451,7 @@ def test_sample_check_warns_on_two_faces_without_touching_the_assertion(
     job, _seen = _run_check(
         app, bank_id, 'anna',
         lambda imgs: {p: (1 if i else 2) for i, p in enumerate(imgs)}, monkeypatch)
-    assert job['detail'] == '2 different faces in the sample — check this folder'
+    assert job['detail'] == '2 different faces in the sample · check this folder'
     # The warning INFORMS. The user's folder, the user's call.
     assert _rows(app, bank_id)['anna/a1.jpg'] == before
     data = client.get(f'/api/bank/{bank_id}/folder-persons').get_json()
@@ -1092,7 +1092,7 @@ def test_accepting_writes_ordinary_assertions_and_the_pass_skips_them(
         job = _fresh_job('faces')
         banks._faces_job(bank_id)(job)
     assert len(seen['calls'][0]['images']) == 20        # 60 images, 40 asserted away
-    assert '40 image(s) skipped' in job['detail']
+    assert '40 images skipped' in job['detail']
 
 
 def test_analyze_everything_anyway_leaves_every_folder_to_the_pass(

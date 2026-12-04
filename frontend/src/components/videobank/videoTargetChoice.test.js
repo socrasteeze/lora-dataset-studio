@@ -97,7 +97,7 @@ test('seconds are DISPLAYED per option, computed at the target’s own rate', ()
   // variants land on exactly 5.00 s at their own rate — 81 @ 16 and 121 @ 24.
   assert.equal(clipSeconds(WAN14B, 81), 5)
   assert.equal(clipSeconds(TI2V5B, 121), 5)
-  assert.equal(frameOptionLabel(WAN14B, 81), '81 frames — 5.00s')
+  assert.equal(frameOptionLabel(WAN14B, 81), '81 frames · 5.00s')
 })
 
 test('a target with no fps shows frames alone rather than a wrong duration', () => {
@@ -297,7 +297,7 @@ test('exact sizes lead the size menu and say so; stated sizes name their cost', 
     recommended_sizes: [[1344, 768], [768, 768]],
   }
   const labels = sizeOptions(target).map((s) => s.label)
-  assert.ok(labels[1].includes('1024 × 576 — trains exactly as cut'))
+  assert.ok(labels[1].includes('1024 × 576 · trains exactly as cut'))
   assert.ok(labels.some((l) => l.includes("model's stated size")))
   // the duplicate (768x768) appears once, as exact
   assert.equal(labels.filter((l) => l.includes('768 × 768')).length, 1)

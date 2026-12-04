@@ -91,8 +91,8 @@ test('too little disk is a refusal with both numbers and a dead start button', (
 
 test('keeping the master is the default, and both options carry their cost', () => {
   const html = render(Fp8Deliver.Fp8DeliverPlan, { plan: PLAN, keepMaster: true })
-  assert.match(html, /Keep it — a local backup you can train from again \(25\.6 GB of disk\)/)
-  assert.match(html, /Delete it — frees 25\.6 GB/)
+  assert.match(html, /Keep it · a local backup you can train from again \(25\.6 GB of disk\)/)
+  assert.match(html, /Delete it · frees 25\.6 GB/)
   assert.match(html, /another 25\.6 GB download/)
   // Exactly one radio is checked, and it is "keep".
   const keep = html.slice(0, html.indexOf('Delete it'))
@@ -119,7 +119,7 @@ test('a download in flight shows the phase, the bytes, the target and a way out'
       destination_dir: PLAN.destination_dir, destination_name: PLAN.destination_name,
     },
   })
-  assert.match(html, /⬇ Downloading Krea_lds146_subject_Krea-2-Raw\.safetensors — 6\.4 GB of 25\.6 GB/)
+  assert.match(html, /⬇ Downloading Krea_lds146_subject_Krea-2-Raw\.safetensors · 6\.4 GB of 25\.6 GB/)
   assert.match(html, /aria-valuenow="25"/)
   assert.match(html, /width:25%/)
   assert.match(html, /Stop<\/button>/)
@@ -141,7 +141,7 @@ test('the conversion phase counts tensors rather than pretending to know bytes',
       destination_dir: PLAN.destination_dir, destination_name: PLAN.destination_name,
     },
   })
-  assert.match(html, /✨ Quantizing on the CPU — 120\/480 tensors/)
+  assert.match(html, /✨ Quantizing on the CPU · 120\/480 tensors/)
   assert.match(html, /aria-valuenow="25"/)
 })
 
@@ -207,7 +207,7 @@ test('with a target, the one click leads and the path field is the exception', (
   assert.match(html, /The full model this dataset’s run delivered/)
   assert.match(html, /Krea_lds146_subject_Krea-2-Raw\.safetensors/)
   assert.match(html, /25\.6 GB/)
-  assert.match(html, /not on this machine — it is fetched first/)
+  assert.match(html, /not on this machine · it is fetched first/)
   assert.match(html, /✨ Quantize to fp8<\/button>/)
   // The field survives, demoted, for a path nothing in the app points at.
   assert.match(html, /Or another file, already on this machine/)

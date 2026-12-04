@@ -81,7 +81,7 @@ export function preflightCostLine(plan) {
   // offer rests on the user trusting this number against the one below it.
   const max = n(plan.sample_cost_max);
   let line = `Checking ${covered} ${plural(covered, 'folder', 'folders')} `
-    + `(~${size} images each — ${cost} in all`;
+    + `(~${size} images each · ${cost} in all`;
   line += max > cost
     ? `, up to ${max} where faces are hard to find)`
     : ')';
@@ -96,7 +96,7 @@ export function notReachedLine(plan) {
   const left = n(plan && plan.left);
   if (!left) return null;
   return `${left} ${plural(left, 'folder was', 'folders were')} not checked `
-    + '(biggest first) — they get the full analysis.';
+    + '(biggest first) · they get the full analysis.';
 }
 
 /** One line per folder, in the wording of a checkbox row. `preselect` is true
@@ -127,7 +127,7 @@ export function preflightRows(plan) {
         tone: 'ok',
         preselect: true,
         images: n(s.images),
-        line: `looks like one person, on thin evidence — only ${scorable} `
+        line: `looks like one person, on thin evidence · only ${scorable} `
           + `usable ${plural(scorable, 'face', 'faces')} in ${sample} images tried`,
       };
     }
@@ -138,7 +138,7 @@ export function preflightRows(plan) {
         tone: 'warn',
         preselect: false,
         images: n(s.images),
-        line: `${n(s.faces)} different faces in the sample — analyzed in full`,
+        line: `${n(s.faces)} different faces in the sample · analyzed in full`,
       };
     }
     /* Almost nothing readable. This used to say "only 0 of 15 sampled images had
@@ -156,7 +156,7 @@ export function preflightRows(plan) {
       preselect: false,
       images: n(s.images),
       line: `${scorable ? `only ${scorable} readable face` : 'no readable face'} `
-        + `in ${sample} images tried across the folder — crops, backs or blur. `
+        + `in ${sample} images tried across the folder · crops, backs or blur. `
         + 'The full pass reads them the same way, so much of this folder will '
         + 'not group by face.',
     };
@@ -177,7 +177,7 @@ export function preflightHeadline(rows) {
   if (!good.length) return null;
   const nf = good.length;
   return `${nf} ${plural(nf, 'folder looks', 'folders look')} like a single `
-    + `person — treat ${plural(nf, 'it', 'each of them')} as one person and `
+    + `person · treat ${plural(nf, 'it', 'each of them')} as one person and `
     + `skip ${plural(nf, 'its', 'their')} full analysis.`;
 }
 
@@ -208,7 +208,7 @@ export const SKIP_LABEL = '👥 Analyze everything anyway';
 export function skipNote(plan) {
   const full = n(plan && plan.full_cost);
   if (!full) return 'Every folder gets the full face pass.';
-  return `Every folder gets the full face pass — ${full} `
+  return `Every folder gets the full face pass · ${full} `
     + `${plural(full, 'image', 'images')} embedded.`;
 }
 
@@ -231,7 +231,7 @@ export function folderLabel(subfolder) {
 export function nothingFoundLine(rows) {
   if (preflightHeadline(rows)) return null;
   if (!rows || !rows.length) {
-    return 'Nothing to check here — every folder gets the full analysis.';
+    return 'Nothing to check here · every folder gets the full analysis.';
   }
   return `None of the ${rows.length} checked folders looked like a single `
     + 'person, so all of them get the full analysis.';

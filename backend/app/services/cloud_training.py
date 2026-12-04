@@ -620,7 +620,7 @@ def _assert_launch_guardrails(dataset_id, fam, dataset_table=crd.FACE,
     if ambiguous is not None:
         raise RuntimeError(
             'this dataset already has an active cloud run that cannot be '
-            'attributed to a family or table — refusing to rent a second '
+            'attributed to a family or table · refusing to rent a second '
             'pod on ambiguity')
     sibling = next((r for r in actives if _sibling_kind(r) == 'same_family'),
                    None)
@@ -630,11 +630,11 @@ def _assert_launch_guardrails(dataset_id, fam, dataset_table=crd.FACE,
         # retry carries allow_parallel_run.
         raise RuntimeError(
             f'PARALLEL_RUN: this dataset already has an active {fam} cloud '
-            f'run (#{sibling.id}) — launching another one rents a second '
+            f'run (#{sibling.id}) · launching another one rents a second '
             'pod, billed separately. Launch anyway?')
     if len(actives) >= limit:
         raise RuntimeError(
-            f'cloud run limit reached ({len(actives)}/{limit} active) — '
+            f'cloud run limit reached ({len(actives)}/{limit} active) · '
             'raise cloud.max_concurrent_runs in Settings')
 
     # Monthly budget: block LAUNCHES only — a running pod is NEVER killed
@@ -644,7 +644,7 @@ def _assert_launch_guardrails(dataset_id, fam, dataset_table=crd.FACE,
         spent = month_spend_usd()
         if spent >= budget:
             raise RuntimeError(
-                f'monthly cloud budget reached (${spent:.2f} of ${budget:.2f}) — '
+                f'monthly cloud budget reached (${spent:.2f} of ${budget:.2f}) · '
                 'raise cloud.monthly_budget_usd in Settings')
 
 
@@ -1313,7 +1313,7 @@ def _maybe_auto_retry(run, error):
             params['auto_retry_pending'] = False
             params['auto_retry_run_id'] = existing.id
             _set(run, train_params=json.dumps(params),
-                 phase_detail='Run failed — automatic retry launched')
+                 phase_detail='Run failed · automatic retry launched')
             return {'run_id': existing.id, 'status': existing.status}
 
         pending_recovery = bool(params.get('auto_retry_scheduled')
@@ -1328,7 +1328,7 @@ def _maybe_auto_retry(run, error):
         params['auto_retry_scheduled'] = True
         params['auto_retry_pending'] = True
         _set(run, train_params=json.dumps(params),
-             phase_detail='Run failed — automatic retry starting…')
+             phase_detail='Run failed · automatic retry starting…')
 
         # Reuse the GPU class actually rented. requested_gpu may have fallen
         # back on the initial launch, so it is not necessarily the effective GPU.
@@ -1364,7 +1364,7 @@ def _maybe_auto_retry(run, error):
             params['auto_retry_error'] = str(retry_error)[:300]
             prior = str(run.error or error or '')
             _set(run, train_params=json.dumps(params),
-                 phase_detail='Run failed — automatic retry could not start',
+                 phase_detail='Run failed · automatic retry could not start',
                  error=f'{prior} | automatic retry: {retry_error}'[:1000])
             logger.exception('automatic retry for cloud run %s could not start',
                              run.id)
@@ -1373,7 +1373,7 @@ def _maybe_auto_retry(run, error):
         params['auto_retry_pending'] = False
         params['auto_retry_run_id'] = result.get('run_id')
         _set(run, train_params=json.dumps(params),
-             phase_detail='Run failed — automatic retry launched')
+             phase_detail='Run failed · automatic retry launched')
         logger.warning('cloud run %s automatically retried as run %s on %s',
                        run.id, result.get('run_id'), gpu_name)
         return result
@@ -1464,7 +1464,7 @@ def _prepare_staging(run):
         # this WAITING run as 'Run failed — database is locked' — exactly
         # the outcome this heartbeat exists to prevent. A skipped tick is
         # harmless: the next one lands in 30 s, well inside the 120 s window.
-        _set_soft(run, phase_detail='Waiting for the dataset — another run '
+        _set_soft(run, phase_detail='Waiting for the dataset · another run '
                                     'is exporting…')
 
     _with_frozen_dataset_generation(
@@ -1580,7 +1580,7 @@ def _register_instance(run, instance_id, offer, token):
     """Isolated so provisioning tests can inject a post-create failure."""
     _set(run, vast_instance_id=str(instance_id), auth_token=token,
          gpu_name=offer.get('gpu_name'), price_per_hour=offer.get('dph_total'),
-         status='provisioning', phase_detail='Instance created — booting')
+         status='provisioning', phase_detail='Instance created · booting')
 
 
 # --- Offer quality layer (2026-07-13, after a dead-cheap 5090 host froze in
@@ -1835,7 +1835,7 @@ def _pick_offer(offers, requested_gpu, strict=False):
         if similar:
             return _best_of(similar)
         raise RuntimeError(
-            f'no offers similar to {requested_gpu} right now — open the GPU '
+            f'no offers similar to {requested_gpu} right now · open the GPU '
             'picker and choose another speed tier')
     return _best_of(offers)
 
@@ -1917,7 +1917,7 @@ def rent_with_fresh_offers(*, search, create, pick=None, on_offer=None,
                 # machine is diagnosable only through the last refusal, and
                 # dropping it here is how 'HTTP 400 {}' became an hour of guessing.
                 raise RuntimeError(
-                    f'no vast.ai offer left after {len(tried)} refused attempt(s) — '
+                    f'no vast.ai offer left after {len(tried)} refused attempt(s) · '
                     f'last refusal: {last_error}')
             raise RuntimeError(no_offer_message or 'no vast.ai offer matches right now')
         offer = pick(_filter_offers(pool))
@@ -2042,7 +2042,7 @@ def _provision(run):
                                         strict=bool(params.get('strict_gpu'))),
         no_offer_message=(
             f'no vast.ai offer matches (>= {min_vram} GB VRAM, >= {disk_gb} GB disk, '
-            f'<= ${c.get("max_price_per_hour", 0.80)}/h) — raise the price cap in Settings'))
+            f'<= ${c.get("max_price_per_hour", 0.80)}/h) · raise the price cap in Settings'))
     try:
         _register_instance(run, instance_id, offer, token)
     except Exception:
@@ -2318,7 +2318,7 @@ def _force_stop(run, detail, error=None) -> dict:
         return {'ok': True, 'run_id': run.id, 'mode': 'forced',
                 'message': detail, 'instance_id': iid}
     message = (f'Could not terminate instance {iid} ({failure}). It may still '
-               f'be running and billing — destroy it in the vast.ai console.')
+               f'be running and billing · destroy it in the vast.ai console.')
     _set(run, status='error_pod_kept', phase_detail=detail[:500],
          error=message, finished_at=naive_utcnow())
     return {'ok': False, 'run_id': run.id, 'mode': 'failed',
@@ -2346,11 +2346,11 @@ def _stop_one(run, ban_host=False) -> dict:
         # checkpoint before terminating. The stamped stop_requested_at arms the
         # supervisor's deadline in case it wedges on the way.
         return {'ok': True, 'run_id': run.id, 'mode': 'graceful',
-                'message': 'Stopping the run — the pod is winding down…',
+                'message': 'Stopping the run · the pod is winding down…',
                 'instance_id': run.vast_instance_id}
     return _force_stop(
         run,
-        detail='Stopped by user — the run monitor was not responding, so the '
+        detail='Stopped by user · the run monitor was not responding, so the '
                'pod was terminated directly (checkpoints already downloaded '
                'are kept)',
         error='stopped by user without a responsive monitor')
@@ -2377,7 +2377,7 @@ def request_stop(run_id=None, ban_host=False) -> dict:
         runs = get_active_runs()
     if not runs:
         return {'ok': False, 'mode': 'none', 'runs': [],
-                'error': 'No active cloud run to stop — it may have already '
+                'error': 'No active cloud run to stop · it may have already '
                          'finished.'}
     results = [_stop_one(run, ban_host=ban_host) for run in runs]
     failed = [r for r in results if not r['ok']]
@@ -2415,7 +2415,7 @@ def supervise_active_runs() -> list:
                 age = (now - (run.created_at or now)).total_seconds()
                 if age > max_seconds + _SUPERVISOR_MARGIN_SECONDS:
                     res = _force_stop(
-                        run, detail='Max runtime reached — pod terminated by '
+                        run, detail='Max runtime reached · pod terminated by '
                                     'the supervisor', error='max runtime cap hit')
                     acted.append({'run_id': run.id, 'reason': 'runtime_cap',
                                   'ok': res['ok']})
@@ -2425,7 +2425,7 @@ def supervise_active_runs() -> list:
                 if stop_age > STOP_DEADLINE_SECONDS \
                         and not _rescuing_checkpoint(run, now):
                     res = _force_stop(
-                        run, detail='Stopped by user — the run monitor never '
+                        run, detail='Stopped by user · the run monitor never '
                                     'completed the stop, so the pod was '
                                     'terminated by the supervisor',
                         error='stop request not honoured in time')
@@ -2444,7 +2444,7 @@ def supervise_active_runs() -> list:
                             and run.remote_job_id):
                         _keep_full_transformer_pod(
                             run,
-                            detail=(f'Frozen — no progress for {limit // 60} min; '
+                            detail=(f'Frozen · no progress for {limit // 60} min; '
                                     'remote job stopped if possible and pod kept '
                                     'for dense-checkpoint recovery'),
                             error='freeze watchdog; dense pod kept',
@@ -2460,7 +2460,7 @@ def supervise_active_runs() -> list:
                         # first one is about their upload.
                         res = _force_stop(
                             run,
-                            detail=('Dataset upload stalled — nothing reached '
+                            detail=('Dataset upload stalled · nothing reached '
                                     f'the pod for {limit // 60} min; pod '
                                     'terminated by the supervisor'),
                             error='upload stall watchdog')
@@ -2469,7 +2469,7 @@ def supervise_active_runs() -> list:
                     else:
                         res = _force_stop(
                             run,
-                            detail=f'Frozen — no progress for {limit // 60} min; '
+                            detail=f'Frozen · no progress for {limit // 60} min; '
                                    'pod terminated by the supervisor',
                             error='freeze watchdog')
                         acted.append({'run_id': run.id, 'reason': 'freeze',
@@ -2638,7 +2638,7 @@ def reconcile_orphans(app) -> int:
                         cleanup_detail=(
                             'vast.ai account listing confirmed the pod is absent'),
                         phase_detail=(
-                            'Dense checkpoint available — pod absence confirmed'))
+                            'Dense checkpoint available · pod absence confirmed'))
             for inst in instances:
                 label = inst.get('label') or ''
                 # Quantization and other lanes own their own labels. Only the
@@ -2670,11 +2670,11 @@ def reconcile_orphans(app) -> int:
                                         'vast.ai pod termination confirmed by '
                                         'expired-run reconciliation'),
                                     phase_detail=(
-                                        'Dense checkpoint available — expired '
+                                        'Dense checkpoint available · expired '
                                         'pod cleanup confirmed'))
                             else:
                                 _set(kept_run, error=(kept_run.error or '') +
-                                     ' — pod reaped after the recovery window')
+                                     ' · pod reaped after the recovery window')
                     except Exception as e:
                         logger.warning('reconcile: destroy %s failed: %s',
                                        inst['instance_id'], e)
@@ -3071,7 +3071,7 @@ def _finalize_verified_full_transformer(run, *, require_open=False) -> bool:
         _mark_verified_full_transformer_cleanup_complete(
             run, cleanup_detail='vast.ai pod termination confirmed',
             phase_detail=(
-                'Training complete — dense checkpoint available on Hugging Face'))
+                'Training complete · dense checkpoint available on Hugging Face'))
         return True
 
     if run.status in ACTIVE_STATES:
@@ -3087,7 +3087,7 @@ def _finalize_verified_full_transformer(run, *, require_open=False) -> bool:
             'pending'))
     _set(
         run, status='error_pod_kept',
-        phase_detail='Dense checkpoint available — pod cleanup pending',
+        phase_detail='Dense checkpoint available · pod cleanup pending',
         error=(
             f'Dense model is available on Hugging Face, but termination of '
             f'instance {instance_id} was not confirmed. Cleanup will retry '
@@ -3105,12 +3105,12 @@ def _complete_full_transformer_delivery(run, _api=None):
     if delivery == 'available':
         return _finalize_verified_full_transformer(run, require_open=True)
     if delivery == 'missing':
-        detail = ('Training complete — compliant Krea dense checkpoint missing; '
+        detail = ('Training complete · compliant Krea dense checkpoint missing; '
                   'pod kept')
         error = ('Hugging Face repository contains no checkpoint matching the '
                  'Krea job name; pod kept for recovery')
     else:
-        detail = ('Training complete — Hugging Face delivery/compliance could '
+        detail = ('Training complete · Hugging Face delivery/compliance could '
                   'not be verified; pod kept')
         error = ('Hugging Face verification remained unavailable after bounded '
                  'retries; pod kept for recovery')
@@ -3361,8 +3361,8 @@ def _wait_for_pod_ready(run, stop_event, c, cap_anchor,
         st = (inst or {}).get('actual_status') or 'not listed yet'
         has_ports = bool(((inst or {}).get('ports') or {}).get(f'{port}/tcp'))
         stage = (f'pod {st}' if not has_ports
-                 else 'pod up — waiting for the UI to answer')
-        detail = f'Waiting for the pod to boot — {stage}'
+                 else 'pod up · waiting for the UI to answer')
+        detail = f'Waiting for the pod to boot · {stage}'
         if run.phase_detail != detail:
             logger.info('boot-wait run %s: status=%s port_%s_published=%s '
                         'base=%s ready=%s', run.id, st, port, has_ports,
@@ -3378,7 +3378,7 @@ def _wait_for_pod_ready(run, stop_event, c, cap_anchor,
             # and the job is not stoppable, so no stop is sent.
             raise _ReattachFailed(
                 'the pod could not be reached again after the app '
-                f'restarted — no answer for {boot_budget // 60} min: '
+                f'restarted · no answer for {boot_budget // 60} min: '
                 f'{_boot_stage_label(inst, port, base)}')
         elif boot_budget and _now() - boot_started > boot_budget:
             # Ceiling first, so advancing evidence can never buy an
@@ -3392,7 +3392,7 @@ def _wait_for_pod_ready(run, stop_event, c, cap_anchor,
                 run, 'pod was still booting past the boot budget',
                 ttl_seconds=slow_ban_seconds if boot_rearms else None)
             raise RuntimeError(
-                'pod did not become ready in time — still booting after '
+                'pod did not become ready in time · still booting after '
                 f'{boot_budget // 60} min: '
                 f'{_boot_stage_label(inst, port, base)}')
         elif facts - boot_facts:
@@ -3403,13 +3403,13 @@ def _wait_for_pod_ready(run, stop_event, c, cap_anchor,
             if reattaching:
                 raise _ReattachFailed(
                     'the pod could not be reached again after the app '
-                    f'restarted — no answer for {ready_timeout // 60} '
+                    f'restarted · no answer for {ready_timeout // 60} '
                     f'min: {_boot_stage_label(inst, port, base)}')
             # Nothing about this pod changed for the whole idle budget:
             # a dead or frozen host. Full ban, as before.
             _blacklist_run_host(run, 'pod stopped making boot progress')
             raise RuntimeError(
-                'pod did not become ready in time — no boot progress '
+                'pod did not become ready in time · no boot progress '
                 f'for {ready_timeout // 60} min: '
                 f'{_boot_stage_label(inst, port, base)}')
         _sleep(POLL_SECONDS)
@@ -3497,7 +3497,7 @@ def _poll_job_until_terminal(run, remote, job_id, stop_event, c,
             # carry; the ordinary path below was already the only one taken.
             _try_download_checkpoint(run, remote, allow_stale=True)
             _finish_if_open(run, 'stopped',
-                            detail='Max runtime reached — pod terminated',
+                            detail='Max runtime reached · pod terminated',
                             error='max runtime cap hit')
             return
         if stop_event.is_set():
@@ -3558,7 +3558,7 @@ def _poll_job_until_terminal(run, remote, job_id, stop_event, c,
                 # point the user at an instance that is already gone.
                 _assert_run_open(run)
                 _set(run, status='error_pod_kept',
-                     error='checkpoint download failed — pod kept, '
+                     error='checkpoint download failed · pod kept, '
                            f'recover manually at {run.base_url}',
                      finished_at=naive_utcnow())
                 return
@@ -3609,7 +3609,7 @@ def _poll_job_until_terminal(run, remote, job_id, stop_event, c,
             if _is_full_transformer_run(run):
                 _keep_full_transformer_pod(
                     run,
-                    detail='Stalled — no step progress for '
+                    detail='Stalled · no step progress for '
                            f'{stall_seconds // 60} min; pod kept for '
                            'dense-checkpoint recovery',
                     error='stall watchdog; dense pod kept')
@@ -3617,7 +3617,7 @@ def _poll_job_until_terminal(run, remote, job_id, stop_event, c,
                 _try_download_checkpoint(run, remote, allow_stale=True)
                 _finish_if_open(
                     run, 'error',
-                    detail='Stalled — no step progress for '
+                    detail='Stalled · no step progress for '
                            f'{stall_seconds // 60} min; pod terminated',
                     error='stall watchdog')
             return
@@ -3639,7 +3639,7 @@ def _poll_job_until_terminal(run, remote, job_id, stop_event, c,
                     detail='Still not training after '
                            f'{dl_budget_seconds // 60} min '
                            f'(base model fetched: {_fetched_label(downloaded_bytes)}) '
-                           '— pod terminated before it could burn the '
+                           '· pod terminated before it could burn the '
                            'whole runtime cap',
                     error='first-step download budget')
                 return
@@ -3811,7 +3811,7 @@ def _monitor(app, run_id):
                          phase_detail='Job queued on the pod')
             else:
                 job_id = run.remote_job_id
-                _set(run, phase_detail='Resuming — reattaching to running job')
+                _set(run, phase_detail='Resuming · reattaching to running job')
                 _ensure_remote_job_started(
                     run, remote, job_id,
                     on_start_attempt=mark_job_start_attempt)
@@ -3878,7 +3878,7 @@ def _monitor(app, run_id):
                 if retryable and pod_gone:
                     _maybe_auto_retry(run, error_text)
                 elif retryable:
-                    _set(run, phase_detail='Run failed — automatic retry withheld '
+                    _set(run, phase_detail='Run failed · automatic retry withheld '
                                            'because pod termination was not confirmed')
         finally:
             # This run's slot in the module maps is done with — drop it so
@@ -3929,7 +3929,7 @@ def _create_or_adopt_job(run, remote, job_config):
             'but would not say which one, so it cannot be reattached. The pod '
             'is being terminated so it stops costing money; any checkpoint it '
             'had already produced is lost. Use "Retry" on this run to relaunch '
-            'on a fresh pod — a retry gets a new job name, so it cannot hit '
+            'on a fresh pod · a retry gets a new job name, so it cannot hit '
             'this again.')
 
 
@@ -3968,7 +3968,7 @@ def _ensure_remote_job_started(run, remote, job_id, pod_settings=None,
         return
     logger.warning('run %s: job %s exists on the pod but was never started — '
                    'starting it now', run.id, job_id)
-    _set(run, phase_detail='Resuming — the job was created but never started')
+    _set(run, phase_detail='Resuming · the job was created but never started')
     _seed_resume_checkpoint(run, remote,
                             pod_settings if pod_settings is not None
                             else remote.get_settings())
@@ -4018,7 +4018,7 @@ def _seed_resume_checkpoint(run, remote, pod_settings):
         # and the docstring above is explicit that a resume which cannot seed must
         # fail loudly rather than silently train from scratch.
         raise RuntimeError('resuming a multi-file (MoE) video checkpoint is not '
-                           'available in this build — it belongs to the rented-pod '
+                           'available in this build · it belongs to the rented-pod '
                            'transport lane, which is not installed')
     if repo_id:
         # Divergence 4: upstream fetches the resume checkpoint straight onto the
@@ -4027,7 +4027,7 @@ def _seed_resume_checkpoint(run, remote, pod_settings):
         # rather than left to fall through to the single-file path below, which
         # would look at an empty `src` and blame a vanished file.
         raise RuntimeError('resuming from a Hugging Face repo is not available '
-                           'in this build — it belongs to the full-model '
+                           'in this build · it belongs to the full-model '
                            'delivery lane, which is not installed')
     if not os.path.isfile(src):
         raise RuntimeError(f'resume checkpoint vanished before upload: {src}')
@@ -4205,7 +4205,7 @@ def _download_heartbeat(run, name):
             return
         state['ts'] = now
         try:
-            _set(run, phase_detail=f'Downloading {name} — '
+            _set(run, phase_detail=f'Downloading {name} · '
                                    f'{_transfer_size(got, want)}'[:500])
         except Exception:
             logger.debug('download heartbeat could not write', exc_info=True)
@@ -4256,7 +4256,7 @@ def _upload_heartbeat(run, label):
         state['ts'] = now
         try:
             _set_soft(run, phase_detail=(
-                f'{label} — {files}/{files_total} files, '
+                f'{label} · {files}/{files_total} files, '
                 f'{_upload_size(sent, total)}')[:500])
         except Exception:                       # noqa: BLE001 - deliberate
             logger.debug('upload heartbeat could not write', exc_info=True)
@@ -6809,7 +6809,7 @@ def save_canvas_layout_preset(user_id, name, positions=None, images=None,
     if row is None:
         if CanvasLayoutPreset.query.filter_by(user_id=user_id).count() >= CANVAS_PRESET_MAX:
             raise ValueError(
-                f'{CANVAS_PRESET_MAX} layout presets is the limit — delete one first')
+                f'{CANVAS_PRESET_MAX} layout presets is the limit · delete one first')
         row = CanvasLayoutPreset(user_id=user_id, name=clean)
         db.session.add(row)
     row.payload = json.dumps(payload)
@@ -6971,7 +6971,7 @@ def delete_cloud_checkpoint(dataset_id, run_id, filename,
     if not run or not crd.owns(run, dataset_id, dataset_table):
         raise ValueError('unknown cloud run')
     if run.status in ACTIVE_STATES:
-        raise ValueError('this cloud run is still active — its save would just '
+        raise ValueError('this cloud run is still active · its save would just '
                          'be re-synced; stop the run first')
     path = run_checkpoint_path(run, filename)
     if not path:
@@ -6993,14 +6993,14 @@ def staging_spare_reason(run) -> str | None:
     The single source of truth for both 🧹 buttons and for the per-run button's
     disabled state — duplicating it is how the two drift apart."""
     if run.status in ACTIVE_STATES:
-        return 'this run is still active — its staging is being written to'
+        return 'this run is still active · its staging is being written to'
     if run.status == 'error_pod_kept':
         # Spared only while the recovery window is genuinely OPEN. A kept pod is
         # billed for at most cloud.max_runtime_minutes past the run's end; after
         # that the pod is gone and sparing its staging forever just froze tens of
         # GB on a full disk with no upside.
         if _full_transformer_recovery_open(run):
-            return ('its pod was kept for manual recovery — clean it up after '
+            return ('its pod was kept for manual recovery · clean it up after '
                     'you have retrieved what you need')
         return None
     return None

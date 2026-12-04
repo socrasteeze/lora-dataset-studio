@@ -208,7 +208,7 @@ export default function ContinueDialog({
     if (['ready', 'complete'].includes(state?.status) && state?.integrity === 'verified'
         && state?.state_level === 'exact') tags.push('full state');
     else tags.push('weights only');
-    return `step ${s}${tags.length ? ` — ${tags.join(', ')}` : ''}`;
+    return `step ${s}${tags.length ? ` · ${tags.join(', ')}` : ''}`;
   };
 
   return (
@@ -276,7 +276,7 @@ export default function ContinueDialog({
             </select>
           </div>
           <span className="text-content-subtle text-2xs leading-relaxed">
-            <b className="text-content-muted font-medium">Why:</b> a later epoch can be over-cooked — resume from the
+            <b className="text-content-muted font-medium">Why:</b> a later epoch can be over-cooked · resume from the
             one that held up best (the 🏆 <b>best</b> tag, when scored).
           </span>
         </div>
@@ -295,14 +295,14 @@ export default function ContinueDialog({
                 disabled={!fullStateAvailable}
                 onChange={() => setResumeMode('full_state')} />
               <span>
-                <b>Full state</b> — weights, optimizer, scheduler, RNG and next batch
+                <b>Full state</b> · weights, optimizer, scheduler, RNG and next batch
               </span>
             </label>
             <label className="flex items-start gap-2 text-content text-xs">
               <input type="radio" name="resume-mode" value="weights_only"
                 checked={resumeMode === 'weights_only'}
                 onChange={() => setResumeMode('weights_only')} />
-              <span><b>Weights only</b> — starts fresh optimizer/scheduler state</span>
+              <span><b>Weights only</b> · starts fresh optimizer/scheduler state</span>
             </label>
             {fullStateReason && (
               <span className="text-amber-300/90 text-2xs leading-relaxed">
@@ -328,7 +328,7 @@ export default function ContinueDialog({
             <span className="text-amber-300/90 text-2xs leading-relaxed">
               {lane === 'cloud'
                 ? `Restarts from step ${fromStep} on a fresh pod: this checkpoint is uploaded and`
-                  + ' trained further — every save you have here stays exactly where it is.'
+                  + ' trained further · every save you have here stays exactly where it is.'
                 : `Restarts from step ${fromStep}: the run’s later checkpoints are set aside (kept`
                   + (where === 'cloud' ? ' in this run’s staging' : ' on disk')
                   + ', recoverable), and the continuation writes its own saves.'}
@@ -375,10 +375,10 @@ export default function ContinueDialog({
               <label className="flex flex-col gap-1">
                 <span className="text-content text-xs">Preview prompts</span>
                 <textarea value={prompts} onChange={(e) => setPrompts(e.target.value)} rows={3}
-                  placeholder={inheritedPrompts || 'one prompt per line — blank keeps the run’s prompts'}
+                  placeholder={inheritedPrompts || 'one prompt per line · blank keeps the run’s prompts'}
                   aria-label="Preview sample prompts, one per line"
                   className="px-2 py-1.5 rounded-lg border border-border bg-surface text-content text-2xs font-mono leading-relaxed resize-y placeholder:text-content-subtle" />
-                <span className="text-content-subtle text-2xs">test images only — never affects the weights</span>
+                <span className="text-content-subtle text-2xs">test images only · never affects the weights</span>
               </label>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-content text-xs w-28 shrink-0">Preview quality</span>
@@ -398,7 +398,7 @@ export default function ContinueDialog({
                     className="w-16 px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs" />
                   <span className="text-content-muted text-2xs">CFG</span>
                 </label>
-                <span className="text-content-subtle text-2xs">preview rendering only — allowed even on full state</span>
+                <span className="text-content-subtle text-2xs">preview rendering only · allowed even on full state</span>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-content text-xs w-28 shrink-0">Timestep weighting</span>
@@ -412,11 +412,11 @@ export default function ContinueDialog({
                   <option value="">keep current</option>
                   {TIMESTEP_CHOICES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
-                <span className="text-content-subtle text-2xs">advanced — SDXL ignores it</span>
+                <span className="text-content-subtle text-2xs">advanced · SDXL ignores it</span>
               </div>
               <span className="text-content-subtle text-2xs leading-relaxed">
                 <b className="text-content-muted font-medium">Why timestep:</b> a known two-phase recipe trains balanced
-                first, then continues with a different noise-level emphasis to polish fine texture — changing it here is
+                first, then continues with a different noise-level emphasis to polish fine texture · changing it here is
                 a deliberate recipe change for the extra steps, applied via this dataset&apos;s settings.
               </span>
               <div className="flex items-center gap-2 flex-wrap">
@@ -427,20 +427,20 @@ export default function ContinueDialog({
                   title={trajectoryLocked
                     ? 'Full state preserves the checkpoint training trajectory'
                     : (isAdaptiveLR
-                      ? 'Prodigy adapts the learning rate itself (lr=1) — there is no base rate to scale'
+                      ? 'Prodigy adapts the learning rate itself (lr=1) · there is no base rate to scale'
                       : undefined)}
                   className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs disabled:opacity-40">
                   {LR_FACTOR_CHOICES.map((c) => <option key={c.value} value={String(c.value)}>{c.label}</option>)}
                 </select>
                 <span className="text-content-muted text-2xs tabular-nums">
                   {isAdaptiveLR
-                    ? 'Prodigy — adaptive'
+                    ? 'Prodigy · adaptive'
                     : (lrFactor === 1 ? `keeps ${fmtLR(currentLR)}` : `→ ${fmtLR(currentLR * lrFactor)}`)}
                 </span>
               </div>
               <span className="text-content-subtle text-2xs leading-relaxed">
                 <b className="text-content-muted font-medium">Why LR:</b> resume the epoch that held up best and finish
-                gentler — a smaller rate polishes texture without moving the identity, the LR pendant of the low-noise
+                gentler · a smaller rate polishes texture without moving the identity, the LR pendant of the low-noise
                 timestep recipe. The values are factors of this run&apos;s current rate.
               </span>
               {/* This was already the contract; it is now also what the backend
@@ -483,7 +483,7 @@ export default function ContinueDialog({
               {error}
             </span>
             <span className="block text-content-subtle text-2xs mt-1">
-              Your choices are kept — adjust and try again.
+              Your choices are kept · adjust and try again.
             </span>
           </div>
         )}

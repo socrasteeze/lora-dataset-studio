@@ -48,10 +48,10 @@ export function submitAttemptOutcome({
   if (thrown) return { close: false, error: say(thrown?.message ?? thrown) };
   // No answer at all is NOT a success. A handler that returns undefined has told
   // us nothing, and closing on nothing is exactly how the input got destroyed.
-  if (!response) return { close: false, error: `${fallback} — no answer from the server.` };
+  if (!response) return { close: false, error: `${fallback} · no answer from the server.` };
   if (response.ok === false) {
     const msg = say(response.error);
-    return { close: false, error: response.hint ? `${msg} — ${response.hint}` : msg };
+    return { close: false, error: response.hint ? `${msg} · ${response.hint}` : msg };
   }
   return { close: true, error: null };
 }

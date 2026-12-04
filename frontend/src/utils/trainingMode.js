@@ -52,7 +52,7 @@ export function hfCloudTokenReadiness(payload = {}) {
     status?.detail,
     payload?.error,
     payload?.hint,
-  ].filter(Boolean).map(String))].join(' — ');
+  ].filter(Boolean).map(String))].join(' · ');
   const textSignalsTokenFailure = /HF_CLOUD_TOKEN|hugging\s*face[^\n]*token|token[^\n]*(scope|permission)/i
     .test(combinedText);
   const checkFailed = String(check?.status || '').toLowerCase() === 'fail';
@@ -153,12 +153,12 @@ export function fullTransformerArtifactView(run = {}) {
       label = 'Creating Hugging Face repository';
     } else if (beforeTraining) {
       label = 'Full model not created yet';
-      fallbackDetail = 'The run is still starting up — the weights are created on Hugging '
+      fallbackDetail = 'The run is still starting up · the weights are created on Hugging '
         + 'Face once training produces them. Nothing is uploading to Hugging Face yet.';
     } else if (training) {
       label = 'Full model not delivered yet';
       fallbackDetail = 'Training is running. The weights are delivered to Hugging Face at '
-        + 'the end of the run — keep the run and pod active until then.';
+        + 'the end of the run · keep the run and pod active until then.';
     } else if (ended) {
       label = 'Full model was never delivered';
       fallbackDetail = 'The run ended before any weights reached Hugging Face, so the '

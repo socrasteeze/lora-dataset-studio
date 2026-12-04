@@ -22,7 +22,7 @@ export const SETTINGS_SECTIONS = [
     description: 'Credentials for model downloads you start in Setup. Online browsing is disabled.',
     keywords: ['civitai', 'api key', 'nsfw', 'source', 'import'] },
   { id: 'local-tools', title: 'Local tools', icon: Monitor, eyebrow: 'integrations',
-    description: 'ComfyUI, Ollama and ai-toolkit — where they run and where they live.',
+    description: 'ComfyUI, Ollama and ai-toolkit · where they run and where they live.',
     keywords: ['comfyui', 'ollama', 'ai-toolkit', 'vision model', 'path', 'url', 'hugging face', 'hf token', 'directory', 'install'] },
   { id: 'captioning', title: 'Captioning & quality', icon: PenLine, eyebrow: 'pipeline',
     description: 'How captions are written and how face similarity is judged.',

@@ -66,7 +66,7 @@ export function allExcludedWarning(plan, { loose = 0, includeLoose = true, split
   if (loose > 0 && includeLoose) {
     if (!splitBanks) return 'Every subfolder is excluded. Only loose root images will be included in this bank.'
     return 'Every subfolder is excluded. Only the loose root images will become a '
-      + 'bank — nothing from the excluded folders is imported.'
+      + 'bank · nothing from the excluded folders is imported.'
   }
   return 'Every subfolder is excluded and there is nothing left to import. '
     + 'Select at least one subfolder, or include loose images.'

@@ -91,7 +91,7 @@ export default function ZImageLoraConfig({ loras = [], onChange, zModel = '', is
   if (!loras.length) {
     return (
       <p className="normal-case tracking-normal text-2xs text-content-muted/70 m-0 text-left">
-        {emptyHint || (<>No Z-Image LoRA — drop your .safetensors into{' '}
+        {emptyHint || (<>No Z-Image LoRA · drop your .safetensors into{' '}
         <code className="text-content-muted">ComfyUI/models/loras/z image/</code></>)}
       </p>
     );
@@ -131,7 +131,7 @@ export default function ZImageLoraConfig({ loras = [], onChange, zModel = '', is
                 disabled={!zModel}
                 aria-pressed={fav}
                 aria-label={fav ? `Remove ${l.displayName} from this model's favorites` : `Mark ${l.displayName} as favorite for this model`}
-                title={fav ? 'Favorite for this model — click to remove' : 'Mark as favorite for this model'}
+                title={fav ? 'Favorite for this model · click to remove' : 'Mark as favorite for this model'}
                 className={`${controlHeight('sm')} inline-flex min-w-10 shrink-0 items-center justify-center text-sm lg:min-w-0 lg:w-7 ${fav ? 'text-amber-300' : 'text-content-muted/40 hover:text-amber-300'} ${zModel ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'}`}
               >
                 {fav ? '★' : '☆'}
@@ -148,7 +148,7 @@ export default function ZImageLoraConfig({ loras = [], onChange, zModel = '', is
                   </span>
                   <button type="button" onClick={() => toggleLock(l.filename)}
                     aria-pressed={!!c.locked}
-                    title={c.locked ? 'Strength locked — click to unlock' : 'Lock the strength (prevents accidental changes)'}
+                    title={c.locked ? 'Strength locked · click to unlock' : 'Lock the strength (prevents accidental changes)'}
                     className={`${controlHeight('sm')} inline-flex min-w-10 shrink-0 items-center justify-center rounded border text-sm lg:min-w-0 lg:w-7 ${c.locked ? 'border-amber-400/60 bg-amber-400/15 text-amber-300' : 'border-border bg-surface text-content-muted hover:text-content'}`}>
                     {c.locked ? '●' : '○'}
                   </button>
@@ -172,7 +172,7 @@ export default function ZImageLoraConfig({ loras = [], onChange, zModel = '', is
             )}
             {c.enabled && batchToggle && (
               <label className="flex items-center gap-1.5 cursor-pointer text-2xs text-content-muted"
-                title="Checked: this LoRA becomes a test AXIS — each config runs once WITHOUT it and once WITH it, instead of applying to every cell.">
+                title="Checked: this LoRA becomes a test AXIS · each config runs once WITHOUT it and once WITH it, instead of applying to every cell.">
                 <input type="checkbox" checked={!!c.batch}
                   onChange={() => setCfg((cur) => ({
                     ...cur,

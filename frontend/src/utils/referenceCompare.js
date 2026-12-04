@@ -56,7 +56,7 @@ export function describeReferenceComparison(img, refFilename) {
   // sentence, because "the compare button is missing here and present on the
   // next image" is otherwise indistinguishable from a bug.
   if (typeof refFilename !== 'string' || !refFilename.trim()) {
-    return unavailable('The reference photo file is missing — nothing to compare.');
+    return unavailable('The reference photo file is missing · nothing to compare.');
   }
 
   // The reference inspected against itself teaches nothing.

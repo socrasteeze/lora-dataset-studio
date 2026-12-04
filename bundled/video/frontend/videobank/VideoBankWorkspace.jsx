@@ -272,7 +272,7 @@ export default function VideoBankWorkspace({ bankId, onBack, onGone }) {
       const d = await postJson(videoPassUrl(bankId, 'refresh'), {})
       toast.success(d.added
         ? `${d.added} new file(s) inventoried.`
-        : 'No new file — the bank already knows this folder.')
+        : 'No new file · the bank already knows this folder.')
       if (d.missing) toast.warning(`${d.missing} file(s) are no longer where the bank left them.`)
       loadBank(false)
     } catch (e) {
@@ -377,7 +377,7 @@ export default function VideoBankWorkspace({ bankId, onBack, onGone }) {
           const lost = queueDepth(queue.current)
           queue.current = createQueue()
           setUndoStack([])
-          toast.error(`${lost} decision(s) did not save — the grid now shows what the `
+          toast.error(`${lost} decision(s) did not save · the grid now shows what the `
             + `bank actually holds. (${e?.message || 'the request failed'})`)
           loadClips(false)
           break
@@ -549,7 +549,7 @@ export default function VideoBankWorkspace({ bankId, onBack, onGone }) {
       loadClips(false)
     } catch (e) {
       if (e?.status === 409) {
-        toast.warning('A pass is running on this bank — stop it before cutting.')
+        toast.warning('A pass is running on this bank · stop it before cutting.')
       } else {
         toast.error(e?.message || 'Could not add that shot.')
       }
@@ -573,7 +573,7 @@ export default function VideoBankWorkspace({ bankId, onBack, onGone }) {
       loadClips(false)
     } catch (e) {
       if (e?.status === 409) {
-        toast.warning('A pass is running on this bank — stop it first.')
+        toast.warning('A pass is running on this bank · stop it first.')
       } else if (e?.status === 503) {
         toast.warning(e?.body?.error || 'This file has no cached measurement yet.')
       } else {
@@ -652,7 +652,7 @@ export default function VideoBankWorkspace({ bankId, onBack, onGone }) {
           )}
           <button type="button" onClick={() => setPassesOpen((v) => !v)}
             aria-expanded={passesOpen} aria-controls="video-passes-panel"
-            title="Open the analysis passes — probe, find shots, thumbnails, measure, embeddings, captions, duplicates, watermarks, safe zones, defects, camera and AI check."
+            title="Open the analysis passes · probe, find shots, thumbnails, measure, embeddings, captions, duplicates, watermarks, safe zones, defects, camera and AI check."
             className={`${controlHeight()} rounded-md border border-border bg-surface-raised px-3 py-0 text-sm text-content hover:bg-surface`}>
             {passesButtonLabel(busy)}
           </button>
@@ -660,7 +660,7 @@ export default function VideoBankWorkspace({ bankId, onBack, onGone }) {
             <button type="button" onClick={() => setRunningAll(true)}
               disabled={busy || !!passBlockedBy(capability, 'pipeline')}
               title={passBlockedBy(capability, 'pipeline')?.why
-                || 'Chain the preparation passes — scan, find shots, thumbnails, and whichever of measure, embeddings, duplicates and camera you tick. Start it and walk away.'}
+                || 'Chain the preparation passes · scan, find shots, thumbnails, and whichever of measure, embeddings, duplicates and camera you tick. Start it and walk away.'}
               className={`${controlHeight()} rounded-md bg-gradient-primary px-4 py-0 text-sm font-bold text-gray-950 shadow disabled:opacity-50`}>
               ▶ {PASS_LABELS.pipeline}
             </button>

@@ -158,7 +158,7 @@ export function SecretField({
           autoComplete="off"
           value={secretInputs[f.key] ?? ''}
           onChange={(e) => setSecretInputs((prev) => ({ ...prev, [f.key]: e.target.value }))}
-          placeholder={secretsPresence[f.key] ? 'Already set — enter a new value to replace it' : 'Not set'}
+          placeholder={secretsPresence[f.key] ? 'Already set · enter a new value to replace it' : 'Not set'}
           className={`${INPUT_CLASS} min-w-0`}
         />
         <button type="button" aria-label={`${visible ? 'Hide' : 'Show'} ${f.label}`}

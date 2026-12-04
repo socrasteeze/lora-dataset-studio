@@ -247,7 +247,7 @@ def test_a_cancelled_caption_pass_names_the_images_it_did_not_write(bank_ctx,
     _run(banks._caption_job(bank_id, None, False), job)
 
     assert job['error'] is None, job['error']
-    assert 'cancelled —' in job['detail'], job['detail']
+    assert 'cancelled ·' in job['detail'], job['detail']
     assert '1 skipped (deleted while the pass ran)' in job['detail'], (
         'the stopped caption pass reported only what it wrote: '
         + repr(job['detail']))
@@ -318,7 +318,7 @@ def test_a_cancelled_watermark_scan_names_what_it_could_not_read(bank_ctx,
     _run(banks._watermark_job(bank_id, False), job)
 
     assert job['error'] is None, job['error']
-    assert 'cancelled —' in job['detail'], job['detail']
+    assert 'cancelled ·' in job['detail'], job['detail']
     assert 'unreadable' in job['detail'], (
         'the stopped watermark scan hid every file it failed on: '
         + repr(job['detail']))
@@ -350,5 +350,5 @@ def test_a_framing_pass_quotes_the_fences_own_reason_not_the_gpu_window_sentence
     detail = job['detail']
     assert '2 classified' in detail, detail
     reason = FENCE_BLOCKED_MESSAGE.rstrip('.')
-    assert f'10 not analysed ({reason} — run the pass again to finish them)' in detail, detail
+    assert f'10 not analysed ({reason} · run the pass again to finish them)' in detail, detail
     assert 'GPU window expired' not in detail, detail

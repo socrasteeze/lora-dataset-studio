@@ -210,7 +210,7 @@ def device_pass_gate(device_id, step) -> dict:
 
     if step in LOCAL_ONLY_STEPS:
         return {'ok': False, 'blocked': True, 'warn': None, 'label': label_for,
-                'reason': f'{label} can\u2019t run this \u2014 it only runs on this machine'}
+                'reason': f'{label} can\u2019t run this · it only runs on this machine'}
 
     needed = PASS_PEER_CAPS.get(step)
     if not needed:
@@ -256,7 +256,7 @@ def _check_peer_capability(device_id, required_cap) -> None:
     if caps.get(required_cap) is False:
         hint = _REQUIRED_CAP_HINT.get(required_cap, required_cap)
         raise RuntimeError(
-            f"the peer's last check-in reported {hint} as not installed — "
+            f"the peer's last check-in reported {hint} as not installed · "
             f'run Setup ▸ Quality tools on the peer, or Run on a different '
             f'device')
 
@@ -316,7 +316,7 @@ def run_remote_pass(job, device_id, *, script, by_path, extra_payload,
                  'info', detail=f'to {label}' if label else None, device=label,
                  bank_id=bank_id)
         bank_jobs.progress(job, done=0, total=len(to_send),
-                           detail=f'{detail_label} — sending {len(to_send)} '
+                           detail=f'{detail_label} · sending {len(to_send)} '
                                   f'image(s) to the peer')
         job_id = cluster_remote.enqueue_infer_on_device(
             device_id, script=os.path.basename(script), stdin=stdin,
@@ -411,7 +411,7 @@ def run_remote_vision(job, device_id, *, items, prompt, detail_label,
 
     label = cluster_svc.device_label(device_id)
     bank_jobs.progress(job, done=0, total=len(staged),
-                       detail=f'{detail_label} — sending {len(staged)} image(s) '
+                       detail=f'{detail_label} · sending {len(staged)} image(s) '
                               f'to the peer')
     _log(f'sending {len(staged)} image(s) for the {detail_label}', 'info',
          detail=f'to {label}' if label else None, device=label, bank_id=bank_id)
@@ -511,7 +511,7 @@ def _await_remote_job(job, job_id, *, staged_count, detail_label, label, bank_id
             # nobody installed it.
             give_up_at = time.monotonic() + REMOTE_CANCEL_GRACE_SECONDS
             bank_jobs.progress(
-                job, detail=f'stopping — waiting for {label or "the peer"} to '
+                job, detail=f'stopping · waiting for {label or "the peer"} to '
                             f'hand back what it finished')
         if give_up_at is not None:
             # Wait on the ARTIFACT, never the row: cancel_cluster_job already
@@ -547,7 +547,7 @@ def _await_remote_job(job, job_id, *, staged_count, detail_label, label, bank_id
             _log(f'{label or "the peer"} stopped answering', 'error',
                  detail=f'no result after {REMOTE_PASS_TIMEOUT_SECONDS // 3600}h',
                  device=label, bank_id=bank_id)
-            raise RuntimeError('remote pass timed out — is the peer still up?')
+            raise RuntimeError('remote pass timed out · is the peer still up?')
         try:
             prog = json.loads(row.progress or '{}')
         except (TypeError, ValueError):
@@ -566,11 +566,11 @@ def _await_remote_job(job, job_id, *, staged_count, detail_label, label, bank_id
             if fetched < staged_count:
                 bank_jobs.progress(
                     job, done=0, total=staged_count,
-                    detail=f'{detail_label} — sending images to '
+                    detail=f'{detail_label} · sending images to '
                            f'{label or "the peer"} ({fetched}/{staged_count})')
             else:
                 bank_jobs.progress(
-                    job, detail=f'{detail_label} — {label or "the peer"} has the '
+                    job, detail=f'{detail_label} · {label or "the peer"} has the '
                                 f'images and is loading its model')
             if not detail_sent:
                 # The counterpart to the local window's 'GPU taken exclusively':
@@ -681,7 +681,7 @@ def _require_consumable(data: dict, label) -> None:
     if isinstance(data, dict) and any(k in data for k in _RESULT_FIELDS):
         return
     raw = str((data or {}).get('stdout') or '').strip()
-    extra = f' — it sent: {raw[-200:]}' if raw else ''
+    extra = f' · it sent: {raw[-200:]}' if raw else ''
     raise RuntimeError(f'the pass finished on {label or "the peer"} but it '
                        f'returned no result LDS could read{extra}')
 

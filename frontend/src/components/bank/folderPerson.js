@@ -56,7 +56,7 @@ export function checkCostNote(entry) {
   if (total <= SAMPLE_SIZE) {
     return `Embeds the ${total} image${total === 1 ? '' : 's'} of this folder.`
   }
-  return `Embeds ${SAMPLE_SIZE} images spread across the folder — not the `
+  return `Embeds ${SAMPLE_SIZE} images spread across the folder · not the `
     + `${total} a full 👤 Group by person pass would.`
 }
 
@@ -66,7 +66,7 @@ export function toCheckNote(entry) {
   const n = (entry && entry.to_check && entry.to_check.length) || 0
   if (!n) return null
   return `${n} image${n === 1 ? '' : 's'} here showed no usable face `
-    + '(no face, too small, or unreadable). Still in the group — worth a look.'
+    + '(no face, too small, or unreadable). Still in the group · worth a look.'
 }
 
 export function revokeNote(subfolder) {
@@ -101,23 +101,23 @@ export function suggestionLine(entry) {
   if (!entry) return null
   if (entry.verdict === 'consistent') {
     return `Looks like one person (${entry.largest}/${entry.scorable} of the `
-      + `${entry.sample} sampled) — assert?`
+      + `${entry.sample} sampled) · assert?`
   }
   if (entry.verdict === 'partial') {
     // Offered like the one above, but never dressed up as it: the number of
     // usable faces IS the caveat, so it leads.
-    return `Looks like one person, on thin evidence — only ${entry.scorable} `
+    return `Looks like one person, on thin evidence · only ${entry.scorable} `
       + `usable face${entry.scorable === 1 ? '' : 's'} in ${entry.sample} images `
-      + 'tried — assert?'
+      + 'tried · assert?'
   }
   if (entry.verdict === 'mixed') {
-    return `Sampled ${entry.faces} different faces here — probably not one person.`
+    return `Sampled ${entry.faces} different faces here · probably not one person.`
   }
   // Not "the check could not tell": the folder has almost nothing a face
   // detector can read, and the full pass uses the same detector on the same
   // images. Saying otherwise would send the user to buy an answer that is not
   // for sale.
-  return `Almost no readable face here — ${entry.scorable} in ${entry.sample} `
+  return `Almost no readable face here · ${entry.scorable} in ${entry.sample} `
     + 'images tried. Face grouping has little to work with in this folder.'
 }
 
@@ -157,9 +157,9 @@ export function scanOffer(payload) {
   let note = `Samples ${covered} folder${covered === 1 ? '' : 's'} `
     + `(${each}) and tells you which look like a single person.`
   if (pending > limit) {
-    note += ` ${pending} are waiting — the biggest go first, run it again for the rest.`
+    note += ` ${pending} are waiting · the biggest go first, run it again for the rest.`
   }
   note += ' It only suggests; you confirm. 👤 Group by person runs this check by '
-    + 'itself when you launch it — this is for asking beforehand.'
+    + 'itself when you launch it · this is for asking beforehand.'
   return { label: `🔎 Scan ${covered} folder${covered === 1 ? '' : 's'}`, note, pending }
 }

@@ -168,7 +168,7 @@ export function CheckpointPill({ pill, offX, offY, active, selected, preview, bi
     if (typeof onOpenGallery === 'function') onOpenGallery(pill);
     else if (preview?.url) onZoomPreview?.(preview.url, pill.step);
   };
-  const resultsTitle = `${count} ${resultNoun}${count > 1 ? 's' : ''} generated from this checkpoint — click to open ${count > 1 ? 'them' : 'it'}`;
+  const resultsTitle = `${count} ${resultNoun}${count > 1 ? 's' : ''} generated from this checkpoint · click to open ${count > 1 ? 'them' : 'it'}`;
   const canOpenResults = typeof onOpenGallery === 'function'
     || (!!preview?.url && typeof onZoomPreview === 'function');
   const shellCls = 'lds-ckpill rounded-md border transition-colors '
@@ -179,7 +179,7 @@ export function CheckpointPill({ pill, offX, offY, active, selected, preview, bi
         : 'border-border bg-app/70 text-content-muted hover:border-indigo-400/50 hover:text-content ')
     + (pill.isResumeSource ? 'ring-1 ring-indigo-400/60 border-indigo-400/60 ' : '')
     + (selected ? 'ring-2 ring-indigo-400/80 border-indigo-400/70 ' : active ? 'ring-2 ring-indigo-400/80 ' : '');
-  const openTitle = `Checkpoint at step ${pill.step}${pill.final ? ' — final' : ''}${pill.isResumeSource ? ' — a run continued from here' : ''}${count ? ` — ${count} ${resultNoun}${count > 1 ? 's' : ''}` : ''}${st === 'pending' ? ` — a${resultNoun === 'image' ? 'n' : ''} ${resultNoun} is rendering` : ''}${deployHint(pill)}`;
+  const openTitle = `Checkpoint at step ${pill.step}${pill.final ? ' · final' : ''}${pill.isResumeSource ? ' · a run continued from here' : ''}${count ? ` · ${count} ${resultNoun}${count > 1 ? 's' : ''}` : ''}${st === 'pending' ? ` · a${resultNoun === 'image' ? 'n' : ''} ${resultNoun} is rendering` : ''}${deployHint(pill)}`;
   const resultsKey = (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openResults(e); }
   };

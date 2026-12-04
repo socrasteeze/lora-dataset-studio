@@ -52,7 +52,7 @@ export default function CanvasLayoutPresets({ positions, imageNodes, lanePlaceme
     if (!clean) { setError('Give this layout a name first'); return; }
     const body = snapshot();
     if (canvasLayoutIsEmpty(body)) {
-      setError('Nothing on this board has been arranged yet — move a run or pin a picture first');
+      setError('Nothing on this board has been arranged yet · move a run or pin a picture first');
       return;
     }
     setBusy('save');
@@ -106,7 +106,7 @@ export default function CanvasLayoutPresets({ positions, imageNodes, lanePlaceme
     <details data-testid="canvas-layout-presets" open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
       className="relative">
-      <summary title="Layouts — save this arrangement, or put a saved one back"
+      <summary title="Layouts · save this arrangement, or put a saved one back"
         className="flex h-10 cursor-pointer list-none items-center gap-1 rounded-md border border-border bg-app/60 px-2 text-content-muted text-2xs font-semibold hover:text-content sm:px-3 lg:h-9">
         {/* 📱 This was icon-only below `sm`, because at 400 px the board's
             toolbar wrapped into five rows and ate a quarter of the screen. It is
@@ -154,7 +154,7 @@ export default function CanvasLayoutPresets({ positions, imageNodes, lanePlaceme
           </button>
         </div>
         <p className="mt-1 mb-2 text-content-subtle text-2xs">
-          Where every run card and every pinned picture sits — closed pictures
+          Where every run card and every pinned picture sits · closed pictures
           included. Saving under a name you already used replaces it.
         </p>
 
@@ -181,7 +181,7 @@ export default function CanvasLayoutPresets({ positions, imageNodes, lanePlaceme
                 </span>
                 <button type="button" onClick={() => apply(p)}
                   disabled={busy === `apply:${p.id}`}
-                  title={`Put this arrangement back on the board — moves every card and picture it names`}
+                  title={`Put this arrangement back on the board · moves every card and picture it names`}
                   /* 📱 40 px below `lg`. These were sized by their padding —
                      21 px — inside a popover that is opened with a thumb, and
                      Apply sits one row from Delete: a miss here does the wrong
@@ -197,7 +197,7 @@ export default function CanvasLayoutPresets({ positions, imageNodes, lanePlaceme
                   disabled={busy === `del:${p.id}`}
                   title={confirmDelete === p.id
                     ? `Press again to forget the layout “${p.name}”`
-                    : `Forget the layout “${p.name}” — the board itself is not touched`}
+                    : `Forget the layout “${p.name}” · the board itself is not touched`}
                   aria-label={confirmDelete === p.id
                     ? `Confirm forgetting ${p.name}` : `Forget the layout ${p.name}`}
                   className={'flex h-10 shrink-0 items-center rounded border px-2 text-2xs font-semibold lg:h-6 lg:px-1.5 '

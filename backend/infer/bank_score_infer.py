@@ -858,7 +858,7 @@ def _main() -> int:
             # A stop must not wait for images nobody will score.
             pool.shutdown(wait=False, cancel_futures=True)
         if cache_path:
-            _phase(f'saving the score cache ({len(cache)} image(s))…')
+            _phase('Saving score cache')
             _flush_cache(cache_path, cache)
             _write_count(cache_path, reused + fresh)
 
@@ -869,9 +869,8 @@ def _main() -> int:
     # every embedding) take MINUTES on a large bank with the bar sitting at 100 %.
     # A pass that says nothing while it works reads as a hung one — measured on a
     # 21 000-image bank: ~4 minutes of silence behind a full bar.
-    _phase(f'grouping styles over {len(images)} image(s) — the slow tail of this '
-           'pass; Stop now keeps every score already computed but discards the '
-           'grouping, which can only be redone whole')
+    count = len(images)
+    _phase(f"Grouping styles · {count} {'image' if count == 1 else 'images'}")
     stop = lambda: _cancel_requested(cancel_file)  # noqa: E731
     clusters = (_kmeans_style(images, cache, style_kmeans_k, stop)
                 if style_kmeans_k > 0

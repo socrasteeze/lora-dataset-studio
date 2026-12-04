@@ -208,8 +208,8 @@ def interpreter() -> dict:
             'reason': (f'the Python that would do the conversion is missing '
                        f'{" and ".join(missing)}. Quantizing needs them, and this '
                        'app deliberately ships without torch (gigabytes). Pick an '
-                       'environment that has them — the one ✨ Score uses (Bank ▸ '
-                       'Scoring ▸ change the Python) or ai-toolkit\'s — or set '
+                       'environment that has them · the one ✨ Score uses (Bank ▸ '
+                       'Scoring ▸ change the Python) or ai-toolkit\'s · or set '
                        '"quantize": {"python": "…"} in config.json. Installing them '
                        f'there also works: pip install {" ".join(missing)}'),
         }
@@ -250,7 +250,7 @@ def space_error(free_gb, output_bytes) -> str | None:
     if free_gb >= need:
         return None
     return (f'not enough disk space where the output would go: {free_gb:.1f} GB free, '
-            f'and this needs {need:.1f} GB — the {output_bytes / 1000 ** 3:.1f} GB fp8 '
+            f'and this needs {need:.1f} GB · the {output_bytes / 1000 ** 3:.1f} GB fp8 '
             f'file plus {WRITE_HEADROOM_BYTES / 1000 ** 3:.0f} GB of working headroom. '
             'Free up space, or write it to another folder.')
 
@@ -273,7 +273,7 @@ def plan(source, *, overwrite=False, destination=None) -> dict:
     if not os.path.isabs(path):
         raise QuantizeError('give the full path to the model file')
     if not os.path.isfile(path):
-        raise QuantizeError(f'no file at {os.path.basename(path)} — check the path')
+        raise QuantizeError(f'no file at {os.path.basename(path)} · check the path')
     if not path.lower().endswith(_ACCEPTED_EXT):
         raise QuantizeError('only .safetensors checkpoints can be quantized '
                             '(a .gguf file is already quantized)')
@@ -285,7 +285,7 @@ def plan(source, *, overwrite=False, destination=None) -> dict:
     if report.get('quantized'):
         raise QuantizeError(
             f'{os.path.basename(path)} is already a quantized export '
-            f'({", ".join(report.get("signals") or []) or "quantized dtypes"}) — '
+            f'({", ".join(report.get("signals") or []) or "quantized dtypes"}) · '
             'quantizing it again would only lose more precision. Use the '
             'full-precision (bf16/fp16) version.')
 
@@ -298,7 +298,7 @@ def plan(source, *, overwrite=False, destination=None) -> dict:
     if not layout['quantize']:
         raise QuantizeError(
             f'{os.path.basename(path)} has no large 2-D weight matrices to '
-            'quantize — this is a LoRA or an adapter, not a full model. '
+            'quantize · this is a LoRA or an adapter, not a full model. '
             'Quantizing it would save nothing.')
 
     # Written NEXT TO the source by default, never over it: the master is the
@@ -310,7 +310,7 @@ def plan(source, *, overwrite=False, destination=None) -> dict:
     exists = os.path.isfile(destination)
     if exists and not overwrite:
         raise QuantizeError(
-            f'{os.path.basename(destination)} already exists next to the source — '
+            f'{os.path.basename(destination)} already exists next to the source · '
             'delete it first, or re-run with overwrite.')
     free_gb = _free_gb(destination)
     refusal = space_error(free_gb, layout['bytes_after'])
@@ -446,7 +446,7 @@ def start_async(app, source, *, overwrite=False) -> dict:
     info = plan(source, overwrite=overwrite)
     with _lock:
         if status().get('status') == 'running':
-            raise QuantizeError('a quantization is already running — wait for it to finish')
+            raise QuantizeError('a quantization is already running · wait for it to finish')
         _set('running', info, done=0, total=0)
 
     def _run():

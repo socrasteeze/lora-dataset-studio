@@ -92,7 +92,7 @@ export default function VideoDatasetLightbox({
                   knowing before a training run, so it does not read as "the
                   clip is broken". */}
               Your browser can’t play this file. The clip itself is what the trainer
-              will read — check the encode target if this keeps happening.
+              will read · check the encode target if this keeps happening.
             </p>
           ) : still ? (
             /* A stills set holds IMAGES. Wrapping one in a <video> renders a dead
@@ -145,7 +145,7 @@ export default function VideoDatasetLightbox({
               </button>
             )}
             <button type="button" onClick={() => onRemove(clip)}
-              title="Remove this clip from the dataset — the bank keeps the shot"
+              title="Remove this clip from the dataset · the bank keeps the shot"
               className="min-h-10 rounded-md border border-white/20 px-2 py-1 text-white hover:border-rose-400/60 hover:text-rose-300 lg:min-h-0">
               🗑 Remove
             </button>
@@ -154,13 +154,13 @@ export default function VideoDatasetLightbox({
 
         <label className="flex flex-col gap-1">
           <span className="text-2xs text-white/70">
-            Caption — written to <code className="font-mono">{clip.filename.replace(/\.[^.]+$/, '.txt')}</code> next to the clip
+            Caption · written to <code className="font-mono">{clip.filename.replace(/\.[^.]+$/, '.txt')}</code> next to the clip
           </span>
           <textarea rows={3} value={caption}
             onChange={(e) => onCaptionChange(e.target.value)}
             onFocus={() => { typing.current = true }}
             onBlur={() => { typing.current = false; onSave() }}
-            placeholder="Describe what happens in the clip — camera, subject, motion."
+            placeholder="Describe what happens in the clip · camera, subject, motion."
             className="w-full rounded border border-white/20 bg-black/60 px-2 py-1 text-sm text-white" />
           <span className="text-2xs text-white/50">
             {saving ? 'Saving' : 'Saved when you click away. Esc closes; ← → step through the set.'}

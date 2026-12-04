@@ -86,7 +86,7 @@ def _clean_text(value):
     if not s:
         return None, 'empty'
     if _NEGATION.search(s):
-        return None, (f'"{s}" is phrased as an exclusion — CLIP ranks a negated '
+        return None, (f'"{s}" is phrased as an exclusion · CLIP ranks a negated '
                       'phrase HIGHER on the thing it names, so this would return '
                       'more of what you asked to avoid, not less')
     if len(s) > 200:

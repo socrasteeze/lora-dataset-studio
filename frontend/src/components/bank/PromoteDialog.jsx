@@ -102,7 +102,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
         // The job runs on THIS bank (its rows are the ones being marked), so the
         // progress bar is here — say where the new bank turns up rather than
         // yanking the user off the page that is reporting the work.
-        toast.success(`Copying into “${bankName.trim()}” — follow the progress bar. `
+        toast.success(`Copying into “${bankName.trim()}” · follow the progress bar. `
           + 'The new bank is in ← Banks once it finishes.', 9000)
       } else if (destination === 'new-dataset') {
         await postJson(`/api/bank/${bankId}/promote-to-new-dataset`, {
@@ -118,7 +118,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
         // Same reasoning as the bank branch: the job is registered on THIS bank,
         // so the progress bar is here. Landing the user on the new dataset would
         // also land them on an empty one — the import is still running.
-        toast.success(`Creating “${newDsName.trim()}” and copying into it — follow `
+        toast.success(`Creating “${newDsName.trim()}” and copying into it · follow `
           + 'the progress bar. The dataset is on the Datasets page once it finishes.',
         9000)
       } else {
@@ -127,7 +127,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
           image_ids: useSelection ? selectedIds : [],
           ...(collectionId != null ? { collection_id: collectionId } : {}),
         })
-        toast.success('Promotion started — follow the progress bar.')
+        toast.success('Promotion started · follow the progress bar.')
       }
       onStarted?.()
     } catch (e) {
@@ -237,7 +237,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
               className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-sm text-content" />
             <p className="mt-1 text-xs text-content-subtle">
               The copies get a folder of their own inside the app's data, so this bank and the
-              new one can be curated independently — neither ever touches the other's files, nor
+              new one can be curated independently · neither ever touches the other's files, nor
               your original folder.
             </p>
           </div>
@@ -258,7 +258,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
             </select>
             {datasets != null && datasets.length === 0 && (
               <p className="mt-1 text-xs text-amber-300">
-                No dataset yet — pick New dataset above to make one right here, or send
+                No dataset yet · pick New dataset above to make one right here, or send
                 this selection to a new image bank instead.
               </p>
             )}

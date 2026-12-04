@@ -28,7 +28,7 @@ export default function StackVariantsGrid({
         <HelpBadge topic="studio-stack-results" />
         {list.length === 1 && (
           <span className="text-content-subtle text-2xs">
-            Change the weights on the left and run again — the next run lands here as a
+            Change the weights on the left and run again · the next run lands here as a
             second column.
           </span>
         )}
@@ -61,7 +61,7 @@ export default function StackVariantsGrid({
               <tr key={`${m.dataset_id}:${m.filename}`}>
                 <th scope="row"
                   className="max-w-[9rem] truncate px-1 text-left text-content-muted text-2xs font-normal"
-                  title={`${m.label}${m.trigger ? ` — trigger ${m.trigger}` : ''}`}>
+                  title={`${m.label}${m.trigger ? ` · trigger ${m.trigger}` : ''}`}>
                   {i + 1}. {m.label}
                 </th>
                 {list.map((v) => {
@@ -74,7 +74,7 @@ export default function StackVariantsGrid({
                       title={row.changed
                         ? `${row.delta > 0 ? '+' : ''}${row.delta.toFixed(2)} vs the run shown`
                         : undefined}>
-                      {row.weight == null ? '—' : row.weight.toFixed(2)}
+                      {row.weight == null ? '-' : row.weight.toFixed(2)}
                       {row.changed && (
                         <span aria-label={`${row.delta > 0 ? 'higher' : 'lower'} than the run shown`}>
                           {' '}{row.delta > 0 ? '↑' : '↓'}
@@ -101,7 +101,7 @@ export default function StackVariantsGrid({
                       ))}
                     </div>
                   ) : (
-                    <span className="text-content-subtle text-2xs">—</span>
+                    <span className="text-content-subtle text-2xs">-</span>
                   )}
                 </td>
               ))}

@@ -64,7 +64,7 @@ export function WhatsNewButton() {
     <button
       type="button"
       onClick={open}
-      title={has ? `What's new — ${count} new` : "What's new"}
+      title={has ? `What's new · ${count} new` : "What's new"}
       className={`${NAV_ITEM_BASE} relative ${
         has ? 'text-content hover:text-content' : 'text-content-muted hover:text-content'
       } hover:bg-surface-raised`}
@@ -170,7 +170,7 @@ export function WhatsNewModal() {
 
         <div className="max-h-[70vh] overflow-y-auto px-5">
           {entries.length === 0 ? (
-            <p className="py-8 text-center text-sm text-content-muted">Nothing new yet — check back after the next update.</p>
+            <p className="py-8 text-center text-sm text-content-muted">Nothing new yet · check back after the next update.</p>
           ) : (
             <ol className="divide-y divide-border">
               {[...entries, ...olderEntries].map((e) => (
@@ -213,7 +213,7 @@ export function WhatsNewModal() {
           )}
           {older === 'error' && (
             <p className="border-t border-border py-3 text-center text-xs text-content-subtle">
-              Older updates could not be loaded — they are also on the project&apos;s Releases page.
+              Older updates could not be loaded · they are also on the project&apos;s Releases page.
             </p>
           )}
         </div>

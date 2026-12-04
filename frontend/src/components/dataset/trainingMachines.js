@@ -36,7 +36,7 @@ export function machineNote({ configured, machines, error } = {}) {
   if (!configured) return ''
   const list = machines || []
   if (error || list.length === 0) {
-    return 'The ai-toolkit at that address did not answer — check it is running.'
+    return 'The ai-toolkit at that address did not answer · check it is running.'
   }
   if (remoteMachines(list).length === 0) {
     return 'That ai-toolkit has no other machines configured, so there is nowhere else to send a run.'

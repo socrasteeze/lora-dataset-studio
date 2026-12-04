@@ -31,7 +31,7 @@ export const OLLAMA_FENCE_CODE = 'ollama_fence_blocked';
  *  quiet: a set-aside reading changes nothing on screen, and the newer
  *  request answers for itself. */
 export const SUPERSEDED_ANSWER_NOTICE =
-  'The ✨ answer to an earlier click arrived after you moved on — set aside, nothing was written.';
+  'The ✨ answer to an earlier click arrived after you moved on · set aside, nothing was written.';
 
 /** Whether an answer is still wanted. `run` is the handle the guard hands
  *  its action (`useOllamaFence`): `current()` read at the moment of the
@@ -119,14 +119,14 @@ export function fenceNoticeModel(state) {
              canUnload: false, canCancel: false, busy: true };
   }
   if (state.phase === 'retrying') {
-    return { tone: 'busy', headline: 'The model is free — picking up where you left off',
+    return { tone: 'busy', headline: 'The model is free · picking up where you left off',
              detail: held, canUnload: false, canCancel: false, busy: true };
   }
   if (state.phase === 'gave-up') {
     return {
       tone: 'idle',
       headline: 'Still in use after 10 minutes.',
-      detail: `${held} LDS stopped waiting — unload it below, or free it in the other tool and try again.`,
+      detail: `${held} LDS stopped waiting · unload it below, or free it in the other tool and try again.`,
       canUnload: true, canCancel: false, busy: false,
       unloadLabel: 'Unload it and continue',
     };
@@ -134,7 +134,7 @@ export function fenceNoticeModel(state) {
   return {
     tone: 'waiting',
     headline: `Waiting for the model to be released (${waitedLabel(state.elapsedMs)})`,
-    detail: `${held} LDS will not unload it without your say-so — it will start on its own the moment it is free.`,
+    detail: `${held} LDS will not unload it without your say-so · it will start on its own the moment it is free.`,
     canUnload: true, canCancel: true, busy: false,
     unloadLabel: 'Unload it and continue',
   };

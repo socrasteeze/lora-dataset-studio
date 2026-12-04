@@ -146,7 +146,7 @@ export default function VideoClipGrid({
                 aria-label={`Select the shot at ${clipLabel(clip.start_s, clip.end_s)}`}
                 className="shrink-0 accent-indigo-500" />
               <span className="min-w-0 truncate font-mono text-2xs text-content-subtle"
-                title={`${clip.relpath} — ${clipLabel(clip.start_s, clip.end_s)}`}>
+                title={`${clip.relpath} · ${clipLabel(clip.start_s, clip.end_s)}`}>
                 {clipLabel(clip.start_s, clip.end_s)}
               </span>
             </div>

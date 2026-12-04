@@ -264,11 +264,11 @@ def _roots_hint(folder_type):
 
 def vae_missing_hint() -> str:
     return ('Searched every models/vae root (and sub-folders) for '
-            'z_ae / z ae / z-ae / ae.safetensors, any capitalisation — scanned '
+            'z_ae / z ae / z-ae / ae.safetensors, any capitalisation · scanned '
             + _roots_hint('vae'))
 
 
 def text_encoder_missing_hint() -> str:
     return ('Searched every models/text_encoders root (and sub-folders) for a '
             'Qwen3-4B encoder (qwen_3_4b / qwen3_4b, any capitalisation, in any '
-            'sub-folder) — scanned ' + _roots_hint('text_encoders'))
+            'sub-folder) · scanned ' + _roots_hint('text_encoders'))

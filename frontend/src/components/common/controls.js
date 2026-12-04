@@ -41,12 +41,12 @@ export const SEGMENT_GROUP_CLASS = 'inline-grid max-w-full grid-flow-col auto-co
 export const SEGMENT_CLASS = `${btnShape()} min-w-0 font-semibold text-content-muted hover:bg-surface-raised hover:text-content aria-pressed:bg-primary/20 aria-pressed:text-content`
 
 const FIELD_SIZE = {
-  sm: 'px-2 py-0 text-xs',
-  md: 'px-2 py-0 text-sm',
-  lg: 'px-3 py-0 text-sm',
+  sm: 'px-2 py-0',
+  md: 'px-2 py-0',
+  lg: 'px-3 py-0',
 }
 
-const FIELD_LOOK = 'rounded-md border border-border bg-surface text-content disabled:opacity-50'
+const FIELD_LOOK = 'rounded-md border border-border bg-surface text-base leading-5 text-content disabled:opacity-50'
 
 function pick(table, key, what) {
   const value = table[key]

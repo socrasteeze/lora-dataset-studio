@@ -98,7 +98,7 @@ def reject_unparsable_json_body():
         if b'\\' in raw:
             # The overwhelmingly common cause on this app's audience, and the one
             # the error alone never explains: a pasted Windows path.
-            msg += (' — backslashes in Windows paths must be escaped '
+            msg += (' · backslashes in Windows paths must be escaped '
                     r'("C:\\ai-toolkit", not "C:\ai-toolkit").')
         return jsonify({'error': msg}), 400
     return None
@@ -219,14 +219,14 @@ def _studio_missing_response(e):
     if e.missing_files:
         where = ('download them from the Test Studio or Settings → Image engines → Studio '
                  'Image Models, or place them' if e.family == 'zimage' else 'place them')
-        msg += (f"{len(e.missing_files)} required model file(s) are missing — {where} "
+        msg += (f"{len(e.missing_files)} required model file(s) are missing · {where} "
                 f"at the shown path(s) inside your ComfyUI folder. ")
     if invalid:
         # Present-but-unloadable: the file is on disk but is not real weights (e.g. an
         # HTML licence-gate page saved as .safetensors, or a truncated download).
         msg += (f"{len(invalid)} model file(s) are present but not real weights "
                 f"(an HTML download page saved as .safetensors, or a truncated "
-                f"download) — delete and re-download them. ")
+                f"download) · delete and re-download them. ")
     node_packs, unreadable = [], []
     if e.missing_nodes:
         # Name WHAT to install for the nodes we recognise (pack + ComfyUI-Manager
@@ -284,7 +284,7 @@ def _studio_arch_mismatch_response(e):
     fam = _STUDIO_FAMILY_LABELS.get(e.family, e.family)
     det = _STUDIO_FAMILY_LABELS.get(e.detected, e.detected)
     name = (e.checkpoint or '').replace('\\', '/').rsplit('/', 1)[-1]
-    msg = (f"“{name}” is a {det} LoRA, but this is the {fam} Studio — "
+    msg = (f"“{name}” is a {det} LoRA, but this is the {fam} Studio · "
            f"ComfyUI would silently drop it and every tile would render as if the "
            f"LoRA were off. Test it in the {det} Studio, or re-deploy it under the "
            f"{det} family.")

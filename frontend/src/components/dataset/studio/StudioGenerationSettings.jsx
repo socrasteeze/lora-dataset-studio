@@ -242,7 +242,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
           multiplier={resolutionMultiplier} onMultiplierChange={setResolutionMultiplier} />
         <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-0.5">
           {aspectPicker
-            ? 'Output size — the ratio above sets the proportions. Standard ≈ 1 MP.'
+            ? 'Output size · the ratio above sets the proportions. Standard ≈ 1 MP.'
             : 'Output size (the aspect axis sets the proportions). Standard ≈ 1 MP.'}
         </span>
       </StudioSection>
@@ -306,7 +306,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
               </select>
             </label>
             <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-1">
-              Samples small, upscales the latent, re-samples at the larger size — the model
+              Samples small, upscales the latent, re-samples at the larger size · the model
               draws the detail instead of interpolating it. 1.5× ≈ 2.25× the pixels and time.
             </span>
             {hiresIsOn(hiresScale, hiresDefaults) && (
@@ -388,7 +388,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
             />
             <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-1">
               0 = off · {FINISH_REFERENCE.sharpen} = reference · local contrast at 1 px, the
-              octave diffusion leaves empty — past ~1 the halo reads as an outline
+              octave diffusion leaves empty · past ~1 the halo reads as an outline
             </span>
             <LockableSlider
               label="Film grain"

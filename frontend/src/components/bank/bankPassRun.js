@@ -146,9 +146,9 @@ export function busyLine({ kind, activity, withDetail = true,
   // is advice you cannot act on.
   const eta = etaPhrase(activity);
   let line = `${label} is running on ${subject}`;
-  if (progress) line += ` — ${progress}`;
-  if (eta) line += `${progress ? ' · ' : ' — '}${eta}`;
-  if (detail) line += `${(progress || eta) ? ' · ' : ' — '}${detail}`;
+  if (progress) line += ` · ${progress}`;
+  if (eta) line += ` · ${eta}`;
+  if (detail) line += ` · ${detail}`;
   return line;
 }
 
@@ -257,23 +257,23 @@ function sameCounts(a, b) {
  */
 export function passOutcome({ endpoint, before, after, activity } = {}) {
   if (activity?.error) {
-    return { tone: 'error', text: `Didn't finish — ${activity.error}` };
+    return { tone: 'error', text: `Didn't finish · ${activity.error}` };
   }
   if (activity?.cancelled) {
-    return { tone: 'warn', text: 'Stopped before it finished — the groups are whatever it had reached.' };
+    return { tone: 'warn', text: 'Stopped before it finished · the groups are whatever it had reached.' };
   }
   const noun = OUTCOME_NOUN[endpoint];
   if (noun && after) {
     const now = counted(after, noun);
-    if (!before) return { tone: 'ok', text: `Done — ${now}.` };
+    if (!before) return { tone: 'ok', text: `Done · ${now}.` };
     if (sameCounts(before, after)) {
       // The honest outcome of a threshold nudge that changed nothing. Silence
       // here would read as "it didn't run".
-      return { tone: 'ok', text: `Done — ${now}. Unchanged: your new value groups exactly the same images.` };
+      return { tone: 'ok', text: `Done · ${now}. Unchanged: your new value groups exactly the same images.` };
     }
     return {
       tone: 'ok',
-      text: `Done — ${now} (was ${Number(before.groups) || 0} · ${Number(before.images) || 0}).`,
+      text: `Done · ${now} (was ${Number(before.groups) || 0} · ${Number(before.images) || 0}).`,
     };
   }
   if (activity?.detail) {

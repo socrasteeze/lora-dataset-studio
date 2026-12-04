@@ -950,7 +950,7 @@ def create_app(config_object=None):
             # and calling it a server invites them to look for one (the
             # maintainer made the same objection about our own wording).
             detail = (f': this request is {size / (1024 * 1024):.1f} MiB, the app accepts '
-                      f'{limit / (1024 * 1024):.1f} MiB at a time — drop fewer files at once')
+                      f'{limit / (1024 * 1024):.1f} MiB at a time · drop fewer files at once')
         return jsonify({'ok': False, 'error': 'upload too large' + detail}), 413
 
     from sqlalchemy.exc import OperationalError
@@ -1101,7 +1101,7 @@ def create_app(config_object=None):
     @app.get('/')
     def index():
         if not FRONTEND_DIST.exists():
-            return jsonify({'error': 'frontend not built — run npm run build in frontend/'}), 503
+            return jsonify({'error': 'frontend not built · run npm run build in frontend/'}), 503
         # The csrf_token cookie is (re)planted by the after_request hook below —
         # which covers '/' AND every /api response — so a SPA session can no longer
         # outlive its token (see _refresh_csrf_cookie for the full rationale).

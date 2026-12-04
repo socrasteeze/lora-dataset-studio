@@ -68,7 +68,7 @@ export default function LineageDiffPanel({ a, b, onClose }) {
 
   const cell = (v, changed) => (
     v === null
-      ? <span className="italic text-content-subtle">—</span>
+      ? <span className="italic text-content-subtle">-</span>
       : <span className={changed ? 'font-semibold text-amber-100' : 'text-content'}>{v}</span>
   );
 

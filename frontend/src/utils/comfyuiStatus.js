@@ -54,7 +54,7 @@ export function comfyuiDownReason(comfy) {
   if (c.status === 'slow') {
     const secs = Number(c.object_info_timeout_s) || 0;
     return `⚠ ComfyUI is running but took more than ${secs || 'the allowed'}`
-      + `${secs ? 's' : ' time'} to list its nodes — raise "ComfyUI response timeout"`
+      + `${secs ? 's' : ' time'} to list its nodes · raise "ComfyUI response timeout"`
       + ' in Settings ▸ Local tools ▸ ComfyUI';
   }
   return '⚠ Configure ComfyUI in Settings';

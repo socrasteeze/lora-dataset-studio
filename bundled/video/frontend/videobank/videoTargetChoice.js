@@ -49,7 +49,7 @@ export function clipSeconds(target, frames) {
 
 export function frameOptionLabel(target, frames) {
   const s = clipSeconds(target, frames)
-  return s == null ? `${frames} frames` : `${frames} frames — ${s.toFixed(2)}s`
+  return s == null ? `${frames} frames` : `${frames} frames · ${s.toFixed(2)}s`
 }
 
 /** The length pre-selected when a target is picked. Null when the catalogue
@@ -82,7 +82,7 @@ export function sizeOptions(target) {
   // smuggle an out-of-spec size through — the backend refuses it at launch, and
   // this hint is what keeps that refusal from being a surprise.
   if (target && target.max_pixels) {
-    out[0].hint = `This target caps the canvas at ${target.max_pixels.toLocaleString()} px — sources larger than that must be rescaled (pick a size below).`
+    out[0].hint = `This target caps the canvas at ${target.max_pixels.toLocaleString()} px · sources larger than that must be rescaled (pick a size below).`
   }
   // Sizes the app VERIFIED survive the trainer's re-bucketing lead the list,
   // said in plain words; the model's own stated sizes follow, with the cost of
@@ -91,7 +91,7 @@ export function sizeOptions(target) {
   const exact = ((target && target.exact_sizes) || []).map(([w, h]) => `${w}x${h}`)
   for (const pair of (target && target.exact_sizes) || []) {
     const [w, h] = pair
-    out.push({ key: `${w}x${h}`, label: `${w} × ${h} — trains exactly as cut`,
+    out.push({ key: `${w}x${h}`, label: `${w} × ${h} · trains exactly as cut`,
                width: w, height: h })
   }
   for (const pair of (target && target.recommended_sizes) || []) {
@@ -100,7 +100,7 @@ export function sizeOptions(target) {
     out.push({
       key: `${w}x${h}`,
       label: exact.length
-        ? `${w} × ${h} — model's stated size (rescaled a little in training)`
+        ? `${w} × ${h} · model's stated size (rescaled a little in training)`
         : `${w} × ${h}`,
       width: w, height: h,
     })
@@ -117,17 +117,17 @@ export function datasetScaleNote(count) {
   if (!Number.isFinite(n) || n <= 0) return null
   if (n < 10) {
     return { tone: 'warning',
-             text: `${n} clip${n > 1 ? 's' : ''} — enough to prove the pipeline, not to teach a look.` }
+             text: `${n} clip${n > 1 ? 's' : ''} · enough to prove the pipeline, not to teach a look.` }
   }
   if (n < 50) {
     return { tone: 'info',
-             text: `${n} clips — fine for a test; strong LoRAs are typically trained on 50-200 clips.` }
+             text: `${n} clips · fine for a test; strong LoRAs are typically trained on 50-200 clips.` }
   }
   if (n <= 200) {
-    return { tone: 'good', text: `${n} clips — in the measured 50-200 sweet spot.` }
+    return { tone: 'good', text: `${n} clips · in the measured 50-200 sweet spot.` }
   }
   return { tone: 'info',
-           text: `${n} clips — above the measured range; curation beats volume from here.` }
+           text: `${n} clips · above the measured range; curation beats volume from here.` }
 }
 
 /** Everything the picker must SHOW about a target, in one object.
@@ -155,7 +155,7 @@ export function targetWarnings(target) {
       key: 'audio',
       tone: 'info',
       icon: '🔊',
-      text: 'This target trains audio and video together — the soundtrack is kept, '
+      text: 'This target trains audio and video together · the soundtrack is kept, '
         + 'and captions should describe it.',
     })
   }
@@ -179,7 +179,7 @@ export function promoteProblem({ name, target, frames }) {
   if (!target) return 'Pick a target model first.'
   if (!frames) {
     return needsManualFrames(target)
-      ? `${target.label} declares no clip lengths — type a frame count.`
+      ? `${target.label} declares no clip lengths · type a frame count.`
       : 'Pick a clip length.'
   }
   if (!Number.isInteger(frames) || frames <= 0) {
@@ -249,7 +249,7 @@ export function capProblem(value) {
   if (cap !== Math.trunc(cap)) {
     return 'A cap is a whole number of clips.'
   }
-  if (cap < 1) return 'A cap of at least 1 — leave it empty for no cap.'
+  if (cap < 1) return 'A cap of at least 1 · leave it empty for no cap.'
   return ''
 }
 
@@ -304,7 +304,7 @@ export function insetProblem(value) {
     return 'A negative trim would extend every clip into the shot next to it.'
   }
   if (inset > MAX_EDGE_INSET_S) {
-    return `That is more than any transition is — the cap is ${MAX_EDGE_INSET_S}s per end.`
+    return `That is more than any transition is · the cap is ${MAX_EDGE_INSET_S}s per end.`
   }
   return ''
 }
@@ -330,7 +330,7 @@ export function insetOutcome(composition) {
   const dropped = Number(composition?.inset_would_drop) || 0
   if (!inset || !dropped) return ''
   return `${dropped} clip${dropped === 1 ? '' : 's'} will be dropped by the `
-    + `${inset}s edge trim — they fit the frame count, but not once trimmed. `
+    + `${inset}s edge trim · they fit the frame count, but not once trimmed. `
     + 'Lower the trim to keep them.'
 }
 

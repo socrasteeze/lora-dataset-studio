@@ -69,7 +69,7 @@ _DEFS = (
     {'key': 'banks', 'label': 'Image banks (working data)',
      'section': None, 'field': None,
      'resolve': cfg.banks_root,
-     'holds': 'Thumbnails and face embeddings of your banks — never the source images.'},
+     'holds': 'Thumbnails and face embeddings of your banks · never the source images.'},
     {'key': 'bank_sources', 'label': 'Bank source images',
      'section': None, 'field': None,
      'resolve': cfg.bank_sources_root,
@@ -77,7 +77,7 @@ _DEFS = (
     {'key': 'video_banks', 'label': 'Video banks (working data)',
      'section': None, 'field': None,
      'resolve': cfg.video_banks_root,
-     'holds': 'Thumbnails of the shots detected in your video banks — never the '
+     'holds': 'Thumbnails of the shots detected in your video banks · never the '
               'source videos, and never the clips themselves.'},
     {'key': 'video_bank_sources', 'label': 'Video bank source files',
      'section': None, 'field': None,
@@ -90,7 +90,7 @@ _DEFS = (
      'section': 'paths', 'field': 'video_datasets_dir',
      'resolve': cfg.video_datasets_root,
      'holds': 'The encoded training clips and their captions. This is where the '
-              'video lane actually uses disk — a bank stores only timestamps.'},
+              'video lane actually uses disk · a bank stores only timestamps.'},
     {'key': 'cloud_runs', 'label': 'Cloud run staging',
      'section': 'paths', 'field': 'cloud_runs_dir',
      'resolve': cfg.cloud_runs_root,
@@ -120,7 +120,7 @@ _DEFS = (
     {'key': 'hf_home', 'label': 'Hugging Face cache',
      'section': 'aitoolkit', 'field': 'hf_home',
      'resolve': _hf_home,
-     'holds': 'Base models downloaded for local training — the biggest cache of all.'},
+     'holds': 'Base models downloaded for local training · the biggest cache of all.'},
     {'key': 'dist', 'label': 'App build (frontend/dist)',
      'section': None, 'field': None,
      'resolve': _frontend_dist,
@@ -324,7 +324,7 @@ def start_move(key, dest) -> dict:
     src = Path(src)
     with _jobs_lock:
         if _active_job():
-            raise ValueError('A move is already running — wait for it to finish.')
+            raise ValueError('A move is already running · wait for it to finish.')
         job_id = uuid.uuid4().hex[:12]
         _jobs[job_id] = {'id': job_id, 'key': key, 'phase': 'scanning',
                          'files': 0, 'files_total': 0, 'bytes': 0,

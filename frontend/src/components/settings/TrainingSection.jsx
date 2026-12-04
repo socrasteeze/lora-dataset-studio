@@ -85,7 +85,7 @@ function ConceptFaceMaskCard({ config, setField, configDefaults }) {
           <p className="mt-1 text-xs text-content-muted">
             Face detection returns a box from the eyes to the chin. This grows it into a head:
             higher covers hair and jaw, lower stays tight on the face. Preview it on your own
-            images from the training panel — the right value depends on how your shots are framed.
+            images from the training panel · the right value depends on how your shots are framed.
           </p>
           <ResetToDefault label="Head coverage" section="face_mask" field="expand"
             config={config} configDefaults={configDefaults} setField={setField} />
@@ -107,7 +107,7 @@ function ConceptFaceMaskCard({ config, setField, configDefaults }) {
           <p className="mt-1 text-xs text-content-muted">
             How much the masked area still counts. Lower pushes the identity out harder.
             It does not go to zero on purpose: an area worth nothing is not ignored, it is
-            unpenalised — the model can put anything there at no cost, and reports of
+            unpenalised · the model can put anything there at no cost, and reports of
             degraded anatomy start right below this floor.
           </p>
           <ResetToDefault label="Loss weight kept on faces" section="face_mask" field="min_weight"
@@ -128,7 +128,7 @@ export default function TrainingSection(props) {
       <SettingsGroupsToc sectionId="training" groups={TRAINING_GROUPS} />
 
       <SettingsGroup {...groupProps(defaultsGroup)}>
-      <Card title="Defaults" help="Preselected model family for new training runs — each dataset can still override it.">
+      <Card title="Defaults" help="Preselected model family for new training runs · each dataset can still override it.">
         <div>
           <label htmlFor="training-default-family" className="block text-sm font-medium text-content">Training Family</label>
           <select
@@ -146,7 +146,7 @@ export default function TrainingSection(props) {
 
       <SettingsGroup {...groupProps(peerGroup)}>
       <Card title="Train on another machine"
-        help="Set this and a “Train on” picker appears beside Train the LoRA on a dataset's Training panel, listing the OTHER machines your ai-toolkit is configured to use. Pick one and the run happens there: the dataset is sent over, and its log, samples and checkpoints come back here. Point the address at this machine's own ai-toolkit — this app exports the dataset to a folder on this disk and hands over that path. This machine's own GPUs are deliberately not in the picker: “This machine” is the ordinary local run, and it is the only one that tells the rest of the app the GPU is busy. Blank means every run trains here, exactly as before.">
+        help="Set this and a “Train on” picker appears beside Train the LoRA on a dataset's Training panel, listing the OTHER machines your ai-toolkit is configured to use. Pick one and the run happens there: the dataset is sent over, and its log, samples and checkpoints come back here. Point the address at this machine's own ai-toolkit · this app exports the dataset to a folder on this disk and hands over that path. This machine's own GPUs are deliberately not in the picker: “This machine” is the ordinary local run, and it is the only one that tells the rest of the app the GPU is busy. Blank means every run trains here, exactly as before.">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="aitoolkit-url" className="block text-sm font-medium text-content">

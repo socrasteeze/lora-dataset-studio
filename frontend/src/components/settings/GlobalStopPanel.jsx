@@ -51,7 +51,7 @@ export default function GlobalStopPanel() {
         <p className="text-sm font-medium text-content">Stop everything</p>
         <p className="mt-1 text-xs text-content-muted">
           Cancels queued and running bank passes, dataset batches and in-flight
-          generations, asks ComfyUI to unload its models, stops training — then clears
+          generations, asks ComfyUI to unload its models, stops training · then clears
           the GPU flags. For when something did not fire correctly and the app is stuck
           refusing with “GPU busy”. Passes that cache their progress resume where they
           stopped; anything mid-flight is lost.
@@ -80,7 +80,7 @@ export default function GlobalStopPanel() {
           <ul className="space-y-1">
             {summary.targets.map((t) => (
               <li key={t.name} className="text-2xs">
-                <span className="font-medium">{t.name}</span> — {STATE_LABEL[t.state] || t.state}
+                <span className="font-medium">{t.name}</span> · {STATE_LABEL[t.state] || t.state}
                 {t.detail ? `: ${t.detail}` : ''}
               </li>
             ))}

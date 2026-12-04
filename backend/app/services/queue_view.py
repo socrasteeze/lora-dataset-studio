@@ -150,11 +150,11 @@ def describe(row) -> dict:
 # was told "the studio is unavailable", about a screen they were not on, and
 # pointed at a paused test they had never opened. Same state, wrong address.
 _HOLD_SENTENCES = {
-    'training': 'Nothing is starting — a LoRA training run has the GPU. '
+    'training': 'Nothing is starting · a LoRA training run has the GPU. '
                 'The queue resumes on its own when it ends.',
-    'vision': 'Nothing is starting — a vision pass has the GPU (captions, framing '
+    'vision': 'Nothing is starting · a vision pass has the GPU (captions, framing '
               'or face analysis). The queue resumes on its own when it ends.',
-    'comfyui_recovery': 'Nothing is starting — a paused ComfyUI job is blocking the '
+    'comfyui_recovery': 'Nothing is starting · a paused ComfyUI job is blocking the '
                         'queue. Clear it from the banner at the top of the screen.',
 }
 
@@ -192,16 +192,16 @@ def _ollama_fence_sentence() -> str:
     except Exception:   # noqa: BLE001 — same contract as the caller: never die
         blk = {}
     if 'koboldcpp' in (blk.get('families') or ()):
-        sentence = ('Nothing is starting — the Ollama URL in Settings points at KoboldCPP, '
+        sentence = ('Nothing is starting · the Ollama URL in Settings points at KoboldCPP, '
                     'which never unloads its model, so LDS cannot hand the GPU to ComfyUI. '
                     'Point it at a real Ollama (or close KoboldCPP) and the queue resumes.')
     elif blk.get('models'):
         models = ', '.join(blk['models'])
-        sentence = (f'Nothing is starting — a local model outside LDS ({models}) is holding '
+        sentence = (f'Nothing is starting · a local model outside LDS ({models}) is holding '
                     'the GPU at the configured Ollama endpoint. Unload it there, or close '
                     'the app that loaded it, and the queue resumes.')
     else:
-        sentence = ('Nothing is starting — the configured Ollama endpoint cannot prove the '
+        sentence = ('Nothing is starting · the configured Ollama endpoint cannot prove the '
                     'GPU is free (it does not answer the way Ollama does). Check the Ollama '
                     'URL in Settings ▸ Local tools, and the queue resumes.')
     return f'{sentence}{_held_clause(blk)}'
@@ -252,7 +252,7 @@ def paused_action() -> dict | None:
         'label': 'Run anyway',
         'models': list(blk.get('models') or ()),
         'confirm': ('LDS will start generating next to the other model instead of '
-                    'waiting for it. Nothing of yours is unloaded — but with both on '
+                    'waiting for it. Nothing of yours is unloaded · but with both on '
                     'one card, generation can be much slower. Share the GPU?'),
     }
 
@@ -313,7 +313,7 @@ def promote(job_id) -> dict:
                 'error': 'This job is no longer in the queue.'}
     if row.status != 'pending':
         return {'ok': False, 'status': 409,
-                'error': 'This job already started — it can be cancelled, '
+                'error': 'This job already started · it can be cancelled, '
                          'but no longer re-ordered.'}
     top = (db.session.query(db.func.max(ImageGenerationQueue.priority))
            .filter(ImageGenerationQueue.status == 'pending').scalar()) or PRIORITY_NORMAL

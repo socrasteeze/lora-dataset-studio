@@ -79,13 +79,13 @@ export function captionEditConfirmation(plan, op) {
   const what = op?.kind === 'prefix' ? 'gain the prefix'
     : op?.kind === 'suffix' ? 'gain the suffix'
       : 'be rewritten';
-  return `${n} caption${n === 1 ? '' : 's'} will ${what}, and ${n === 1 ? 'its' : 'their'} .txt file${n === 1 ? '' : 's'} rewritten on disk.\n\nThis cannot be undone from here — the previous text is not kept anywhere.`;
+  return `${n} caption${n === 1 ? '' : 's'} will ${what}, and ${n === 1 ? 'its' : 'their'} .txt file${n === 1 ? '' : 's'} rewritten on disk.\n\nThis cannot be undone from here · the previous text is not kept anywhere.`;
 }
 
 /** What the progress line says while the plan is replayed. Named here so the
  * wording cannot drift between the button and the line under it. */
 export function captionEditProgressLabel(done, total) {
-  return `Rewriting captions — ${done} of ${total}`;
+  return `Rewriting captions · ${done} of ${total}`;
 }
 
 /** The tail report, and it names FAILURES rather than rounding them off: a
@@ -105,7 +105,7 @@ export function captionEditReport({ changed = 0, sidecarFailed = 0, failed = 0 }
   const parts = [];
   if (changed) parts.push(`${changed} caption${changed === 1 ? '' : 's'} rewritten, .txt files included`);
   if (sidecarFailed) {
-    parts.push(`${sidecarFailed} saved in the app but their .txt could NOT be written — training will read the previous text for those`);
+    parts.push(`${sidecarFailed} saved in the app but their .txt could NOT be written · training will read the previous text for those`);
   }
   if (failed) parts.push(`${failed} could not be saved at all and still hold their previous text`);
   if (!parts.length) return 'Nothing was changed.';

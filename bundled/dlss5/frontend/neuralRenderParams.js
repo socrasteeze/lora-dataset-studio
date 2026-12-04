@@ -78,7 +78,7 @@ export function presetFor(params) {
 export function temporalOutcome(mode, width, passes = 1) {
   if (mode === 'off') return 'still mode'
   if (passes > 1) return mode === 'on' ? 'refused: extra passes run in still mode' : 'still mode (extra passes)'
-  if (width == null) return mode === 'on' ? 'temporal mode (refused if the clip is narrower than 704 px)' : 'auto — decided per clip'
+  if (width == null) return mode === 'on' ? 'temporal mode (refused if the clip is narrower than 704 px)' : 'auto · decided per clip'
   if (width < TEMPORAL_MIN_WIDTH) {
     return mode === 'on'
       ? `refused: this clip is ${width} px wide, temporal needs ${TEMPORAL_MIN_WIDTH}`

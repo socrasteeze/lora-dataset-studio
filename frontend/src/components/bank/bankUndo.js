@@ -31,7 +31,7 @@ export function undoOffer(payload) {
  * it moved, and the boundary of the promise (this session only). */
 export function undoBannerText(offer) {
   if (!offer) return ''
-  return `${offer.label} — ${offer.count} image${offer.count === 1 ? '' : 's'}`
+  return `${offer.label} · ${offer.count} image${offer.count === 1 ? '' : 's'}`
 }
 
 /** The tooltip/second line: what pressing it will do, and what it will not.

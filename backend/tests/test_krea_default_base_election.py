@@ -253,7 +253,7 @@ def test_the_official_label_is_kept_for_the_file_setup_installs(app, krea, monke
                             lambda: ['Krea\\' + keh.KREA_CANONICAL_UNET])
         entry = lts.krea_default_base_entry()
         assert entry['value'] == ''          # the id never moves — it is persisted
-        assert entry['label'] == 'Official – Krea 2 Turbo'
+        assert entry['label'] == 'Official · Krea 2 Turbo'
         assert entry['note'] is None
 
 

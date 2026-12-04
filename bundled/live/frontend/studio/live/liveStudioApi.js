@@ -63,20 +63,20 @@ export function paceLine(status) {
   if (!status || status.state === 'idle') return '';
   const n = status.produced || 0;
   if (status.state === 'stopped') {
-    return `Channel stopped — ${n} clip${n === 1 ? '' : 's'} streamed.`;
+    return `Channel stopped · ${n} clip${n === 1 ? '' : 's'} streamed.`;
   }
   if (status.pace === 'measuring' || !status.play_fps) {
     // Measured clips, not encoded segments: nothing is encoded before the rate
     // is decided, so `produced` reads 0 through the whole prefill.
     const measured = status.measured ?? n;
     const need = Math.max(0, 2 - measured);
-    return `Measuring the pace — ${measured} clip${measured === 1 ? '' : 's'} measured`
+    return `Measuring the pace · ${measured} clip${measured === 1 ? '' : 's'} measured`
       + (status.play_fps ? '' : `, playback starts after ${need} more.`);
   }
   const fps = Number(status.play_fps);
   const speed = Math.round((fps / 24) * 100);
   const head = `Playing at ${fps} fps (motion at ${speed} % speed): a clip plays for `
-    + `${status.play_seconds} s and renders in ${status.render_seconds} s — the card sustains `
+    + `${status.play_seconds} s and renders in ${status.render_seconds} s · the card sustains `
     + `${status.sustain_fps} fps.`;
   if (status.pace === 'keeping_up') {
     return `${head} Keeping up, ${status.margin_seconds} s of buffer gained per clip.`;
@@ -88,7 +88,7 @@ export function paceLine(status) {
   const advice = fps <= FPS_MIN
     ? 'This is the lowest rate: lengthen the clips or drop the resolution.'
     : 'Pick a lower rate, lengthen the clips or drop the resolution.';
-  return `${head} Behind by ${Math.abs(status.margin_seconds)} s per clip — `
+  return `${head} Behind by ${Math.abs(status.margin_seconds)} s per clip · `
     + (runway ? `${runway} clip${runway === 1 ? '' : 's'} of buffer left. ` : 'the player waits between clips. ')
     + advice;
 }
@@ -96,5 +96,5 @@ export function paceLine(status) {
 /** One sentence when the producer waits for the player, or nothing. */
 export function pauseLine(status) {
   if (!status || !status.paused_for_viewer || !isLiveRunning(status)) return '';
-  return 'Rendering is paused until the player catches up — nothing is spent on clips nobody watches.';
+  return 'Rendering is paused until the player catches up · nothing is spent on clips nobody watches.';
 }

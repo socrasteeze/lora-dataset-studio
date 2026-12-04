@@ -318,18 +318,18 @@ def build_job_config(video_ds, dataset_folder: str, steps: int,
     profile = video_targets.get(key)
     if profile is None:
         raise VideoTrainingUnsupported(
-            f'unknown video target profile {key!r} — this build has no rules for '
+            f'unknown video target profile {key!r} · this build has no rules for '
             'it, and Wan\'s would be a guess')
     arch = profile['aitk_arch']
     if not arch:
         raise VideoTrainingUnsupported(
             f'the {key!r} video target declares no ai-toolkit architecture, so no '
-            'training config can be written for it — pick a catalogued target')
+            'training config can be written for it · pick a catalogued target')
 
     frames = getattr(video_ds, 'frames', None)
     if not frames or not video_targets.is_legal_frames(key, frames):
         raise VideoTrainingUnsupported(
-            f'{frames} frames is not a length {profile["label"]} can ingest — its '
+            f'{frames} frames is not a length {profile["label"]} can ingest · its '
             'VAE would silently drop the trailing frames of every clip')
 
     width = getattr(video_ds, 'width', None)
@@ -337,29 +337,29 @@ def build_job_config(video_ds, dataset_folder: str, steps: int,
     if not width or not height:
         raise VideoTrainingUnsupported(
             'this video dataset recorded no clip size, so the training resolution '
-            'cannot be derived — rebuild it, or pass the size explicitly')
+            'cannot be derived · rebuild it, or pass the size explicitly')
 
     if video_targets.get(key).get('requires_references'):
         if not control_dirs:
             raise VideoTrainingUnsupported(
                 f'{profile["label"]} trains against reference images and this '
-                'dataset has none attached — attach 1-4 references first. '
+                'dataset has none attached · attach 1-4 references first. '
                 'Without them the trainer runs UNCONDITIONED in silence, which '
                 'is a paid run that learns nothing of what it was for.')
     elif control_dirs:
         raise VideoTrainingUnsupported(
-            f'{profile["label"]} does not read reference images — they would '
+            f'{profile["label"]} does not read reference images · they would '
             'be loaded as generic controls with untested effect')
 
     if do_i2v and arch not in _I2V_CAPABLE:
         raise VideoTrainingUnsupported(
-            f'{profile["label"]} does not train i2v from this checkpoint — '
+            f'{profile["label"]} does not train i2v from this checkpoint · '
             'pick its dedicated I2V target instead')
 
     name_or_path = base_model or _VERIFIED_BASES.get(arch)
     if not name_or_path:
         raise VideoTrainingUnsupported(
-            f'no verified base model is known for {profile["label"]} — name the '
+            f'no verified base model is known for {profile["label"]} · name the '
             'base repository to train it (nothing installed here states one, and '
             'a guessed repository id only fails once the pod is paid for)')
 

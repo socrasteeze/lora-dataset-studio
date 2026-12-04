@@ -127,14 +127,14 @@ export default function PromoteVideoDialog({
       const d = await postJson(`/api/video-bank/${bankId}/promote`,
         promotePayload({ name, targetKey, frames, size, ids: selectedIds, sliceLong,
           edgeInsetS: edgeInset, maxPerSource, triggerWord, folderCategory }))
-      toast.success(`Building “${d.name}” — ${d.clips} clip(s) being encoded.`)
+      toast.success(`Building “${d.name}” · ${d.clips} clip(s) being encoded.`)
       // Said out loud rather than left in the job line: these clips were removed
       // by the user's OWN setting, and it is the only limit here they can undo.
       const cost = insetOutcome(d.composition)
       if (cost) toast.warning(cost)
       if (d.composition?.high_fps_clips > 0) {
         toast.warning(`${d.composition.high_fps_clips} clip(s) come from 48+ fps `
-          + 'sources — often slow-motion footage, which teaches floaty movement. '
+          + 'sources · often slow-motion footage, which teaches floaty movement. '
           + 'Worth a second look if that is not the style you want.')
       }
       // What the set turned out to be MADE OF. 60% from one source is invisible
@@ -180,7 +180,7 @@ export default function PromoteVideoDialog({
         <p className="text-sm text-content-muted">
           Encodes {promoteScopeLabel((selectedIds || []).length, keepCount)} into a flat
           folder of clips with caption sidecars. This is the only step that writes
-          video files — your source folder is never touched.
+          video files · your source folder is never touched.
         </p>
         {(() => {
           const note = datasetScaleNote((selectedIds || []).length || keepCount)
@@ -193,7 +193,7 @@ export default function PromoteVideoDialog({
         <div>
           <label htmlFor="video-ds-name" className="block text-sm font-medium text-content">Name</label>
           <input id="video-ds-name" value={name} onChange={(e) => setName(e.target.value)}
-            placeholder="wan 14b — city rushes" required
+            placeholder="wan 14b · city rushes" required
             className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-sm text-content" />
         </div>
 
@@ -207,7 +207,7 @@ export default function PromoteVideoDialog({
             placeholder="mychar"
             className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-sm text-content" />
           <p className="mt-1 text-xs text-content-subtle">
-            Prepended once to every clip&rsquo;s caption at export. Use it in ONE place —
+            Prepended once to every clip&rsquo;s caption at export. Use it in ONE place ·
             here or in the captions, never both.
           </p>
         </div>
@@ -234,7 +234,7 @@ export default function PromoteVideoDialog({
                     lengths for this target, which is not the same claim. */}
                 <p className="mt-1 text-xs text-content-muted">
                   In frames. We have no verified lengths for this target, so nothing is
-                  suggested — check what your trainer expects.
+                  suggested · check what your trainer expects.
                 </p>
               </>
             ) : (
@@ -248,7 +248,7 @@ export default function PromoteVideoDialog({
                 </select>
                 <p className="mt-1 text-xs text-content-muted">
                   Only lengths this model’s VAE can ingest. Seconds are shown at its own
-                  frame rate — they are not something you type.
+                  frame rate · they are not something you type.
                 </p>
                 {/* What each length COSTS, from the shots actually kept. It
                     never moves the selection: auto-picking would change the
@@ -274,7 +274,7 @@ export default function PromoteVideoDialog({
               <p className="mt-1 text-xs text-amber-300">⚠ {size.hint}</p>
             ) : (
               <p className="mt-1 text-xs text-content-muted">
-                Suggestions mirror the model’s own inference sizes — they are not training
+                Suggestions mirror the model’s own inference sizes · they are not training
                 limits. Keeping the source size is fine.
               </p>
             )}
@@ -307,7 +307,7 @@ export default function PromoteVideoDialog({
             <span className="block text-xs text-content-muted">
               A shot long enough for several clips gives them all, end to end,
               instead of only its first {frames || 'N'} frames. Each slice
-              carries the SHOT&rsquo;s caption, which describes the whole shot —
+              carries the SHOT&rsquo;s caption, which describes the whole shot ·
               so a later slice may be captioned with things that happen earlier.
               Keeps every complete clip from each shot.
             </span>

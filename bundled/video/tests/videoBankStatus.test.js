@@ -34,7 +34,7 @@ test('unreadable and undetectable files get their own line, never silence', () =
 test('a running pass reads as a sentence with its progress', () => {
   assert.equal(
     activityLine({ kind: 'detect', done: 3, total: 12, finished: false, detail: null }),
-    'Finding shots — 3/12')
+    'Finding shots · 3/12')
   assert.equal(
     activityLine({ kind: 'thumbs', done: 0, total: 0, finished: false, detail: 'making thumbnails' }),
     'Making thumbnails (making thumbnails)')
@@ -140,16 +140,16 @@ test('durations pass the hour', () => {
   assert.equal(formatDuration(47), '0:47')
   assert.equal(formatDuration(247), '4:07')
   assert.equal(formatDuration(5025), '1:23:45')
-  assert.equal(formatDuration(null), '—')
-  assert.equal(formatDuration('nope'), '—')
+  assert.equal(formatDuration(null), '-')
+  assert.equal(formatDuration('nope'), '-')
 })
 
 test('file sizes read in the unit these files actually use', () => {
   assert.equal(formatFileSize(512), '512 B')
   assert.equal(formatFileSize(1536), '1.5 KB')
   assert.equal(formatFileSize(6 * 1024 ** 3), '6.0 GB')
-  assert.equal(formatFileSize(0), '—')
-  assert.equal(formatFileSize(null), '—')
+  assert.equal(formatFileSize(0), '-')
+  assert.equal(formatFileSize(null), '-')
 })
 
 test('geometry omits what is unknown instead of printing null', () => {

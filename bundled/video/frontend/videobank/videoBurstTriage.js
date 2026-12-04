@@ -194,11 +194,11 @@ export function burstEndNote({ clips, index, hasMore = false }) {
   if (!total) return 'No shot on this page to triage.'
   if (pending === 0) {
     return hasMore
-      ? '✔ Every shot loaded here is triaged — Load more to keep going.'
+      ? '✔ Every shot loaded here is triaged · Load more to keep going.'
       : '✔ Every shot on this page is triaged.'
   }
   if (nextPendingIndex(list, index) >= 0) return null
-  return `End of the page — ${pending} untriaged shot${pending === 1 ? '' : 's'} `
+  return `End of the page · ${pending} untriaged shot${pending === 1 ? '' : 's'} `
     + 'sit before the cursor. Home goes back to the first one.'
 }
 

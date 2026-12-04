@@ -89,7 +89,7 @@ export function PodKeptNote({ fullModel = false }) {
   return (
     <div role="alert"
       className="w-full rounded-md border border-amber-400/40 bg-amber-500/10 px-2.5 py-2 text-amber-200 text-2xs leading-relaxed">
-      <span className="font-semibold">⚠ Pod kept for manual checkpoint recovery</span> — it keeps
+      <span className="font-semibold">⚠ Pod kept for manual checkpoint recovery</span> · it keeps
       billing until reaped. {fullModel
         ? 'Verify or recover the full-model weights on Hugging Face before the recovery window expires.'
         : 'Download its LoRA, then it is cleaned up automatically after the recovery window.'}
@@ -124,7 +124,7 @@ function DenseLocalStatus({ run, onFetch, fetching = false }) {
       {view.available && fullTransformerArtifactFiles(run).map((file) => (
         <span key={file.kind} className="block opacity-90">
           {file.primary ? '★ ' : '· '}
-          <span className="font-mono break-all">{file.name}</span> — {file.note}
+          <span className="font-mono break-all">{file.name}</span> · {file.note}
         </span>
       ))}
       {view.available && run.inference_hint?.note && (
@@ -163,7 +163,7 @@ export function FullArtifactStatus({ run, onRecheck, rechecking = false,
         {!local && fullTransformerArtifactFiles(run).map((file) => (
           <span key={file.kind} className="block opacity-90">
             {file.primary ? '★ ' : '· '}
-            <span className="font-mono break-all">{file.name}</span> — {file.note}
+            <span className="font-mono break-all">{file.name}</span> · {file.note}
           </span>
         ))}
         {fullTransformerFp8Note(run) && (

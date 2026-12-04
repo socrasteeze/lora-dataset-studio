@@ -104,7 +104,7 @@ function LineageNode({ row, onSelect, index }) {
           )}
           {node.has_superseded_tail && (
             <span className="inline-flex items-center gap-0.5 text-amber-300/70"
-              title="A later run resumed from an earlier step of this one — its subsequent saves were set aside on disk (kept, never deleted)">
+              title="A later run resumed from an earlier step of this one · its subsequent saves were set aside on disk (kept, never deleted)">
               <span aria-hidden>⋯</span>set-aside saves
             </span>
           )}

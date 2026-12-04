@@ -19,8 +19,8 @@ test('a run is a stack only when the backend reports several stacked LoRAs', () 
 
 test('a variant is labelled by its weight VECTOR, missing weights stay visible', () => {
   assert.equal(weightVectorText([{ weight: 0.9 }, { weight: 0.55 }]), '0.90 / 0.55');
-  assert.equal(weightVectorText([{ weight: 1 }, { weight: null }]), '1.00 / —');
-  assert.equal(fmtWeight('nope'), '—');
+  assert.equal(weightVectorText([{ weight: 1 }, { weight: null }]), '1.00 / -');
+  assert.equal(fmtWeight('nope'), '-');
 });
 
 test('variant weights align by FILE, not by position, and carry the delta', () => {

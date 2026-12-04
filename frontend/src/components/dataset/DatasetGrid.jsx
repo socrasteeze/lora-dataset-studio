@@ -241,7 +241,7 @@ function GridPager({ view, onGo, where }) {
       <button type="button" disabled={view.page === 0} onClick={() => onGo(view.page - 1)}
         className={btn}>← Prev</button>
       <span className="shrink-0 text-center tabular-nums">
-        <span className="block text-content-muted">{view.from}–{view.to} of {view.total}</span>
+        <span className="block text-content-muted">{view.from}-{view.to} of {view.total}</span>
         <span className="block text-content-subtle">page {view.page + 1}/{view.pages}</span>
       </span>
       <button type="button" disabled={view.page >= view.pages - 1} onClick={() => onGo(view.page + 1)}

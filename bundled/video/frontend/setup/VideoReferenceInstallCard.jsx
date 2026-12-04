@@ -91,7 +91,7 @@ export default function VideoReferenceInstallCard({ caps, onDone }) {
       {base === 'fused' && <p className="break-words text-xs text-content-muted">Fused Turbo already includes acceleration. Reuse your {bases.find(b => b.id === 'fused')?.file} in ComfyUI models/diffusion_models; this weight has no automatic download.</p>}
       {accel === 'vdn' && <p className="text-xs text-content-muted">Install the <a href="https://github.com/Saganaki22/ComfyUI-VDN-H3" target="_blank" rel="noopener noreferrer" className="underline">ComfyUI-VDN-H3 node pack by Saganaki22</a> in ComfyUI, then restart it. The selected download below supplies the VDN stage; Sparse stays off.</p>}
       {selection.length > 0 && <ul className="space-y-1 text-xs text-content-muted">
-        {selection.map((action) => <li key={action} className="break-words">{VIDEO_INSTALL_LABELS[action] || action}{states[action]?.state ? ` — ${states[action].state}` : ''}
+        {selection.map((action) => <li key={action} className="break-words">{VIDEO_INSTALL_LABELS[action] || action}{states[action]?.state ? ` · ${states[action].state}` : ''}
           {states[action]?.error && <span className="block text-red-300">{states[action].error}</span>}</li>)}
       </ul>}
       <button type="button" disabled={!caps.comfyui.dir_valid || running || !plan.length} onClick={install} className="min-h-10 rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-content disabled:opacity-40">

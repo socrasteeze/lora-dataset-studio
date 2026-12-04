@@ -23,7 +23,7 @@ export default function LiveInstallCard({ caps, onDone }) {
     <details className="mt-4 rounded-lg border border-border p-3"><summary className="min-h-10 cursor-pointer text-sm text-content">Optional speed tools</summary>
       <p className="mb-3 text-sm text-content-muted">Turbo is optional. Node packs run in ComfyUI; install them there and restart it.</p>
       {optional.map(row => <div key={row.action} className="mb-3"><p className="mb-1 text-sm text-content">{labels[row.action]}</p>{canDownload && <InstallRunner action={row.action} buttonLabel="Download" onDone={onDone} />}</div>)}
-      {Object.entries(live.options || {}).filter(([key]) => ['turbo', 'sparse'].includes(key)).map(([key, pack]) => <p key={key} className="text-sm text-content-muted"><a className="text-sky-300 underline" href={pack.url} target="_blank" rel="noreferrer">{pack.pack}</a> — {key}: {pack.available === true ? 'ready' : pack.available === false ? 'not installed' : 'start ComfyUI to check'}</p>)}
+      {Object.entries(live.options || {}).filter(([key]) => ['turbo', 'sparse'].includes(key)).map(([key, pack]) => <p key={key} className="text-sm text-content-muted"><a className="text-sky-300 underline" href={pack.url} target="_blank" rel="noreferrer">{pack.pack}</a> · {key}: {pack.available === true ? 'ready' : pack.available === false ? 'not installed' : 'start ComfyUI to check'}</p>)}
     </details>
   </section>
 }

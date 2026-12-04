@@ -30,21 +30,17 @@ const bar = (activity) => text(renderToStaticMarkup(
 
 test('a counted step still shows its counter', () => {
   const seen = bar({ kind: 'score', done: 373, total: 373, finished: false,
-    detail: 'resuming — 20847 of 21220 already cached' })
-  assert.match(seen, /Scoring pass running — 373 \/ 373/)
+    detail: 'resuming · 20847 of 21220 already cached' })
+  assert.match(seen, /Scoring pass running · 373 \/ 373/)
 })
 
 test('a step with no counter shows the sentence and NO stale figure', () => {
   const seen = bar({ kind: 'score', done: 0, total: 0, finished: false,
-    detail: 'grouping styles over 25058 image(s) — the slow tail of this pass; '
-      + 'Stop now keeps every score already computed but discards the grouping' })
-  assert.match(seen, /grouping styles over 25058/)
-  // The consequence of a Stop AT THIS STEP, next to the Stop button itself.
-  assert.match(seen, /Stop now keeps every score/)
+    detail: 'Grouping styles · 25058 images' })
+  assert.match(seen, /Grouping styles · 25058 images/)
   // No "373 / 373" left over, and no bare "0" standing in for it either.
-  assert.doesNotMatch(seen, /Scoring pass running — 0/)
+  assert.doesNotMatch(seen, /Scoring pass running · 0/)
   assert.doesNotMatch(seen, /\d+ \/ \d+/)
-  // Stop is still offered — it has to be, so the sentence above has to hold.
   assert.match(seen, /Stop/)
 })
 
@@ -68,7 +64,7 @@ const dialog = (scope) => text(renderToStaticMarkup(createElement(PassDialog, {
 
 test('the default scope line says the run would classify nothing', () => {
   const seen = dialog('')
-  assert.match(seen, /Kept \+ undecided — 2 images in scope, 0 ready/)
+  assert.match(seen, /Kept \+ undecided · 2 images in scope, 0 ready/)
   assert.match(seen, /✨ Score has not reached 2 of them/)
   // …and the refusal is printed above the button, with the pass to run instead.
   assert.match(seen, /2 image\(s\) in scope, 0 ready/)
@@ -79,7 +75,7 @@ test('the bin line, whose images ARE scored, gains nothing', () => {
   const seen = dialog('reject')
   // Scoped to THAT line: the other scopes in the same window do carry the note,
   // so a whole-markup assertion would prove nothing about this one.
-  assert.match(seen, /Unkept only \(the bin\) — 25464 images/)
+  assert.match(seen, /Unkept only \(the bin\) · 25464 images/)
   assert.doesNotMatch(seen, /25464 images in scope, /)
   assert.doesNotMatch(seen, /Images you already rejected/)
 })

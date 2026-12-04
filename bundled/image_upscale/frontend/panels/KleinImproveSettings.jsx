@@ -6,7 +6,7 @@ const IMPROVE_KNOBS = [
     hint: 'Output resolution in megapixels.' },
   { key: 'improve_base_lora_strength', label: 'Enhancement LoRA',
     min: 0, max: 2, step: 0.05,
-    hint: 'Zero turns it off. Try 0.5–0.8.' },
+    hint: 'Zero turns it off. Try 0.5-0.8.' },
   // Drives klein.consistency_strength, which enqueue_klein_edit clamps to 1.5 — the
   // UI must not offer a value the engine pulls back. It anchors COMPOSITION, not
   // identity: it was mislabelled "Character LoRA" when these knobs first shipped.

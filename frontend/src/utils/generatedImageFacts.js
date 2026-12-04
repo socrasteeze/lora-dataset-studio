@@ -79,7 +79,7 @@ export function imageHeadlineFacts(img) {
   const out = [];
   if (has(img?.step)) out.push({ key: 'step', label: 'Step', value: exact(img.step) });
   out.push({
-    key: 'seed', label: 'Seed', value: has(img?.seed) ? exact(img.seed) : '—',
+    key: 'seed', label: 'Seed', value: has(img?.seed) ? exact(img.seed) : '-',
     copy: has(img?.seed) ? exact(img.seed) : null,
   });
   if (has(img?.strength)) {

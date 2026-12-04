@@ -236,7 +236,7 @@ test('the shelf’s chips carry their words, and the toolbar keeps its targets',
   // 📷 says what it is doing while it does it, at every width now.
   assert.match(canvas, /\{exporting \? 'Exporting' : 'PNG'\}/);
   // and a title is still a sentence, not a repeat of the label.
-  assert.match(presets, /<summary title="Layouts — /);
+  assert.match(presets, /<summary title="Layouts · /);
   // The deploy key still shortens below `sm` — it is a KEY, not a control, and
   // its long form is two full sentences.
   assert.match(canvas, /className="sm:hidden">\{l\.short\}</);
@@ -360,7 +360,7 @@ test('the filter chips drop their words on a phone, never their counts', () => {
   const menu = fs.readFileSync(new URL('../frontend/components/canvas/CanvasFilterMenu.jsx', import.meta.url), 'utf8');
   assert.match(menu, /className="hidden truncate md:inline">\{label\}</);
   // A hidden word is never a lost one: the accessible name stays a sentence.
-  const named = (menu.match(/\{`\$\{label\}\$\{summary \? ` — \$\{summary\}` : ''\}`\}/g) || []);
+  const named = (menu.match(/\{`\$\{label\}\$\{summary \? ` · \$\{summary\}` : ''\}`\}/g) || []);
   // Both the title AND the accessible name — an aria-label replaces the button's
   // contents, so labelling it "Datasets" alone would take the count away from
   // the one user who cannot see the chip light up.

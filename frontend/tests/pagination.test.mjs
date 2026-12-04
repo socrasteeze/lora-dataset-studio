@@ -16,7 +16,7 @@ test('the pager says the page, the range, and the three page sizes', () => {
     onPage: () => {}, onPageSize: () => {}, label: 'Datasets per page',
   }))
   assert.match(markup, /page 2 of 4/)
-  assert.match(markup, /25–48 of 80/)
+  assert.match(markup, /25-48 of 80/)
   assert.match(markup, /Previous/)
   assert.match(markup, /Next/)
   assert.match(markup, /aria-label="Datasets per page"/)
@@ -54,6 +54,6 @@ test('the dataset library renders one page of tiles and keeps the opener label',
   const openers = markup.match(/aria-label="Open the dataset /g) || []
   assert.equal(openers.length, 24)
   assert.match(markup, /page 1 of 2/)
-  assert.match(markup, /1–24 of 30/)
+  assert.match(markup, /1-24 of 30/)
   assert.match(markup, /xl:grid-cols-5|grid-cols-2/)
 })

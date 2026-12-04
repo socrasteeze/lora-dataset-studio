@@ -111,7 +111,7 @@ function comfyuiStep(caps, _runtimeReadiness) {
   const ignored = comfyuiIgnored(c)
   const status = ignored ? 'ignored' : (skipped ? 'skipped' : gateStatus(c.reachable, hasKlein))
   return {
-    id: 'comfyui', title: 'ComfyUI — local generation & Test Studio', recommended: true,
+    id: 'comfyui', title: 'ComfyUI · local generation & Test Studio', recommended: true,
     unlocks: ['Klein engine (image generation)', 'Test Studio'],
     status, reachable: !!c.reachable,
     managedMode: 'external',
@@ -197,7 +197,7 @@ export const COMFYUI_SKIP_LOST = [
 export const COMFYUI_SKIP_KEPT = [
   'Scraping and dataset curation',
   'Captioning (Ollama vision model or JoyCaption)',
-  'LoRA training — local ai-toolkit',
+  'LoRA training · local ai-toolkit',
   'Publishing datasets and LoRAs to Hugging Face',
 ]
 
@@ -247,7 +247,7 @@ export const OLLAMA_SKIP_LOST = [
 // are the same list: apiEnginesKeptLine() answers null with no API engine, so
 // ollamaSkipKeptAll() === OLLAMA_SKIP_KEPT here.
 export const OLLAMA_SKIP_KEPT = [
-  'Captioning with JoyCaption — prose or booru tags, matched to what you train',
+  'Captioning with JoyCaption · prose or booru tags, matched to what you train',
   'Scraping, dataset curation and the bank',
   'Local generation, Test Studio comparisons and the Canvas (ComfyUI)',
   // DIVERGENCES 1 and 4 — upstream's last two lines name a rented-GPU training
@@ -255,7 +255,7 @@ export const OLLAMA_SKIP_KEPT = [
   // column that ticks a button the user cannot reach is the advert for a missing
   // feature this fork removes everywhere else. The engines are deliberately not
   // named here: the local-only contract counts those identifiers in comments too.
-  'LoRA training — local ai-toolkit, on your own GPU',
+  'LoRA training · local ai-toolkit, on your own GPU',
 ]
 
 /** Everything "continue without Ollama" keeps, before the per-machine cut below. */
@@ -303,17 +303,17 @@ export function ollamaGateReason(s) {
         + '(then Save & re-check), or switch provider in Settings ▸ Local tools.'
     }
     if (!s.visionModelReady) {
-      return 'LM Studio is running but has no usable model loaded — load a vision model '
+      return 'LM Studio is running but has no usable model loaded · load a vision model '
         + 'in its Developer tab, then Save & re-check.'
     }
     return 'Finish this step to continue.'
   }
   if (!s.reachable) {
     // Installed-but-stopped gets a Start nudge; genuinely absent gets install.
-    if (!s.installed) return "Ollama isn't installed — download it and start it (port 11434) to continue."
-    return 'Ollama is installed but not running — click ▶ Start Ollama below to continue.'
+    if (!s.installed) return "Ollama isn't installed · download it and start it (port 11434) to continue."
+    return 'Ollama is installed but not running · click ▶ Start Ollama below to continue.'
   }
-  if (!s.visionModelReady) return 'Pull the vision model below to continue — with no JoyCaption installed, it is the only captioner this install has.'
+  if (!s.visionModelReady) return 'Pull the vision model below to continue · with no JoyCaption installed, it is the only captioner this install has.'
   return 'Finish this step to continue.'
 }
 
@@ -336,16 +336,16 @@ export function comfyuiDirVerdict(check) {
         message: resolved ? `ComfyUI found at ${resolved}.` : 'ComfyUI found.' }
     case 'nested':
       return { tone: 'warn', suggestion, note, inputSuggestion,
-        message: `This looks like the launcher/parent folder — did you mean ${suggestion}?` }
+        message: `This looks like the launcher/parent folder · did you mean ${suggestion}?` }
     case 'missing':
       return { tone: 'warn', suggestion: '', note: '', inputSuggestion: '',
-        message: "That folder doesn't exist yet — check the path." }
+        message: "That folder doesn't exist yet · check the path." }
     case 'empty_dir':
       return { tone: 'warn', suggestion: '', note: '', inputSuggestion: '',
-        message: 'That folder is empty — point at the folder that holds main.py and a models/ folder.' }
+        message: 'That folder is empty · point at the folder that holds main.py and a models/ folder.' }
     case 'not_comfyui':
       return { tone: 'warn', suggestion: '', note: '', inputSuggestion: '',
-        message: "This folder isn't a ComfyUI install — it must contain main.py and a models/ folder. "
+        message: "This folder isn't a ComfyUI install · it must contain main.py and a models/ folder. "
           + 'For the portable build, point at the inner \\ComfyUI_windows_portable\\ComfyUI.' }
     default:
       return { tone: 'muted', suggestion: '', note: '', inputSuggestion: '', message: '' }
@@ -398,11 +398,11 @@ export const AITOOLKIT_INSTALL_STEPS = [
   { text: 'Give it a Python that can see your GPU. Run this from that folder: '
       + "ai-toolkit's own installer reads your NVIDIA driver, installs the "
       + 'PyTorch build that matches it and creates the venv next to run.py, which '
-      + 'the app then finds on its own. It installs only — it does not start '
+      + 'the app then finds on its own. It installs only · it does not start '
       + "ai-toolkit's web UI, which this app never uses.",
     command: 'python -m manager install' },
   { text: 'Already run ai-toolkit with a conda or uv environment, the system '
-      + 'Python, or a portable/embedded build? Keep it — name that interpreter '
+      + 'Python, or a portable/embedded build? Keep it · name that interpreter '
       + `in ${AITOOLKIT_PYTHON_SETTING} instead of the step above.` },
   { text: 'Point the app at the folder that holds run.py, below.' },
 ]
@@ -419,7 +419,7 @@ export function aitoolkitVerdict(step, dir) {
   if (!s.dirValid) {
     return { ...base, kind: 'not_a_checkout', tone: 'warn',
       headline: `No run.py in ${path}, so this isn't an ai-toolkit folder.`,
-      body: "Point at the folder ai-toolkit was installed into — the one holding run.py." }
+      body: "Point at the folder ai-toolkit was installed into · the one holding run.py." }
   }
   return {
     ...base,
@@ -448,11 +448,11 @@ export function aitoolkitVerdict(step, dir) {
         : "then install ai-toolkit's requirements into it, following its README. "
           + 'Worth updating ai-toolkit first: since July 2026 it ships its own '
           + 'installer, `python -m manager install`, which also picks the PyTorch '
-          + 'build matching your NVIDIA driver — a plain pip install gives a '
+          + 'build matching your NVIDIA driver · a plain pip install gives a '
           + 'CPU-only one on Windows, and training then runs on the CPU in silence. ')
       + 'Or keep the Python you already run ai-toolkit '
-      + 'with — a conda or uv environment, your system Python, or the python.exe of '
-      + 'a portable / embedded build (python_embeded) — and tell the app where it is.',
+      + 'with · a conda or uv environment, your system Python, or the python.exe of '
+      + 'a portable / embedded build (python_embeded) · and tell the app where it is.',
     action: `Set the interpreter in ${AITOOLKIT_PYTHON_SETTING}`,
     // The action names ONE field, so the link lands on it (SettingsLink focus →
     // SettingsPage's ?focus= deep link). Only this verdict carries an action, so
@@ -504,8 +504,8 @@ function ollamaStep(caps, runtimeReadiness) {
         : gateStatus(reachable, visionModelReady))
   return {
     id: 'ollama',
-    title: isLmStudio ? 'LM Studio — captioning & auto-framing'
-      : 'Ollama — captioning & auto-framing',
+    title: isLmStudio ? 'LM Studio · captioning & auto-framing'
+      : 'Ollama · captioning & auto-framing',
     recommended: false,
     unlocks: ['Captioning', 'Auto-classify framing', 'Auto head-crop'],
     status, reachable, visionModelReady, skipped, joycaptionReady,
@@ -562,7 +562,7 @@ function qualityStep(caps) {
 function trainingStep(caps) {
   const a = caps.aitoolkit || {}
   return {
-    id: 'training', title: 'LoRA training — ai-toolkit', recommended: false,
+    id: 'training', title: 'LoRA training · ai-toolkit', recommended: false,
     unlocks: ['LoRA training', 'JoyCaption captioning (bonus)'],
     status: a.valid ? 'ready' : 'available',
     valid: !!a.valid,
@@ -618,7 +618,7 @@ function coreCapabilitySummary(caps) {
     // local pair below is the whole engine section. They are not named here:
     // the local-only contract counts identifiers in src, and a comment is not
     // the place to reintroduce them.
-    { label: 'Klein (local)', what: 'Generates test images in your own ComfyUI — no key, your GPU', ok: !!e.klein,
+    { label: 'Klein (local)', what: 'Generates test images in your own ComfyUI · no key, your GPU', ok: !!e.klein,
       topic: 'setup-comfyui', waitingTopic: WAITING,
       ...(!e.klein && comfyOff ? { pending: true, note: NOTE } : {}) },
     // Krea 2 Edit is COUNTED even though it is optional, and even though nothing
@@ -644,7 +644,7 @@ function coreCapabilitySummary(caps) {
     // (The video lane's rows — 🎬 Video Test Studio, ✨ DLSS 5, ↗ Smooth, 🔴 Live,
     // the three Video bank pieces — are the video plugin's `setup.step`
     // contribution, merged by deriveCapabilitySummary below.)
-    { label: 'Captioning', what: 'Writes a caption for every picture — JoyCaption or your local LLM',
+    { label: 'Captioning', what: 'Writes a caption for every picture · JoyCaption or your local LLM',
       ok: !!(cap.joycaption || (cap.local_llm !== undefined ? cap.local_llm : cap.ollama)),
       topic: 'setup-ollama' },
     { label: 'Auto-framing & head-crop', what: 'The local vision model: framing and head crops',
@@ -661,8 +661,8 @@ function coreCapabilitySummary(caps) {
     // certify "12 of 12 ready" on a machine whose video lane could not open one
     // file. A capability that is absent must be visible and counted, never
     // removed from the denominator.
-    { label: 'Video bank — reading files', what: 'Opens video files: length, thumbnails, quality, cuts (PyAV)', ok: !!c.video_decode, topic: 'setup-quality' },
-    { label: 'Video bank — shot detection', what: 'Splits a video at its shot boundaries (TransNetV2)', ok: !!c.video_detect, topic: 'setup-quality' },
+    { label: 'Video bank · reading files', what: 'Opens video files: length, thumbnails, quality, cuts (PyAV)', ok: !!c.video_decode, topic: 'setup-quality' },
+    { label: 'Video bank · shot detection', what: 'Splits a video at its shot boundaries (TransNetV2)', ok: !!c.video_detect, topic: 'setup-quality' },
     // The THIRD video piece, and the one that was still silently missing from
     // this list. capabilities.probe_video() reports decode / detect / encode
     // apart on purpose ("a single boolean would be a lie here"), and the encoder
@@ -673,7 +673,7 @@ function coreCapabilitySummary(caps) {
     // export one clip. Same install action as decoding (`video` = PyAV +
     // imageio-ffmpeg), so the fix is one ↻ Reinstall on the quality step, but it
     // is a separate row because a green "reading files" is not the answer to it.
-    { label: 'Video bank — clip encoding', what: 'Cuts and exports clips (ffmpeg)', ok: !!c.video_encode, topic: 'setup-quality' },
+    { label: 'Video bank · clip encoding', what: 'Cuts and exports clips (ffmpeg)', ok: !!c.video_encode, topic: 'setup-quality' },
     // Four more that were installable (INSTALL_ACTIONS: bank_scoring, bank_siglip2,
     // watermark_detect, scrape_extras; capabilities.py: bank_scoring, bank_siglip2,
     // watermark_detect, scrape_deps) and had a working Setup card, yet never had a
@@ -697,7 +697,7 @@ function coreCapabilitySummary(caps) {
     // machine". Renting is not offered here, so the sentence names what this
     // build actually does.
     { label: 'LoRA training', what: 'Trains LoRAs with ai-toolkit, on your own GPU', ok: !!c.training_visible, topic: 'setup-training' },
-    { label: '🖼️ Test Studio (images)', what: 'Generates test images with a LoRA in your ComfyUI — the Test Studio page', ok: !!c.studio_visible,
+    { label: '🖼️ Test Studio (images)', what: 'Generates test images with a LoRA in your ComfyUI · the Test Studio page', ok: !!c.studio_visible,
       topic: 'setup-comfyui', waitingTopic: WAITING,
       ...(!c.studio_visible && comfyOff ? { pending: true, note: NOTE } : {}) },
   ]
@@ -743,7 +743,7 @@ export function capabilityDestination(entry, getTopic = getHelpTopic) {
   // managed (re-test a key, reinstall a helper), so "manage in" not "fix in".
   const state = entry.pending ? (entry.note || 'waiting') : (entry.ok ? 'ready' : 'not available')
   const verb = entry.pending || entry.ok ? 'manage in' : 'configure in'
-  return { topic: id, href, where, announce: `${entry.label} — ${state}, ${verb} ${where}` }
+  return { topic: id, href, where, announce: `${entry.label} · ${state}, ${verb} ${where}` }
 }
 
 export function recommendedMet(caps) {
@@ -982,11 +982,11 @@ function coreInstallCatalog(caps) {
         action, label: INSTALL_ALL_ACTION_LABELS[action] || action,
         present: false, available: !!available, hint: available ? '' : hint,
         state: gates ? 'broken' : 'broken_optional',
-        stateLabel: gates ? '⚠ On disk, unreadable' : '⚠ On disk, unreadable — optional',
+        stateLabel: gates ? '⚠ On disk, unreadable' : '⚠ On disk, unreadable · optional',
         blocking: gates,
         brokenReason: `${bad.filename}: ${integrityCause(bad.verdict)}. `
           + (gates ? 'Reinstall replaces it.'
-            : 'Generation still works without it — reinstall replaces it.'),
+            : 'Generation still works without it · reinstall replaces it.'),
       }
     }
     return {
@@ -1036,7 +1036,7 @@ function coreInstallCatalog(caps) {
     item('ollama_model', o.vision_model_ready,
       llmProvider === 'ollama' && o.reachable && modelName,
       llmProvider !== 'ollama'
-        ? 'LM Studio is the selected provider — download models in the LM Studio app.'
+        ? 'LM Studio is the selected provider · download models in the LM Studio app.'
         : !o.reachable ? 'Start Ollama first (the Captioning step).'
         : !modelName ? 'Set a vision model name first (the Captioning step).' : ''),
     // klein_enhancement_lora included: it was installable through the improve

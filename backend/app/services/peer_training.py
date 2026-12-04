@@ -106,7 +106,7 @@ def _client():
     url, token = _endpoint()
     if not url:
         raise PeerTrainingError(
-            'No ai-toolkit web address is set — add it in Settings ▸ Training '
+            'No ai-toolkit web address is set · add it in Settings ▸ Training '
             'to train on another machine.')
     return RemoteAiToolkit(url, token)
 
@@ -175,7 +175,7 @@ def machines() -> list[dict]:
             # one this app's own Run-on picker follows.
             out.append({
                 'id': f'{machine.get("id")}:0',
-                'label': f'{label} — {machine.get("error") or "offline"}',
+                'label': f'{label} · {machine.get("error") or "offline"}',
                 'available': False,
                 'reason': machine.get('error') or 'offline',
                 'remote': True,
@@ -333,7 +333,7 @@ def _assert_reachable_dataset(dataset_folder: str) -> None:
     raise ValueError(
         f'The ai-toolkit at {_endpoint()[0]} keeps its datasets in '
         f'“{remote_root}”, but this app exported to “{dataset_folder}”. They '
-        'have to be the same machine and the same folder — point the web '
+        'have to be the same machine and the same folder · point the web '
         'address at this machine\'s own ai-toolkit, or line up the datasets '
         'folder in Settings ▸ Local tools.')
 
@@ -354,7 +354,7 @@ def launch(user_id, dataset_id, *, gpu_ids: str, steps=None, base_model=None,
 
     if not is_configured():
         raise ValueError(
-            'No ai-toolkit web address is set — add it in Settings ▸ Training.')
+            'No ai-toolkit web address is set · add it in Settings ▸ Training.')
 
     if not is_remote_gpu(gpu_ids):
         # A bare index is the ai-toolkit HOST's own card, which is this machine.
@@ -363,7 +363,7 @@ def launch(user_id, dataset_id, *, gpu_ids: str, steps=None, base_model=None,
         # generation and the bank's GPU passes still believed it was free, and
         # both would start on top of it. The local path owns this machine.
         raise ValueError(
-            'That GPU is on this machine — use “Train the LoRA” for a local '
+            'That GPU is on this machine · use “Train the LoRA” for a local '
             'run, so the rest of the app knows the GPU is busy.')
 
     ds = db.session.get(FaceDataset, int(dataset_id))
@@ -373,7 +373,7 @@ def launch(user_id, dataset_id, *, gpu_ids: str, steps=None, base_model=None,
     existing = [r for r in active_runs() if r.dataset_id == int(dataset_id)]
     if existing:
         raise ValueError(
-            'This dataset is already training on another machine — stop that '
+            'This dataset is already training on another machine · stop that '
             'run first.')
 
     fam = lt._train_type(ds) if train_type is None else train_type
@@ -616,7 +616,7 @@ def _watch(run: PeerTrainingRun) -> None:
                 # waiting for a supervisor that will never answer.
                 _set(run, phase_detail=(
                     f'Lost contact with {run.machine_label} ({e}). The run may '
-                    'still be going there — this will re-attach when the app '
+                    'still be going there · this will re-attach when the app '
                     'restarts. Press ⏹ Stop to give up on it.'))
                 logger.warning('peer_training: lost contact with run %s; left '
                                'non-terminal for a later re-attach', run.id)
@@ -637,7 +637,7 @@ def _watch(run: PeerTrainingRun) -> None:
         if remote is None:
             _set(run, status='failed', finished_at=datetime.utcnow(),
                  phase_detail='',
-                 error=f'{run.machine_label} no longer has this job — it was '
+                 error=f'{run.machine_label} no longer has this job · it was '
                        'deleted there, or that machine lost its job database.')
             return
 
@@ -673,7 +673,7 @@ def _watch(run: PeerTrainingRun) -> None:
             _set(run, status='failed', finished_at=datetime.utcnow(),
                  phase_detail='',
                  error=f'the job reached {run.machine_label} but was never '
-                       'started — this app stopped between creating it and '
+                       'started · this app stopped between creating it and '
                        'launching it. Train again to pick it back up.')
             return
 
@@ -810,7 +810,7 @@ def _fetch_checkpoints(client, run: PeerTrainingRun) -> None:
     dest_dir = _weights_dir(run)
     if not dest_dir:
         _set(run, phase_detail=f'Trained on {run.machine_label}, but this run '
-                               'has no local folder recorded — the weights are '
+                               'has no local folder recorded · the weights are '
                                'still on that machine.')
         return
     try:
@@ -828,7 +828,7 @@ def _fetch_checkpoints(client, run: PeerTrainingRun) -> None:
         os.makedirs(dest_dir, exist_ok=True)
     except OSError as e:
         _set(run, phase_detail=f'Trained on {run.machine_label}, but the local '
-                               f'folder could not be created ({e}) — the '
+                               f'folder could not be created ({e}) · the '
                                'weights are still on that machine.')
         return
     weights = [f for f in files

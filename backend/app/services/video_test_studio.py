@@ -135,7 +135,7 @@ ACCELERATIONS = (
     {'id': 'turbo', 'label': 'larryvrh Turbo v4', 'file': TURBO_LORA, 'steps': TURBO_STEPS,
      'arena': '#1 · I2V 1103 / T2V 1110', 'author': 'larryvrh', 'license': 'apache-2.0',
      'action': 'h3_turbo_lora', 'pack': 'turbo', 'strength': 1.0, 'shift': None,
-     'hint': 'A distillation LoRA with its own sampler — a different model, not a faster one.'},
+     'hint': 'A distillation LoRA with its own sampler · a different model, not a faster one.'},
     {'id': 'parasyte', 'label': 'Parasyte Turbo', 'file': PARASYTE_LORA, 'steps': TURBO_STEPS,
      'arena': '#2 · I2V 1106 / T2V 1094', 'author': 'Plaguekind', 'license': 'MIT',
      'action': 'h3_parasyte_lora', 'pack': None, 'strength': 4.0, 'shift': (8.0, 3.0),
@@ -368,7 +368,7 @@ def build_workflow(*, prompt, mode='i2v', image=None, seed=None, steps=None,
     # it or is not.
     if not sage:
         _drop_sage(wf)
-        notes.append('sage: absent from this ComfyUI — running without it')
+        notes.append('sage: absent from this ComfyUI · running without it')
 
     if str(mode or 'i2v').lower() == 't2v':
         _make_t2v(wf, megapixels=megapixels, aspect=aspect)
@@ -392,7 +392,7 @@ def build_workflow(*, prompt, mode='i2v', image=None, seed=None, steps=None,
             # ticked while 21.7 GB are still downloading, and a graph ComfyUI
             # refuses at validation ("Value not in list: unet_name") is a worse
             # answer than a clip on the official base plus a line saying so.
-            notes.append('base: 10Eros requested but absent — official base used')
+            notes.append('base: 10Eros requested but absent · official base used')
 
     accel = normalise_accel(accel, turbo)
     if accel == 'turbo':
@@ -902,7 +902,7 @@ def import_external_lora(src_path=None, upload=None, filename=None) -> dict:
     if not name or _is_unsafe_external_lora_name(name):
         raise ValueError('that file name cannot be used')
     if not name.lower().endswith(LORA_EXT):
-        raise ValueError(f'a LoRA is a {LORA_EXT} file — this one is not, and '
+        raise ValueError(f'a LoRA is a {LORA_EXT} file · this one is not, and '
                          f'ComfyUI would not load it')
     dest_dir = _loras_write_dir()
     if not dest_dir:
@@ -919,7 +919,7 @@ def import_external_lora(src_path=None, upload=None, filename=None) -> dict:
                 return {'filename': os.path.join(LORA_SUBDIR, name),
                         'label': name[:-len(LORA_EXT)], 'bytes': size,
                         'already': True}
-            raise ValueError(f'a different {name} is already in the folder — '
+            raise ValueError(f'a different {name} is already in the folder · '
                              f'rename yours, so the two stay tellable apart')
         shutil.copy2(src, dst)
     else:
@@ -928,7 +928,7 @@ def import_external_lora(src_path=None, upload=None, filename=None) -> dict:
         if os.path.isfile(dst):
             # An upload has no size to compare before it is written, so the
             # collision is refused outright rather than after 300 MB.
-            raise ValueError(f'{name} is already in the folder — rename yours, '
+            raise ValueError(f'{name} is already in the folder · rename yours, '
                              f'or use the one that is there')
         upload.save(dst)
         size = os.path.getsize(dst)
@@ -1158,7 +1158,7 @@ def interpolate_clip(user_id, clip_id, multiplier=VFI_MULTIPLIER) -> dict:
         gone = [c for c in spec['classes'] if c not in classes]
         if gone:
             raise ValueError(
-                f"this ComfyUI has no {', '.join(gone)} — install "
+                f"this ComfyUI has no {', '.join(gone)} · install "
                 f"{spec['pack']} ({spec['search']} in ComfyUI-Manager) and "
                 f"try again")
 
@@ -1282,7 +1282,7 @@ def last_frame_png(clip_id) -> str:
         return dst
     ffmpeg = ffmpeg_tools.ffmpeg_path()
     if not ffmpeg:
-        raise ValueError('ffmpeg is needed to read the last frame — install the video extra from Setup')
+        raise ValueError('ffmpeg is needed to read the last frame · install the video extra from Setup')
     # Concurrent previews and continuations must never see a partial PNG. Keep
     # the previous complete image until ffmpeg succeeds, then publish in place.
     tmp = os.path.join(root, f'.clip_{int(clip_id)}_last.{uuid.uuid4().hex[:8]}.png')

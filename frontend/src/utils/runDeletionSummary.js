@@ -44,8 +44,8 @@ export function runDeletionKeeps(impact) {
   const images = n('images_unlinked');
   if (images) {
     lines.push(images === 1
-      ? '1 generated image stays in the Test Studio — it only loses the link to this run.'
-      : `${images} generated images stay in the Test Studio — they only lose the link to this run.`);
+      ? '1 generated image stays in the Test Studio · it only loses the link to this run.'
+      : `${images} generated images stay in the Test Studio · they only lose the link to this run.`);
   }
   const children = n('children_detached');
   if (children) {

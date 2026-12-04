@@ -41,9 +41,9 @@ export function flagShortLabel(flag) {
 }
 
 export const FLAG_HINT = {
-  soft_detail: 'The picture stops before the pixels do — usually an enlargement. '
+  soft_detail: 'The picture stops before the pixels do · usually an enlargement. '
     + 'A soft or out-of-focus shot reads the same, so check before mass-rejecting.',
-  bars: 'Flat black letterbox/pillarbox bars — video screenshots and padded stills. '
+  bars: 'Flat black letterbox/pillarbox bars · video screenshots and padded stills. '
     + 'A dark-themed screenshot reads the same, so check before mass-rejecting.',
 }
 

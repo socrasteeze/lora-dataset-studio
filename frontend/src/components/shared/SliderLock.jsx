@@ -42,7 +42,7 @@ export default function SliderLock({ locked, onToggle, label }) {
     <button type="button" onClick={onToggle}
       aria-pressed={locked}
       aria-label={locked ? `Unlock ${label}` : `Lock ${label}`}
-      title={locked ? `Unlock ${label} — it cannot be changed by accident`
+      title={locked ? `Unlock ${label} · it cannot be changed by accident`
         : `Lock ${label} against accidental changes`}
       className={`flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-md border text-xs transition-colors lg:min-h-0 lg:min-w-0 lg:h-[22px] lg:w-[22px] ${
         locked

@@ -47,7 +47,7 @@ export function improvementBadge(state) {
       text: '✨ result to review',
       tone: 'ready',
       title: 'An upscale of this image is finished and waiting for you to keep or'
-        + ' reject it. Until you do, this original is untouched — and running the'
+        + ' reject it. Until you do, this original is untouched · and running the'
         + ' pass again would just make a second copy of the same thing.',
     }
   }

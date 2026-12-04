@@ -103,7 +103,7 @@ test('elapsed time stays compact at every scale', () => {
 test('a job the panel may not cancel says who owns it', () => {
   assert.equal(
     rowNote(job({ cancellable: false, blocked_by: 'the 🧽 Clean watermarks pass' })),
-    'Owned by the 🧽 Clean watermarks pass — stop it from there.',
+    'Owned by the 🧽 Clean watermarks pass · stop it from there.',
   );
   assert.equal(rowNote(job()), null);
 });
@@ -114,7 +114,7 @@ test('a job the panel may not cancel says who owns it', () => {
 // 'ComfyUI stopped answering'.
 test('a job on its way out says it is cancelling, not that ComfyUI died', () => {
   assert.equal(rowNote(job({ status: 'stalled', raw_status: 'cancel_requested' })),
-    'Cancelling — waiting for ComfyUI to let go of it.');
+    'Waiting for ComfyUI to stop the render.');
 });
 
 test('a paused job points at the recovery banner rather than at a dead button', () => {

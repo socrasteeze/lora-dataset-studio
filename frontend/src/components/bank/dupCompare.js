@@ -55,13 +55,13 @@ export function startingLayout(width) {
  * one-line hint is derived from it, so what the UI PROMISES cannot drift from
  * what the handler does. */
 export const COMPARE_SHORTCUTS = [
-  { keys: 'K', what: 'Keep the copy under the cursor — the rest of the group is rejected' },
+  { keys: 'K', what: 'Keep the copy under the cursor · the rest of the group is rejected' },
   { keys: 'R', what: 'Reject this copy only, and move to the next one' },
-  { keys: 'N', what: 'Not duplicates — keep every copy and never propose this group again' },
+  { keys: 'N', what: 'Not duplicates · keep every copy and never propose this group again' },
   { keys: 'B', what: 'Put the cursor back on the app’s pick (BEST)' },
   { keys: '←  →', what: 'Move between the copies of this group' },
   { keys: '1 to 9', what: 'Jump straight to a copy' },
-  { keys: 'S', what: 'Skip this group — decides nothing, not shown again in this run' },
+  { keys: 'S', what: 'Skip this group · decides nothing, not shown again in this run' },
   { keys: '⇧←  ⇧→', what: 'Previous / next group' },
   { keys: 'F', what: 'Switch between side by side and full screen' },
   { keys: 'Esc', what: 'Leave' },
@@ -430,9 +430,9 @@ export function bestWins(images, bestId) {
 export function bestReasonText(images, bestId) {
   const wins = bestWins(images, bestId);
   if (!wins.length) {
-    return 'The app’s pick. Nothing measured separates these copies — the'
+    return 'The app’s pick. Nothing measured separates these copies · the'
       + ' tie-break is import order, so this is a coin toss you may want to make'
       + ' yourself.';
   }
-  return `The app’s pick — best of the group on ${wins.join(' and ')}.`;
+  return `The app’s pick · best of the group on ${wins.join(' and ')}.`;
 }

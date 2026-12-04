@@ -35,7 +35,7 @@ export default function RecentPrompts({
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <span className="text-content-subtle text-2xs uppercase">
-          Saved prompts — click a card to reload it · thumbnail = an image you liked
+          Saved prompts · click a card to reload it · thumbnail = an image you liked
         </span>
         {batchable && <HelpBadge topic="studio-prompt-batch" />}
         {batchable && picked.length > 0 && (

@@ -79,7 +79,7 @@ export default function InstallRunner({ action, buttonLabel, onDone }) {
       if (fails.current >= MAX_POLL_FAILURES) {
         // Stop hammering a down backend; tell the user to retry.
         setState('error')
-        toast.error('Lost contact with the installer — check the server, then click to try again.')
+        toast.error('Lost contact with the installer · check the server, then click to try again.')
       } else {
         timer.current = setTimeout(poll, POLL_MS)   // transient poll error — retry
       }
@@ -149,7 +149,7 @@ export default function InstallRunner({ action, buttonLabel, onDone }) {
       </div>
       {state === 'queued' && (
         <p className="text-2xs text-content-muted">
-          Another install is running — this one starts automatically when it finishes.
+          Another install is running · this one starts automatically when it finishes.
         </p>
       )}
       {running && progress && (
@@ -176,7 +176,7 @@ export default function InstallRunner({ action, buttonLabel, onDone }) {
       {state === 'error' && !repairResult?.errorIsSelection && (
         <p className="text-xs text-rose-400">
           {returncode != null
-            ? `Install failed (exit ${returncode}). Click "${buttonLabel}" to try again — it repairs in place.`
+            ? `Install failed (exit ${returncode}). Click "${buttonLabel}" to try again · it repairs in place.`
             : 'Could not start the install. Click to try again.'}
         </p>
       )}

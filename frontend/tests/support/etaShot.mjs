@@ -5,10 +5,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { renderToStaticMarkup, createElement } from './mountJsx.mjs'
 
-const { ProgressBar } = await import('../../src/components/bank/BankWorkspace.jsx')
+const { ProgressBar } = await import('../../src/components/bank/BankProgress.jsx')
 
 const cases = [
-  ['🧠 Semantic index — the banner this was asked for', {
+  ['🧠 Semantic index · time estimate', {
     kind: 'semantic_index', done: 12939, total: 37800, finished: false,
     eta_state: 'ready', eta_seconds: 5220, eta_scope: 'job',
     detail: 'loading siglip2-base-p16-224 on CUDA (local files only)',
@@ -18,16 +18,17 @@ const cases = [
     eta_state: 'estimating',
     detail: 'loading siglip2-base-p16-224 on CUDA (local files only)',
   }],
-  ['✨ Score, write-back phase — scoped to the step', {
+  ['✨ Score · saving scores', {
     kind: 'score', done: 4200, total: 21220, finished: false,
     eta_state: 'ready', eta_seconds: 1200, eta_scope: 'phase',
-    detail: 'writing 21220 score(s) to the database',
+    detail: 'Saving scores',
   }],
-  ['✨ Score, style grouping — nothing countable, no estimate', {
-    kind: 'score', done: 0, total: 0, finished: false, eta_state: 'none',
-    detail: 'grouping styles over 23000 image(s) — the slow tail of this pass',
+  ['Launch all · grouping styles', {
+    kind: 'pipeline', done: 0, total: 0, finished: false, eta_state: 'none',
+    pipeline: { index: 2, total_steps: 8, current: 'score' },
+    detail: 'Grouping styles · 581 images',
   }],
-  ['🔎 Quality scan — longest possible clause', {
+  ['🔎 Quality scan · longest possible clause', {
     kind: 'scan', done: 812, total: 50397, finished: false,
     eta_state: 'ready', eta_seconds: 3.5 * 3600, eta_scope: 'phase',
     detail: 'quality scan',

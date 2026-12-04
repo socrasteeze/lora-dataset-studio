@@ -97,7 +97,7 @@ def _options(data):
             if not isinstance(name, str) or name != os.path.basename(name) or '/' in name or '\\' in name:
                 raise ValueError(f'The {role} frame must be a staged image name.')
             if not vts.restage_frame(name):
-                raise ValueError(f'That {role} frame is no longer staged — pick it again.')
+                raise ValueError(f'That {role} frame is no longer staged · pick it again.')
             path = vts.staged_frame_path(name, role=role)
             if key == 'image':
                 from PIL import Image

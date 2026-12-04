@@ -750,7 +750,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
           && act.started_at !== announcedActivityAt.current) {
         announcedActivityAt.current = act.started_at ?? null
         refreshImages()
-        if (act.error) toast.error(`Job failed — ${act.error}`)
+        if (act.error) toast.error(`Job failed · ${act.error}`)
         else if (act.cancelled && act.detail)
           toast.info(act.detail)   // Stopped — N cached (M remaining)…
         else if (act.detail) toast.success(act.detail)
@@ -1182,7 +1182,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
       if (d) {
         const missed = (d.failed || []).length
         toast.success(`${d.accepted.length} folder(s) · ${d.images} image(s) grouped `
-          + 'as one person each — the pass will skip them'
+          + 'as one person each · the pass will skip them'
           + (missed ? ` · ${missed} could not be grouped` : ''))
       }
       loadFolderPersons()
@@ -1300,7 +1300,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
     try {
       const d = await act(
         () => patchJson(`/api/bank/${bankId}/semantic-engine`, semanticEnginePatchBody(engine)),
-        `Semantic engine changed to ${engine === 'siglip2' ? 'SigLIP 2' : 'CLIP'} — both caches were kept.`,
+        `Semantic engine changed to ${engine === 'siglip2' ? 'SigLIP 2' : 'CLIP'} · both caches were kept.`,
       )
       if (d) {
         // A text search may have left the previous engine warm. It no longer
@@ -1391,7 +1391,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   const runPipeline = async (config) => {
     let error = null
     const d = await act(() => postJson(`/api/bank/${bankId}/pipeline`, config),
-      'Launch all started — you can walk away; Stop any time.',
+      'Launch all started.',
       { onRefusal: (m) => { error = m } })
     if (!d) return { ok: false, error }
     setLaunchOpen(false)
@@ -1426,7 +1426,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
       if (showSelected) exitSelectionView()
       await Promise.all([refreshPayload(), refreshImages()])
     } catch (e) {
-      toast.error(e?.message || 'Undo failed — nothing was changed.')
+      toast.error(e?.message || 'Undo failed · nothing was changed.')
       await refreshPayload()
     } finally {
       setUndoBusy(false)
@@ -1453,7 +1453,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
         }))
       }
       toast.success(`${d.rotated} image(s) rotated 90° ${degrees === 90 ? 'right' : 'left'}`
-        + ' — your own files are untouched.')
+        + ' · your own files are untouched.')
       await refreshImages()
     }
   }
@@ -1469,7 +1469,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
       // feature — the pass had nothing left to do because the first one had
       // already rejected them all, and nothing said so.
       if (n === 0) {
-        toast.info(`Auto-reject: nothing to do (${flags.join(', ')}) — every image carrying`
+        toast.info(`Auto-reject: nothing to do (${flags.join(', ')}) · every image carrying`
           + ' these flags has already been decided. Manual ✓/✕ are never re-flipped.')
       } else {
         toast.success(`Auto-reject: ${n} image(s) rejected (${flags.join(', ')}). Manual ✓/✕ untouched.`)
@@ -1825,7 +1825,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
           disabled={live || labPile.length === 0}
           aria-label="Open the Caption Lab"
           title={labPile.length === 0
-            ? 'Nothing on this page to bench — clear a filter, or select the images you want.'
+            ? 'Nothing on this page to bench · clear a filter, or select the images you want.'
             : 'Try up to four caption configs (engine, vision model, register, length) on '
               + 'one image and read them side by side. Nothing is written until you keep a '
               + 'result, and the winning config can be loaded into the dials above.'}
@@ -2132,11 +2132,11 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
           )}
           <Button type="button" size="md" noShrink onClick={togglePasses}
             aria-expanded={passesOpen} aria-controls="bank-passes-panel"
-            title="Open the analysis passes — scan, score, group by person, framing, medium, crops, watermarks and captions.">
+            title="Open the analysis passes · scan, score, group by person, framing, medium, crops, watermarks and captions.">
             {passesButtonLabel(live)}
           </Button>
           <Button type="button" size="md" noShrink variant="primary" onClick={() => setLaunchOpen(true)} disabled={bankBusy || !(counts?.total > 0)}
-            title={`Run the whole triage in one go — scan, auto-reject, Score${semanticState.engine === 'siglip2' ? ', SigLIP 2 semantic index' : ''}, crops/variants, watermarks, group by person and (optionally) caption. Start it and walk away. If the person pass is in, it checks your folders first and asks once, before the run.`}
+            title={`Run the whole triage in one go · scan, auto-reject, Score${semanticState.engine === 'siglip2' ? ', SigLIP 2 semantic index' : ''}, crops/variants, watermarks, group by person and (optionally) caption. Start it and walk away. If the person pass is in, it checks your folders first and asks once, before the run.`}
             className="font-bold shadow">
             <Rocket aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Launch all
           </Button>
@@ -2152,7 +2152,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
             onClick={() => setProfileMoveOpen(true)}>Move to Profile</Button>
           <Button type="button" size="md" noShrink variant="primary" onClick={() => setPromoteOpen(true)} disabled={bankBusy || !canPromote}
             title={canPromote
-              ? 'Copy the kept selection into a dataset — or into a brand-new bank, to keep working on a shortlist apart'
+              ? 'Copy the kept selection into a dataset · or into a brand-new bank, to keep working on a shortlist apart'
               : 'Keep some images first'}
             >
             ⬆ Promote
@@ -2163,9 +2163,9 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
           <Button type="button" size="md" noShrink onClick={() => setDeleteRejectedOpen(true)}
             disabled={bankBusy || savingReadOnly || !(counts?.reject > 0) || !!payload?.dataset_conflict || !!payload?.source_write_block}
             title={payload?.source_write_block || (payload?.dataset_conflict
-              ? 'This bank sits on a dataset’s image folder — deleting these files would delete the dataset’s images.'
+              ? 'This bank sits on a dataset’s image folder · deleting these files would delete the dataset’s images.'
               : (counts?.reject > 0)
-                ? 'Delete the rejected images from your disk (OS trash when available). Irreversible — asks you to type DELETE first. Kept images are untouched.'
+                ? 'Delete the rejected images from your disk (OS trash when available). Irreversible · asks you to type DELETE first. Kept images are untouched.'
                 : 'No rejected images to delete')}
             className="col-span-3 border-rose-500/50 text-rose-300 hover:bg-rose-500/10 sm:col-span-1 lg:col-auto">
             <Trash2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Delete rejected from disk{(counts?.reject > 0) ? ` (${counts.reject})` : ''}
@@ -2346,7 +2346,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
             Clean selected
           </button>
           <button type="button" onClick={selectAllCurrent} disabled={!(page.total > 0)}
-            title="Selects every image the current filters show — all pages, not just the tiles on screen"
+            title="Selects every image the current filters show · all pages, not just the tiles on screen"
             className={`${TOOLBAR_CELL} border ${FILTER_IDLE} ${FILTER_HOVER} ${CONTROL_DISABLED}`}>
             Select All
           </button>
@@ -2372,7 +2372,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                 <div data-probe-chrome="auto-reject" data-probe-panel="auto-reject" data-probe-layer
                   className="fixed inset-x-3 bottom-3 z-50 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-surface-overlay p-3 shadow-xl space-y-2 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:mt-1 sm:w-72">
                   <p className="text-xs text-content-muted">
-                    Undecided only — nothing deleted.
+                    Undecided only · nothing deleted.
                   </p>
                   {/* The pile no flag can reach. Every quality flag is gated on a
                       completed scan, so a never-scanned image is invisible to all
@@ -2469,7 +2469,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
             className={`min-h-10 lg:min-h-0 flex items-center gap-1.5 rounded-md text-2xs font-semibold uppercase tracking-wide text-content-muted ${FILTER_HOVER}`}>Curate<span aria-hidden>{curateShown ? '▾' : '▸'}</span>
             {!curateShown && (
               <span className="font-normal normal-case tracking-normal">
-                — pick diverse, balanced, similar, find by text, coverage advice
+                · pick diverse, balanced, similar, find by text, coverage advice
               </span>
             )}
           </button>
@@ -2592,7 +2592,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                 : selected.size === 1
                   ? `Rank the current filter against the selected references with the ${semanticState.label} semantic index.`
                   : similarLast
-                    ? 'Extend the last run — add the next closest images from the same ranking.'
+                    ? 'Extend the last run · add the next closest images from the same ranking.'
                     : 'Select one reference, or save several with Use References'}
               className={CURATE_BTN}>
               <Target aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Similar to selected{similarBusy && ' (ranking)'}
@@ -2630,7 +2630,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                     <div className={`space-y-2 ${selected.size === 1 ? 'border-t border-border pt-2' : ''}`}>
                       <p className="m-0 text-xs text-content-muted">
                         Last run selected {similarLast.taken} around its reference.
-                        Add the NEXT closest from the same ranking — anything you
+                        Add the NEXT closest from the same ranking · anything you
                         unselected by hand since then is selected again.
                       </p>
                       <label className="flex items-center gap-2 text-sm text-content">
@@ -2680,7 +2680,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                   className="fixed inset-x-4 bottom-4 z-50 max-h-[75vh] overflow-y-auto rounded-lg border border-border bg-surface-overlay p-3 shadow-xl space-y-2 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:mt-1 sm:max-h-none sm:w-80 sm:overflow-visible">
                   <p className="text-xs text-content-muted">
                     Ranks the <strong>current filter</strong> by how close each image is to your
-                    words. It refines what the grid is showing — it does not search the whole bank.
+                    words. It refines what the grid is showing · it does not search the whole bank.
                   </p>
                   <label htmlFor="bank-text-search" className="block text-sm text-content">
                     What are you looking for?
@@ -2757,7 +2757,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
           </div>
           <button type="button" onClick={() => setCoverageOpen((v) => !v)}
             aria-expanded={coverageOpen}
-            title="See what your kept set leans on and what's thin for a good LoRA — advice only, nothing is kept or rejected."
+            title="See what your kept set leans on and what's thin for a good LoRA · advice only, nothing is kept or rejected."
             className={`${CURATE_BTN} col-span-2`}>
             <BarChart3 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Coverage advice{coverageOpen ? ' ▲' : ' ▼'}
           </button>
@@ -2799,7 +2799,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
               )}
               {textResult.cached === false && (
                 <p className="text-content-subtle">
-                  This phrase is now cached — searching it again is instant, even after a restart.
+                  This phrase is now cached · searching it again is instant, even after a restart.
                 </p>
               )}
               <p className="text-amber-300/80">{limitsSentence(semanticState.engine)}</p>
@@ -2865,7 +2865,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
               <p className="text-rose-100/90">{payload.dataset_conflict.message}</p>
               <p className="text-rose-100/90">
                 Delete rejected is disabled here. Use Move folder to point this
-                bank at a folder of its own, or remove the bank — removing a bank never
+                bank at a folder of its own, or remove the bank · removing a bank never
                 touches files.
               </p>
             </div>
@@ -2924,7 +2924,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                 <button type="button" disabled={offset === 0} onClick={() => goto(Math.max(0, offset - PAGE_SIZE))}
                   className="min-h-11 flex-1 rounded-md border border-border px-2 py-1 text-content disabled:opacity-40">← Prev</button>
                 <span className="shrink-0 tabular-nums text-content-muted">
-                  {offset + 1}–{Math.min(offset + PAGE_SIZE, page.total)} of {page.total}
+                  {offset + 1}-{Math.min(offset + PAGE_SIZE, page.total)} of {page.total}
                 </span>
                 <button type="button" disabled={offset + PAGE_SIZE >= page.total}
                   onClick={() => goto(offset + PAGE_SIZE)}
@@ -3077,7 +3077,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
         {labPickerOpen && (
           <CaptionLabPicker images={labPile}
             thumbUrl={(img) => `/api/bank/${bankId}/thumb/${img.id}${imageVersionQuery(img)}`}
-            emptyNote="Nothing on this page to bench — clear a filter, or select the images you want."
+            emptyNote="Nothing on this page to bench · clear a filter, or select the images you want."
             onClose={() => setLabPickerOpen(false)}
             onPick={(img) => { setLabPickerOpen(false); setLabImage(img) }} />
         )}
@@ -3089,7 +3089,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
             /* A bank caption is a plain description whose job is SEARCH — the dataset's
                "without the face" rule is about binding identity to a trigger and does
                not apply here. */
-            captionPlaceholder="Caption — a plain description, used for search"
+            captionPlaceholder="Caption · a plain description, used for search"
             labSurface={bankLabSurface({
               bankInstanceId: payload?.instance_id, imageInstanceId: labImage.instance_id,
               bankId, imageId: labImage.id, onApplyRunConfig: applyLabConfig })}

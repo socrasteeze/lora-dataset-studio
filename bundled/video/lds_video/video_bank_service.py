@@ -312,7 +312,7 @@ def _ffmpeg_or_raise():
     path = ffmpeg_tools.ffmpeg_path()
     if not path:
         raise RuntimeError(
-            'ffmpeg is required to cut clips and was not found — install the '
+            'ffmpeg is required to cut clips and was not found · install the '
             'video extra from Setup, or put ffmpeg on your PATH')
     return path
 
@@ -333,7 +333,7 @@ def _scan_folder(folder) -> list:
                 if len(rels) > BANK_MAX_FILES:
                     raise ValueError(
                         f'this folder holds more than {BANK_MAX_FILES:,} videos '
-                        '— point the bank at a subfolder, or split it in two')
+                        '· point the bank at a subfolder, or split it in two')
     return rels
 
 
@@ -916,11 +916,11 @@ def _validate_span(src: VideoSource, start_s, end_s) -> tuple:
         raise ValueError('a shot cannot start before the file does')
     if end - start < MIN_CLIP_S:
         raise ValueError(
-            f'a shot must last at least {MIN_CLIP_S}s — this one would last '
+            f'a shot must last at least {MIN_CLIP_S}s · this one would last '
             f'{max(0.0, end - start):.2f}s')
     duration = getattr(src, 'duration_s', None)
     if duration and end > duration + 1e-6:
-        raise ValueError(f'this file is {duration:.2f}s long — the end must sit '
+        raise ValueError(f'this file is {duration:.2f}s long · the end must sit '
                          f'inside it')
     return round(start, 3), round(end, 3)
 
@@ -1105,7 +1105,7 @@ def _probe_job(bank_id, reprobe):
                 src.file_size = info['file_size']
             db.session.commit()
             bank_jobs.bump(job)
-        detail = f'done — {ok} readable'
+        detail = f'done · {ok} readable'
         if bad:
             detail += f', {bad} unreadable'
         bank_jobs.progress(job, detail=detail)
@@ -1182,7 +1182,7 @@ def _detect_job(bank_id, redetect):
             src.detect_state = 'ok'
             db.session.commit()
             bank_jobs.bump(job)
-        detail = f'done — {made} clips found'
+        detail = f'done · {made} clips found'
         if cached:
             detail += f', {cached} re-cut from cache'
         if failed:
@@ -1369,7 +1369,7 @@ def _load_probs_or_raise(bank_id, source_id):
     probs = shot_probs.load_probs(bank_id, source_id)
     if not probs or not probs.get('single'):
         raise ShotProbsMissing(
-            'this file has no cached shot probabilities — run Find shots on it '
+            'this file has no cached shot probabilities · run Find shots on it '
             'once and every later threshold change is instant')
     return probs
 
@@ -1469,7 +1469,7 @@ def recut_source(user_id, bank_id, source_id, threshold=None) -> dict | None:
     fps = src.fps_native
     if not fps:
         raise ValueError('this file has not been probed, so its frame rate is '
-                         'unknown — run Probe first')
+                         'unknown · run Probe first')
     clips = _shot_config().clips_from_probs(probs, fps_native=fps, threshold=thr)
     # What the new threshold produces, so the drop can spare the shots it
     # reproduces exactly — their triage and captions still describe them.
@@ -1609,7 +1609,7 @@ def mark_single_shot(user_id, bank_id, source_id) -> dict | None:
     duration = src.duration_s
     if not duration or duration <= 0:
         raise ValueError('this file has not been probed, so its length is '
-                         'unknown — run Probe first')
+                         'unknown · run Probe first')
     if duration < MIN_CLIP_S:
         raise ValueError(f'this file lasts {duration:.2f}s, less than the '
                          f'{MIN_CLIP_S}s a clip needs')
@@ -1656,7 +1656,7 @@ def _measure_job(bank_id, remeasure):
             else:
                 unreadable += 1
             bank_jobs.bump(job)
-        detail = f'done — {measured} measured'
+        detail = f'done · {measured} measured'
         if unreadable:
             detail += f', {unreadable} unreadable'
         bank_jobs.progress(job, detail=detail)
@@ -1706,9 +1706,9 @@ def _gpu_busy_reason():
     a training run — the guarantee the whole app is built on."""
     from lds_sdk.video_runtime import queue as queue_manager
     if queue_manager.get_state('training_in_progress'):
-        return 'training is running on the GPU — try again once it finishes'
+        return 'training is running on the GPU · try again once it finishes'
     if queue_manager.get_state('vision_in_progress'):
-        return 'a vision/GPU pass is already running — try again in a moment'
+        return 'a vision/GPU pass is already running · try again in a moment'
     return None
 
 
@@ -1740,30 +1740,30 @@ def _embed_job(bank_id, reembed, use_gpu):
             # It is a detail rather than a raise for the reason the watermark
             # pass gives: everything embedded before the failure is committed and
             # keeps its verdicts.
-            bank_jobs.progress(job, detail=f'stopped — {out["aborted"]}')
+            bank_jobs.progress(job, detail=f'stopped · {out["aborted"]}')
             return out
         out.update(_rate_the_look(job, bank_id, reembed))
         out.update(_check_coherence(job, bank_id, reembed))
-        detail = f'done — {out["embedded"]} shot(s) searchable'
+        detail = f'done · {out["embedded"]} shot(s) searchable'
         if out['unreadable']:
             detail += f', {out["unreadable"]} could not be read'
         if out.get('rated'):
-            detail += f' — {out["rated"]} rated for look'
+            detail += f' · {out["rated"]} rated for look'
         if out.get('unrated'):
-            detail += (f' — {out["unrated"]} shot(s) not rated '
+            detail += (f' · {out["unrated"]} shot(s) not rated '
                        '(vectors missing from the store)')
         if out.get('aesthetic_error'):
             # Said out loud and NOT as a failure: the embedding run succeeded,
             # and a head that could not be fetched is a different problem with a
             # different fix. Silence here would leave a bank whose look cut flags
             # nothing, with nothing to explain why.
-            detail += f' — look score unavailable ({out["aesthetic_error"]})'
+            detail += f' · look score unavailable ({out["aesthetic_error"]})'
         if out.get('coherence_unmeasured'):
             # Same silence `unrated` exists to break, and it is the SAME store
             # that caused it — reported separately anyway, because the two passes
             # can disagree (the look score needs a subprocess this one does not)
             # and one number for both would hide which of them fell over.
-            detail += (f' — {out["coherence_unmeasured"]} shot(s) not checked '
+            detail += (f' · {out["coherence_unmeasured"]} shot(s) not checked '
                        'for scene changes (vectors missing from the store)')
         bank_jobs.progress(job, detail=detail)
         return out
@@ -1864,7 +1864,7 @@ def start_dedup(app, user_id, bank_id, threshold=None):
     from lds_video.video_clip_search import load_embeddings
     _require_free_bank(user_id, bank_id)
     if not load_embeddings(bank_id):
-        raise ValueError('run 🔎 Find scenes first — near-duplicates reuse the '
+        raise ValueError('run 🔎 Find scenes first · near-duplicates reuse the '
                          'frame vectors it caches')
     return bank_jobs.start(app, job_key(bank_id), 'dedup',
                            _dedup_job(bank_id, threshold))
@@ -1876,13 +1876,13 @@ def _dedup_job(bank_id, threshold):
         bank_jobs.progress(job, done=0, total=0, detail='comparing shots')
         out = video_clip_dedup.run_dedup(
             bank_id, threshold, should_stop=lambda: bank_jobs.cancelled(job))
-        detail = f'done — {out["groups"]} near-duplicate group(s)'
+        detail = f'done · {out["groups"]} near-duplicate group(s)'
         if out['flagged']:
             detail += f', {out["flagged"]} shot(s) flagged'
         # Said out loud rather than folded into the total: "no duplicates" and
         # "most of the bank was never embedded" are the same sentence otherwise.
         if out['unevaluated']:
-            detail += f' — {out["unevaluated"]} shot(s) had no vectors to compare'
+            detail += f' · {out["unevaluated"]} shot(s) had no vectors to compare'
         bank_jobs.progress(job, detail=detail)
         return out
     return run
@@ -1936,14 +1936,14 @@ def _watermark_job(bank_id, rescan, use_gpu):
                 bank_id, rescan,
                 on_clip=lambda: bank_jobs.bump(job),
                 should_stop=lambda: bank_jobs.cancelled(job))
-        detail = f'done — {out["detected"]} shot(s) carry a mark'
+        detail = f'done · {out["detected"]} shot(s) carry a mark'
         if out['unreadable']:
             detail += f', {out["unreadable"]} could not be judged'
         # The detector dying is a RESULT, and the sentence has to survive to the
         # UI: everything it judged before that is kept, and "0 detected" on its
         # own would read as a clean bank.
         if out['error']:
-            detail = f'stopped — {out["error"]} ({out["scanned"]} shot(s) judged)'
+            detail = f'stopped · {out["error"]} ({out["scanned"]} shot(s) judged)'
         bank_jobs.progress(job, detail=detail)
         return out
     return run
@@ -1991,7 +1991,7 @@ def _safe_zone_job(bank_id, rescan):
             on_clip=lambda: bank_jobs.bump(job),
             should_stop=lambda: bank_jobs.cancelled(job),
             on_text_progress=on_text_progress)
-        detail = f'done — {out["measured"]} shot(s) measured'
+        detail = f'done · {out["measured"]} shot(s) measured'
         if out['letterboxed']:
             detail += f', {out["letterboxed"]} with bands'
         if out['unreadable']:
@@ -2000,7 +2000,7 @@ def _safe_zone_job(bank_id, rescan):
             # Said out loud and NOT as a failure: the bands ARE measured, on
             # every shot this run touched. Silence here would leave a bank whose
             # text cut flags nothing and nothing anywhere saying why.
-            detail += f' — {out["error"]}'
+            detail += f' · {out["error"]}'
         bank_jobs.progress(job, detail=detail)
         return out
     return run
@@ -2066,7 +2066,7 @@ def _defects_job(bank_id, rescan):
             on_file=lambda relpath: bank_jobs.progress(
                 job, detail=f'sweeping {os.path.basename(relpath)}'),
             should_stop=lambda: bank_jobs.cancelled(job))
-        detail = (f'done — {out["measured"]} shot(s) swept '
+        detail = (f'done · {out["measured"]} shot(s) swept '
                   f'across {out["files"]} file(s)')
         if out['unreadable']:
             detail += f', {out["unreadable"]} with no frames in range'
@@ -2074,7 +2074,7 @@ def _defects_job(bank_id, rescan):
             # Said out loud and NOT as a failure: every file swept before it is
             # real and kept. Silence here leaves a bank whose defect cuts flag
             # nothing and nothing anywhere saying which file was skipped.
-            detail += f' — last problem: {out["error"]}'
+            detail += f' · last problem: {out["error"]}'
         bank_jobs.progress(job, detail=detail)
         return out
     return run
@@ -2131,7 +2131,7 @@ def _ai_check_job(bank_id, recheck):
             on_progress=lambda done, total: bank_jobs.progress(
                 job, done=done, total=total, detail='checking how each shot moves'),
             should_stop=lambda: bank_jobs.cancelled(job))
-        detail = f'done — {out["measured"]} shot(s) checked'
+        detail = f'done · {out["measured"]} shot(s) checked'
         if out['too_short']:
             # Named rather than folded into a total: these shots are not a
             # failure and re-running will never fix them — the window needs
@@ -2144,7 +2144,7 @@ def _ai_check_job(bank_id, recheck):
             # Said out loud and NOT as a failure: every shot checked before it
             # is real and kept. Silence here leaves a bank whose cut flags
             # nothing and nothing anywhere saying why.
-            detail = f'stopped — {out["error"]} ({out["measured"]} shot(s) checked)'
+            detail = f'stopped · {out["error"]} ({out["measured"]} shot(s) checked)'
         bank_jobs.progress(job, detail=detail)
         return out
     return run
@@ -2196,7 +2196,7 @@ def _camera_job(bank_id, rescan):
             bank_id, rescan,
             on_clip=lambda: bank_jobs.bump(job),
             should_stop=lambda: bank_jobs.cancelled(job))
-        detail = f'done — {out["measured"]} shot(s) read'
+        detail = f'done · {out["measured"]} shot(s) read'
         if out['too_short']:
             # Named rather than folded into a total: re-running will never fix
             # these. A trajectory needs a few frames to have a rate at all, and
@@ -2294,7 +2294,7 @@ def _caption_job(bank_id, recaption, include_edited, use_gpu, style=None,
             # someone's connection is indistinguishable from a hang.
             notice = video_caption.download_notice(model)
         if notice:
-            detail = f'{detail} — {notice}'
+            detail = f'{detail} · {notice}'
         bank_jobs.progress(job, done=0, total=total, detail=detail)
         # The window also wraps a local-LLM run: it is the same card, whatever
         # answers the Score interpreter's CUDA probe (see start_caption).
@@ -2314,7 +2314,7 @@ def _caption_job(bank_id, recaption, include_edited, use_gpu, style=None,
                 # nothing but error rows.
                 on_detail=lambda msg: bank_jobs.progress(job, detail=msg),
                 should_stop=lambda: bank_jobs.cancelled(job))
-        detail = (f'done — {out["captioned"]} shot(s) captioned by '
+        detail = (f'done · {out["captioned"]} shot(s) captioned by '
                   f'{out["model"]} ({out["style"]} prompt)')
         if out['failed']:
             detail += f', {out["failed"]} failed'
@@ -2367,7 +2367,7 @@ def _thumbs_job(bank_id, rethumb):
             ok += 1 if done else 0
             bank_jobs.bump(job)
         db.session.commit()
-        bank_jobs.progress(job, detail=f'done — {ok}/{len(rows)} thumbnails')
+        bank_jobs.progress(job, detail=f'done · {ok}/{len(rows)} thumbnails')
         return {'thumbs': ok, 'total': len(rows)}
     return run
 
@@ -2481,9 +2481,9 @@ def _pipeline_job(user_id, bank_id, steps):
             bank.pipeline_report = json.dumps(report)
             db.session.commit()
         done_n = sum(1 for e in results if e['status'] == 'done')
-        tail = f'done — {done_n}/{len(steps)} steps ran'
+        tail = f'done · {done_n}/{len(steps)} steps ran'
         if cancelled:
-            tail = f'cancelled — {done_n}/{len(steps)} steps ran'
+            tail = f'cancelled · {done_n}/{len(steps)} steps ran'
         bank_jobs.progress(job, detail=tail)
     return run
 
@@ -2506,7 +2506,7 @@ def resolve_frames(profile_key, frames):
         frames = profile['frame_default']
         if not frames:
             raise ValueError(
-                f'{profile["label"]} declares no default clip length — pass an '
+                f'{profile["label"]} declares no default clip length · pass an '
                 'explicit frame count')
     try:
         frames = int(frames)
@@ -2515,7 +2515,7 @@ def resolve_frames(profile_key, frames):
     if not video_targets.is_legal_frames(profile_key, frames):
         near = video_targets.snap_frames(profile_key, frames)
         raise ValueError(
-            f'{profile["label"]} cannot ingest a {frames}-frame clip — the nearest '
+            f'{profile["label"]} cannot ingest a {frames}-frame clip · the nearest '
             f'length it accepts is {near}')
     return frames
 
@@ -2537,7 +2537,7 @@ def resolve_size(profile_key, size):
         step = profile.get('size_multiple')
         raise ValueError(
             f'{width}x{height} is not a size {profile.get("label", profile_key)} '
-            f'can train at — both sides must be multiples of {step}')
+            f'can train at · both sides must be multiples of {step}')
     return (width, height)
 
 
@@ -2571,7 +2571,7 @@ def _resolve_max_per_source(value):
         raise ValueError('max clips per source must be a whole number of clips')
     cap = int(cap)
     if cap < 1:
-        raise ValueError('max clips per source must be at least 1 — leave it '
+        raise ValueError('max clips per source must be at least 1 · leave it '
                          'empty for no cap')
     return cap
 
@@ -2588,10 +2588,10 @@ def _resolve_edge_inset(value):
     except (TypeError, ValueError):
         raise ValueError('edge inset must be a number of seconds') from None
     if inset != inset or inset < 0:                  # NaN or negative
-        raise ValueError('edge inset cannot be negative — it would extend every '
+        raise ValueError('edge inset cannot be negative · it would extend every '
                          'clip into the shot next to it')
     if inset > MAX_EDGE_INSET_S:
-        raise ValueError(f'edge inset is capped at {MAX_EDGE_INSET_S:g}s — '
+        raise ValueError(f'edge inset is capped at {MAX_EDGE_INSET_S:g}s · '
                          f'{inset:g}s would remove more than any transition is')
     return inset
 
@@ -2728,7 +2728,7 @@ def start_promote(app, user_id, bank_id, *, ids=None, name, target_profile,
         'tokens_measured': sum(1 for p in plans if p['measured']),
     }
     if not clip_ids:
-        raise ValueError('nothing to promote — keep some clips first')
+        raise ValueError('nothing to promote · keep some clips first')
     # "Keep the source's size" quietly bypasses the explicit-size validation, and
     # for a target that caps the canvas AREA that is exactly the gap: 1920x1088
     # is a clean multiple of 32 and still out of spec for MiniMax H3. Only bites
@@ -2916,7 +2916,7 @@ def _promote_job(bank_id, dataset_id, clip_ids, profile_key, frames, size,
               db.session.commit()
             bank_jobs.bump(job)
 
-        detail = f'done — {encoded} clips encoded'
+        detail = f'done · {encoded} clips encoded'
         if sliced:
             detail += f' ({sliced} from slicing long shots)'
         if too_short:
@@ -3206,11 +3206,11 @@ def set_dataset_references(user_id, dataset_id, images) -> dict:
     if not imgs:
         raise ValueError('attach 1-4 reference images (png/jpg/webp)')
     if len(imgs) > _MAX_REFERENCES:
-        raise ValueError(f'at most {_MAX_REFERENCES} references — more of the '
+        raise ValueError(f'at most {_MAX_REFERENCES} references · more of the '
                          'same identity stops adding information')
     clips = VideoDatasetClip.query.filter_by(dataset_id=ds.id).all()
     if not clips:
-        raise ValueError('this dataset has no clips yet — promote first, then '
+        raise ValueError('this dataset has no clips yet · promote first, then '
                          'attach references')
     root = Path(str(ds.output_dir)) / _REF_DIRNAME
     if root.exists():
@@ -3247,7 +3247,7 @@ def create_stills_dataset_from_face_dataset(user_id, face_dataset_id,
     profile_key = 'minimax_h3'
     dataset = VideoDataset(
         user_id=user_id,
-        name=(name or '').strip() or f'{face.name} — stills',
+        name=(name or '').strip() or f'{face.name} · stills',
         folder_category=face.folder_category or ('style' if face.kind == 'style' else
                                                  'miscellaneous' if face.kind == 'concept' else 'character'),
         target_profile=profile_key, fps=video_targets.get(profile_key)['fps'],
@@ -3285,7 +3285,7 @@ def create_stills_dataset_from_face_dataset(user_id, face_dataset_id,
     if not copied:
         db.session.delete(dataset)
         db.session.commit()
-        raise ValueError('that image dataset exported no images — nothing to train on')
+        raise ValueError('that image dataset exported no images · nothing to train on')
     return {'id': dataset.id, 'name': dataset.name, 'clips': copied,
             'output_dir': dataset.output_dir}
 

@@ -67,7 +67,7 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
     setBusy(true)
     try {
       const d = await postJson(`/api/bank/${bankId}/delete-rejected`, {})
-      if (d.skipped?.length) console.warn('Delete rejected — skipped files:', d.skipped)
+      if (d.skipped?.length) console.warn('Delete rejected · skipped files:', d.skipped)
       const note = deleteRejectedStart(d, {
         destination: deleteDestination(d.mode),
         recoverable: isRecoverable(d.mode),
@@ -93,7 +93,7 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
             Every image currently marked ✕ rejected leaves its source folder{' '}
             {check.ready
               ? <>for <span className="font-semibold">{destination}</span></>
-              : <span className="font-semibold">— where to is still being checked</span>}
+              : <span className="font-semibold">· where to is still being checked</span>}
             . Kept and undecided images are left untouched.
           </p>
         </div>

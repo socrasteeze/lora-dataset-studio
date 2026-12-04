@@ -29,7 +29,7 @@ export const PICKER_PROFILES = {
     // in the interpreter. Someone who just paid 1.5 GB for it needs to be told
     // they will not pay it twice.
     extraNote: 'The pinned SigLIP 2 weights live in the app’s data folder, not '
-      + 'in the interpreter — borrowing one downloads nothing and installs nothing. '
+      + 'in the interpreter · borrowing one downloads nothing and installs nothing. '
       + 'Setup ▸ Quality tools keeps installing into the app’s own environment.',
   },
   watermark_detect: {
@@ -43,7 +43,7 @@ export const PICKER_PROFILES = {
     // detector weights live under the app's models folder, not in the
     // interpreter, so borrowing a CUDA Python re-downloads nothing.
     extraNote: 'The detector weights live in the app’s models folder, not in '
-      + 'the interpreter — borrowing one downloads nothing and installs nothing. '
+      + 'the interpreter · borrowing one downloads nothing and installs nothing. '
       + 'Setup ▸ Quality tools keeps installing into the app’s own environment.',
   },
 }
@@ -109,7 +109,7 @@ export function gpuWindowCost(row) {
       + 'GPU passes and queued banks wait. The CPU default holds nothing.',
     comfyui: row.source === 'comfyui'
       ? 'This is ComfyUI\'s own Python. Score frees ComfyUI\'s VRAM, but it does not '
-        + 'close ComfyUI — if the first pass sits at 0 with no progress, close ComfyUI '
+        + 'close ComfyUI · if the first pass sits at 0 with no progress, close ComfyUI '
         + 'and try again. A pass that says nothing for 15 minutes is stopped for you.'
       : null,
   }
@@ -146,7 +146,7 @@ export function detectionSummary(rows, nvidiaPresent = true, profile = DEFAULT_P
       ? ` ${usable.length} interpreter${usable.length === 1 ? '' : 's'} here already `
         + `${usable.length === 1 ? 'has' : 'have'} the packages, if you would rather not install them again.`
       : ''
-    return `No NVIDIA card detected on this machine — ${feature} runs on the CPU either way.${offer}`
+    return `No NVIDIA card detected on this machine · ${feature} runs on the CPU either way.${offer}`
   }
   if (!list.length) return 'No Python interpreters found to check yet.'
   const ready = list.filter((r) => r.status === 'gpu_ready')
@@ -159,7 +159,7 @@ export function detectionSummary(rows, nvidiaPresent = true, profile = DEFAULT_P
     const names = close.map((r) => `${r.label} (${missingLabels(r).join(', ')})`)
     return `None is ready yet. Reaches the GPU but needs packages: ${names.join('; ')}.`
   }
-  return `None of these can reach the GPU — ${feature} stays on the CPU. `
+  return `None of these can reach the GPU · ${feature} stays on the CPU. `
     + 'If you have another Python with a CUDA PyTorch, enter its path below.'
 }
 
@@ -175,7 +175,7 @@ export function detectionFailure(result) {
   return {
     title: 'Could not look for interpreters',
     text: 'Something went wrong while checking this machine, so the list below is '
-      + 'empty because the search failed — not because there is nothing to find. '
+      + 'empty because the search failed · not because there is nothing to find. '
       + '↻ Check again often clears it.',
     detail: (result.detection_error || '').trim(),
   }
@@ -189,7 +189,7 @@ export function dialogCopy(nvidiaPresent = true, profile = DEFAULT_PICKER) {
     return {
       title: `Manage Python for ${feature}`,
       intro: `${feature} needs ${needs}. If another `
-        + 'Python on this machine already carries them, it can run the pass — no '
+        + 'Python on this machine already carries them, it can run the pass · no '
         + 'second install. Nothing is ever installed into those environments: '
         + 'they are checked, never changed.',
     }
@@ -228,7 +228,7 @@ export function enteredNote(result) {
   const hit = (result.interpreters || []).find((r) => r.entered)
   if (!hit) return null
   if (hit.source !== 'manual') {
-    return { tone: 'info', text: `That is the one already listed as “${hit.label}” — ${hit.detail}` }
+    return { tone: 'info', text: `That is the one already listed as “${hit.label}” · ${hit.detail}` }
   }
   return { tone: 'info', text: `Checked: ${hit.detail}` }
 }
@@ -240,7 +240,7 @@ export function selectionNote(result, profile = DEFAULT_PICKER) {
   const rows = result?.interpreters || []
   const current = rows.find((r) => r.selected)
   if (!current) return null
-  return `${pickerProfile(profile).feature} runs in ${current.label} — ${current.detail}`
+  return `${pickerProfile(profile).feature} runs in ${current.label} · ${current.detail}`
 }
 
 /** Keep a failed native-library probe readable, including a bounded diagnostic. */
@@ -248,7 +248,7 @@ export function calculationNote(result) {
   if (!result) return null
   const passed = result.status === 'passed'
   const title = passed ? `Calculation passed (${result.device || 'device unknown'})`
-    : result.status === 'busy' ? 'Calculation deferred — another task is running'
+    : result.status === 'busy' ? 'Calculation deferred · another task is running'
     : result.status === 'unavailable' ? 'Calculation unavailable' : 'Calculation failed'
   const detail = typeof result.detail === 'string' ? result.detail.trim().slice(0, 1200) : ''
   return { tone: passed ? 'ok' : 'warn', title, detail }

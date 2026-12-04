@@ -196,15 +196,15 @@ const LaneHeader = memo(function LaneHeader({ lane, onZoomRef }) {
       data-canvas-lane=""
       data-canvas-lane-move=""
       data-dataset-id={lane.datasetId}
-      title={`${lane.name} — drag to move this dataset's block`}
+      title={`${lane.name} · drag to move this dataset's block`}
       style={{ position: 'absolute', left: lane.x, top: lane.y, height: LANE_HEADER_H,
         width: Math.max(lane.width, CARD_W) }}
       className="flex cursor-grab touch-none items-center gap-2 overflow-hidden">
       {refUrl && (
         <button type="button" data-canvas-control
           onClick={() => onZoomRef?.({ url: refUrl, name: lane.name })}
-          title={`Reference image — ${lane.name} (click to enlarge)`}
-          aria-label={`Reference image of ${lane.name} — click to enlarge`}
+          title={`Reference image · ${lane.name} (click to enlarge)`}
+          aria-label={`Reference image of ${lane.name} · click to enlarge`}
           className="shrink-0 overflow-hidden rounded border border-border bg-app/60 hover:border-indigo-400/60"
           style={{ width: LANE_HEADER_H - 4, height: LANE_HEADER_H - 4 }}>
           <img src={refUrl} alt="" loading="lazy" draggable={false}
@@ -296,10 +296,10 @@ const LaneEdge = memo(function LaneEdge({ lane, boardScale, active = false }) {
       data-testid="canvas-lane-resize"
       role="separator"
       aria-orientation="horizontal"
-      aria-label={`Room kept by ${lane.name} — drag to change it, `
+      aria-label={`Room kept by ${lane.name} · drag to change it, `
         + 'double-click to fit it to what this dataset draws'}
       title={overflowing
-        ? `${lane.name} draws past the room it keeps — drag this edge down, or `
+        ? `${lane.name} draws past the room it keeps · drag this edge down, or `
           + 'double-click it, to give the block the room it needs'
         : `Drag to change how much room ${lane.name} keeps (the datasets below `
           + 'move with it) · double-click to fit it to its content'}
@@ -493,7 +493,7 @@ const LaneImages = memo(function LaneImages({ lane, layout, onGeometry, onClose,
           <span style={{ position: 'absolute', left: 0, top: -22 / Math.max(boardScale, 0.05),
             fontSize: Math.max(9, 11 / Math.max(boardScale, 0.05)) }}
             className="whitespace-nowrap rounded bg-indigo-500 px-1.5 py-0.5 font-semibold text-gray-950">
-            Join — {hint.count} images side by side
+            Join · {hint.count} images side by side
           </span>
         </div>
       )}
@@ -1665,7 +1665,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
       }
       toast.success(`${needed.length} checkpoint(s) deployed to ComfyUI`);
     } catch (err) {
-      toast.error(err?.message || 'Deploy failed — nothing was generated');
+      toast.error(err?.message || 'Deploy failed · nothing was generated');
       return null;
     }
     // Re-read the lanes so the freshly deployed pills come back testable, with
@@ -2145,7 +2145,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
         world, lanes: world.lanes, drawnByLane, cardW: CARD_W, laneHeaderH: LANE_HEADER_H, plan,
       });
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('The browser could not build the image — try fewer lanes.');
+      if (!blob) throw new Error('The browser could not build the image · try fewer lanes.');
       const href = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = href;
@@ -2158,8 +2158,8 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
       // detail: a board that quietly exports eleven of its twelve pictures is
       // worse than one that says which one is off the disk.
       toast.success(res.missing
-        ? `Board exported (${plan.width}×${plan.height}) — ${res.missing} picture(s) are no longer on disk and came out as placeholders`
-        : `Board exported — ${plan.width}×${plan.height} px`, res.missing ? 8000 : undefined);
+        ? `Board exported (${plan.width}×${plan.height}) · ${res.missing} picture(s) are no longer on disk and came out as placeholders`
+        : `Board exported · ${plan.width}×${plan.height} px`, res.missing ? 8000 : undefined);
     } catch (e) {
       toast.error(e?.message || 'The board could not be exported');
     } finally {
@@ -2235,7 +2235,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
         data-testid="canvas-export-png"
         title={empty
           ? 'There is nothing on the board to export yet'
-          : 'Save the whole board as a PNG — every pinned picture and every run '
+          : 'Save the whole board as a PNG · every pinned picture and every run '
             + 'card, at full size. Buttons and badges are not drawn.'}
         className="flex h-10 items-center gap-1 rounded-md border border-border bg-app/60 px-2 sm:px-3 text-content-muted text-2xs font-semibold hover:text-content disabled:opacity-40 lg:h-9">
         <Camera aria-hidden="true" className="h-3.5 w-3.5" /> {exporting ? 'Exporting' : 'PNG'}
@@ -2268,7 +2268,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
       {onOpenUndeploy && (
         <button type="button" onClick={onOpenUndeploy}
           data-testid="canvas-undeploy-more"
-          title="List every LoRA this app deployed into ComfyUI and remove the ones you tick. Your training saves are kept — each one can be deployed again."
+          title="List every LoRA this app deployed into ComfyUI and remove the ones you tick. Your training saves are kept · each one can be deployed again."
           className="flex h-10 items-center gap-1 rounded-md border border-border bg-app/60 px-2 sm:px-3 text-content-muted text-2xs font-semibold hover:text-content lg:hidden">
           <span aria-hidden>⏏</span> Undeploy
         </button>
@@ -2321,7 +2321,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
       onClick={() => setGesturesOpen((v) => !v)}
       aria-expanded={gesturesOpen}
       aria-label="How the board is driven"
-      title="How the board is driven — mouse, trackpad and touch"
+      title="How the board is driven · mouse, trackpad and touch"
       className={'flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-border px-2 '
         + 'text-2xs font-semibold sm:px-3 lg:h-9 '
         + (gesturesOpen ? 'bg-indigo-500/15 text-content' : 'bg-app/60 text-content-muted hover:text-content')}>
@@ -2391,7 +2391,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
         onPointerCancel={endPointer}>
         {empty ? (
           <div className="flex h-full items-center justify-center px-6 text-center text-content-subtle text-xs">
-            No dataset selected — pick one in the filter above to put its runs on the board.
+            No dataset selected · pick one in the filter above to put its runs on the board.
           </div>
         ) : (
           <div style={{ position: 'absolute', left: 0, top: 0,
@@ -2702,7 +2702,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
           <button type="button" onClick={() => setPanelOpen((v) => !v)}
             aria-pressed={panelOpen}
             title={picks.length
-              ? `${picks.length} checkpoint(s) picked — open the run settings`
+              ? `${picks.length} checkpoint(s) picked · open the run settings`
               : 'Tick checkpoints on the board, then set the run up here'}
             className={'flex h-10 items-center gap-1 rounded-md border px-2 sm:px-3 text-2xs font-semibold lg:h-9 '
               + (picks.length
@@ -2906,7 +2906,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
             ? 'border-amber-400/40 bg-amber-500/10 text-amber-100 '
             : 'border-indigo-400/40 bg-indigo-500/10 text-indigo-100 ')}>
           {picks.length} checkpoint{picks.length > 1 ? 's' : ''} picked
-          {launchVerdict.reason ? ` — ${launchVerdict.reason}` : ''}
+          {launchVerdict.reason ? ` · ${launchVerdict.reason}` : ''}
         </p>
       )}
     </>

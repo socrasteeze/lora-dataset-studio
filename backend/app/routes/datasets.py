@@ -314,7 +314,7 @@ def dataset_set_ref(dataset_id):
         with PILImage.open(_io.BytesIO(raw)) as im0:
             if min(im0.size) < 768:
                 low_res_warning = (
-                    f'This reference is only {im0.size[0]}x{im0.size[1]} px — under 768 px the '
+                    f'This reference is only {im0.size[0]}x{im0.size[1]} px · under 768 px the '
                     'generated variations will inherit the softness. A sharper photo gives a better LoRA.')
     except Exception:
         pass
@@ -359,10 +359,10 @@ def dataset_set_ref(dataset_id):
         model_ready = vision_llm.probe_model()['ok']
         _llm = 'LM Studio' if vision_llm.provider() == 'lmstudio' else 'Ollama'
         resp['warning'] = (
-            f"Auto head-crop needs the {_llm} vision model, which isn't ready yet — "
+            f"Auto head-crop needs the {_llm} vision model, which isn't ready yet · "
             f'used a centered crop. Finish the {_llm} step in Setup, then click Crop to re-center on the face.'
             if not model_ready else
-            "Couldn't detect a face — used a centered crop. Use the Crop button to adjust it manually."
+            "Couldn't detect a face · used a centered crop. Use the Crop button to adjust it manually."
         )
     if low_res_warning:
         resp['warning'] = f"{resp['warning']} {low_res_warning}" if resp.get('warning') else low_res_warning
@@ -435,10 +435,10 @@ def dataset_ref_recrop_auto(dataset_id):
         model_ready = vision_llm.probe_model()['ok']
         _llm = 'LM Studio' if vision_llm.provider() == 'lmstudio' else 'Ollama'
         resp['warning'] = (
-            f"Auto head-crop needs the {_llm} vision model, which isn't ready yet — "
+            f"Auto head-crop needs the {_llm} vision model, which isn't ready yet · "
             f'used a centered crop. Finish the {_llm} step in Setup, then adjust with Crop.'
             if not model_ready else
-            "Couldn't detect a face — used a centered crop. Use Crop to adjust it manually."
+            "Couldn't detect a face · used a centered crop. Use Crop to adjust it manually."
         )
     return jsonify(resp)
 
@@ -534,7 +534,7 @@ def dataset_ref_edit_keep(dataset_id):
                                      batch_id=batch_id)
     except Exception:
         logger.exception('reference edit keep failed (dataset %s)', dataset_id)
-        return jsonify({'error': "Couldn't save the edited reference — the previous "
+        return jsonify({'error': "Couldn't save the edited reference · the previous "
                                  'reference is unchanged.'}), 500
     if fn is None:
         return jsonify({'error': 'no edited reference is ready to keep'}), 409
@@ -609,7 +609,7 @@ def _klein_missing_response(missing, missing_nodes=None):
         names = ', '.join(_KLEIN_ASSET_LABELS.get(m, m) for m in missing)
         it = 'them' if len(missing) > 1 else 'it'
         parts.append(f"Klein needs {names}. I've started downloading {it} into your "
-                     "ComfyUI folder — watch progress in Setup ▸ ComfyUI, then retry "
+                     "ComfyUI folder · watch progress in Setup ▸ ComfyUI, then retry "
                      "generation.")
         if needs_token:
             parts.append("⚠ The Klein model is license-gated: accept the licence on its "
@@ -661,24 +661,24 @@ def _krea_missing_response(e):
             # On disk, absent from /object_info: the ONE thing no installer can do.
             parts.append(
                 f"The “{keh.KREA_NODE_PACK['pack']}” node pack is already installed but "
-                "ComfyUI has not loaded it — RESTART ComfyUI (it only registers custom "
+                "ComfyUI has not loaded it · RESTART ComfyUI (it only registers custom "
                 "nodes at startup).")
         elif 'krea_nodes' in started:
             parts.append(
                 f"I'm installing the “{keh.KREA_NODE_PACK['pack']}” custom-node pack "
-                "into your ComfyUI — you will have to RESTART ComfyUI once it lands, "
+                "into your ComfyUI · you will have to RESTART ComfyUI once it lands, "
                 "it only loads custom nodes at startup.")
         else:
             parts.append(
                 f"Install the “{keh.KREA_NODE_PACK['pack']}” custom-node pack "
                 f"({keh.KREA_NODE_PACK['url']}) into ComfyUI/custom_nodes and restart "
-                f"ComfyUI — it provides {', '.join(e.missing_nodes)}.")
+                f"ComfyUI · it provides {', '.join(e.missing_nodes)}.")
     downloading = [a for a in started if a != 'krea_nodes']
     if downloading:
         names = ', '.join(keh.KREA_ASSETS[a]['kind'] for a in downloading
                           if a in keh.KREA_ASSETS)
         parts.append(f"I've started downloading {names} into your ComfyUI folder "
-                     "(~20 GB in total) — watch progress in Setup ▸ ComfyUI.")
+                     "(~20 GB in total) · watch progress in Setup ▸ ComfyUI.")
     else:
         # Nothing could be started: the by-hand answer is still owed in full.
         for f in files:
@@ -718,7 +718,7 @@ def _seedvr2_missing_response(e):
             # On disk, absent from /object_info: the ONE thing no installer can do.
             parts.append(
                 f"The “{svr.SEEDVR2_NODE_PACK['pack']}” node pack is already installed "
-                "but ComfyUI has not loaded it — RESTART ComfyUI (it only registers "
+                "but ComfyUI has not loaded it · RESTART ComfyUI (it only registers "
                 "custom nodes at startup). If it still doesn't appear, its Python "
                 "dependencies failed to install: check ComfyUI's console.")
         else:
@@ -726,13 +726,13 @@ def _seedvr2_missing_response(e):
                 f"Install the “{svr.SEEDVR2_NODE_PACK['pack']}” custom-node pack in "
                 f"ComfyUI (search “{svr.SEEDVR2_NODE_PACK['search']}” in ComfyUI-Manager, "
                 f"or clone {svr.SEEDVR2_NODE_PACK['url']} and install its "
-                "requirements.txt), then restart ComfyUI — it provides "
+                "requirements.txt), then restart ComfyUI · it provides "
                 f"{', '.join(e.missing_nodes)}.")
     if started:
         names = ', '.join(svr.SEEDVR2_ASSETS[a]['kind'] for a in started
                           if a in svr.SEEDVR2_ASSETS)
         parts.append(f"I've started downloading {names} into your ComfyUI folder "
-                     "(~3.9 GB in total) — watch progress in Setup ▸ ComfyUI.")
+                     "(~3.9 GB in total) · watch progress in Setup ▸ ComfyUI.")
     else:
         # Nothing could be started: the by-hand answer is still owed in full.
         for f in files:
@@ -860,7 +860,7 @@ def _parse_engine_batches(data):
         if variations:
             batches.append((generator, variations))
     if not batches:
-        raise ValueError('no variations selected — pick at least one engine and one shot')
+        raise ValueError('no variations selected · pick at least one engine and one shot')
     return batches
 
 
@@ -1472,7 +1472,7 @@ def dataset_text_detect(dataset_id):
     if not probe.get('ok'):
         detail = probe.get('detail')
         return jsonify({'error': 'the text reader is not installed'
-                                 + (f' — {detail}' if detail else '')
+                                 + (f' · {detail}' if detail else '')
                                  + '. Install "Burned-in text" from Setup, '
                                    'then run it again.'}), 503
     report = {}

@@ -90,7 +90,7 @@ test('the Ollama step describes LM Studio before the Ollama status', () => {
 })
 
 test('the welcome scan row names the provider it scanned', () => {
-  assert.match(source, /label: `Captioning — \$\{llmLabel\} \+ vision model`/,
+  assert.match(source, /label: `Captioning · \$\{llmLabel\} \+ vision model`/,
     'the scan row is hard-coded to Ollama again')
   assert.match(source, /const llmLabel = oll\.isLmStudio/,
     'the label is no longer derived from the active provider')

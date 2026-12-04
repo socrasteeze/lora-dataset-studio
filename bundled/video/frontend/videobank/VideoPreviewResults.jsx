@@ -44,7 +44,7 @@ export default function VideoPreviewResults({ previews, filterKey = null, onClea
     {active && <section className="lds-section py-3" aria-label="Preview playback">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-content-muted">
         <span>{compare ? 'Compare A / B · A controls both players' : 'Rendered preview'}</span>
-        {compare && active.batch_id !== compare.batch_id && <span className="text-amber-200">Different batches — check prompts and settings.</span>}
+        {compare && active.batch_id !== compare.batch_id && <span className="text-amber-200">Different batches · check prompts and settings.</span>}
         <button type="button" onClick={() => { setActiveId(null); setCompareId(null) }} className="ml-auto min-h-10 rounded border border-border px-2 lg:min-h-0">Close player</button>
       </div>
       <div className={compare ? 'grid min-w-0 gap-3 md:grid-cols-2' : ''}>{play(active)}{compare && play(compare, true)}</div>

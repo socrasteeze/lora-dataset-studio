@@ -729,7 +729,7 @@ class PeerWorker:
                     # the extra on THIS machine), so name it instead of leaving
                     # the user to grep a stack trace for the answer.
                     detail = (f"this peer's {env_name} python is missing its "
-                             f'dependencies — run Setup ▸ Quality tools on the '
+                             f'dependencies · run Setup ▸ Quality tools on the '
                              f'peer ({detail})')
                 self._complete(job_id, error=f'infer exit {rc}: {detail}')
                 return

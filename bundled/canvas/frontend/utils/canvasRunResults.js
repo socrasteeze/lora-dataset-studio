@@ -102,7 +102,7 @@ export function describeCanvasRun(run) {
   }
   if (resumable > 0) {
     return { phase: 'stopped', generating, queued, resumable, ready,
-      text: `${resumable} stopped image${resumable > 1 ? 's' : ''} — resumable with their settings` };
+      text: `${resumable} stopped image${resumable > 1 ? 's' : ''} · resumable with their settings` };
   }
   if (ready > 0) {
     return { phase: 'done', generating, queued, resumable, ready,

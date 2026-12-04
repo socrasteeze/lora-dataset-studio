@@ -173,7 +173,7 @@ def _error_sentinel(entries):
                 return ('The scraping tool could not read this site: its support for '
                         'it is out of date (gallery-dl raised '
                         f'{kind}{": " + message if message else ""}). This is not '
-                        'something a different URL will fix — the site changed and '
+                        'something a different URL will fix · the site changed and '
                         'the tool has to catch up. Try another source meanwhile.')
             return message or kind or "gallery-dl: the extractor failed."
     return None

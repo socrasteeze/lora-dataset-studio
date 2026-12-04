@@ -70,7 +70,7 @@ export function improveConfirmMessage(engineId, { eligibleCount = 0, exclusionSu
     ? `\n\n${excludedCount} selected image(s) will be skipped: ${exclusionSummary}.`
     : ''
   return `${engine.confirm} for ${eligibleCount} image(s)?\n\n${engine.summary}${skipped}`
-    + '\n\nThey are queued a few at a time in the background — you can close this tab,'
+    + '\n\nThey are queued a few at a time in the background · you can close this tab,'
     + ' and ⏹ Stop generation ends the batch.'
     + '\n\nOriginal images stay unchanged until you review the candidates.'
 }
@@ -81,7 +81,7 @@ export function improveConfirmMessage(engineId, { eligibleCount = 0, exclusionSu
 export function describeImproveLaunch({ queued = 0, skipped = 0, engine } = {}) {
   const name = improveEngine(engine).label
   const tail = skipped ? ` · ${skipped} not eligible and skipped` : ''
-  return `${name}: processing ${queued} image(s) in the background${tail} — originals stay intact.`
+  return `${name}: processing ${queued} image(s) in the background${tail} · originals stay intact.`
     + ' You can close this tab; ⏹ Stop generation ends the batch.'
 }
 

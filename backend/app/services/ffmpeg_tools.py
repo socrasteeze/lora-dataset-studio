@@ -108,7 +108,7 @@ def _measure_ready() -> dict:
     shown = redact_user_paths(path or '')
     if not path:
         return {'ok': False, 'path': None,
-                'reason': 'no ffmpeg binary found — imageio-ffmpeg is not installed '
+                'reason': 'no ffmpeg binary found · imageio-ffmpeg is not installed '
                           'in this Python, and there is none on PATH'}
     try:
         proc = subprocess.run([path, '-version'], capture_output=True, text=True,
@@ -117,7 +117,7 @@ def _measure_ready() -> dict:
                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     except subprocess.TimeoutExpired:
         return {'ok': True, 'path': path,
-                'reason': 'ffmpeg was slow to answer — treated as usable'}
+                'reason': 'ffmpeg was slow to answer · treated as usable'}
     except Exception as e:            # noqa: BLE001 — cannot launch it at all
         return {'ok': False, 'path': path,
                 'reason': f'the ffmpeg at {shown} could not be launched: {e}'}
@@ -126,7 +126,7 @@ def _measure_ready() -> dict:
     tail = ((proc.stderr or proc.stdout or '').strip().splitlines() or [''])[-1]
     return {'ok': False, 'path': path,
             'reason': f'the ffmpeg at {shown} exists but does not run '
-                      f'(exit {proc.returncode}{": " + tail if tail else ""}) — a '
+                      f'(exit {proc.returncode}{": " + tail if tail else ""}) · a '
                       'truncated download or a quarantined binary looks exactly like this'}
 
 

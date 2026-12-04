@@ -52,10 +52,7 @@ COMFYUI_STALLED_MESSAGE = (
     'this Test Studio batch.'
 )
 POLL_STALLED = object()
-COMFYUI_CANCEL_INTERRUPTING_MESSAGE = (
-    'Cancelling — ComfyUI was asked to stop this render. The queue resumes as soon as '
-    'it lets go; a render that pages can take a minute or two to notice.'
-)
+COMFYUI_CANCEL_INTERRUPTING_MESSAGE = 'Waiting for ComfyUI to stop the render.'
 COMFYUI_UNKNOWN_SUBMIT_MESSAGE = (
     'ComfyUI /prompt result was lost. Restart ComfyUI before cancelling or resuming '
     'this batch; LDS cannot safely identify the remote prompt.'
@@ -182,7 +179,7 @@ def require_comfyui_enqueue_ready() -> None:
 # Its exact history distinguishes a saved result from a lost prompt.
 COMFYUI_LOST_MESSAGE = (
     'ComfyUI restarted while this was rendering, so the job was '
-    'lost — nothing failed in the graph. Launch it again.'
+    'lost · nothing failed in the graph. Launch it again.'
 )
 COMFYUI_AUTO_RESOLVED_MESSAGE = (
     'A stalled generation from a previous session was cleared automatically '
@@ -1701,12 +1698,12 @@ class JobQueueManager:
         backend = remote and cluster_svc.is_backend_id(device_id)
         if remote and not commit:
             raise ValueError('a remote (peer/backend) job cannot be enqueued '
-                             'with commit=False — its row must be committed '
+                             'with commit=False · its row must be committed '
                              'before the remote worker can claim it')
         if backend and cluster_svc.backend_by_id(device_id) is None:
             # Fail at enqueue, where the user gets a 4xx with the device name —
             # not minutes later as a row no worker will ever claim.
-            raise ValueError('unknown backend device — it may have been removed '
+            raise ValueError('unknown backend device · it may have been removed '
                              'in Settings → Devices')
         job = ImageGenerationQueue(
             job_id=job_id,

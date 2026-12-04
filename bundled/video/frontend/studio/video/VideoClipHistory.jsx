@@ -94,7 +94,7 @@ export default function VideoClipHistory({
                     className="underline decoration-dotted underline-offset-2 hover:text-content">
                     clip #{clip.nr_of || clip.vfi_of || clip.continues_of}
                   </button>
-                  {clip.continues_of && clip.joined ? ' — played as one: that clip, then this motion' : ''}
+                  {clip.continues_of && clip.joined ? ' · played as one: that clip, then this motion' : ''}
                 </p>
               )}
               {/* ⏭ A join that did not happen says why, on the card that plays
@@ -155,7 +155,7 @@ export default function VideoClipHistory({
                   <button type="button" onClick={() => onContinue(clip)} disabled={continueBusy === clip.id || continueDisabled}
                     title={continuesAsReference(clip)
                       ? 'Continue from the last frame with your selected references, or restore the saved references if none are selected'
-                      : 'Use the last frame as the next start frame — the result is this clip followed by the new one'}
+                      : 'Use the last frame as the next start frame · the result is this clip followed by the new one'}
                     className={`${ACTION} border-border text-content-muted hover:text-content`}>
                     <SkipForward aria-hidden="true" className="h-3.5 w-3.5" />Continue
                   </button>
@@ -187,7 +187,7 @@ export default function VideoClipHistory({
                 {clip.status === 'done' && !clip.vfi_of && onVfi && (
                   <button type="button" onClick={() => onVfi(clip)}
                     disabled={vfiBusy === clip.id}
-                    title="Smooth this clip — pick the rate (×2, ×3 or ×4 of its own), as a new clip"
+                    title="Smooth this clip · pick the rate (×2, ×3 or ×4 of its own), as a new clip"
                     className={`${ACTION} border-border text-content-muted hover:text-content disabled:opacity-40`}>
                     <Waves aria-hidden="true" className="h-3.5 w-3.5" />
                     {vfiBusy === clip.id ? '' : 'Smooth'}

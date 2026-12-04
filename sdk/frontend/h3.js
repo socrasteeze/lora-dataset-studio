@@ -29,7 +29,7 @@ export function shortLoraName(filename) {
     .replace(/\.safetensors$/i, '')
     .replace(/^lds\d+_video_/, '')
     .replace(/_\d{6,}$/, '');
-  return base.replace(/___/g, ' — ').replace(/_/g, ' ').trim() || String(filename || '');
+  return base.replace(/___/g, ' · ').replace(/_/g, ' ').trim() || String(filename || '');
 }
 
 /** The training step a checkpoint filename encodes: `..._000001000` → 1000,

@@ -87,7 +87,7 @@ export function dryRunSummary(result) {
   const parts = [`Counted over ${sources} ${sources === 1 ? 'file' : 'files'}.`]
   if (skipped) {
     parts.push(`${skipped} ${skipped === 1 ? 'file' : 'files'} could not be `
-      + 'counted — run Find shots on them once and every later change is instant.')
+      + 'counted · run Find shots on them once and every later change is instant.')
   }
   // Named, not folded into `skipped`: these files are not missing anything, and
   // the count leaves them out precisely because the re-cut will too.
@@ -114,7 +114,7 @@ export function recutSummary(result) {
       + 'were kept.')
   }
   if (result?.skipped) {
-    parts.push(`${result.skipped} could not be re-cut from cache — `
+    parts.push(`${result.skipped} could not be re-cut from cache · `
       + 'run Find shots on them once.')
   }
   if (result?.single_shot) {

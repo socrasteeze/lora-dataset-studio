@@ -48,7 +48,7 @@ export function dupBadges(img) {
       key: s.key,
       text: `${s.mark}${gid}`,
       cls: s.cls,
-      title: `${s.word} group #${gid} — still to resolve`,
+      title: `${s.word} group #${gid} · still to resolve`,
     })
   }
   return out

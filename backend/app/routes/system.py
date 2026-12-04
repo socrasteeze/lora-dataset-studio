@@ -412,7 +412,7 @@ def ollama_fence_unload():
         'not-local': f'LDS is configured with a remote {llm} endpoint, so there is '
                      'no local model for it to unload.',
         'unreachable': f'{llm} did not answer. Check that it is running, then try again.',
-        'still-loaded': f'{llm} still reports a model in memory — a request may still '
+        'still-loaded': f'{llm} still reports a model in memory · a request may still '
                         'be running there. Wait a moment and try again.',
     }
     return jsonify({'ok': False, 'error': reasons.get(result['reason'],
@@ -444,7 +444,7 @@ def ollama_fence_share():
     if result['ok']:
         return jsonify({'ok': True, **result})
     reasons = {
-        'not-blocked': 'Nothing is holding the queue right now — there is nothing to '
+        'not-blocked': 'Nothing is holding the queue right now · there is nothing to '
                        'share the GPU with.',
         'not-local': 'LDS is configured with a remote Ollama endpoint, so the fence is '
                      'not what is holding the queue.',
@@ -464,7 +464,7 @@ def ollama_fence_share():
 
 # What a tile says after the user cancels its job from the dock. Not an error:
 # the tile is left recoverable and Retry re-queues it.
-CANCELLED_FROM_QUEUE = 'Cancelled from the generation queue — Retry to run it again.'
+CANCELLED_FROM_QUEUE = 'Cancelled from the generation queue · Retry to run it again.'
 
 
 def _queue_dataset_names(jobs):
@@ -543,7 +543,7 @@ def generation_queue_cancel(job_id):
         return jsonify({'error': 'This job is no longer in the queue.'}), 404
     job = queue_view.describe(row)
     if not job['cancellable']:
-        return jsonify({'error': f"This job belongs to {job['blocked_by']} — "
+        return jsonify({'error': f"This job belongs to {job['blocked_by']} · "
                                  'stop it from there so the pass waiting on it '
                                  'is not left hanging.'}), 409
     try:
@@ -569,7 +569,7 @@ def generation_queue_cancel(job_id):
     # which one rather than reporting a cancellation that did not happen.
     messages = {
         'restart_required': 'ComfyUI must be restarted before this job can be '
-                            'resolved — LDS cannot safely identify its remote prompt.',
+                            'resolved · LDS cannot safely identify its remote prompt.',
         'barrier_corrupt': 'A ComfyUI recovery is pending. Resolve it from the banner '
                            'first, then try again.',
         'retry': 'The job could not be cancelled cleanly. Try again in a moment.',

@@ -184,7 +184,7 @@ export function queuedNotice(outcome) {
   }
   const frames = outcome.queued[0]?.frames;
   if (frames) bits.push(`${frames} frames`);
-  return bits.length ? `${head} — ${bits.join(', ')}.` : `${head}.`;
+  return bits.length ? `${head} · ${bits.join(', ')}.` : `${head}.`;
 }
 
 /** What the toast says when a launch was refused: the count first, when
@@ -192,7 +192,7 @@ export function queuedNotice(outcome) {
 export function failureNotice(outcome, fallback = 'The clip could not be queued.') {
   const message = outcome.failed?.message || fallback;
   const k = outcome.queued.length;
-  return k > 0 ? `Queued ${k} of ${outcome.total} — ${message}` : message;
+  return k > 0 ? `Queued ${k} of ${outcome.total} · ${message}` : message;
 }
 
 /** The button's text: how many clips this click queues, and while it queues,

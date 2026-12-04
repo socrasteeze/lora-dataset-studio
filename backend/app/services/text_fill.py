@@ -82,7 +82,7 @@ def fill_batch(items, *, timeout=None, should_stop=None, on_progress=None):
     if not data:
         logger.warning('text fill: no JSON from the filler (rc=%s, timed_out=%s) '
                        'stderr=%s', rc, timed_out, stderr_tail(stderr_lines))
-        raise RuntimeError('the text filler produced no result — check the '
+        raise RuntimeError('the text filler produced no result · check the '
                            'burned-in text extra in Setup')
     if not data.get('ok'):
         raise RuntimeError(str(data.get('error') or 'unknown text-filler error'))

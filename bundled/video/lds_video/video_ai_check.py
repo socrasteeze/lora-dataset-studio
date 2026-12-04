@@ -193,7 +193,7 @@ def model_download_notice():
     from lds_video.video_caption import model_is_cached
     if model_is_cached(MODEL_ID):
         return ''
-    return (f'{MODEL_ID} is not on this machine yet — the first run downloads it '
+    return (f'{MODEL_ID} is not on this machine yet · the first run downloads it '
             f'before checking anything. Leave it running.')
 
 
@@ -506,7 +506,7 @@ def score_chunk(payload, *, timeout=None, on_progress=None):
         raise RuntimeError(f'could not start the AI check: '
                            f'{type(e).__name__}: {e}') from None
     if timed_out:
-        raise RuntimeError('the AI check timed out — check the ✨ Score interpreter')
+        raise RuntimeError('the AI check timed out · check the ✨ Score interpreter')
     # Last line STARTING with '{' rather than blindly the last line — the same
     # scan the look score and person_mask use: a stray warning printed after the
     # payload must not turn a successful run into "no result".
@@ -521,7 +521,7 @@ def score_chunk(payload, *, timeout=None, on_progress=None):
     if not data:
         logger.warning('AI check: no JSON from the worker (rc=%s) stderr=%s',
                        returncode, '\n'.join(stderr_lines)[-400:])
-        raise RuntimeError('the AI check produced no result — check the '
+        raise RuntimeError('the AI check produced no result · check the '
                            '✨ Score interpreter')
     if not data.get('ok'):
         raise RuntimeError(str(data.get('error') or 'unknown AI-check error'))

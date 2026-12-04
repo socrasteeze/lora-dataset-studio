@@ -33,7 +33,7 @@ test('the semantic index banner now says how long it has left', () => {
   const seen = bar({ ...INDEXING, eta_state: 'ready', eta_seconds: 5220, eta_scope: 'job' })
   assert.equal(
     seen,
-    '⏳ Semantic index running — 12939 / 37800 · about 1 hour 30 minutes left '
+    '⏳ Semantic index running · 12939 / 37800 · about 1 hour 30 minutes left '
     + '· loading siglip2-base-p16-224 on CUDA (local files only) Stop')
 })
 
@@ -46,16 +46,15 @@ test('while the estimate is still settling the banner says so and promises nothi
   assert.doesNotMatch(seen, /left in/)
 })
 
-test('a step with nothing to count gets a counter AND a duration of silence', () => {
+test('an indeterminate grouping step shows the image count and no estimate', () => {
   // ✨ Score's style grouping: 181 s measured on 23 000 images, on done=0 /
   // total=0. There is no unit of work here, so there is no honest estimate —
   // and the phase sentence must not be pushed off a 400 px screen by a guess.
   const seen = bar({
     kind: 'score', done: 0, total: 0, finished: false, eta_state: 'none',
-    detail: 'grouping styles over 23000 image(s) — the slow tail of this pass',
+    detail: 'Grouping styles · 23000 images',
   })
-  assert.equal(seen, '⏳ Scoring pass running — grouping styles over 23000 image(s) '
-    + '— the slow tail of this pass Stop')
+  assert.equal(seen, '⏳ Scoring pass running · Grouping styles · 23000 images Stop')
   assert.doesNotMatch(seen, /left|estimating/)
 })
 
@@ -66,7 +65,7 @@ test('after a phase change the banner scopes its promise to the current step', (
   const seen = bar({
     kind: 'score', done: 4200, total: 21220, finished: false,
     eta_state: 'ready', eta_seconds: 1200, eta_scope: 'phase',
-    detail: 'writing 21220 score(s) to the database',
+    detail: 'Saving scores',
   })
   assert.match(seen, /4200 \/ 21220 · about 20 minutes left in this step/)
 })
@@ -75,7 +74,7 @@ test('a job with no estimator field renders exactly what it rendered before', ()
   // An old snapshot still in memory across an upgrade, and every pass that
   // cannot count itself. No stray separator, no empty clause.
   const seen = bar({ kind: 'scan', done: 40, total: 100, finished: false, detail: 'quality scan' })
-  assert.equal(seen, '⏳ Quality scan running — 40 / 100 · quality scan Stop')
+  assert.equal(seen, '⏳ Quality scan running · 40 / 100 · quality scan Stop')
 })
 
 test('the clause never doubles the width of the line on a phone', () => {

@@ -100,7 +100,7 @@ class PluginContext:
         # `/api` itself is allowed: a bundled plugin extracted from the core
         # keeps the URLs its screens already call (`/api/scrape/scan`).
         if not (prefix == '/api' or prefix.startswith('/api/')):
-            raise ValueError(f'plugin {self.id}: a blueprint must live under /api/ (got {prefix!r}) — '
+            raise ValueError(f'plugin {self.id}: a blueprint must live under /api/ (got {prefix!r}) · '
                              'that is where the access-token gate stands')
         previous = set(self.app.view_functions)
         endpoints = frozenset()

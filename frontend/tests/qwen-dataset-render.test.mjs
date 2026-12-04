@@ -77,7 +77,7 @@ test('preparation reports model readiness and offers a capability recheck', () =
         text_encoder: 'qwen3vl_8b_int8_convrot.safetensors', vae: 'qwen_image_2.1_vae_bf16.safetensors' },
     } },
   }) })
-  assert.match(html, /Ready — ComfyUI reports/)
+  assert.match(html, /Ready · ComfyUI reports/)
   assert.doesNotMatch(html, />Prepare Qwen3-VL text encoder</)
   assert.match(html, /Re-check preparation/)
 })

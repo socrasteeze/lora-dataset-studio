@@ -515,15 +515,15 @@ def _verdict(largest, scorable, faces, tried=None, exhausted=False) -> tuple:
         head = ('no readable face' if scorable <= 0
                 else f'only {scorable} readable face')
         return 'inconclusive', (
-            f'{head} in {n} images tried across the folder — crops, backs or '
+            f'{head} in {n} images tried across the folder · crops, backs or '
             'blur. The full pass reads them the same way, so much of this '
             'folder will not group by face')
     if faces > 1:
         return 'mixed', (
-            f'{faces} different faces in the sample — check this folder')
+            f'{faces} different faces in the sample · check this folder')
     if exhausted:
         return 'partial', (
-            f'looks like one person, on thin evidence — only {scorable} usable '
+            f'looks like one person, on thin evidence · only {scorable} usable '
             f'{"face" if scorable == 1 else "faces"} in {n} images tried')
     return 'consistent', (
         f'sample consistent ({largest}/{scorable} same person)')
@@ -578,7 +578,7 @@ def _sample_job(bank_id, subfolder):
             job, python, banks._EMBED_SCRIPT, req, cache_path,
             _SAMPLE_PROGRESS_RE, window)
         if data.get('cancelled') or (bank_jobs.cancelled(job) and not data.get('ok')):
-            bank_jobs.progress(job, detail='sample check stopped — '
+            bank_jobs.progress(job, detail='sample check stopped · '
                                            'the assertion is unchanged')
             return
         if not data.get('ok'):
@@ -612,7 +612,7 @@ def _sample_job(bank_id, subfolder):
                     bank_id, subfolder, include_analysis=False)
                 != sample_generation):
             bank_jobs.progress(
-                job, detail='sample changed while it was checked — no report saved')
+                job, detail='sample changed while it was checked · no report saved')
             return
         sizes = {}
         for cid in clusters.values():
@@ -939,13 +939,13 @@ def _probe_detail(tally, scanned, left) -> str:
         # reads the very same images through the very same detector.
         n = tally['inconclusive']
         bits.append(f'{n} {"has" if n == 1 else "have"} almost no readable face')
-    out = f'{scanned} folder(s) sampled — ' + ', '.join(bits)
+    out = f'{scanned} folder(s) sampled · ' + ', '.join(bits)
     if likely:
-        out += ' — confirm the ones you recognise'
+        out += ' · confirm the ones you recognise'
     if left:
         # Never mute a ceiling: a scan that covered 20 of 200 folders and said
         # nothing would read as "the other 180 are not one person".
-        out += f' · {left} folder(s) not reached (biggest first — run it again)'
+        out += f' · {left} folder(s) not reached (biggest first · run it again)'
     return out
 
 
@@ -1090,7 +1090,7 @@ def _folder_scan_job(bank_id, limit=None):
                            detail=f'sampling {len(picked)} folder(s)')
         tally = _run_probe(job, bank_id, picked, allow_inference=True)
         if tally is None:
-            bank_jobs.progress(job, detail='folder scan stopped — '
+            bank_jobs.progress(job, detail='folder scan stopped · '
                                            'nothing was changed')
             return
         bank_jobs.progress(job, detail=_probe_detail(tally, len(picked), left))
@@ -1118,7 +1118,7 @@ def probe_after_faces(job, bank_id) -> str:
         likely = tally.get('consistent', 0) + tally.get('partial', 0)
         if not likely:
             return ''
-        return (f' · {likely} folder(s) look like a single person — '
+        return (f' · {likely} folder(s) look like a single person · '
                 f'confirm to skip them next time')
     except Exception as e:      # noqa: BLE001 — a suggestion is never worth a failure
         logger.warning('bank %s: folder probe after the face pass failed: %s',

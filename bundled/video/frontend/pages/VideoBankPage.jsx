@@ -81,7 +81,7 @@ export default function VideoBankPage() {
     setCreating(true)
     try {
       const d = await postJson('/api/video-bank/create', { name, folder })
-      toast.success(`Video bank created — ${d.added} file(s) inventoried.`)
+      toast.success(`Video bank created · ${d.added} file(s) inventoried.`)
       setName(''); setFolder('')
       open(d.id)
     } catch (err) {
@@ -92,10 +92,10 @@ export default function VideoBankPage() {
   }
 
   const remove = async (bank) => {
-    if (!window.confirm(`Remove the video bank “${bank.name}”?\n\nOnly the triage data (detected shots, decisions, thumbnails) is deleted — your video files and any dataset already built from them are NOT touched.`)) return
+    if (!window.confirm(`Remove the video bank “${bank.name}”?\n\nOnly the triage data (detected shots, decisions, thumbnails) is deleted · your video files and any dataset already built from them are NOT touched.`)) return
     try {
       await del(`/api/video-bank/${bank.id}`)
-      toast.success('Video bank removed — your files are untouched.')
+      toast.success('Video bank removed · your files are untouched.')
       refresh()
     } catch (e) {
       toast.error(e?.message || 'Could not remove the video bank.')
@@ -150,7 +150,7 @@ export default function VideoBankPage() {
         <p className="text-sm text-content-muted">Loading</p>
       ) : banks.length === 0 ? (
         <p className="text-sm text-content-muted">
-          No video bank yet — create one above to cut a folder of rushes into shots.
+          No video bank yet · create one above to cut a folder of rushes into shots.
         </p>
       ) : (
         /* grid-cols-1 (= minmax(0,1fr)), NOT the implicit auto column: an auto

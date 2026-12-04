@@ -45,7 +45,7 @@ export default function VideoSourceList({
   if (!sources?.length) {
     return (
       <p className="text-sm text-content-muted">
-        No video file found in this folder yet — press ↻ Rescan folder after adding some.
+        No video file found in this folder yet · press ↻ Rescan folder after adding some.
       </p>
     )
   }
@@ -82,7 +82,7 @@ export default function VideoSourceList({
                 the container said nothing — a blank beats a fabricated 0. */}
             {sourceEncoding(s) && (
               <p className="text-2xs text-content-subtle"
-                title="How hard this file was compressed. Bits per pixel per frame is the comparable one: under ~0.05 is visibly damaged, over ~0.15 is comfortable. Shown only — the 🩻 Defects pass measures the damage this predicts.">
+                title="How hard this file was compressed. Bits per pixel per frame is the comparable one: under ~0.05 is visibly damaged, over ~0.15 is comfortable. Shown only · the 🩻 Defects pass measures the damage this predicts.">
                 {sourceEncoding(s)}
               </p>
             )}
@@ -105,7 +105,7 @@ export default function VideoSourceList({
               {onRecut && canRecut(s) && (
                 <button type="button" onClick={() => onRecut(s)}
                   title={s.detect_state === 'single'
-                    ? 'Find the shots in this file again — undoes “single shot” for it'
+                    ? 'Find the shots in this file again · undoes “single shot” for it'
                     : 'Cut this file again at its own threshold, from what the detector already measured'}
                   className={ACTION}>
                   ↻ Re-detect this file

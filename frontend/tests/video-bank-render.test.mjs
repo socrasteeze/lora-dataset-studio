@@ -165,7 +165,7 @@ test('the lightbox renders its position and keeps its triage keys visible', () =
   const html = renderLightbox({
     bankId: 4, clip: CLIPS[1], onClose: () => {}, hasPrev: false, hasNext: true,
   })
-  assert.ok(html.includes('0:41 – 0:46 (5.3s)'), 'the shot’s position in its source')
+  assert.ok(html.includes('0:41 · 0:46 (5.3s)'), 'the shot’s position in its source')
   assert.match(html, /K to keep/)
   assert.match(html, /R to reject/)
 })

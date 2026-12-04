@@ -105,7 +105,7 @@ export default function InstallEverything({ plan, caps, onDone }) {
     onDone?.()
     const failed = actions.filter((a) => (st[a] || {}).state === 'error')
     if (failed.length) {
-      toast.warning(`${actions.length - failed.length} of ${actions.length} installed — `
+      toast.warning(`${actions.length - failed.length} of ${actions.length} installed · `
         + `${failed.length} need${failed.length === 1 ? 's' : ''} attention below.`)
     } else {
       toast.success('Everything installed.')
@@ -227,7 +227,7 @@ export default function InstallEverything({ plan, caps, onDone }) {
               <p className="mt-4 text-sm font-medium text-content">
                 {rows.every((a) => (statuses[a] || {}).state === 'success')
                   ? '✓ The listed tools are ready.'
-                  : 'Some installs need another look — retry them, or use the list below.'}
+                  : 'Some installs need another look · retry them, or use the list below.'}
               </p>
             ) : (
               <button type="button" onClick={start} disabled={phase === 'running'}
@@ -254,7 +254,7 @@ export default function InstallEverything({ plan, caps, onDone }) {
         <h3 className="text-base font-semibold text-content">Individual Tools</h3>
         <p className="mt-1 text-sm text-content-muted">
           Prefer to pick and choose? Install any component on its own here. Already installed?
-          Use <span className="font-medium text-content">↻ Reinstall</span> to repair or update it —
+          Use <span className="font-medium text-content">↻ Reinstall</span> to repair or update it ·
           handy when a dedicated environment breaks.
         </p>
         <div className="mt-3 space-y-3">

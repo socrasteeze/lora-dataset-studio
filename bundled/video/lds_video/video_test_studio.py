@@ -318,7 +318,7 @@ def enqueue_clip(user_id, *, prompt, mode='i2v', image=None, end_image=None, lor
         # outlives the card (it is kept in this browser), so this is reachable
         # by deleting the parent and coming back (verification, 2026-09-07).
         if parent is None:
-            raise ValueError(f'clip #{int(continues)} no longer exists — drop the continuation '
+            raise ValueError(f'clip #{int(continues)} no longer exists · drop the continuation '
                              'to launch a clip of its own')
         if parent.status != 'done' or not parent.filename:
             raise ValueError('the clip to continue has not finished rendering')
@@ -522,7 +522,7 @@ def interpolate_clip(user_id, clip_id, multiplier=VFI_MULTIPLIER) -> dict:
         gone = [c for c in spec['classes'] if c not in classes]
         if gone:
             raise ValueError(
-                f"this ComfyUI has no {', '.join(gone)} — install "
+                f"this ComfyUI has no {', '.join(gone)} · install "
                 f"{spec['pack']} ({spec['search']} in ComfyUI-Manager) and "
                 f"try again")
 
@@ -646,10 +646,10 @@ def staged_frame_path(name: str, role: str = 'start') -> str:
         raise ValueError('not a staged start frame')
     folder = cfg.comfyui_dir('input')
     if not folder:
-        raise ValueError("ComfyUI's input folder is not configured — set the ComfyUI folder in Settings")
+        raise ValueError("ComfyUI's input folder is not configured · set the ComfyUI folder in Settings")
     path = os.path.join(str(folder), base)
     if not os.path.isfile(path):
-        raise LookupError(f'that {role} frame is no longer staged — pick it again')
+        raise LookupError(f'that {role} frame is no longer staged · pick it again')
     return path
 
 
@@ -742,7 +742,7 @@ def adopt_frame(dataset_id=None, *, image=None, gallery_image_id=None, user_id='
     if existing is not None:
         return existing
     return video_frames.create_frame(user_id, ds_id, filename=dest,
-        checkpoint=FRAME_CHECKPOINT, prompt='Start frame of the Video Test Studio — a staged start frame.',
+        checkpoint=FRAME_CHECKPOINT, prompt='Start frame of the Video Test Studio · a staged start frame.',
         derivation_kind='video_start_frame')
 
 
@@ -924,7 +924,7 @@ def last_frame_png(clip_id) -> str:
         return dst
     ffmpeg = ffmpeg_tools.ffmpeg_path()
     if not ffmpeg:
-        raise ValueError('ffmpeg is needed to read the last frame — install the video extra from Setup')
+        raise ValueError('ffmpeg is needed to read the last frame · install the video extra from Setup')
     # Extracted under a name of its own, then published in one rename: the
     # continuation and the Rendered clip tab's preview can ask for this
     # picture within a second of each other, and two ffmpegs writing the

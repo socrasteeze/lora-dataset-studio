@@ -52,15 +52,16 @@ before(async () => {
     bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic',
     nodePaths: [path.join(frontend, 'node_modules')], define: { 'process.env.NODE_ENV': '"development"' },
     plugins: [{ name: 'controlled-seed-preparation', setup(builder) {
-      builder.onResolve({ filter: /^@lds\/plugin-sdk(?:\/setup)?$/ }, args => ({ path: args.path, namespace: 'sdk' }))
+      builder.onResolve({ filter: /^@lds\/plugin-sdk(?:\/(setup|ui))?$/ }, args => ({ path: args.path, namespace: 'sdk' }))
       builder.onLoad({ filter: /.*/, namespace: 'sdk' }, () => ({ contents: `
+        export { controlHeight } from './src/components/common/controls.js';
         export const apiFetch = url => window.proof.request('GET', url);
         export const postJson = (url, body) => window.proof.request('POST', url, body);
         export const useToast = () => ({ error: message => window.proof.errors.push(message) });
         export const HelpBadge = () => null;
         export const brokenOrMissing = (missing = [], invalid = []) => [...missing, ...invalid.filter(x => x.blocking).map(x => x.asset)];
         export const fmtSize = bytes => bytes + ' B';
-      ` }))
+      `, resolveDir: frontend }))
     } }],
   })
   code = result.outputFiles[0].text
@@ -91,8 +92,8 @@ test('one button posts the group and follows its authoritative plan, without cla
   assert.deepEqual(proof.calls.filter(call => call.method === 'POST'), [{ method: 'POST', url: '/api/setup/install-group/seedvr2', body: {} }])
   assert.ok(proof.calls.slice(2).every(call => decodeURIComponent(call.url).endsWith('actions=seedvr2_nodes,seedvr2_vae')))
   assert.equal(await page.locator('ul li').count(), 2)
-  assert.match(await page.locator('body').innerText(), /Selected steps prepared.*Restart ComfyUI/s)
-  assert.doesNotMatch(await page.locator('body').innerText(), /✓ SeedVR2 is ready/)
+  assert.match(await page.locator('body').innerText(), /More Steps Needed · Restart ComfyUI/)
+  assert.doesNotMatch(await page.locator('body').innerText(), /✓ SeedVR2 Ready/)
   assert.equal(await page.locator('details').getAttribute('open'), null)
 })
 
@@ -104,7 +105,7 @@ test('empty plans and immediate errors stop without polling', options, async t =
     if (reply.plan.length) await page.getByRole('alert').waitFor()
     else await page.waitForFunction(() => window.proof.done === 1)
     assert.equal(await page.evaluate(() => window.proof.polls), 0)
-    assert.doesNotMatch(await page.locator('body').innerText(), /✓ SeedVR2 is ready/)
+    assert.doesNotMatch(await page.locator('body').innerText(), /✓ SeedVR2 Ready/)
   }
 })
 
@@ -139,7 +140,7 @@ test('a completed partial resume keeps missing components actionable after reche
     seedvr2_nodes: { state: 'running' }, seedvr2_model: { state: 'error' }, seedvr2_vae: { state: 'success' },
   })
   await page.waitForFunction(() => window.proof.done === 1)
-  assert.match(await page.locator('body').innerText(), /Selected steps prepared.*Other components/s)
+  assert.match(await page.locator('body').innerText(), /More Steps Needed/)
   await page.getByRole('button', { name: 'Re-check ComfyUI' }).click()
   assert.equal(await page.getByRole('button', { name: 'Prepare SeedVR2', exact: true }).isEnabled(), true)
   assert.equal(await page.evaluate(() => window.proof.calls.filter(call => call.method === 'POST').length), 0)
@@ -148,7 +149,7 @@ test('a completed partial resume keeps missing components actionable after reche
 test('pack on disk but unloaded offers restart and recheck, without reinstall', options, async t => {
   const page = await mount(t, { plan: [] }, '', { seedvr2_nodes_installed: true, seedvr2_missing: [] })
   assert.equal(await page.getByRole('button', { name: 'Prepare SeedVR2', exact: true }).count(), 0)
-  assert.match(await page.locator('body').innerText(), /Restart ComfyUI, then re-check/)
+  assert.match(await page.locator('body').innerText(), /Restart ComfyUI/)
   await page.getByRole('button', { name: 'Re-check ComfyUI' }).click()
   assert.equal(await page.evaluate(() => window.proof.done), 1)
   assert.equal(await page.evaluate(() => window.proof.calls.filter(call => call.method === 'POST').length), 0)
@@ -156,7 +157,7 @@ test('pack on disk but unloaded offers restart and recheck, without reinstall', 
 
 test('ready comes only from the actual capability probe', options, async t => {
   const page = await mount(t, { plan: [] }, '', { seedvr2_ready: true, seedvr2_nodes_installed: true, seedvr2_nodes_missing: [], seedvr2_missing: [] })
-  assert.match(await page.locator('body').innerText(), /✓ SeedVR2 is ready/)
+  assert.match(await page.locator('body').innerText(), /✓ SeedVR2 Ready/)
   assert.equal(await page.getByRole('button', { name: 'Prepare SeedVR2', exact: true }).count(), 0)
 })
 
@@ -167,7 +168,7 @@ test('a successful readiness recheck supersedes stale polling errors and steps',
   await page.evaluate(() => { window.proof.recheckedCaps = { comfyui: { dir_valid: true, reachable: true,
     seedvr2_nodes_installed: true, seedvr2_nodes_missing: [], seedvr2_missing: [], seedvr2_ready: true } } })
   await page.getByRole('button', { name: 'Re-check ComfyUI' }).click()
-  await page.getByText('✓ SeedVR2 is ready — ComfyUI reports the required nodes and models.', { exact: true }).waitFor()
+  await page.getByText('✓ SeedVR2 Ready', { exact: true }).waitFor()
   assert.equal(await page.getByRole('alert').count(), 0)
   assert.equal(await page.locator('ul li').count(), 0)
   assert.equal(await page.getByRole('button', { name: 'Prepare SeedVR2', exact: true }).count(), 0)

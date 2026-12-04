@@ -82,7 +82,7 @@ test('the app renders one persistent offline indicator', () => {
   assert.match(read('App.jsx'), /<ConnectionBanner \/>/);
   const banner = read('components/common/ConnectionBanner.jsx');
   assert.match(banner, /role="status"/, 'must be announceable');
-  assert.match(banner, /Offline — reconnecting/);
+  assert.match(banner, /Offline · reconnecting/);
   // No timer/counter in the banner: its text must be stable while it is up,
   // or the live region re-announces on every tick.
   assert.doesNotMatch(banner, /setInterval|offlineSince/);

@@ -78,10 +78,10 @@ export function variationSizeDescription(value) {
   const [w, h] = variationCanvas(mp, '3:4');
   const size = `${mp.toFixed(1)} MP · ${w} × ${h} on a portrait shot`;
   if (mp >= VARIATION_MP_MAX) {
-    return `${size} — the default, and the most these edit models hold together at`;
+    return `${size} · the default, and the most these edit models hold together at`;
   }
-  if (mp <= 0.8) return `${size} — quick and light on VRAM, visibly softer for training`;
-  return `${size} — smaller files and a shorter wait than the 2.0 default`;
+  if (mp <= 0.8) return `${size} · quick and light on VRAM, visibly softer for training`;
+  return `${size} · smaller files and a shorter wait than the 2.0 default`;
 }
 
 /** The PUT /api/settings body for the dial. Partial by design: the endpoint

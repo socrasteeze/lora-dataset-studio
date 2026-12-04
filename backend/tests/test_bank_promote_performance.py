@@ -69,7 +69,7 @@ def test_promote_never_dedupes_or_merges_metadata_across_chunks(
 
         assert existing_calls == []
         detail = progress[-1]['detail']
-        assert detail.startswith('done — 3 imported')
+        assert detail.startswith('done · 3 imported')
         assert 'failed' not in detail
         promoted = (FaceDatasetImage.query.filter_by(dataset_id=dataset.id)
                     .order_by(FaceDatasetImage.id.asc()).all())

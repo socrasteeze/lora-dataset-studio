@@ -52,7 +52,7 @@ export const IMPROVE_LINE_UNKNOWN =
 
 /** The toggle is off: the pass adds resolution and nothing else. */
 export const IMPROVE_LINE_OFF =
-  'Improve currently sends NO instruction — it only upscales.';
+  'Improve currently sends NO instruction · it only upscales.';
 
 /** Anime/drawn datasets, when an instruction IS being sent. Amber, because on
     those datasets the default is actively working against the user.
@@ -66,7 +66,7 @@ export const IMPROVE_LINE_OFF =
     sentence is wrong, the fix is one field away. */
 const IMPROVE_ANIME_CAUTION =
   'This dataset’s subject type is set to anime. Words like “detailed texture” and '
-  + '“sharp details” describe a photograph — they are what pushes anime skin and fabric '
+  + '“sharp details” describe a photograph · they are what pushes anime skin and fabric '
   + 'towards realism. Edit the instruction, or turn it off and upscale only.';
 
 /** Longest quote kept inline; the full text always rides in the title attribute. */

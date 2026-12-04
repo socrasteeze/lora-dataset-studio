@@ -453,7 +453,7 @@ def plan_merge(base_header: dict, lora_headers: list, *, family=None) -> dict:
         modules = lora_modules(header)
         if not modules:
             raise MergeError(
-                f'{label} carries no LoRA weights — no lora_A/lora_B (or '
+                f'{label} carries no LoRA weights · no lora_A/lora_B (or '
                 'lora_down/lora_up) pair is present. This is not a LoRA file.')
         missing, mismatched, ranks = [], [], []
         for base_key, slot in sorted(modules.items()):
@@ -475,7 +475,7 @@ def plan_merge(base_header: dict, lora_headers: list, *, family=None) -> dict:
             if dtype not in MERGEABLE_DTYPES:
                 raise MergeError(
                     f'{base_key} is stored as {dtype or "an unknown dtype"} in this '
-                    'base — a merge can only add to bf16/fp16/fp32 weights. Merge '
+                    'base · a merge can only add to bf16/fp16/fp32 weights. Merge '
                     'into the full-precision master, then quantize the result.')
             ranks.append(a_shape[0])
             targets.setdefault(base_key, []).append(index)

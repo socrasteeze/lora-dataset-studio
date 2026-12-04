@@ -102,7 +102,7 @@ def _discover(registry: PluginRegistry, root: Path, *, bundled: bool) -> None:
         if bundled and not manifest.bundled:
             registry.misplaced.append({
                 'dir': name, 'id': manifest.id,
-                'reason': 'this folder ships with the app and is replaced by every update — '
+                'reason': 'this folder ships with the app and is replaced by every update · '
                           f'move the plugin to {registry.dirs["external"]}'})
             continue
         if not bundled and manifest.bundled:

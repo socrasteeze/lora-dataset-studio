@@ -69,7 +69,7 @@ export default function VideoQuickPrompts({ mode, onAppend, hasReferenceImages =
       </div>
 
       <span className="text-2xs text-content-subtle">
-        Each chip adds a line — stack a scenario, a camera move and an audio bed.
+        Each chip adds a line · stack a scenario, a camera move and an audio bed.
         {mode === 'ref2va'
           ? (hasReferenceImages ? ' Picture 1 supplies the visual subject. Edit the tags to use your other references.' : ' Add picture references to use their identity; these presets currently describe the scene without a picture tag.')
           : mode === 't2v'

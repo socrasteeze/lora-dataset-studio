@@ -64,7 +64,7 @@ test('the tracker says what the run is doing, in the Studio’s own words', () =
 
   const stopped = describeCanvasRun({ pending: 0, resumable: 2, cells: [] });
   assert.equal(stopped.phase, 'stopped');
-  assert.match(stopped.text, /2 stopped images — resumable/);
+  assert.match(stopped.text, /2 stopped images · resumable/);
 
   const done = describeCanvasRun({ pending: 0, resumable: 0,
     cells: [{ filename: 'a.png' }, { filename: 'b.png' }] });

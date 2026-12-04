@@ -419,7 +419,7 @@ def embed_clips(bank_id, clips, *, encoder=None, scratch=None, on_clip=None,
                 # encoder could not start or stopped answering — a statement
                 # about this interpreter, which the next shot would repeat
                 # identically. Blaming the footage for it is the whole defect.
-                aborted = (f'the frame encoder could not run: {e} — no shot was '
+                aborted = (f'the frame encoder could not run: {e} · no shot was '
                            'marked; fix the ✨ Score interpreter and click '
                            '🔎 Find scenes again')
                 logger.warning('video bank %s: embedding pass abandoned: %s',
@@ -444,7 +444,7 @@ def embed_clips(bank_id, clips, *, encoder=None, scratch=None, on_clip=None,
                 # frame refused by the worker, no exception. Saying so beats
                 # printing "None" at a user who is trying to find out what broke.
                 why = last_error or 'the encoder returned no vector for any frame'
-                aborted = (f'{len(held)} shots in a row could not be embedded — '
+                aborted = (f'{len(held)} shots in a row could not be embedded · '
                            f'stopping rather than retiring them one by one '
                            f'({why}). Nothing was marked; click '
                            f'🔎 Find scenes again once it is fixed')
@@ -547,7 +547,7 @@ def run_embed(bank_id, reembed=False, *, on_clip=None, should_stop=None,
         # job says why" and "the whole pass raises past its own contract".
         logger.warning('video bank %s: embedding pass never started: %s', bank_id, e)
         return {'embedded': 0, 'unreadable': 0,
-                'aborted': f'the frame encoder could not run: {e} — no shot was '
+                'aborted': f'the frame encoder could not run: {e} · no shot was '
                            'marked; fix the ✨ Score interpreter and click '
                            '🔎 Find scenes again'}
     finally:
@@ -653,7 +653,7 @@ def search(user_id, bank_id, query, n=60, *, push_down=None,
         # A bare "-hat" is not a search: ranking by "least like a hat" returns
         # whatever is least like anything, which is noise wearing the costume of
         # an answer.
-        raise ValueError('a search query is required — a pushed-down term alone '
+        raise ValueError('a search query is required · a pushed-down term alone '
                          'cannot rank anything')
     store = load_embeddings(bank_id)
     q = VideoClip.query.filter_by(bank_id=bank_id)
@@ -667,7 +667,7 @@ def search(user_id, bank_id, query, n=60, *, push_down=None,
     pool = [cid for cid, row in rows.items()
             if row.embed_state == 'ok' and store.get(cid)]
     if not pool:
-        raise ValueError('run 🔎 Search first — it embeds the frames this '
+        raise ValueError('run 🔎 Search first · it embeds the frames this '
                          'ranking reads')
     weight = _push_down_weight(push_down_weight if push_down_weight is not None
                                else None)

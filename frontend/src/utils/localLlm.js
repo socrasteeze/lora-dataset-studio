@@ -85,7 +85,7 @@ export function modelPickerCopy(provider) {
       + 'produces captions that are about something slightly other than the images.',
     inertHint: `Only used when the engine can reach ${isLmStudio ? 'LM Studio' : 'Ollama'}.`,
     down: isLmStudio
-      ? 'LM Studio isn’t reachable — open it, go to Developer and press Start Server.'
-      : 'Ollama isn’t reachable — start it from Settings ▸ Local tools to list or pull models.',
+      ? 'LM Studio isn’t reachable · open it, go to Developer and press Start Server.'
+      : 'Ollama isn’t reachable · start it from Settings ▸ Local tools to list or pull models.',
   }
 }

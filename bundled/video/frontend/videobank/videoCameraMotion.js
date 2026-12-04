@@ -52,20 +52,20 @@ export const CAMERA_HINTS = {
   pan_down: 'The frame moves down across the scene.',
   zoom_in: 'The framing tightens.',
   zoom_out: 'The framing widens.',
-  rolling: 'The horizon turns — the camera rotates about its own axis. Not one '
+  rolling: 'The horizon turns · the camera rotates about its own axis. Not one '
     + 'of the trainer\'s own words, but it is the one movement a language model '
     + 'reading the footage reliably gets wrong, so it is measured here.',
-  static_shot: 'Nothing moved enough to name — a tripod, a clamp, or a very '
+  static_shot: 'Nothing moved enough to name · a tripod, a clamp, or a very '
     + 'steady pair of hands.',
   handheld_shot: 'The movement has a high-frequency part nobody is steering. '
     + 'Set from strong tremor, so gentle or stabilised handheld can read as '
-    + 'static instead — the raw number is on the clip either way.',
+    + 'static instead · the raw number is on the clip either way.',
   slideshow: 'The whole frame moved as one rigid picture, which is what a '
-    + 'photograph panned across does. A real pan over a FLAT scene — a wall, a '
-    + 'horizon, a distant skyline — has no depth either and can land here too.',
+    + 'photograph panned across does. A real pan over a FLAT scene · a wall, a '
+    + 'horizon, a distant skyline · has no depth either and can land here too.',
   subject_motion: 'Something in the shot moved more than the camera did, so the '
     + 'direction could not be read at all. No pan, zoom or roll is reported for '
-    + 'these — a confident wrong answer would be worse than none.',
+    + 'these · a confident wrong answer would be worse than none.',
 }
 
 /** Pans and tilts are the same measurement here, and the UI says so once. A
@@ -74,7 +74,7 @@ export const CAMERA_HINTS = {
  * is never emitted, and this is the sentence that explains the absence rather
  * than leaving a user hunting for a "tilt up" chip that will never appear. */
 export const CAMERA_FACET_NOTE =
-  'Pan covers both pivoting and sliding — nothing in a flat picture separates '
+  'Pan covers both pivoting and sliding · nothing in a flat picture separates '
   + 'them. Orbits are not detected at all.'
 
 /** [{name, label, count, ours}] for the labels present, in canonical order.

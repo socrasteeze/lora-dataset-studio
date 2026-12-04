@@ -337,24 +337,24 @@ def advice(report: dict) -> list:
 
     if total == 0:
         return [{'tone': 'info',
-                 'text': 'No images yet — the variety read appears once the dataset has some.'}]
+                 'text': 'No images yet · the variety read appears once the dataset has some.'}]
     if captioned == 0:
         return [{'tone': 'info',
                  # Wording stays surface-neutral: this module now backs BOTH the
                  # dataset panel (where the counts above are the composition bar)
                  # and the bank one (where they are the framing chips).
                  'text': 'No captions yet, so variety cannot be read. Run the caption '
-                         'pass and this panel fills in — until then only the counts '
+                         'pass and this panel fills in · until then only the counts '
                          'above are known.'}]
     if report['uncaptioned']:
         out.append({'tone': 'info',
-                    'text': f'{report["uncaptioned"]} of {total} images have no caption yet — '
+                    'text': f'{report["uncaptioned"]} of {total} images have no caption yet · '
                             f'everything below is read from the other {captioned}.'})
 
     # Too small a sample and every axis looks "missing" for the wrong reason.
     if captioned < 5:
         out.append({'tone': 'info',
-                    'text': f'Only {captioned} captions to read — too few to call anything '
+                    'text': f'Only {captioned} captions to read · too few to call anything '
                             f'missing yet.'})
         return out
 
@@ -363,7 +363,7 @@ def advice(report: dict) -> list:
             gone = axis['missing_core']
             if gone:
                 out.append({'tone': 'warn',
-                            'text': f'No {" or ".join(gone)} mentioned in any caption — '
+                            'text': f'No {" or ".join(gone)} mentioned in any caption · '
                                     f'generate or import a few ({axis["label"].lower()}).'})
             elif axis['present'] == 0:
                 # NOT the same defect as "they are all the same", and saying so
@@ -377,7 +377,7 @@ def advice(report: dict) -> list:
                 only = next(b['label'] for b in axis['buckets'] if b['count'] > 0)
                 out.append({'tone': 'warn',
                             'text': f'{axis["label"]}: every caption that says so describes '
-                                    f'the same one ({only}) — {axis["hint"].lower()}.'})
+                                    f'the same one ({only}) · {axis["hint"].lower()}.'})
         else:
             if axis['present'] == 0:
                 out.append({'tone': 'info',
@@ -388,17 +388,17 @@ def advice(report: dict) -> list:
                 out.append({'tone': 'warn',
                             'text': f'Only {axis["present"]} {axis["label"].lower()} '
                                     f'type{"" if axis["present"] == 1 else "s"} across the set '
-                                    f'({", ".join(named)}) — {axis["hint"].lower()}.'})
+                                    f'({", ".join(named)}) · {axis["hint"].lower()}.'})
 
     thin = [(a['label'], b['label']) for a in report['axes'] for b in a['buckets'] if b['thin']]
     if thin:
         out.append({'tone': 'info',
                     'text': 'Mentioned only once: '
                             + ', '.join(f'{lbl} ({ax.lower()})' for ax, lbl in thin[:4])
-                            + ' — one image is not enough for the model to generalise it.'})
+                            + ' · one image is not enough for the model to generalise it.'})
 
     if not any(a['tone'] == 'warn' for a in out):
         out.append({'tone': 'info',
-                    'text': 'Nothing obviously missing — the captions describe a varied set.'})
+                    'text': 'Nothing obviously missing · the captions describe a varied set.'})
     out.sort(key=lambda a: 0 if a['tone'] == 'warn' else 1)
     return out

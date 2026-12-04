@@ -45,8 +45,8 @@ export function PluginInstallConsent({ consent, busy = false, onInstall, onCance
     <Card title={`Install ${consent?.manifest?.name || 'plugin'}?`} id="plugins-consent">
       <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
         <dt className="text-content-muted">Id</dt><dd>{consent?.manifest?.id} · v{consent?.manifest?.version}</dd>
-        <dt className="text-content-muted">Author</dt><dd>{consent?.manifest?.author || '—'}</dd>
-        <dt className="text-content-muted">Description</dt><dd>{consent?.manifest?.description || '—'}</dd>
+        <dt className="text-content-muted">Author</dt><dd>{consent?.manifest?.author || '-'}</dd>
+        <dt className="text-content-muted">Description</dt><dd>{consent?.manifest?.description || '-'}</dd>
         <dt className="text-content-muted">Installs to</dt><dd className="break-all">{consent?.install_dir}</dd>
       </dl>
       {issues.length > 0 && (

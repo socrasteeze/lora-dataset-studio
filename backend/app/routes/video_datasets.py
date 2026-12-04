@@ -483,7 +483,7 @@ def video_dataset_clip_original(dataset_id, clip_id):
     404 when the clip plays no render — there is nothing to compare with."""
     path = nr.original_clip_path(LOCAL_USER, dataset_id, clip_id)
     if path is None:
-        return jsonify({'error': 'this clip plays no render — no original to show'}), 404
+        return jsonify({'error': 'this clip plays no render · no original to show'}), 404
     return send_file(path, mimetype='video/mp4', conditional=True, max_age=0)
 
 
@@ -497,7 +497,7 @@ def video_dataset_clip_comparison(dataset_id, clip_id):
     original = nr.original_clip_path(LOCAL_USER, dataset_id, clip_id)
     render = svc.dataset_clip_media_path(LOCAL_USER, dataset_id, clip_id)
     if original is None or render is None:
-        return jsonify({'error': 'this clip plays no render — nothing to compare'}), 404
+        return jsonify({'error': 'this clip plays no render · nothing to compare'}), 404
     try:
         data = nr.build_comparison(original, render, left_label='Original',
                                    right_label='Neural render (DLSS 5)')

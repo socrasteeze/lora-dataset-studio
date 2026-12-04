@@ -30,7 +30,7 @@ export function useReviewLightbox({
         : await fetchAllIds(bankId, filterParams(filter))
       if (startCrop && startId != null && !ids.includes(startId)) ids = [startId, ...ids]
       if (!ids.length) {
-        toast.info('Nothing to review — no image matches the current filter.')
+        toast.info('Nothing to review · no image matches the current filter.')
         return
       }
       setReview({ ids, startId, startCrop })

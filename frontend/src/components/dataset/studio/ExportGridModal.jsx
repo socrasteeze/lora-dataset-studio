@@ -84,11 +84,11 @@ export default function ExportGridModal({ open, onClose, datasetId, family, run,
       a.remove();
       URL.revokeObjectURL(url);
       toast.success(downscaled
-        ? 'Grid exported — downscaled to fit the size cap'
+        ? 'Grid exported · downscaled to fit the size cap'
         : 'Grid exported');
       onClose();
     } catch {
-      toast.error('Export failed — please try again');
+      toast.error('Export failed · please try again');
     } finally {
       setBusy(false);
     }
@@ -114,7 +114,7 @@ export default function ExportGridModal({ open, onClose, datasetId, family, run,
         <p className="text-content-subtle text-2xs leading-snug">
           {canvasMode
             ? `Composes these ${imageIds.length} Canvas images into one grid, in their current order.`
-            : 'Composes this run into one labelled image (checkpoints × strengths) — ready to post.'}
+            : 'Composes this run into one labelled image (checkpoints × strengths) · ready to post.'}
         </p>
 
         {/* Format block */}
@@ -162,7 +162,7 @@ export default function ExportGridModal({ open, onClose, datasetId, family, run,
           <input type="checkbox" checked={includePrompt}
             onChange={(e) => setIncludePrompt(e.target.checked)} className="mt-0.5" />
           <span className="text-xs text-content">Include the prompt
-            <span className="block text-content-subtle text-2xs">Off by default — prompts can be personal or NSFW.</span>
+            <span className="block text-content-subtle text-2xs">Off by default · prompts can be personal or NSFW.</span>
           </span>
         </label>}
         <label className="flex items-center gap-2 cursor-pointer">
@@ -173,7 +173,7 @@ export default function ExportGridModal({ open, onClose, datasetId, family, run,
 
         {willDownscale && (
           <p className="text-amber-300/90 text-2xs rounded-lg border border-amber-400/30 bg-amber-500/10 px-2 py-1.5">
-            Large grid — the image will be downscaled to fit an {MAX_CANVAS_SIDE}px cap.
+            Large grid · the image will be downscaled to fit an {MAX_CANVAS_SIDE}px cap.
           </p>
         )}
 

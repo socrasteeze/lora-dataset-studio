@@ -66,7 +66,7 @@ def test_python_ml_status_reports_version_and_range(app):
         with patch('app.capabilities._http_ok', return_value=False):
             caps = capabilities.probe(force=True)
     py = caps['python']
-    assert py['ml_range'] == '3.10–3.12'
+    assert py['ml_range'] == '3.10-3.12'
     assert isinstance(py['ml_supported'], bool)
     # ml_supported must agree with the reported version's minor.
     major, minor = (int(x) for x in py['version'].split('.')[:2])

@@ -91,7 +91,7 @@ export function galleryFiltered({ datasetId = '', kind = '', liked = false } = {
 export function gallerySummaryLine({ count = 0, shown = 0 } = {}) {
   if (!count) return '';
   if (shown >= count) return `${count} image${count > 1 ? 's' : ''}, newest first.`;
-  return `Showing the newest ${shown} of ${count} — the rest load as you scroll.`;
+  return `Showing the newest ${shown} of ${count} · the rest load as you scroll.`;
 }
 
 /** What an empty grid says. Two different answers on purpose: "you filtered
@@ -100,8 +100,8 @@ export function gallerySummaryLine({ count = 0, shown = 0 } = {}) {
  *  is holding the wrong problem. */
 export function galleryEmptyMessage(filters) {
   return galleryFiltered(filters)
-    ? 'No image matches these filters — clear them to see the whole feed.'
-    : 'Nothing generated yet — renders from the Test Studio and the ◉ Canvas '
+    ? 'No image matches these filters · clear them to see the whole feed.'
+    : 'Nothing generated yet · renders from the Test Studio and the ◉ Canvas '
       + 'land here as soon as you make some.';
 }
 
@@ -120,7 +120,7 @@ export function datasetFilterOptions(datasets, totalCount = 0) {
  *  there, and a wrong address here, where the result lands in the very feed
  *  the user is looking at (a new ✨ row at its head). */
 export function galleryImproveLaunchMessage(engineLabel) {
-  return `${engineLabel || 'Improve'} started — the result arrives at the top `
+  return `${engineLabel || 'Improve'} started · the result arrives at the top `
     + 'of this gallery as its own ✨ image, next to everything else. '
     + 'The original is left untouched.';
 }

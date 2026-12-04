@@ -279,7 +279,7 @@ export default function BankWatermarkPanel({
                 title={kleinReady
                   ? kleinCleanTitle(cleanCaps)
                   : deviceId !== 'local'
-                    ? 'Klein renders on the selected machine — its own ComfyUI checks the models when the job runs.'
+                    ? 'Klein renders on the selected machine · its own ComfyUI checks the models when the job runs.'
                     : (kleinReason || 'Klein inpainting needs ComfyUI running + the Klein models (Setup ▸ ComfyUI).')}
                 className={SEGMENT_CLASS}>
                 Klein
@@ -331,12 +331,12 @@ export default function BankWatermarkPanel({
             <div role="group" aria-label="What to clean"
               className={`${SEGMENT_GROUP_CLASS} w-full`}>
               <button type="button" aria-pressed={target === 'all'} onClick={() => setTarget('all')}
-                title="Repaint every flagged page — text and watermarks alike."
+                title="Repaint every flagged page · text and watermarks alike."
                 className={SEGMENT_CLASS}>
                 Both
               </button>
               <button type="button" aria-pressed={target === 'text'} onClick={() => setTarget('text')}
-                title="Only pages 🔤 Find text flagged. A page carrying both a watermark and text counts here — one page is never split between two runs."
+                title="Only pages 🔤 Find text flagged. A page carrying both a watermark and text counts here · one page is never split between two runs."
                 className={SEGMENT_CLASS}>
                 🔤 Text
               </button>
@@ -441,12 +441,12 @@ export default function BankWatermarkPanel({
                 ? (customWorkflow
                   ? '. The custom workflow replaces each source image and preserves the original for undo.'
                   : KLEIN_CLEAN_SHORT)
-                : ' — fast; a mark on the subject stays flagged instead of being smeared.'}
+                : ' · fast; a mark on the subject stays flagged instead of being smeared.'}
               {target !== 'all' && (
                 <>
                   {' '}What to clean: <span className="font-semibold text-content">
                     {target === 'text' ? '🔤 text-flagged pages only' : '🚩 watermark-flagged pages only'}
-                  </span> — a page carrying both counts as text-flagged and is repainted whole.
+                  </span> · a page carrying both counts as text-flagged and is repainted whole.
                 </>
               )}
               {' '}Change these on the Watermarks panel, next to this level.

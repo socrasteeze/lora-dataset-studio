@@ -104,11 +104,11 @@ export const clipComparisonUrl = (id) => `${VIDEO_STUDIO_BASE}/clip/${id}/compar
  * is the node's vocabulary, not a user's, and the only decision here is how
  * much prompt fidelity to trade for speed. */
 export const SPARSE_CHOICES = [
-  { value: '', label: 'Off', hint: 'Dense attention — the reference render.' },
+  { value: '', label: 'Off', hint: 'Dense attention · the reference render.' },
   { value: 'conservative', label: 'Conservative',
     hint: 'Faster, edges of the schedule kept dense. Safest with a prompt that matters.' },
   { value: 'default', label: 'Default',
-    hint: 'The node author\'s defaults — roughly 1.6× faster.' },
+    hint: 'The node author\'s defaults · roughly 1.6× faster.' },
   { value: 'max', label: 'Max',
     hint: 'Sparse on every pass, including the one that sets the composition. '
         + 'Fastest, and the prompt is followed less closely.' },
@@ -239,7 +239,7 @@ export const ACCELERATIONS = [
   // the LoRA fallback while /options is on its way (or down).
   { id: 'vdn', label: 'VDN-H3 hybrid attention', arena: '', steps: 8,
     hint: "OpenVDN's linear-attention branch over the base: 8 steps on the base's own shift, "
-      + 'not faster than turbo on one card — compare quality and long clips.' },
+      + 'not faster than turbo on one card · compare quality and long clips.' },
 ];
 /** The sparse level a launch will actually carry: none while VDN-H3 is picked
  *  in every mode, since the two patch the same attention path and
@@ -254,7 +254,7 @@ export function sparseInForce(state) {
 /** The option line of the ⚡ select: the rank when the arena has one, the
  *  bare label when it does not (VDN-H3 postdates the arena). */
 export const accelOptionText = (a) => `${a.label}${a.arena ? ` · arena ${a.arena}` : ''}${
-  a.available === false ? ' — not installed' : ''}`;
+  a.available === false ? ' · not installed' : ''}`;
 export const accelLabel = (id) => ({ ref4: 'Reference Turbo 4', ref8: 'Reference Turbo 8' }[id])
   || (ACCELERATIONS.find((a) => a.id === id) || {}).label
   || (id ? String(id) : '');

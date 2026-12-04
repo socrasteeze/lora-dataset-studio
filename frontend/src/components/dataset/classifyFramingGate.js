@@ -20,7 +20,7 @@ export function countUnclassified(images) {
 // Ollama is the only backend for this pass (Qwen3-VL). Each state gets the ONE
 // action that fixes it — a disabled button with no reason is the failure mode we
 // are removing, not a style choice.
-const OLLAMA_ABSENT = 'Ollama is not installed. Install it, then pull a vision model — '
+const OLLAMA_ABSENT = 'Ollama is not installed. Install it, then pull a vision model · '
   + 'Settings ▸ Local tools walks through both.';
 const OLLAMA_STOPPED = 'Ollama is installed but not running. Start it from '
   + 'Settings ▸ Local tools (▶ Start Ollama), then try again.';
@@ -107,19 +107,19 @@ export function classifyResultMessage(classified, expected, {
     if (Number(unanswered) === 0) {
       return {
         tone: 'error',
-        text: 'Nothing could be classified — the image files were not found on disk. '
+        text: 'Nothing could be classified · the image files were not found on disk. '
           + 'Nothing was changed.',
       };
     }
     return {
       tone: 'error',
-      text: 'Nothing could be classified — the vision model returned no answer. '
+      text: 'Nothing could be classified · the vision model returned no answer. '
         + 'Check Ollama in Settings ▸ Local tools (server running, vision model pulled), '
         + 'then try again. Nothing was changed.',
     };
   }
   if (n > 0 && want > n) {
-    return { tone: 'info', text: `${n}/${want} classified — the rest returned no answer; run it again to retry them.` };
+    return { tone: 'info', text: `${n}/${want} classified · the rest returned no answer; run it again to retry them.` };
   }
   return { tone: 'success', text: `${n} classified` };
 }

@@ -34,7 +34,7 @@ export function spreadLabel(range, poolMedian) {
   }
   const lift = top - median
   if (lift <= 0 || lift / top < FLAT_LIFT_RATIO) {
-    return 'barely above what any image here scores — the order is a hint at best'
+    return 'barely above what any image here scores · the order is a hint at best'
   }
   const ratio = (top - bottom) / lift
   return (SPREAD_BANDS.find((b) => ratio <= b.maxRatio)
@@ -48,7 +48,7 @@ export function readinessHint(status, engine = 'clip') {
     return status.reason || 'Text search is unavailable on this install.'
   }
   if (status.weights_warning) return status.weights_warning
-  if (status.warm) return `${label} search model is loaded — results are instant.`
+  if (status.warm) return `${label} search model is loaded · results are instant.`
   return `First search loads the ${label} search model (about 10 seconds, on the CPU). `
     + 'After that, searches are instant.'
 }

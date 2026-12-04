@@ -186,7 +186,7 @@ def _note(total, included, missing, truncated, cap):
     if total == 0:
         return 'There is nothing to download here yet.'
     if included == 0:
-        return (f'None of these {total} images can be downloaded — '
+        return (f'None of these {total} images can be downloaded · '
                 f'{missing} file(s) are no longer on disk.')
     bits = []
     if truncated:

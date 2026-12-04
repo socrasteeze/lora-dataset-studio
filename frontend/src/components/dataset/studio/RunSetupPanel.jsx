@@ -186,7 +186,7 @@ export default function RunSetupPanel({ d, studio, form, datasetId,
       {!d.pending && d.resumable > 0 && (
         <div className="flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2" role="status">
           <span aria-hidden>⏸</span>
-          <span className="text-content text-sm">{d.resumable} stopped cell(s) — resumable with their settings</span>
+          <span className="text-content text-sm">{d.resumable} stopped cell(s) · resumable with their settings</span>
           <button type="button" disabled={!!d.gpu_busy || studio.launching}
             onClick={() => studio.resume()}
             className="ml-auto px-2.5 py-1 rounded-lg bg-gradient-primary text-gray-950 text-xs font-semibold disabled:opacity-40">

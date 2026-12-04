@@ -63,7 +63,7 @@ export default function KreaInstallCard({ caps, onDone }) {
         const failed = actions.filter((a) => (st[a] || {}).state === 'error')
         if (failed.length) {
           toast.warning(`${actions.length - failed.length} of ${actions.length} Krea pieces `
-            + 'installed — the rest need a look below.')
+            + 'installed · the rest need a look below.')
         } else {
           toast.success('Krea 2 Edit installed. Restart ComfyUI to load its nodes.')
         }
@@ -112,7 +112,7 @@ export default function KreaInstallCard({ caps, onDone }) {
     <section className="lds-section py-4 sm:py-5">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <h3 className="text-base font-semibold text-content">
-          Krea 2 Edit — optional second local engine
+          Krea 2 Edit · optional second local engine
           <HelpBadge topic="setup-krea-install" className="ml-2" />
         </h3>
         {phase === 'running' && (
@@ -122,7 +122,7 @@ export default function KreaInstallCard({ caps, onDone }) {
         )}
       </div>
       <p className="mt-1 text-sm text-content-muted">
-        Re-stages one reference photo — new angle, framing, light, background — while keeping
+        Re-stages one reference photo · new angle, framing, light, background · while keeping
         the face, with no character LoRA. It needs a community node pack and four model files
         (<span className="whitespace-nowrap">~20 GB</span>), so it is installed on request, not
         by &ldquo;Install everything&rdquo;. Klein alone is enough to build datasets.
@@ -130,7 +130,7 @@ export default function KreaInstallCard({ caps, onDone }) {
 
       {!dirValid ? (
         <p className="mt-3 text-xs text-content-subtle">
-          Point the app at a valid ComfyUI folder first (the ComfyUI step) — the node pack and
+          Point the app at a valid ComfyUI folder first (the ComfyUI step) · the node pack and
           the weights go inside it.
         </p>
       ) : nothingToInstall ? (
@@ -141,7 +141,7 @@ export default function KreaInstallCard({ caps, onDone }) {
         // same one that page reads — and, when it is not ready, the same sentence.
         readiness.ready ? (
           <p className="mt-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-content">
-            ✓ Krea 2 Edit is ready — nothing left to install.
+            ✓ Krea 2 Edit is ready · nothing left to install.
           </p>
         ) : (
           <p className="mt-3 break-words rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-content">
@@ -149,7 +149,7 @@ export default function KreaInstallCard({ caps, onDone }) {
             {!readiness.verified && (
               <span className="mt-1 block text-content-muted">
                 Every file is downloaded. ComfyUI is not answering, so the app could not
-                check that Krea can actually run — start ComfyUI and re-check.
+                check that Krea can actually run · start ComfyUI and re-check.
               </span>
             )}
           </p>
@@ -198,7 +198,7 @@ export default function KreaInstallCard({ caps, onDone }) {
       {needsRestart && (
         <p className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-content">
           ⚠ The node pack is installed but ComfyUI has not loaded it yet.
-          <span className="text-content-muted"> ComfyUI only registers custom nodes at startup —
+          <span className="text-content-muted"> ComfyUI only registers custom nodes at startup ·
             restart it, then this page turns green on its own.</span>
         </p>
       )}

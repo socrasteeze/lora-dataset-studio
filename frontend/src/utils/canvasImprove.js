@@ -53,7 +53,7 @@ export const canImproveCanvasImage = (img) => canvasImproveRefusal(img) === null
     nothing on the board changes. A toast that only said "started" would read as
     a no-op on a screen where nothing moves. */
 export function canvasImproveLaunchMessage(engineLabel) {
-  return `${engineLabel || 'Improve'} started — the result arrives in this `
+  return `${engineLabel || 'Improve'} started · the result arrives in this `
     + 'checkpoint’s gallery, next to the original, and can be pinned from there. '
     + 'The picture on the board is left untouched.'
 }

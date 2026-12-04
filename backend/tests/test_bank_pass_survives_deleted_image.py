@@ -226,7 +226,7 @@ def test_the_scoring_pass_skips_an_image_deleted_under_it(bank_ctx, monkeypatch,
     # knows one of the images stopped existing. Reporting the child's number
     # produced "scored 3 image(s), 1 skipped" over a bank of three — two claims
     # that cannot both be true.
-    assert 'scored 2 image(s)' in job['detail'], job['detail']
+    assert 'scored 2 images' in job['detail'], job['detail']
 
 
 def test_the_face_pass_skips_an_image_deleted_under_it(bank_ctx, monkeypatch,
@@ -271,7 +271,7 @@ def test_the_caption_pass_skips_an_image_deleted_under_it(bank_ctx, monkeypatch)
     monkeypatch.setattr(fds, 'caption_paths', fake_caption_paths)
     job = _run(banks._caption_job(bank_id, None, False), _new_job('caption'))
     _assert_survived(job)
-    assert 'done — 2 captioned' in job['detail'], job['detail']
+    assert 'done · 2 captioned' in job['detail'], job['detail']
     assert all(db.session.get(BankImage, i).caption for i in (ids[0], ids[2])), (
         'the caption pass continued but stopped storing captions')
 

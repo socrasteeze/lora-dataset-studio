@@ -82,23 +82,23 @@ export const IDENTITY_PROMPT_FIELDS = [
   {
     key: 'face_single',
     id: 'identity-prompt-face-single',
-    label: 'API engine — identity lock (single reference)',
+    label: 'API engine · identity lock (single reference)',
     engines: API_PROMPT_ENGINES,
     desc: 'Prepended to every Nano Banana / ChatGPT / OpenRouter variation made from ONE reference photo. Tells the model to keep the exact face and take outfit + expression from the description, not the reference.',
   },
   {
     key: 'face_multi',
     id: 'identity-prompt-face-multi',
-    label: 'API engine — identity lock (multiple references)',
+    label: 'API engine · identity lock (multiple references)',
     engines: API_PROMPT_ENGINES,
-    desc: 'Same, but for variations generated from SEVERAL reference photos of the person — tells the model all references are the same person and to use them together.',
+    desc: 'Same, but for variations generated from SEVERAL reference photos of the person · tells the model all references are the same person and to use them together.',
   },
   {
     key: 'klein_identity',
     id: 'identity-prompt-klein-identity',
-    label: 'Local engines — restage & face-identity block',
+    label: 'Local engines · restage & face-identity block',
     engines: ['klein', 'krea'],
-    desc: 'The instruction block BOTH local engines — Klein and Krea 2 Edit — use to restage the shot while keeping the face identical. Steers pose/framing/outfit changes without altering the person.',
+    desc: 'The instruction block BOTH local engines · Klein and Krea 2 Edit · use to restage the shot while keeping the face identical. Steers pose/framing/outfit changes without altering the person.',
   },
 ];
 
@@ -127,13 +127,13 @@ export function identityPromptFields(subjectType) {
   const n = SUBJECT_NOUNS[st];
   const descs = {
     face_single: `Prepended to every Nano Banana / ChatGPT variation made from ONE reference photo of ${n.one}. Tells the model to preserve its ${n.trait}, and to take the pose and setting from the description, not the reference.`,
-    face_multi: `Same, but for variations generated from SEVERAL reference photos of the same ${n.kind} — tells the model they all show one ${n.kind} and to use them together.`,
-    klein_identity: `The instruction block BOTH local engines — Klein and Krea 2 Edit — use to restage the shot while keeping ${n.one} identical. Steers pose/framing/setting changes without altering its ${n.trait}.`,
+    face_multi: `Same, but for variations generated from SEVERAL reference photos of the same ${n.kind} · tells the model they all show one ${n.kind} and to use them together.`,
+    klein_identity: `The instruction block BOTH local engines · Klein and Krea 2 Edit · use to restage the shot while keeping ${n.one} identical. Steers pose/framing/setting changes without altering its ${n.trait}.`,
   };
   const labels = {
-    face_single: 'API engine — identity lock (single reference)',
-    face_multi: 'API engine — identity lock (multiple references)',
-    klein_identity: `Local engines — restage & ${n.kind}-identity block`,
+    face_single: 'API engine · identity lock (single reference)',
+    face_multi: 'API engine · identity lock (multiple references)',
+    klein_identity: `Local engines · restage & ${n.kind}-identity block`,
   };
   return IDENTITY_PROMPT_FIELDS.map((f) => ({
     ...f, label: labels[f.key] || f.label, desc: descs[f.key] || f.desc,
@@ -185,19 +185,19 @@ export const GLOBAL_PROMPT_PART_FIELDS = [
   {
     key: 'markings_lock',
     id: 'prompt-part-markings-lock',
-    label: 'Local engines — hold the skin (Krea)',
+    label: 'Local engines · hold the skin (Krea)',
     engines: ['krea'],
     rows: 3,
     desc: 'Sent with every Krea prompt. It stops the model from inventing marks on the skin, or redrawing the ones the reference already has, which is what made tattoos come back different on every shot.',
     // The incident, in one sentence, at the point of edit. Naming a feature in
     // this box is what summons it — the earlier wording enumerated "tattoos…"
     // and the model painted them on subjects who had none.
-    warn: 'Careful with this one. An earlier version listed what to preserve — “tattoos, scars, moles” — and the model started painting tattoos on people who have none: naming a feature is enough to summon it. Describe what NOT to do (add, redraw, move, remove) without naming a single body feature.',
+    warn: 'Careful with this one. An earlier version listed what to preserve · “tattoos, scars, moles” · and the model started painting tattoos on people who have none: naming a feature is enough to summon it. Describe what NOT to do (add, redraw, move, remove) without naming a single body feature.',
   },
   {
     key: 'outfit_vary',
     id: 'prompt-part-outfit-vary',
-    label: 'Every shot — outfit directive',
+    label: 'Every shot · outfit directive',
     engines: [...API_PROMPT_ENGINES, 'klein'],
     rows: 3,
     desc: 'Added to every human shot that does not already name a garment, so the model dresses the subject from the description instead of copying the reference outfit. Krea replaces it with a concrete garment from the palette below, so editing this text does not change what Krea sends.',
@@ -205,7 +205,7 @@ export const GLOBAL_PROMPT_PART_FIELDS = [
   {
     key: 'expression_neutral',
     id: 'prompt-part-expression-neutral',
-    label: 'Every shot — expression directive',
+    label: 'Every shot · expression directive',
     engines: [...API_PROMPT_ENGINES, 'klein'],
     rows: 3,
     desc: 'Added to every human shot that does not already name an expression, so the reference’s smile or grimace does not ride on all 40 variations.',
@@ -213,11 +213,11 @@ export const GLOBAL_PROMPT_PART_FIELDS = [
   {
     key: 'outfit_palette',
     id: 'prompt-part-outfit-palette',
-    label: 'Krea — concrete garments (one per line)',
+    label: 'Krea · concrete garments (one per line)',
     engines: ['krea'],
     rows: 8,
     desc: 'Krea keeps whatever it is not positively told to change, so “a different outfit” does nothing on it: each shot is given a real garment from this list instead.',
-    warn: 'The garment is picked from the shot’s name, by position in this list — so ADDING OR REMOVING A LINE reshuffles which garment every shot gets. Same shots, different clothes. Editing the wording of a line only changes that one. Leave the box empty to go back to the shipped list.',
+    warn: 'The garment is picked from the shot’s name, by position in this list · so ADDING OR REMOVING A LINE reshuffles which garment every shot gets. Same shots, different clothes. Editing the wording of a line only changes that one. Leave the box empty to go back to the shipped list.',
   },
 ];
 
@@ -226,18 +226,18 @@ export const SUBJECT_PROMPT_PART_FIELDS = [
   {
     key: 'render_tail_sfw',
     id: 'prompt-part-render-tail-sfw',
-    label: 'Local engines — rendering tail (SFW)',
+    label: 'Local engines · rendering tail (SFW)',
     engines: ['klein', 'krea'],
     rows: 2,
-    desc: 'The last thing Klein and Krea read on a safe-for-work shot — the medium and the clamp. This is where “Professional realistic photograph” lives (and, for Anime, the instruction to stay a drawing).',
+    desc: 'The last thing Klein and Krea read on a safe-for-work shot · the medium and the clamp. This is where “Professional realistic photograph” lives (and, for Anime, the instruction to stay a drawing).',
   },
   {
     key: 'render_tail_nsfw',
     id: 'prompt-part-render-tail-nsfw',
-    label: 'Local engines — rendering tail (uncensored)',
+    label: 'Local engines · rendering tail (uncensored)',
     engines: ['klein', 'krea'],
     rows: 2,
-    desc: 'The same tail on an uncensored shot: it drops the SFW clamp and asks for anatomically correct forms. Only the local engines ever see it — the API engines refuse this content.',
+    desc: 'The same tail on an uncensored shot: it drops the SFW clamp and asks for anatomically correct forms. Only the local engines ever see it · the API engines refuse this content.',
   },
 ];
 

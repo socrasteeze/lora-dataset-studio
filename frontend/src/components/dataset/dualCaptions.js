@@ -30,6 +30,6 @@ export function dualCaptionsSupport(family, options) {
   return {
     supported: false,
     note: `${label} caches its text embeddings and unloads the text encoder, so the short `
-      + 'caption cannot be encoded — this run trains on the long caption alone.',
+      + 'caption cannot be encoded · this run trains on the long caption alone.',
   };
 }

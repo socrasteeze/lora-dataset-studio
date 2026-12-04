@@ -107,5 +107,5 @@ export function captionSkippedSuffix(result) {
   const n = Number(result && result.skipped);
   if (!Number.isFinite(n) || n <= 0) return '';
   const reason = (result.skipped_reason || '').trim();
-  return reason ? ` — ${n} skipped: ${reason}` : ` — ${n} skipped`;
+  return reason ? ` · ${n} skipped: ${reason}` : ` · ${n} skipped`;
 }

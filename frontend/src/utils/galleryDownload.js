@@ -189,7 +189,7 @@ export function zipButtonState({ picking = false, selectedCount = 0, totalCount 
   } else if (capped) {
     // The cut, on the tooltip AND in the count on the face of the button, so it
     // cannot be discovered by counting files inside the archive.
-    title = `Download the newest ${cap} of ${total} images as one ZIP — `
+    title = `Download the newest ${cap} of ${total} images as one ZIP · `
       + `one archive holds at most ${cap}. Open a single checkpoint's gallery `
       + 'for the rest.';
   } else {
@@ -216,7 +216,7 @@ export function zipButtonState({ picking = false, selectedCount = 0, totalCount 
 export function planNotice(plan) {
   if (!plan) {
     return { blocked: true, kind: 'error',
-      text: 'Could not work out what to download — the gallery could not be read.' };
+      text: 'Could not work out what to download · the gallery could not be read.' };
   }
   if (!plan.ok || !plan.included) {
     return { blocked: true, kind: 'error',

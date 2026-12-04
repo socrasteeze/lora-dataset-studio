@@ -64,7 +64,7 @@ test('an empty payload is one sentence, not a header over nothing', () => {
 
 test('a local Wan step: one ⬇ per file on the LOCAL route, 📦, the continue refusal, no ⓘ', () => {
   const row = rowOf(html(), 'local:50')
-  assert.ok(row.includes('Step 50 — 2 files (both experts)'))
+  assert.ok(row.includes('Step 50 · 2 files (both experts)'))
   const links = [...row.matchAll(/<a [^>]*href="([^"]+)"[^>]*download/g)].map((m) => m[1])
   assert.deepEqual(links, [
     '/api/video-dataset/9/train/checkpoint?filename=video_city_000000050_high_noise.safetensors',

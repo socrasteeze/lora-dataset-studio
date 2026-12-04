@@ -98,7 +98,7 @@ def start_dataset_render(app, user_id, dataset_id, clip_ids, params) -> dict:
             done += 1
             bank_jobs.progress(job, done=done, total=len(targets))
         if failed:
-            bank_jobs.fail(job, f'{len(failed)} of {len(targets)} clips failed — first: {failed[0]}')
+            bank_jobs.fail(job, f'{len(failed)} of {len(targets)} clips failed · first: {failed[0]}')
 
     bank_jobs.start(app, job_key(dataset_ident), JOB_KIND, _run, total=len(targets))
     return {'queued': len(targets), 'params': params}
@@ -221,7 +221,7 @@ def restore_dataset_clips(user_id, dataset_id, clip_ids=None) -> dict:
     if ds is None:
         raise NeuralRenderError('dataset not found')
     if bank_jobs.running(job_key(ds.id)):
-        raise NeuralRenderError('a render is running on this dataset — stop it first')
+        raise NeuralRenderError('a render is running on this dataset · stop it first')
     root = backup_dir(ds.id)
     restored = 0
     for row in rows:
@@ -346,7 +346,7 @@ def studio_comparison_paths(user_id, clip_id):
         return row if row and row.user_id in (None, str(user_id)) else None
     clip = owned(clip_id)
     if not clip or not clip.filename or not clip.nr_of:
-        raise FileNotFoundError('this clip is not a neural render — nothing to compare')
+        raise FileNotFoundError('this clip is not a neural render · nothing to compare')
     source = owned(clip.nr_of)
     if not source or not source.filename:
         raise FileNotFoundError('the clip this render came from is gone')

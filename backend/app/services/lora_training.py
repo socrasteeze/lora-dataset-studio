@@ -1029,7 +1029,7 @@ def preflight_custom_paths(family, weights=None, vae_path=None, te_path=None,
                     why = (f'this file looks like {_ARCH_LABEL[detected]} checkpoint, '
                            f'not {fam_label}')
                 else:
-                    why = (f'cannot verify this file matches {fam_label} — it carries '
+                    why = (f'cannot verify this file matches {fam_label} · it carries '
                            f'no recognizable {fam_label} signature')
                 raise ValueError(f'{_UNVERIFIED_MARKER}{why}.')
     # VAE override (SDXL): a local file/dir must exist; a .safetensors must parse.
@@ -1158,7 +1158,7 @@ def zimage_training_recipe(variant=None, base_model=None) -> dict:
     var = str(variant or 'turbo').strip().lower()
     if var not in ('turbo', 'base', 'deturbo'):
         raise ValueError(
-            f"invalid Z-Image variant '{variant}' — expected turbo, base or deturbo")
+            f"invalid Z-Image variant '{variant}' · expected turbo, base or deturbo")
     custom = (str(base_model).strip() if base_model else '')
 
     if custom:
@@ -1260,7 +1260,7 @@ def foreign_base_message(family, base_model) -> str | None:
         return None
     label = _FAMILY_LABEL.get(family, family)
     name = os.path.basename(str(base_model).replace('\\', '/'))
-    return (f'“{name}” was chosen for another model family, not {label} — a '
+    return (f'“{name}” was chosen for another model family, not {label} · a '
             f'{label} run cannot load it, so this run uses the official '
             f'{label} base. Pick a {label} base to change that.')
 
@@ -1989,7 +1989,7 @@ def resolve_resume_lr(settings: dict, lr_factor) -> float | None:
     opt = opt if opt in _OPTIMIZER_CHOICES else 'adamw8bit'
     if opt.startswith('prodigy'):
         raise ValueError(
-            'the learning-rate factor cannot apply to a Prodigy run — Prodigy adapts '
+            'the learning-rate factor cannot apply to a Prodigy run · Prodigy adapts '
             'the LR itself (lr=1), so there is no base rate to halve or tenth')
     return _lr_from_settings(settings) * float(lr_factor)
 
@@ -3593,7 +3593,7 @@ def validate_resume_overrides(overrides) -> dict:
     forbidden = [k for k in overrides if k not in RESUME_SAFE_SETTING_KEYS]
     if forbidden:
         raise ValueError(
-            'these settings cannot change when continuing a run — they must match '
+            'these settings cannot change when continuing a run · they must match '
             f'the checkpoint being resumed: {", ".join(sorted(forbidden))}')
     patch = {}
     if 'save_every' in overrides:
@@ -3910,7 +3910,7 @@ BUILTIN_TRAIN_PRESETS = [
             'Caption image content only: never name the style, and keep each caption '
             'under 50 words.'),
         'limitations': [
-            'Fixed 2250-step policy is tuned for the reported 37–70 image range.',
+            'Fixed 2250-step policy is tuned for the reported 37-70 image range.',
             'Rank 16 is compact and may underfit unusually broad styles.',
         ],
         'description': (
@@ -4134,7 +4134,7 @@ BUILTIN_TRAIN_PRESETS = [
         'variants': [],
         'builtin': True,
         'description': 'The researched SDXL recipe: rank 32 with half-strength '
-                       'alpha 16 at native 1024 — finer detail capture, with '
+                       'alpha 16 at native 1024 · finer detail capture, with '
                        '250-step probes for checkpoint picking.',
         'settings': _character_preset_settings(32, 16, resolution='1024'),
     },
@@ -4169,7 +4169,7 @@ BUILTIN_TRAIN_PRESETS = [
         'variants': ['4b', '9b'],
         'builtin': True,
         'description': 'Community starting point for Klein identity: rank '
-                       '16/16, sigmoid timesteps (generic subject guidance — '
+                       '16/16, sigmoid timesteps (generic subject guidance · '
                        'no Klein-specific study yet), 250-step probes.',
         'settings': _character_preset_settings(16, 16, timestep_type='sigmoid'),
     },
@@ -4248,7 +4248,7 @@ BUILTIN_TRAIN_PRESETS = [
         'dataset_kind': 'concept',
         'variants': [],
         'builtin': True,
-        'description': 'Rank 16 with half alpha 8 at native 1024 — enough '
+        'description': 'Rank 16 with half alpha 8 at native 1024 · enough '
                        'capacity for objects and poses without absorbing the '
                        'whole scene; probes every 500 steps.',
         'settings': _concept_preset_settings(16, 8, resolution='1024'),
@@ -4265,7 +4265,7 @@ BUILTIN_TRAIN_PRESETS = [
         'dataset_kind': 'concept',
         'variants': [],
         'builtin': True,
-        'description': 'No published Krea concept recipe exists — extrapolated '
+        'description': 'No published Krea concept recipe exists · extrapolated '
                        "from the family's rank-32 canon with half alpha 16 and "
                        "Krea's linear timesteps.",
         'settings': _concept_preset_settings(32, 16, timestep_type='linear'),
@@ -4298,7 +4298,7 @@ BUILTIN_TRAIN_PRESETS = [
         'dataset_kind': 'concept',
         'variants': ['4b', '9b'],
         'builtin': True,
-        'description': 'No Klein-specific concept research yet — extrapolated '
+        'description': 'No Klein-specific concept research yet · extrapolated '
                        'from Klein style: rank 32, half alpha 16, weighted '
                        'timesteps, 500-step probes.',
         'settings': _concept_preset_settings(32, 16, timestep_type='weighted'),
@@ -4314,7 +4314,7 @@ BUILTIN_TRAIN_PRESETS = [
         'dataset_kind': 'concept',
         'variants': [],
         'builtin': True,
-        'description': 'No Anima-specific concept research yet — extrapolated '
+        'description': 'No Anima-specific concept research yet · extrapolated '
                        "from ai-toolkit's rank-32 default with half alpha 16 "
                        'and weighted timesteps, 500-step probes.',
         'settings': _concept_preset_settings(32, 16, timestep_type='weighted'),
@@ -4326,7 +4326,7 @@ BUILTIN_TRAIN_PRESETS = [
     # not the Concept formula. Content-only previews contain no activation token.
     {
         'id': 'builtin-style',
-        'name': 'Style — recommended',
+        'name': 'Style · recommended',
         'train_type': 'zimage',
         'builtin': True,
         'settings': {
@@ -4846,8 +4846,8 @@ def _assert_export_fits(out, srcs) -> None:
     raise ValueError(
         f'not enough free disk space to export this dataset: about '
         f'{need / 1e9:.1f} GB needed, {free / 1e9:.1f} GB free where the export '
-        f'goes ({out}). Free some space — finished cloud runs keep their staging '
-        f'copy until you clean it up (🧹 in the cloud run list) — then relaunch.')
+        f'goes ({out}). Free some space · finished cloud runs keep their staging '
+        f'copy until you clean it up (🧹 in the cloud run list) · then relaunch.')
 
 
 def export_dataset_to_aitoolkit(user_id, dataset_id, masked: bool = True, dest_dir=None,
@@ -5067,7 +5067,7 @@ def _export_and_freeze_local_dataset(user_id, dataset_id, *, masked, base_model)
             if checkpoint_registry.prepared_generation_identity(prepared) is None:
                 raise RuntimeError(
                     'could not freeze the Dataset provenance for training; no '
-                    'run was started — retry after checking the backend log')
+                    'run was started · retry after checking the backend log')
             return dataset_folder, prepared
         finally:
             heartbeat_stop.set()
@@ -6238,7 +6238,7 @@ def describe_geometry_conflict(parent_geometry, rank, alpha, *, network_type=Non
     if bad:
         return (f'this checkpoint was trained at rank {want_r} / alpha {want_a}, and '
                 f'this run would use rank {rank} / alpha {alpha}. A LoRA\'s rank is '
-                'fixed by its weights — continuing it at another rank cannot load '
+                'fixed by its weights · continuing it at another rank cannot load '
                 'them. Set rank and alpha back in Training settings, or start a '
                 'fresh run instead of continuing.')
     if parent_type == network_type == 'lokr':
@@ -6728,7 +6728,7 @@ def delete_checkpoint(user_id, dataset_id, filename, base_model=_PERSISTED,
     list_checkpoints (anti path-traversal), refused while this dataset trains
     locally. Returns the trashed filename."""
     if _local_training_active_for(dataset_id):
-        raise ValueError('this dataset is training right now — stop the run '
+        raise ValueError('this dataset is training right now · stop the run '
                          'before deleting its checkpoints')
     allowed = {c['filename'] for c in
                list_checkpoints(user_id, dataset_id, base_model, family, variant)}
@@ -6746,7 +6746,7 @@ def cleanup_checkpoints(user_id, dataset_id, keep, base_model=_PERSISTED,
     """'Clean up this run': trash every run-dir checkpoint NOT in `keep`
     (typically the final + the best-epoch pick). Returns {'removed', 'kept'}."""
     if _local_training_active_for(dataset_id):
-        raise ValueError('this dataset is training right now — stop the run '
+        raise ValueError('this dataset is training right now · stop the run '
                          'before cleaning its checkpoints')
     keep_set = {str(k) for k in (keep or [])}
     run_dir = _run_dir(user_id, dataset_id, base_model, family, variant)
@@ -7101,7 +7101,7 @@ def recommended_steps_info(dataset_id, train_type=None, variant=None) -> dict:
     kind = (ds.kind or 'character') if ds is not None else 'character'
     steps = recommended_steps(dataset_id, train_type=train_type, variant=variant)
     if ds is not None and slider_mode_enabled(ds):
-        rationale = (f"Slider (Beta) — fixed {steps} steps. The slider direction is "
+        rationale = (f"Slider (Beta) · fixed {steps} steps. The slider direction is "
                      "prompt-defined, so dataset size doesn't drive convergence (the "
                      f"{n} kept images are only a denoising substrate). Ostris' slider "
                      "recipe uses 500-1000 steps; watch the ± preview sheet and stop "
@@ -7112,34 +7112,34 @@ def recommended_steps_info(dataset_id, train_type=None, variant=None) -> dict:
     if policy:
         if 'fixed_steps' in policy:
             rationale = (
-                f"{kind.title()} preset — fixed {steps} steps, independent of the "
+                f"{kind.title()} preset · fixed {steps} steps, independent of the "
                 f"{n} kept images; inspect the announced checkpoints.")
         else:
             views = round(steps / n, 1) if n else 0
             rationale = (
-                f"{kind.title()} preset — {policy['per_image']} steps/image, clamped "
-                f"{policy['min_steps']}–{policy['max_steps']} ({n} kept images, "
+                f"{kind.title()} preset · {policy['per_image']} steps/image, clamped "
+                f"{policy['min_steps']}-{policy['max_steps']} ({n} kept images, "
                 f"~{views}/img here).")
         return {'steps': steps, 'kind': kind, 'n_images': n,
                 'rationale': rationale, **policy}
     if kind == 'style' and ds is not None:
         policy = _style_steps_policy(ds, train_type, variant)
         views = round(steps / n, 1) if n else 0
-        rationale = (f"Style — {n} images kept. 50 steps/image, rounded up to 100, "
-                     f"then clamped {policy['min_steps']}–{policy['max_steps']} for "
+        rationale = (f"Style · {n} images kept. 50 steps/image, rounded up to 100, "
+                     f"then clamped {policy['min_steps']}-{policy['max_steps']} for "
                      f"{policy['train_type']} {policy['variant']} (~{views}/img here). "
                      "Use checkpoints to select the visual peak before overfitting.")
         return {'steps': steps, 'kind': kind, 'n_images': n, 'rationale': rationale,
                 **policy}
     if kind == 'concept':
         views = round(steps / n, 1) if n else 0
-        rationale = (f"Concept — {n} images kept. Sublinear scaling (475·√n, "
-                     f"clamped 2000–12000): the bigger the set, the fewer views per "
+        rationale = (f"Concept · {n} images kept. Sublinear scaling (475·√n, "
+                     f"clamped 2000-12000): the bigger the set, the fewer views per "
                      f"image (~{views}/img here), so the LoRA generalizes the concept "
                      f"instead of memorizing shots. Variety matters more than count.")
     else:
-        rationale = (f"Character — {n} images kept. ~120 steps/image (clamped "
-                     f"1500–3500): a small curated set seen many times locks the "
+        rationale = (f"Character · {n} images kept. ~120 steps/image (clamped "
+                     f"1500-3500): a small curated set seen many times locks the "
                      f"identity without drifting.")
     return {'steps': steps, 'kind': kind, 'n_images': n, 'rationale': rationale}
 
@@ -7248,35 +7248,35 @@ def _pf_image_floor(n, slider, ttype, label, blockers, warnings, _check):
                    else TRAIN_MIN_IMAGES.get(ttype, (12, 20)))
     if n < floor:
         blockers.append(
-            f'{n} kept image(s) — slider training still needs {floor}+ images as a '
+            f'{n} kept image(s) · slider training still needs {floor}+ images as a '
             'denoising substrate. Import a few varied images.' if slider else
-            f'{n} kept image(s) — the hard minimum for a {label} LoRA is {floor}. '
+            f'{n} kept image(s) · the hard minimum for a {label} LoRA is {floor}. '
             'Generate or import more before training.')
         _check('images', 'Enough images', 'fail',
-               (f'{n} kept — slider substrate needs {floor}+ varied images' if slider
-                else f'{n} kept — the hard minimum for {label} is {floor}'), 'gf-generate',
+               (f'{n} kept · slider substrate needs {floor}+ varied images' if slider
+                else f'{n} kept · the hard minimum for {label} is {floor}'), 'gf-generate',
                # With no image kept there is literally nothing to train on (ai-toolkit
                # would crash) → a physical impossibility the ack can't cover. One or
                # more kept but below the floor is a quality guard-rail: waivable.
                bypassable=(n >= 1),
-               hint=(f'{n} substrate image(s) is under {floor} — a slider trained this '
+               hint=(f'{n} substrate image(s) is under {floor} · a slider trained this '
                      'thin will be unstable; you can proceed, but expect a weak slider.'
                      if slider else
-                     f'{n} image(s) is well under {floor} — a {label} LoRA trained this '
+                     f'{n} image(s) is well under {floor} · a {label} LoRA trained this '
                      'thin will likely overfit and generalize poorly. The minimum exists '
                      f'because {label} needs visual variety; proceed only to experiment.'))
     elif n < reco:
         warnings.append(
-            f'{n} kept image(s) — {reco}+ varied substrate images recommended for a '
+            f'{n} kept image(s) · {reco}+ varied substrate images recommended for a '
             'slider run.' if slider else
-            f'{n} kept image(s) — {reco} recommended for a solid {label} LoRA.')
+            f'{n} kept image(s) · {reco} recommended for a solid {label} LoRA.')
         _check('images', 'Enough images', 'warn',
-               (f'{n} kept — {reco}+ varied substrate images recommended' if slider
-                else f'{n} kept — {reco}+ recommended for a solid {label} LoRA'),
+               (f'{n} kept · {reco}+ varied substrate images recommended' if slider
+                else f'{n} kept · {reco}+ recommended for a solid {label} LoRA'),
                'gf-generate')
     else:
         _check('images', 'Enough images', 'ok',
-               f'{n} kept ({reco}+ recommended)' + (' — substrate only in slider mode'
+               f'{n} kept ({reco}+ recommended)' + (' · substrate only in slider mode'
                                                     if slider else ''))
     return floor, reco
 
@@ -7292,10 +7292,10 @@ def _pf_slider_prompts(ds, slider, blockers, _check):
         if not pos or not neg:
             missing = ' and '.join([w for w, v in (('positive', pos), ('negative', neg))
                                     if not v])
-            blockers.append(f'Slider mode is ON but the {missing} prompt is empty — '
+            blockers.append(f'Slider mode is ON but the {missing} prompt is empty · '
                             'the pair defines the two ends of the slider.')
             _check('slider_prompts', 'Slider prompt pair', 'fail',
-                   f'{missing} prompt missing — set it in the training panel', 'gf-training',
+                   f'{missing} prompt missing · set it in the training panel', 'gf-training',
                    # No prompt pair = no slider direction to learn: ai-toolkit has
                    # nothing to optimise → physical impossibility, never waivable.
                    bypassable=False)
@@ -7318,13 +7318,13 @@ def _pf_composition(ds, kept, n, concept, slider, warnings, _check):
                 comp[r.framing] += 1
         _comp_ok = True
         if comp['bust'] + comp['body'] + comp['back'] == 0:
-            warnings.append('every kept image is a face shot — the LoRA will struggle to '
+            warnings.append('every kept image is a face shot · the LoRA will struggle to '
                             'render busts and full-body scenes.')
             _check('composition', 'Framing balance', 'warn',
-                   'all kept images are face shots — add bust/body shots', 'gf-generate')
+                   'all kept images are face shots · add bust/body shots', 'gf-generate')
             _comp_ok = False
         if fds.is_body_fidelity(ds) and comp['body'] == 0:
-            warnings.append('body fidelity is ON but there is no full-body shot — the body '
+            warnings.append('body fidelity is ON but there is no full-body shot · the body '
                             "can't be learned without body images.")
             if _comp_ok:
                 _check('composition', 'Framing balance', 'warn',
@@ -7345,10 +7345,10 @@ def _pf_captioned(kept, n, slider, style, warnings, _check):
         if uncaptioned:
             caption_policy = ('content captions are required for always-on Style'
                               if style else 'captions are strongly recommended')
-            warnings.append(f'{uncaptioned}/{n} kept image(s) have no caption — '
+            warnings.append(f'{uncaptioned}/{n} kept image(s) have no caption · '
                             f'{caption_policy}; launching will ask you to confirm.')
             _check('captioned', 'Every kept image captioned', 'warn',
-                   f'{uncaptioned}/{n} kept image(s) have no caption — {caption_policy}; '
+                   f'{uncaptioned}/{n} kept image(s) have no caption · {caption_policy}; '
                    'launching asks to confirm', 'gf-images')
         else:
             _check('captioned', 'Every kept image captioned', 'ok', f'{n}/{n} captioned')
@@ -7366,11 +7366,11 @@ def _pf_dual_captions(ds, ttype, label, slider, warnings, _check):
     if fds.dual_captions_enabled(ds) and not slider:
         if _cache_text_embeddings_eff(ds, ttype):
             warnings.append(
-                f'Dual captions are ON but {label} cannot train them — it pre-caches its '
+                f'Dual captions are ON but {label} cannot train them · it pre-caches its '
                 'text embeddings and unloads the text encoder, so only the long caption is '
                 'encoded. The run will train on the long caption alone.')
             _check('dual_captions', 'Dual captions', 'warn',
-                   f'{label} caches its text embeddings — the short caption is ignored and '
+                   f'{label} caches its text embeddings · the short caption is ignored and '
                    'the run trains on the long one alone', 'gf-training')
         else:
             _check('dual_captions', 'Dual captions', 'ok',
@@ -7393,18 +7393,18 @@ def _pf_caption_quality(ds, kept, style, slider, warnings, _check):
                 _cap_ok = False
         short = sum(1 for c in caps if len(c.split()) < 8)
         if short / len(caps) > 0.3:
-            warnings.append(f'{short}/{len(caps)} caption(s) are very short (<8 words) — '
+            warnings.append(f'{short}/{len(caps)} caption(s) are very short (<8 words) · '
                             'weak captions weaken prompt control.')
             if _cap_ok:
                 _check('caption_quality', 'Caption quality', 'warn',
                        f'{short}/{len(caps)} captions are very short (<8 words)', 'gf-images')
             _cap_ok = False
         if not style and len(set(c.lower() for c in caps)) < len(caps) * 0.7:
-            warnings.append('many captions are identical — the model learns nothing from '
+            warnings.append('many captions are identical · the model learns nothing from '
                             'repeated text; re-caption for variety.')
             if _cap_ok:
                 _check('caption_quality', 'Caption quality', 'warn',
-                       'many captions are identical — re-caption for variety', 'gf-images')
+                       'many captions are identical · re-caption for variety', 'gf-images')
                 _cap_ok = False
         if _cap_ok:
             _check('caption_quality', 'Caption quality', 'ok',
@@ -7429,10 +7429,10 @@ def _pf_identity_leaks(ds, kept, caps, concept, slider, warnings, _check):
                                      appearance=appearance)]
     if leak_images:
         warnings.append(f'{len(leak_images)} caption(s) still describe the identity (face/hair'
-                        f'{"/body marks" if body else ""}) — it will bind to those words '
+                        f'{"/body marks" if body else ""}) · it will bind to those words '
                         'instead of the trigger. Re-caption or edit them.')
         _check('leaks', 'No identity leaks', 'warn',
-               f'{len(leak_images)} caption(s) describe hair/face/skin — identity will bind '
+               f'{len(leak_images)} caption(s) describe hair/face/skin · identity will bind '
                'to those words, not the trigger', 'gf-images')
     elif caps and not concept and not slider:
         _check('leaks', 'No identity leaks', 'ok', '0 leaking caption')
@@ -7473,7 +7473,7 @@ def _pf_duplicates(kept, n, slider, warnings, _check, *, dataset=None):
                                           'b': {'id': rb.id, 'filename': rb.filename,
                                                 'fingerprint': pair_hashes[1]}})
             if dup_pairs:
-                warnings.append(f'{len(dup_pairs)} pair(s) of kept images are near-duplicates — '
+                warnings.append(f'{len(dup_pairs)} pair(s) of kept images are near-duplicates · '
                                 'review each pair to reject a copy or keep both.')
                 _check('duplicates', 'Duplicate Review', 'warn',
                        f'{len(dup_pairs)} near-duplicate pair(s) to review', 'gf-images')
@@ -7490,10 +7490,10 @@ def _pf_triage(rows, warnings, _check):
     # 11) Images awaiting review are not included in training.
     untriaged = sum(1 for r in rows if r.status == 'pending' and r.filename)
     if untriaged:
-        warnings.append(f'{untriaged} image(s) still await triage (✓/✕) — they will NOT '
+        warnings.append(f'{untriaged} image(s) still await triage (✓/✕) · they will NOT '
                         'be part of the training.')
         _check('triage', 'Everything triaged', 'warn',
-               f'{untriaged} image(s) still await ✓/✕ — they will NOT train', 'gf-images')
+               f'{untriaged} image(s) still await ✓/✕ · they will NOT train', 'gf-images')
     elif rows:
         _check('triage', 'Everything triaged', 'ok', 'no image awaiting ✓/✕')
 
@@ -7522,25 +7522,25 @@ def _pf_memory_savers(ds, ttype, label, lane, warnings, _check):
         # proves nothing about it and the requirement is stated as a requirement.
         if (lane or 'local') == 'cloud':
             warnings.append(
-                f'{_off} switched off for a {label} run — {label} needs roughly {_need} GB '
+                f'{_off} switched off for a {label} run · {label} needs roughly {_need} GB '
                 f'of VRAM without them. Rent a pod with at least that, or turn them back '
                 'on in Advanced options ▸ Memory saving.')
             _check('memory_saving', 'Memory saving', 'warn',
-                   f'{_off} off — the pod needs ~{_need} GB VRAM for {label}', 'gf-training')
+                   f'{_off} off · the pod needs ~{_need} GB VRAM for {label}', 'gf-training')
         elif _mem_risk['verdict'] == 'can_disable':
             _check('memory_saving', 'Memory saving', 'ok',
-                   f'{_off} off — {_mem_risk["gpu"] or "this GPU"} has '
+                   f'{_off} off · {_mem_risk["gpu"] or "this GPU"} has '
                    f'{_mem_risk["vram_gb"]} GB, over the ~{_need} GB {label} needs without them')
         else:
             _seen = (f'this GPU reports {_mem_risk["vram_gb"]} GB'
                      if _mem_risk['vram_gb'] else 'this machine reports no usable GPU')
             warnings.append(
-                f'{_off} switched off for a {label} run — {label} needs roughly {_need} GB '
+                f'{_off} switched off for a {label} run · {label} needs roughly {_need} GB '
                 f'of VRAM without them and {_seen}. The run does not fail cleanly there: it '
                 'slows to a crawl for hours while the driver pages to system RAM. Turn them '
                 'back on in Advanced options ▸ Memory saving.')
             _check('memory_saving', 'Memory saving', 'warn',
-                   f'{_off} off — {label} needs ~{_need} GB without them, {_seen}',
+                   f'{_off} off · {label} needs ~{_need} GB without them, {_seen}',
                    'gf-training')
 
 
@@ -7559,10 +7559,10 @@ def _pf_vram(ds, ttype, label, _machine_warn, _check):
                     else 'You are already at 768, the low-VRAM resolution for this family; '
                          'keep the memory savers on too.')
             _machine_warn(f'{label} training needs ~{_KREA_MIN_VRAM_GB} GB of VRAM at 1024 '
-                          f'— this GPU reports {vram} GB; expect OOM or extreme slowness. '
+                          f'· this GPU reports {vram} GB; expect OOM or extreme slowness. '
                           + _fix)
             _check('vram', 'GPU memory', 'warn',
-                   f'{label} needs ~{_KREA_MIN_VRAM_GB} GB VRAM at 1024 — this GPU reports '
+                   f'{label} needs ~{_KREA_MIN_VRAM_GB} GB VRAM at 1024 · this GPU reports '
                    f'{vram} GB' + ('' if _at_1024 else ' (already at 768)'),
                    scope='machine')
     except Exception:
@@ -7603,7 +7603,7 @@ def _pf_torch_cuda(lane, _machine_warn, blockers, _check):
             what = (f'torch {cuda["torch"]} in the ai-toolkit venv' if cuda['torch']
                     else "the ai-toolkit venv's PyTorch")
             _check('torch_cuda', 'PyTorch can see the GPU', 'fail',
-                   f'{what} cannot see the GPU — the run would train on the CPU',
+                   f'{what} cannot see the GPU · the run would train on the CPU',
                    bypassable=False, scope='machine')
     except Exception:
         pass   # a probe failure must never block or fake a diagnosis
@@ -7627,7 +7627,7 @@ def _pf_torch_arch(_machine_warn, _check):
             # Keep the row SHORT — it sits in a one-line list next to ten other
             # checks, on a phone too. The full explanation + fix is the warning.
             _check('torch_arch', 'PyTorch supports this GPU', 'warn',
-                   f'torch {arch["torch"]} has no {arch["sm"]} kernels — the run '
+                   f'torch {arch["torch"]} has no {arch["sm"]} kernels · the run '
                    'dies at the first GPU computation', scope='machine')
     except Exception:
         pass   # a probe failure must never block or fake a diagnosis
@@ -7660,15 +7660,15 @@ def _pf_face_mask(ds, slider, warnings, _check):
             face_mask_ok = None      # probe blew up -> say nothing, never block
         if face_mask_ok is False:
             warnings.append(
-                'Mask faces is ON, but face detection (InsightFace) is not installed — '
+                'Mask faces is ON, but face detection (InsightFace) is not installed · '
                 'this run would train UNMASKED, with the faces at full loss weight. '
                 'Install it from the Mask faces option in Advanced training options '
                 '(~400 MB, a few minutes), or continue and train unmasked on purpose.')
             _check('face_mask', 'Face masking ready', 'warn',
-                   'InsightFace is not installed — this run trains unmasked')
+                   'InsightFace is not installed · this run trains unmasked')
         elif face_mask_ok:
             _check('face_mask', 'Face masking ready', 'ok',
-                   'InsightFace found — the faces will be weighted down')
+                   'InsightFace found · the faces will be weighted down')
 
 
 def _pf_person_mask(ds, masked, slider, concept, style, warnings, _check):
@@ -7692,16 +7692,16 @@ def _pf_person_mask(ds, masked, slider, concept, style, warnings, _check):
         if person_mask_ok is False:
             warnings.append(
                 'Masked training is ON for this dataset, but the person-mask backend '
-                '(rembg) is not installed — this run would train UNMASKED, with the '
+                '(rembg) is not installed · this run would train UNMASKED, with the '
                 'background at full loss weight. Install the ML extras from the Setup '
                 'tab, or turn Masked off in the training panel to train unmasked on '
                 'purpose.')
             _check('person_mask', 'Masked training ready', 'warn',
-                   'rembg is not installed — this dataset is set to masked but the run '
+                   'rembg is not installed · this dataset is set to masked but the run '
                    'trains unmasked', 'gf-training')
         elif person_mask_ok:
             _check('person_mask', 'Masked training ready', 'ok',
-                   'rembg found — the background will be weighted down to 10%')
+                   'rembg found · the background will be weighted down to 10%')
 
 
 def training_preflight(user_id, dataset_id, train_type=None, variant=None,
@@ -9693,13 +9693,13 @@ def assert_trainable(dataset_id, train_type=None, allow_caption_mismatch=False,
         # never waivable by the readiness ack.
         if kept == 0:
             raise ValueError(
-                'slider training needs a few images as a denoising substrate — '
+                'slider training needs a few images as a denoising substrate · '
                 'none are kept')
         # Below the substrate floor is a QUALITY guard-rail: the explicit ack
         # (allow_not_ready) lets a thin experiment through.
         if kept < floor and not allow_not_ready:
             raise ValueError(
-                f'NOT_READY: only {kept} kept image(s) — slider training still '
+                f'NOT_READY: only {kept} kept image(s) · slider training still '
                 f'needs at least {floor} as a denoising substrate. '
                 'Continue anyway to train with too few.')
         # The prompt pair is a physical requirement (no direction to learn) —
@@ -9707,7 +9707,7 @@ def assert_trainable(dataset_id, train_type=None, allow_caption_mismatch=False,
         sc = _slider_settings(ds_)
         if not (sc.get('positive') or '').strip() or not (sc.get('negative') or '').strip():
             raise ValueError(
-                'slider mode needs both a positive and a negative prompt — '
+                'slider mode needs both a positive and a negative prompt · '
                 'they define the two ends of the slider')
         return
     # Effective family drives the per-family image floor (the readiness blocker).
@@ -9720,12 +9720,12 @@ def assert_trainable(dataset_id, train_type=None, allow_caption_mismatch=False,
     label = _FAMILY_LABEL.get(ttype, ttype)
     # Physical impossibility: an empty dataset can't train (never waivable).
     if kept == 0:
-        raise ValueError('no kept images — keep at least a few before training')
+        raise ValueError('no kept images · keep at least a few before training')
     # Below the per-family floor is a QUALITY guard-rail (the readiness blocker):
     # waivable by the explicit « Continue anyway » ack, refused otherwise.
     if kept < floor and not allow_not_ready:
         raise ValueError(
-            f'NOT_READY: only {kept} kept image(s) — the minimum for a {label} LoRA '
+            f'NOT_READY: only {kept} kept image(s) · the minimum for a {label} LoRA '
             f'is {floor}. Continue anyway to train with too few (expect overfitting).')
     style = fds.is_style(ds_)
     missing = kept_uncaptioned_count(dataset_id)
@@ -9734,7 +9734,7 @@ def assert_trainable(dataset_id, train_type=None, allow_caption_mismatch=False,
                   if style else 'Captions are strongly recommended')
         raise ValueError(
             f"UNCAPTIONED: {missing} kept image(s) have no caption (including whitespace). "
-            f"{policy} — confirm explicitly to train anyway.")
+            f"{policy} · confirm explicitly to train anyway.")
     if style and not allow_caption_quality:
         quality = style_caption_quality(dataset_id)
         if quality['issues']:
@@ -9770,7 +9770,7 @@ def assert_trainable(dataset_id, train_type=None, allow_caption_mismatch=False,
                     raise ValueError(
                         "MISMATCH_CAPTION: this SDXL dataset has PROSE captions, but a booru "
                         "model (bigLove type) is prompted with tags. Concept captions are only "
-                        "produced as prose today — there is no 'Booru tags' mode to switch to "
+                        "produced as prose today · there is no 'Booru tags' mode to switch to "
                         "on a concept dataset. Either train this concept on a prose family "
                         "(Z-Image, Krea 2, FLUX.1, FLUX.2 Klein, Anima), or force the training "
                         "and expect the quality loss a booru-native base takes from prose.")

@@ -21,19 +21,19 @@ import { passBlockedBy } from '../lib/videoCapability.js';
    because "measure" alone does not tell anyone whether they want it. */
 export const PIPELINE_ROWS = [
   { key: 'probe', locked: true,
-    why: 'Reads each file — duration, frame rate, size. Everything else needs it.' },
+    why: 'Reads each file · duration, frame rate, size. Everything else needs it.' },
   { key: 'detect', locked: true,
     why: 'Cuts the files into shots. The rest of the lane works on shots.' },
   { key: 'thumbs', locked: true,
     why: 'One image per shot, so the gallery is browsable.' },
   { key: 'measure',
-    why: 'Motion, sharpness, darkness, audio — what the 🎚 Quality cuts filter on.' },
+    why: 'Motion, sharpness, darkness, audio · what the 🎚 Quality cuts filter on.' },
   { key: 'embed',
     why: 'The vectors 🔎 search and ✂ Duplicates both read. The slowest step here.' },
   { key: 'dedup',
     why: 'Groups shots that repeat, so you reject a pile in one gesture. Needs the vectors above.' },
   { key: 'camera',
-    why: 'Names the camera move of each shot — the 🎥 facet, and the Camera: line of every training prompt.' },
+    why: 'Names the camera move of each shot · the 🎥 facet, and the Camera: line of every training prompt.' },
 ]
 
 export default function RunEverythingDialog({ capability, onClose, onLaunch }) {

@@ -65,7 +65,7 @@ export default function PersonPreflightDialog({
       .finally(() => {
         settling.current = false
         if (phase === 'stopping') { onProceed({ accept: [] }); return }
-        if (failed) setError(`The folder check did not finish — ${failed}. `
+        if (failed) setError(`The folder check did not finish · ${failed}. `
           + 'You can still run the full analysis.')
         setPhase('choose')
       })
@@ -122,7 +122,7 @@ export default function PersonPreflightDialog({
           <p className="mt-1 text-sm text-content-muted">
             Scraped folders are usually one person each. Rather than embed every
             image to rediscover that, the bank samples a few images per folder
-            first — and asks.
+            first · and asks.
           </p>
         </div>
 
@@ -136,7 +136,7 @@ export default function PersonPreflightDialog({
             {activity && !activity.finished && (
               <p className="text-xs text-content-subtle">
                 {activity.detail || 'sampling'}
-                {activity.total > 0 ? ` — ${activity.done || 0} / ${activity.total}` : ''}
+                {activity.total > 0 ? ` · ${activity.done || 0} / ${activity.total}` : ''}
               </p>
             )}
           </div>
@@ -187,7 +187,7 @@ export default function PersonPreflightDialog({
               {notReached && <p>{notReached}</p>}
               <p>
                 A sample of {plan?.sample_size || 15} images cannot prove a folder
-                is clean — it says what those images looked like. Ticking one
+                is clean · it says what those images looked like. Ticking one
                 groups it as a person you can undo at any time with
                 “↩ Not one person after all”.
               </p>

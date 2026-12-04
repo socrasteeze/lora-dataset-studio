@@ -67,7 +67,7 @@ test('a job owned by a blocking pass explains itself instead of going grey', () 
       blocked_by: 'the 🧽 Clean watermarks pass' })],
     queued: 1,
   })
-  assert.match(html, /Owned by the 🧽 Clean watermarks pass — stop it from there\./)
+  assert.match(html, /Owned by the 🧽 Clean watermarks pass · stop it from there\./)
   assert.match(html, /aria-label="Owned by the 🧽 Clean watermarks pass[^"]*"/)
 })
 

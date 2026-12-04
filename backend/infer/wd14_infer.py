@@ -107,7 +107,7 @@ def _fetch(url, dest, min_bytes):
     if done < min_bytes:
         os.remove(part)
         raise RuntimeError(
-            f'{os.path.basename(dest)} downloaded as only {done} bytes — that is '
+            f'{os.path.basename(dest)} downloaded as only {done} bytes · that is '
             'not the model (the host most likely returned an error page)')
     os.replace(part, dest)
 

@@ -361,5 +361,5 @@ export function pinWriteShortfall(rows, result) {
   const lost = sent - saved;
   if (lost <= 0) return null;
   return `${lost} of ${sent} pinned image${sent > 1 ? 's' : ''} could not be saved `
-    + 'to the board — reload the page to see what was actually kept.';
+    + 'to the board · reload the page to see what was actually kept.';
 }

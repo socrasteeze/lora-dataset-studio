@@ -38,7 +38,7 @@ export default function PromptField({ value, placeholder, onChange, onReset, isC
           <span className="text-content-muted text-xs font-medium">Test Prompt</span>
           {onInjectTrigger && (
             <label className="flex items-center gap-1 text-content-subtle text-2xs cursor-pointer"
-              title="Prefix the dataset's trigger word to this prompt when generating. Uncheck to send the prompt exactly as written — useful when a render keeps typing the trigger back (speech bubbles, signs) or for pure style/scene tests.">
+              title="Prefix the dataset's trigger word to this prompt when generating. Uncheck to send the prompt exactly as written · useful when a render keeps typing the trigger back (speech bubbles, signs) or for pure style/scene tests.">
               <input type="checkbox" checked={injectTrigger}
                 onChange={(e) => onInjectTrigger(e.target.checked)} />
               Trigger word
@@ -67,7 +67,7 @@ export default function PromptField({ value, placeholder, onChange, onReset, isC
           <span className="rounded bg-purple-500/20 px-1.5 py-0.5 font-semibold text-purple-200 tabular-nums">
             🌐 {civitaiPicks.length} Civitai prompt{civitaiPicks.length === 1 ? '' : 's'} in the batch
           </span>
-          <span>— one pass each on the next run</span>
+          <span>· one pass each on the next run</span>
           {onClearCivitaiPicks && (
             <button type="button" onClick={onClearCivitaiPicks}
               className="inline-flex min-h-10 items-center px-1 underline decoration-dotted hover:text-content lg:min-h-0 lg:px-0">

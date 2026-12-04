@@ -149,7 +149,7 @@ export async function loadPlugins({
   })
   if (!payload) {
     const why = `plugin list unavailable: ${error && error.message ? error.message : error}`
-    result.failed.push({ plugin: null, why: `${why} — plugins remain unavailable until LDS confirms the active set` })
+    result.failed.push({ plugin: null, why: `${why} · plugins remain unavailable until LDS confirms the active set` })
     for (const problem of problems()) result.failed.push({ plugin: problem.plugin, why: problem.message })
     return finishLoading(result)
   }

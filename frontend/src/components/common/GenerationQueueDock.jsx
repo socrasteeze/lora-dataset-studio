@@ -100,7 +100,7 @@ export default function GenerationQueueDock() {
       const res = await postJson('/api/system/ollama-fence/share',
         { confirmed_share_gpu: true })
       const minutes = Math.max(1, Math.round((res?.seconds || 0) / 60))
-      toast.success(`Sharing the GPU — the queue starts again. `
+      toast.success(`Sharing the GPU · the queue starts again. `
         + `The guard comes back in ${minutes} min.`)
     } catch (e) {
       toast.error(e?.message || 'The GPU could not be shared.')
@@ -163,8 +163,8 @@ export function QueueDockBody({ listing, open = false, pending = null, sharing =
       <button type="button" onClick={onToggle}
         aria-expanded={open}
         aria-label={paused
-          ? `Generation queue — ${summarize(listing)}, on hold: ${paused}`
-          : `Generation queue — ${summarize(listing)}`}
+          ? `Generation queue · ${summarize(listing)}, on hold: ${paused}`
+          : `Generation queue · ${summarize(listing)}`}
         title={paused || undefined}
         className="flex w-full items-center gap-2 rounded-xl border border-indigo-400/40 bg-surface-overlay px-3 py-2 text-left shadow-lg hover:border-indigo-400/70">
         <span aria-hidden="true"
@@ -259,7 +259,7 @@ function QueueRow({ job, busy, onPromote, onCancel }) {
           <button type="button" onClick={() => onCancel?.(job)}
             disabled={busy || !job.cancellable}
             title={job.cancellable
-              ? 'Cancel this job — its tile is left marked failed, and Retry re-queues it'
+              ? 'Cancel this job · its tile is left marked failed, and Retry re-queues it'
               : note || 'This job cannot be cancelled from here'}
             aria-label={job.cancellable ? `Cancel ${jobLabel(job)}` : note || 'Cannot be cancelled here'}
             className="grid min-h-7 min-w-7 place-items-center rounded bg-app/60 text-2xs text-content disabled:cursor-not-allowed disabled:opacity-40">

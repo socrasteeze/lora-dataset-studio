@@ -87,7 +87,7 @@ export default function BankPassesPanel({
           <div className="grid auto-rows-fr grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2">
             {/* Launch windows carry scope counts and rescan options. */}
             <PassButton onClick={() => onPassOpen('scan')} disabled={live}
-              title="Measure sharpness, noise, flatness, size and detail, hash every image and group the exact duplicates — CPU only. Opens the launch window.">
+              title="Measure sharpness, noise, flatness, size and detail, hash every image and group the exact duplicates · CPU only. Opens the launch window.">
               <Search aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Scan Quality
             </PassButton>
             <PassButton onClick={() => onPassOpen('faces')} disabled={live || !passGate.faces.ok}
@@ -98,7 +98,7 @@ export default function BankPassesPanel({
             </PassButton>
             <PassButton onClick={() => onPassOpen('score')} disabled={live || !passGate.score.ok}
               title={passGate.score.reason || (passGate.score.ok
-                ? `Rate every non-rejected image for aesthetics (1–10), flag NSFW, and group by visual style — one CLIP pass. Powers a smarter "keep best". Already-scored images are reused, so stopping and relaunching costs only what is left. Runs in the background${
+                ? `Rate every non-rejected image for aesthetics (1-10), flag NSFW, and group by visual style · one CLIP pass. Powers a smarter "keep best". Already-scored images are reused, so stopping and relaunching costs only what is left. Runs in the background${
                   !scoreDevice ? ', while its scoring device is being checked'
                     : holdsTheGpu(scoreDevice) ? ', and holds the GPU (ComfyUI is unloaded and training cannot start) for its duration' : ' on the CPU, leaving the GPU free'}.`
                 : 'Install the Bank scoring extra (Setup ▸ Quality tools) to score aesthetics / NSFW / style')}>
@@ -106,13 +106,13 @@ export default function BankPassesPanel({
             </PassButton>
             <PassButton onClick={() => onPassOpen('medium')} disabled={live || !caps.bank_scoring}
               title={caps.bank_scoring
-                ? 'Sort every scored image into photograph / anime / 3D render / illustration — read off the CLIP embeddings Score already computed, so no image is looked at again and the GPU stays free. It answers “unsure” rather than guessing: measured on a real 23 500-image bank, it named 2 anime drawings and no wrong verdict.'
-                : 'Install the Bank scoring extra (Setup ▸ Quality tools) — Medium reads the embeddings the Score pass produces'}>
+                ? 'Sort every scored image into photograph / anime / 3D render / illustration · read off the CLIP embeddings Score already computed, so no image is looked at again and the GPU stays free. It answers “unsure” rather than guessing: measured on a real 23 500-image bank, it named 2 anime drawings and no wrong verdict.'
+                : 'Install the Bank scoring extra (Setup ▸ Quality tools) · Medium reads the embeddings the Score pass produces'}>
               <Palette aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Classify Medium
             </PassButton>
             <PassButton onClick={() => onPassOpen('framing')} disabled={live || !passGate.framing.ok}
               title={passGate.framing.reason || (passGate.framing.ok
-                ? 'Classify every non-rejected image by shot type — face close-up, bust, full body, back view — with the same Qwen3-VL classifier the datasets use. Powers the Framing filter and the coverage advice. GPU vision pass.'
+                ? 'Classify every non-rejected image by shot type · face close-up, bust, full body, back view · with the same Qwen3-VL classifier the datasets use. Powers the Framing filter and the coverage advice. GPU vision pass.'
                 : 'Pull the vision model (Settings ▸ Local tools) to classify framing')}>
               <Ruler aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Classify Framing
             </PassButton>

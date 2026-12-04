@@ -30,14 +30,14 @@ def test_score_failure_summary_and_saved_results(
     assert client.post(f'/api/bank/{bank_id}/score', json={}).status_code == 202
     activity = client.get(f'/api/bank/{bank_id}').get_json()['activity']
     detail = activity['detail']
-    assert f'{2 - successful} image(s) failed' in detail
+    assert ('1 image failed' if successful else '2 images failed') in detail
     assert 'run Score again to retry' in detail
     assert 'Successful cached images are kept' in detail
     assert ('CLIP computation failed' in detail) == with_reason
     assert 'no image carried a usable embedding' not in detail
     if successful:
         assert not activity['error']
-        assert 'scored 1 image(s)' in detail
+        assert 'scored 1 image' in detail
         assert chained == [True]
     else:
         assert activity['error'].startswith('Scoring failed')

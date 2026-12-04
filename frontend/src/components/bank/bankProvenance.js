@@ -79,7 +79,7 @@ export function detailSummary(img) {
 export const DETAIL_CAVEAT =
   'Measured, not read from the file: this is how far real detail goes, so an ' +
   'enlargement, a soft focus, motion blur and heavy denoising all read the same. ' +
-  'Treat it as a score, like sharpness — not as proof the image was enlarged. ' +
+  'Treat it as a score, like sharpness · not as proof the image was enlarged. ' +
   'The pixel figure is a rough order of magnitude and tends to read low.'
 
 /* --- origin --------------------------------------------------------------- */
@@ -90,7 +90,7 @@ const ORIGIN_TEXT = {
             why: 'The file still carries camera EXIF (make, model or exposure).' },
   unknown: { icon: '❔', label: 'Unknown', tone: 'slate',
              why: 'No metadata left. Scrapers, chat apps and social networks strip '
-                + 'it, so this is the normal answer — it is NOT evidence either way.' },
+                + 'it, so this is the normal answer · it is NOT evidence either way.' },
 }
 
 const EVIDENCE_TEXT = {
@@ -134,7 +134,7 @@ export function originHint(img) {
   if (!img || img.origin !== 'unknown') return null
   if (!isGeneratorSize(img.width, img.height)) return null
   return `${img.width}×${img.height} is a standard generator size, and there is no `
-       + 'camera EXIF. That is a hint, not a finding — plenty of crops and '
+       + 'camera EXIF. That is a hint, not a finding · plenty of crops and '
        + 'downloads land on round numbers.'
 }
 

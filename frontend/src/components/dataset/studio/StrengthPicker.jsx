@@ -42,9 +42,9 @@ export default function StrengthPicker({ choices, selected, onToggle, fmt,
             aria-controls="strength-negative"
             aria-label={negOpen ? 'Hide negative strengths' : 'Show negative strengths (down to -2.0)'}
             title={negForced
-              ? 'A negative strength is selected — deselect it to collapse'
+              ? 'A negative strength is selected · deselect it to collapse'
               : negOpen ? 'Hide negative strengths'
-                : 'Show negative strengths (down to -2.0) — pulls the LoRA the other way (slider LoRAs)'}
+                : 'Show negative strengths (down to -2.0) · pulls the LoRA the other way (slider LoRAs)'}
             className={`px-2.5 py-1 rounded-lg border text-xs leading-none tabular-nums transition-colors disabled:opacity-60 ${
               negOpen
                 ? 'border-purple-400/40 bg-purple-500/10 text-purple-200'
@@ -60,7 +60,7 @@ export default function StrengthPicker({ choices, selected, onToggle, fmt,
             aria-controls="strength-extended"
             aria-label={open ? 'Hide strengths above 2.0' : 'Show strengths above 2.0 (up to 4.0)'}
             title={forced
-              ? 'A strength above 2.0 is selected — deselect it to collapse'
+              ? 'A strength above 2.0 is selected · deselect it to collapse'
               : open ? 'Hide strengths above 2.0' : 'Show strengths above 2.0 (up to 4.0)'}
             className={`px-2.5 py-1 rounded-lg border text-xs leading-none tabular-nums transition-colors disabled:opacity-60 ${
               open

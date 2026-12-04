@@ -12,9 +12,9 @@
 
 // Axis ids are persisted (localStorage) — NEVER rename one without an alias.
 export const BALANCE_AXES = [
-  { id: 'framing', label: 'Framing', hint: 'Face / bust / body / back — the 📐 Framing pass' },
+  { id: 'framing', label: 'Framing', hint: 'Face / bust / body / back · the 📐 Framing pass' },
   { id: 'framing+person', label: 'Framing × person',
-    hint: 'Also splits per person — for a bank that really holds several subjects' },
+    hint: 'Also splits per person · for a bank that really holds several subjects' },
 ]
 export const BALANCE_DEFAULT_AXIS = 'framing'
 export const MULTI_PERSON_MODES = ['exclude', 'cap', 'allow']
@@ -68,26 +68,26 @@ export function balanceNotes(result) {
   for (const r of short) {
     out.push({
       tone: 'warn',
-      text: `Only ${r.available} ${r.label} image${r.available === 1 ? '' : 's'} exist in this filter — an even split wanted ${r.fairShare}. `
+      text: `Only ${r.available} ${r.label} image${r.available === 1 ? '' : 's'} exist in this filter · an even split wanted ${r.fairShare}. `
         + 'The other buckets made up the difference; add more of these for a fuller set.',
     })
   }
   if (result.shortfall > 0) {
     out.push({
       tone: 'warn',
-      text: `${result.selected} images selected instead of the ${result.requested} you asked for — the labelled pool has nothing more to give.`,
+      text: `${result.selected} images selected instead of the ${result.requested} you asked for · the labelled pool has nothing more to give.`,
     })
   }
   if (result.unlabelled > 0) {
     out.push({
       tone: 'info',
-      text: `${result.unlabelled} image${result.unlabelled === 1 ? '' : 's'} in this filter have no label yet and were left out — run the 📐 Framing pass to bring them in.`,
+      text: `${result.unlabelled} image${result.unlabelled === 1 ? '' : 's'} in this filter have no label yet and were left out · run the 📐 Framing pass to bring them in.`,
     })
   }
   if (result.unknown > 0) {
     out.push({
       tone: 'info',
-      text: `${result.unknown} image${result.unknown === 1 ? '' : 's'} came back as “unknown” framing — there is no bucket to balance them into.`,
+      text: `${result.unknown} image${result.unknown === 1 ? '' : 's'} came back as “unknown” framing · there is no bucket to balance them into.`,
     })
   }
   if (!out.length) {
@@ -102,10 +102,10 @@ export function balanceReadiness({ semanticReady = false, coverage = null,
   engineLabel = 'CLIP', prerequisite = '' } = {}) {
   if (!semanticReady) {
     return { ready: false, reason: prerequisite
-      || `Build the ${engineLabel} semantic index first — balanced selection reads it.` }
+      || `Build the ${engineLabel} semantic index first · balanced selection reads it.` }
   }
   if (coverage && coverage.framing_available === false) {
-    return { ready: false, reason: 'Run the 📐 Framing pass first — a balanced pick needs the shot type of each image.' }
+    return { ready: false, reason: 'Run the 📐 Framing pass first · a balanced pick needs the shot type of each image.' }
   }
   return { ready: true, reason: '' }
 }

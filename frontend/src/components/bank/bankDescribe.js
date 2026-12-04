@@ -61,5 +61,5 @@ export function headline(res) {
       ? 'Nothing in that request maps onto what this bank has measured yet'
       : 'That did not come back as something the filters can express'
   }
-  return `Filters set from your request — the counts below are measured, not guessed`
+  return `Filters set from your request · the counts below are measured, not guessed`
 }

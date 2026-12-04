@@ -47,7 +47,7 @@ def table_of(run) -> str:
     if value not in _KNOWN:
         raise ValueError(
             f'cloud run {getattr(run, "id", "?")} names an unknown dataset table '
-            f'{value!r} — this build cannot say which dataset it trained')
+            f'{value!r} · this build cannot say which dataset it trained')
     return value
 
 

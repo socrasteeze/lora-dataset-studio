@@ -45,15 +45,15 @@ test('the pace line says measuring, keeping up or behind with the numbers that d
   assert.equal(paceLine(null), '');
   assert.equal(paceLine({ state: 'idle' }), '');
   assert.match(paceLine({ state: 'running', pace: 'measuring', produced: 0, measured: 1, play_fps: null }),
-    /Measuring the pace — 1 clip measured, playback starts after 1 more\./);
+    /Measuring the pace · 1 clip measured, playback starts after 1 more\./);
   const up = paceLine({ state: 'running', pace: 'keeping_up', produced: 5, play_fps: 12,
     play_seconds: 10.33, render_seconds: 8.1, sustain_fps: 15.3, margin_seconds: 2.23 });
   assert.match(up, /Playing at 12 fps \(motion at 50 % speed\)/);
-  assert.match(up, /plays for 10\.33 s and renders in 8\.1 s — the card sustains 15\.3 fps/);
+  assert.match(up, /plays for 10\.33 s and renders in 8\.1 s · the card sustains 15\.3 fps/);
   assert.match(up, /Keeping up, 2\.23 s of buffer gained per clip\./);
   const behind = paceLine({ state: 'running', pace: 'behind', produced: 5, play_fps: 24,
     play_seconds: 5.17, render_seconds: 8.1, sustain_fps: 15.3, margin_seconds: -2.93, runway_clips: 3 });
-  assert.match(behind, /Behind by 2\.93 s per clip — 3 clips of buffer left\./);
+  assert.match(behind, /Behind by 2\.93 s per clip · 3 clips of buffer left\./);
   const empty = paceLine({ state: 'running', pace: 'behind', produced: 5, play_fps: 24,
     play_seconds: 5.17, render_seconds: 8.1, sustain_fps: 15.3, margin_seconds: -2.93, runway_clips: null });
   assert.match(empty, /the player waits between clips\. Pick a lower rate, lengthen the clips or drop the resolution\./);
@@ -64,7 +64,7 @@ test('the pace line says measuring, keeping up or behind with the numbers that d
   assert.doesNotMatch(floor, /lower rate/);
   assert.doesNotMatch(paceLine({ state: 'running', pace: 'behind', produced: 1, play_fps: 12,
     play_seconds: 10, render_seconds: 20, sustain_fps: 6, margin_seconds: -10 }), /shorten/);
-  assert.equal(paceLine({ state: 'stopped', produced: 12 }), 'Channel stopped — 12 clips streamed.');
+  assert.equal(paceLine({ state: 'stopped', produced: 12 }), 'Channel stopped · 12 clips streamed.');
 });
 
 test('the pause line speaks only while the channel runs and the producer waits for the player', () => {

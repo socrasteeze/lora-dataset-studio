@@ -153,7 +153,7 @@ function PipelineVerdictNote({ report }) {
   return (
     <p title={badge.title}
       className={`text-xs ${badge.tone === 'error' ? 'text-rose-300' : 'text-amber-300'}`}>
-      {badge.label} in the last 🚀 Launch all — open the bank for the report.
+      {badge.label} in the last 🚀 Launch all · open the bank for the report.
     </p>
   )
 }
@@ -294,7 +294,7 @@ export default function BankPage() {
       // silence after a click reads as a broken button.
       const note = bankListSyncToast(d.banks)
       if (note) toast[note.type](note.text)
-      else toast.success('Source folders checked — no new image found.')
+      else toast.success('Source folders checked · no new image found.')
     } catch (e) {
       if (request === listRequestRef.current) {
         setListError(e?.message || 'Could not load the banks. Retry the request.')
@@ -582,10 +582,10 @@ export default function BankPage() {
   }
 
   const remove = async (bank) => {
-    if (!window.confirm(`Remove the bank “${bank.name}”?\n\nOnly the triage data (decisions, scores, thumbnails) is deleted — the source folder and its images are NOT touched.`)) return
+    if (!window.confirm(`Remove the bank “${bank.name}”?\n\nOnly the triage data (decisions, scores, thumbnails) is deleted · the source folder and its images are NOT touched.`)) return
     try {
       await del(`/api/bank/${bank.id}`)
-      toast.success('Bank removed — source folder untouched.')
+      toast.success('Bank removed · source folder untouched.')
       refresh()
     } catch (e) {
       toast.error(e?.message || 'Could not remove the bank.')
@@ -622,7 +622,7 @@ export default function BankPage() {
     setDialogScope(null)
     try {
       const d = await postJson(`/api/bank-group/${lead}/queue`, config)
-      toast.success(`${(d.queued || []).length} bank(s) queued — they run one at a time.`)
+      toast.success(`${(d.queued || []).length} bank(s) queued · they run one at a time.`)
     } catch (e) {
       toast.error(e?.message || 'Could not queue the group.')
     } finally {
@@ -640,7 +640,7 @@ export default function BankPage() {
     const confirm = queueAllConfirm(candidates, config.steps)
     if (!confirm) {
       setDialogScope(null)
-      toast.info('Nothing to queue — every bank is fully triaged.')
+      toast.info('Nothing to queue · every bank is fully triaged.')
       return
     }
     if (!window.confirm(confirm)) return
@@ -975,7 +975,7 @@ export default function BankPage() {
             sideways on a phone — with `truncate` never getting a chance to fire. */}
         {visibleBanks.length === 0 && (
           <p className="rounded-lg border border-border bg-surface-raised px-3 py-4 text-sm text-content-muted">
-            No bank matches “{query.trim()}” — clear the box to see all {banks.length}.
+            No bank matches “{query.trim()}” · clear the box to see all {banks.length}.
           </p>
         )}
         <ul className="grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">

@@ -34,7 +34,7 @@ export default function LmStudioDownload({ refreshCaps, toast }) {
     if (s && s.state === 'running') {
       timerRef.current = setTimeout(poll, 1500)
     } else if (s && s.state === 'done') {
-      toast?.success(`Model downloaded — ${s.model}.`)
+      toast?.success(`Model downloaded · ${s.model}.`)
       await refreshCaps?.(true)
     }
   }
@@ -62,7 +62,7 @@ export default function LmStudioDownload({ refreshCaps, toast }) {
       const r = await postJson('/api/local-llm/pull', { model })
       setJob(r)
       if (r.state === 'running') { stop(); timerRef.current = setTimeout(poll, 1500) }
-      else if (r.state === 'done') { toast?.success(`Already downloaded — ${r.model}.`); await refreshCaps?.(true) }
+      else if (r.state === 'done') { toast?.success(`Already downloaded · ${r.model}.`); await refreshCaps?.(true) }
       else if (r.error) toast?.error(r.error)
     } catch (e) {
       toast?.error(e.message || 'The download could not start.')
@@ -76,7 +76,7 @@ export default function LmStudioDownload({ refreshCaps, toast }) {
         <input
           type="text" value={name} onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); start() } }}
-          placeholder="qwen/qwen3-vl-4b — or a huggingface.co model URL"
+          placeholder="qwen/qwen3-vl-4b · or a huggingface.co model URL"
           aria-label="LM Studio model to download"
           disabled={running}
           className="w-full min-w-[12rem] flex-1 rounded-md border border-border bg-app/60 px-2 py-1.5 text-xs text-content"
@@ -89,7 +89,7 @@ export default function LmStudioDownload({ refreshCaps, toast }) {
       {running && (
         <p role="status" aria-live="polite" className="text-xs text-content-muted">
           Downloading <span className="font-mono">{job.model}</span>
-          {Number.isFinite(job.progress) ? ` — ${job.progress}%` : ''} The download runs
+          {Number.isFinite(job.progress) ? ` · ${job.progress}%` : ''} The download runs
           inside LM Studio, so leaving this page does not stop it.
         </p>
       )}
@@ -98,7 +98,7 @@ export default function LmStudioDownload({ refreshCaps, toast }) {
       )}
       {job?.state === 'done' && (
         <p className="text-xs text-emerald-400">
-          ✓ <span className="font-mono">{job.model}</span> is downloaded — it loads by
+          ✓ <span className="font-mono">{job.model}</span> is downloaded · it loads by
           itself the first time a pass needs it.
         </p>
       )}

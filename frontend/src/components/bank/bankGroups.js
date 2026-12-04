@@ -93,6 +93,6 @@ export function groupOverlapNote(row) {
   const overlapping = (row.members || []).filter((m) => (m.overlapping_banks || []).length)
   if (!overlapping.length) return null
   return 'Some banks in this group point at overlapping folders, so the counts '
-    + 'above add the same images more than once. Promoting is still safe — '
+    + 'above add the same images more than once. Promoting is still safe · '
     + 'duplicates are collapsed on the way into the dataset.'
 }

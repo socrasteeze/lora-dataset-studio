@@ -13,7 +13,7 @@
 export function deleteDestination(mode) {
   if (mode === 'trash') return 'your system Recycle Bin';
   if (mode === 'app_trash') return "the app's Trash (Settings ▸ Storage)";
-  return 'nowhere — they are deleted for good';
+  return 'nowhere · they are deleted for good';
 }
 
 /** true when the files can still be brought back after the run. */

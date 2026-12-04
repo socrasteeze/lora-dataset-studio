@@ -20,14 +20,14 @@ test('only the local run is listed and empty payloads stay empty', () => {
   assert.deepEqual(checkpointGroups({ local: LOCAL, cloud: [{ run_id: 7, steps: [{ step: 9 }] }] }).map((g) => g.key), ['local'])
   assert.deepEqual(checkpointGroups({ local: { steps: [] }, cloud: [] }), [])
   assert.ok(EMPTY_NOTE.includes('No checkpoints yet'))
-  assert.equal(groupTitle(local), 'On this PC — video_city_ds9')
+  assert.equal(groupTitle(local), 'On this PC · video_city_ds9')
   assert.equal(groupSub(local), "this machine's run folder")
 })
 
 test('local saves download, deploy, delete, and explain their resume rule', () => {
   const a = stepActionModel(9, local, local.steps[0], { canDeploy: true, deployFolder: 'h3/lds' })
   assert.equal(a.key, 'local:50')
-  assert.equal(a.label, 'Step 50 — 2 files (both experts)')
+  assert.equal(a.label, 'Step 50 · 2 files (both experts)')
   assert.deepEqual(a.files.map((f) => f.short), ['high noise', 'low noise'])
   assert.ok(a.files.every((f) => f.url.startsWith('/api/video-dataset/9/train/checkpoint?filename=')))
   assert.deepEqual(a.continue, { reason: CONTINUE_LOCAL_REASON })

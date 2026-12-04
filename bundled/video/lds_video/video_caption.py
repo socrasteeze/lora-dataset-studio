@@ -293,7 +293,7 @@ def download_notice(model_id):
     around."""
     if model_is_cached(model_id):
         return ''
-    return (f'{model_id} is not on this machine yet — the first run downloads it '
+    return (f'{model_id} is not on this machine yet · the first run downloads it '
             f'before captioning anything. Leave it running, or stop and set '
             f'video_caption.model back.')
 
@@ -486,11 +486,11 @@ def caption_prompt(style=None):
 MODEL_CHOICES = {
     DEFAULT_MODEL: {
         'label': 'Qwen3-VL 4B (default)',
-        'hint': 'The shipped captioner — fits alongside other GPU work.',
+        'hint': 'The shipped captioner · fits alongside other GPU work.',
     },
     'Qwen/Qwen3-VL-8B-Instruct': {
         'label': 'Qwen3-VL 8B',
-        'hint': 'Describes motion better, at twice the size — it wants the '
+        'hint': 'Describes motion better, at twice the size · it wants the '
                 '24 GB card almost to itself, so close other GPU apps first.',
     },
 }
@@ -511,7 +511,7 @@ def model_choices():
         seen.add(key)
         meta = MODEL_CHOICES.get(key) or {
             'label': key,
-            'hint': 'Set in video_caption.model — not one of the vetted picks.',
+            'hint': 'Set in video_caption.model · not one of the vetted picks.',
         }
         out.append({'key': key, 'label': meta['label'], 'hint': meta['hint'],
                     'cached': model_is_cached(key)})
@@ -717,9 +717,9 @@ def run_captions(bank_id, recaption=False, *, include_edited=False, on_clip=None
                 else:
                     fail_streak += 1
                     if fail_streak >= FAIL_STREAK_WARN and on_detail is not None:
-                        on_detail(f'captioning — {fail_streak} shots in a row '
+                        on_detail(f'captioning · {fail_streak} shots in a row '
                                   f'failed ({model}). They stay uncaptioned and '
-                                  'a re-run finishes them — stop the pass if you '
+                                  'a re-run finishes them · stop the pass if you '
                                   'want to look at the engine first.')
                 if outcome == 'ok':
                     captioned += 1

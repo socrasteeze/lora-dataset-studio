@@ -25,7 +25,7 @@ export function queueAllConfirm(candidates, steps) {
   if (!n) return null
   const passes = (steps || []).length
   return `Queue ${n} bank${n === 1 ? '' : 's'}?\n\n`
-    + `They run ONE AT A TIME on each machine, in order — each waits for the `
+    + `They run ONE AT A TIME on each machine, in order · each waits for the `
     + `previous to finish, and on this machine for the GPU to be free. A bank `
     + `sent to another machine runs alongside, never twelve at once.\n\n`
     + `${passes} pass${passes === 1 ? '' : 'es'} per bank. Banks with nothing left `
@@ -42,14 +42,14 @@ export function queueAllResult(response) {
   const queued = (response?.queued || []).length
   const skipped = (response?.skipped || []).length
   if (!queued && !skipped) {
-    return { type: 'info', text: 'Nothing to queue — every bank is fully triaged.' }
+    return { type: 'info', text: 'Nothing to queue · every bank is fully triaged.' }
   }
   if (!queued) {
-    return { type: 'info', text: `Nothing queued — ${skipped} bank(s) were already in the queue.` }
+    return { type: 'info', text: `Nothing queued · ${skipped} bank(s) were already in the queue.` }
   }
   const tail = skipped ? ` ${skipped} skipped (already queued).` : ''
   return {
     type: 'success',
-    text: `${queued} bank(s) queued — they run one at a time per machine.${tail}`,
+    text: `${queued} bank(s) queued · they run one at a time per machine.${tail}`,
   }
 }

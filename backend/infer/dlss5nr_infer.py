@@ -250,10 +250,10 @@ def main():
         # A second pass feeds the model its own answer; the history the
         # temporal contract keeps would then describe the wrong frame, and
         # switching contracts per frame rebuilds the feature every time.
-        fail('extra passes run in still mode — set temporal off (or auto)')
+        fail('extra passes run in still mode · set temporal off (or auto)')
     if temporal and w < TEMPORAL_MIN_WIDTH:
         fail(f'temporal mode needs a frame at least {TEMPORAL_MIN_WIDTH} px wide '
-             f'(this one is {w}) — render it in still mode instead')
+             f'(this one is {w}) · render it in still mode instead')
 
     try:
         lib = _load_bridge(args.runtime)

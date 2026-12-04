@@ -11,7 +11,7 @@
  * worth interrupting the user for (nothing added = nothing to say). */
 export function folderSyncToast(sync) {
   if (!sync) return null
-  if (sync.error) return { type: 'error', text: `Folder refresh — ${sync.error}` }
+  if (sync.error) return { type: 'error', text: `Folder refresh · ${sync.error}` }
   const added = Number(sync.added) || 0
   const notAdded = Number(sync.not_added) || 0
   // The per-bank ceiling used to REFUSE the whole batch. It now takes what fits
@@ -22,7 +22,7 @@ export function folderSyncToast(sync) {
     const limit = Number(sync.limit) || 0
     return {
       type: 'warning',
-      text: `${added} new image(s) added; ${notAdded} were not — this bank is at its `
+      text: `${added} new image(s) added; ${notAdded} were not · this bank is at its `
         + `ceiling of ${limit.toLocaleString('en-US')} images. Move the rest into a `
         + 'second bank, or delete images from the folder to make room.',
     }
@@ -30,7 +30,7 @@ export function folderSyncToast(sync) {
   if (added > 0) {
     return {
       type: 'success',
-      text: `${added} new image(s) found in the folder — added to the bank.`,
+      text: `${added} new image(s) found in the folder · added to the bank.`,
     }
   }
   return null
@@ -53,7 +53,7 @@ export function bankListSyncToast(banks) {
   if (notAdded > 0) {
     return {
       type: 'warning',
-      text: `${added} new image(s) added; ${notAdded} were not — a bank is at its `
+      text: `${added} new image(s) added; ${notAdded} were not · a bank is at its `
         + 'image ceiling. Open it to see which, and split the folder or make room.',
     }
   }
@@ -61,8 +61,8 @@ export function bankListSyncToast(banks) {
   return {
     type: 'success',
     text: n === 1
-      ? `${added} new image(s) found in the folder — added to the bank.`
-      : `${added} new image(s) found across ${n} banks — added to them.`,
+      ? `${added} new image(s) found in the folder · added to the bank.`
+      : `${added} new image(s) found across ${n} banks · added to them.`,
   }
 }
 
@@ -97,10 +97,10 @@ export function folderCheckNote(banks) {
     return {
       stale: true,
       text: unchecked === syncs.length
-        ? 'Counts below are what the app knew last time — a folder is re-checked '
+        ? 'Counts below are what the app knew last time · a folder is re-checked '
           + 'when you open its bank. Rescan folders to update them all now.'
         : `Counts below are what the app knew last time for ${unchecked} of these `
-          + 'banks — a folder is re-checked when you open its bank. Rescan folders '
+          + 'banks · a folder is re-checked when you open its bank. Rescan folders '
           + 'to update them all now.',
     }
   }
@@ -118,7 +118,7 @@ export function folderSyncNote(sync) {
   if (sync.unavailable) {
     return {
       tone: 'error',
-      text: 'Source folder unavailable (moved, renamed or on a disconnected drive) — '
+      text: 'Source folder unavailable (moved, renamed or on a disconnected drive) · '
         + 'the bank keeps every image and decision; reconnect the drive, or point '
         + 'the bank at the folder\'s new location.',
       canRelocate: true,
@@ -128,7 +128,7 @@ export function folderSyncNote(sync) {
   if (missing > 0) {
     return {
       tone: 'warn',
-      text: `${missing} image(s) listed here are no longer in the folder — their rows `
+      text: `${missing} image(s) listed here are no longer in the folder · their rows `
         + 'are kept (nothing is deleted for you) but they will fail to load. If you '
         + 'moved the folder, point the bank at its new location. If the files are '
         + 'really gone (a downloader cleaned up, you tidied the folder), Forget '
@@ -151,6 +151,6 @@ export function forgetMissingConfirm(missing) {
   const n = Number(missing) || 0
   return `Remove ${n} missing image(s) from this bank?\n\n`
     + 'Their keep/reject decisions and scores are lost with the rows. '
-    + 'Nothing on disk is touched — those files are already gone. '
+    + 'Nothing on disk is touched · those files are already gone. '
     + 'If the folder was only moved, use Move folder instead: that keeps everything.'
 }

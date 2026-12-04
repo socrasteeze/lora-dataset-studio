@@ -61,7 +61,7 @@ export function kleinUnavailableReason({
   // Name the exact missing weight(s) rather than always blaming the UNET: the old
   // text sent users to models/unet/klein/ even when the real gap was the text
   // encoder or the VAE.
-  if (words.length) return `⚠ Klein ${words.join(' + ')} missing — download it in the Setup step`;
+  if (words.length) return `⚠ Klein ${words.join(' + ')} missing · download it in the Setup step`;
   // Present but NOT loadable. Only the REQUIRED trio gates the engine, so only
   // those are worth a sentence here.
   const broken = blockingInvalid(invalidAssets, KLEIN_REQUIRED_ASSETS);
@@ -69,7 +69,7 @@ export function kleinUnavailableReason({
   // Last resort. It used to claim "Klein model missing", which is a guess dressed
   // as a finding — and the wrong guess in every case that reaches this line, since
   // every nameable gap is handled above. Say what is actually known instead.
-  return '⚠ Klein is not ready, and this install reports no missing or broken file — '
+  return '⚠ Klein is not ready, and this install reports no missing or broken file · '
     + 'open Setup ▸ ComfyUI and use Copy diagnostic to see what it found';
 }
 

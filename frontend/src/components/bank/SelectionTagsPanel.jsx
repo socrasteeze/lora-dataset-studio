@@ -51,7 +51,7 @@ export default function SelectionTagsPanel({ tagRow, tagPicked, onToggle, onClea
                 title={tagPicked.has(tag)
                   ? `Stop requiring “${tag}”`
                   : `Show only images whose caption mentions “${tag}”`
-                    + (n ? ` — cited by ${count} of the ${tagRow.counted} captioned images you selected` : '')}>
+                    + (n ? ` · cited by ${count} of the ${tagRow.counted} captioned images you selected` : '')}>
                 {tag}
                 {n && <span className="ml-1 text-2xs text-content-subtle">{n}</span>}
               </Chip>

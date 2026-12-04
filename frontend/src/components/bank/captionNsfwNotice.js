@@ -108,14 +108,14 @@ export function captionNsfwNotice({ payload, scopeId, piles, engineId,
     + 'same image correctly.';
   const limits =
     'That is one image, captioned once by this project\'s maintainer, on those '
-    + 'three builds — not a benchmark, and nothing is claimed about other vision '
+    + 'three builds · not a benchmark, and nothing is claimed about other vision '
     + 'models. It is worth saying because the failure is silent: an invented '
     + 'caption reads exactly like an accurate one.';
   const half = ollamaHalf(engineId);
   if (half === 'none') {
     return {
       tone: 'info',
-      heading: 'Mostly NSFW — and you already picked JoyCaption',
+      heading: 'Mostly NSFW · and you already picked JoyCaption',
       paragraphs: [
         scale,
         `JoyCaption writes this whole run: the ${providerLabel} vision model, the half that `
@@ -128,11 +128,11 @@ export function captionNsfwNotice({ payload, scopeId, piles, engineId,
   if (half === 'only') {
     return {
       tone: 'warn',
-      heading: `Mostly NSFW — and this run is entirely the ${providerLabel} vision model`,
+      heading: `Mostly NSFW · and this run is entirely the ${providerLabel} vision model`,
       paragraphs: [
         scale,
         `You picked the local LLM, so every caption in this run comes from the ${providerLabel} `
-        + 'vision model — the half that was measured going wrong on explicit '
+        + 'vision model · the half that was measured going wrong on explicit '
         + 'images here.',
         measured,
         limits,
@@ -143,7 +143,7 @@ export function captionNsfwNotice({ payload, scopeId, piles, engineId,
   }
   return {
     tone: 'warn',
-    heading: 'Mostly NSFW — check who wrote what afterwards',
+    heading: 'Mostly NSFW · check who wrote what afterwards',
     paragraphs: [
       scale,
       `Auto runs JoyCaption first, then the ${providerLabel} vision model on whatever `
@@ -152,7 +152,7 @@ export function captionNsfwNotice({ payload, scopeId, piles, engineId,
       measured,
       limits,
       `Every caption records who wrote it, so you can read the ${providerLabel}-written ones `
-      + 'first — or pick JoyCaption above to run without that second half.',
+      + 'first · or pick JoyCaption above to run without that second half.',
     ],
   };
 }

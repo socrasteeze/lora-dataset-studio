@@ -50,7 +50,7 @@ export default function VideoSampleLightbox({ datasetId, target, onClose }) {
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="font-semibold text-content">{label}</span>
           {samples?.length > 1 && (
-            <span className="text-content-muted">sample {idx + 1} / {samples.length} — prompt {current?.prompt_idx ?? idx}</span>
+            <span className="text-content-muted">sample {idx + 1} / {samples.length} · prompt {current?.prompt_idx ?? idx}</span>
           )}
           <button type="button" onClick={onClose} aria-label="Close"
             className="ml-auto min-h-10 rounded border border-border px-2 text-content-subtle hover:text-content lg:min-h-0">✕</button>
@@ -71,7 +71,7 @@ export default function VideoSampleLightbox({ datasetId, target, onClose }) {
             className="max-h-[70vh] w-full rounded-lg object-contain" />
         ))}
         {current?.kind === 'animation' && (
-          <p className="m-0 text-2xs text-content-subtle">Animated WebP — loops on its own, no scrub bar.</p>
+          <p className="m-0 text-2xs text-content-subtle">Animated WebP · loops on its own, no scrub bar.</p>
         )}
         {samples?.length > 1 && (
           <div className="flex flex-wrap gap-1.5">

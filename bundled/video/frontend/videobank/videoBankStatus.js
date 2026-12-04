@@ -145,7 +145,7 @@ export function passProgress(activity, counts) {
 export function resumeSafetyNote(activity, counts) {
   const p = passProgress(activity, counts)
   if (!p || !p.resumed) return null
-  return `${p.alreadyDone} already done and kept — stopping is safe, this pass resumes where it left off.`
+  return `${p.alreadyDone} already done and kept · stopping is safe, this pass resumes where it left off.`
 }
 
 export function activityLine(activity, counts) {
@@ -154,7 +154,7 @@ export function activityLine(activity, counts) {
   const overall = passProgress(activity, counts)
   const done = overall ? overall.done : n(activity.done)
   const total = overall ? overall.total : n(activity.total)
-  const progress = total ? ` — ${done}/${total}` : ''
+  const progress = total ? ` · ${done}/${total}` : ''
   // Free ride: the video lane keys into the SAME `bank_jobs` registry as the
   // image passes (see `video_bank_service.job_key`), so its snapshot already
   // carries the measured remaining time. The figure is about the work THIS job
@@ -186,9 +186,9 @@ export function isBusy(activity) {
  * "done — 340 shots" is worth a toast and worth nothing on the tenth poll. */
 export function finishedOutcome(activity) {
   if (!activity || !activity.finished) return null
-  if (activity.cancelled) return { tone: 'info', text: `${passLabel(activity.kind)} — stopped.` }
+  if (activity.cancelled) return { tone: 'info', text: `${passLabel(activity.kind)} · stopped.` }
   if (activity.error) return { tone: 'error', text: activity.error }
-  return { tone: 'success', text: activity.detail || `${passLabel(activity.kind)} — done.` }
+  return { tone: 'success', text: activity.detail || `${passLabel(activity.kind)} · done.` }
 }
 
 /** Should the UI announce this job snapshot, given what it last announced?
@@ -225,7 +225,7 @@ export function announcement(previousMarker, activity) {
 export function nextStep(counts, capability, blockedBy) {
   const c = counts || {}
   if (!n(c.sources)) {
-    return { pass: null, text: 'This bank is empty — press ↻ Rescan folder if you have added files.' }
+    return { pass: null, text: 'This bank is empty · press ↻ Rescan folder if you have added files.' }
   }
   const step = (pass, text) => {
     const blocked = blockedBy ? blockedBy(capability, pass) : null
@@ -235,7 +235,7 @@ export function nextStep(counts, capability, blockedBy) {
     if (blockedBy?.(capability, 'pipeline')) {
       return step('probe', 'Start with Scan files, then open Files → Cut a shot by hand. You can trim or split it in the player.')
     }
-    return step('pipeline', 'Start with ▶ Run everything — it scans your files, finds the shots and makes the thumbnails in one go.')
+    return step('pipeline', 'Start with ▶ Run everything · it scans your files, finds the shots and makes the thumbnails in one go.')
   }
   if (!n(c.clips)) {
     if (blockedBy?.(capability, 'detect')) {
@@ -247,19 +247,19 @@ export function nextStep(counts, capability, blockedBy) {
     return step('thumbs', 'The shots are cut. Make the thumbnails so you can see what you are triaging.')
   }
   if (n(c.pending)) {
-    return { pass: null, text: `${n(c.pending)} shot${n(c.pending) === 1 ? '' : 's'} still to triage — keep the ones worth training on.` }
+    return { pass: null, text: `${n(c.pending)} shot${n(c.pending) === 1 ? '' : 's'} still to triage · keep the ones worth training on.` }
   }
   if (n(c.keep)) {
     return step('promote', 'Everything is triaged. Build the training set from what you kept.')
   }
-  return { pass: null, text: 'Nothing is kept yet — keep a few shots before building a dataset.' }
+  return { pass: null, text: 'Nothing is kept yet · keep a few shots before building a dataset.' }
 }
 
 // --- one source file, formatted ------------------------------------------------
 
 /** "1:23:45", "4:07" — h:mm:ss past the hour, because rushes routinely are. */
 export function formatDuration(seconds) {
-  if (seconds == null || !Number.isFinite(Number(seconds))) return '—'
+  if (seconds == null || !Number.isFinite(Number(seconds))) return '-'
   const total = Math.max(0, Math.round(Number(seconds)))
   const s = String(total % 60).padStart(2, '0')
   const m = Math.floor(total / 60) % 60
@@ -272,7 +272,7 @@ export function formatDuration(seconds) {
  * afternoon. */
 export function formatFileSize(bytes) {
   const b = Number(bytes)
-  if (!Number.isFinite(b) || b <= 0) return '—'
+  if (!Number.isFinite(b) || b <= 0) return '-'
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
   let value = b
   let i = 0
@@ -335,7 +335,7 @@ export function sourceEncoding(source) {
 export function sourceState(source) {
   const s = source || {}
   if (s.probe_state === 'unreadable') {
-    return { tone: 'error', label: 'Unreadable', title: 'The decoder could not open this file — it will produce no shots.' }
+    return { tone: 'error', label: 'Unreadable', title: 'The decoder could not open this file · it will produce no shots.' }
   }
   if (!s.probe_state) {
     return { tone: 'idle', label: 'Not scanned', title: 'Run the scan pass to read this file’s length, size and frame rate.' }

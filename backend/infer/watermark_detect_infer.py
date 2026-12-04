@@ -216,7 +216,7 @@ class _Ranker:
         if len(positive) != 1:
             raise RuntimeError(
                 f'{RANK_MODEL} labels are not what this build expects '
-                f'({id2label!r}) — refusing to guess which class means '
+                f'({id2label!r}) · refusing to guess which class means '
                 '"watermarked"')
         self.positive = positive[0]
         self.labels = id2label

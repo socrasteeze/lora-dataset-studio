@@ -21,7 +21,7 @@ export const WORKSPACE_SECTIONS = [
       { id: 'import', title: 'Import photos', targetId: 'ds-add-import', when: 'always' },
     ] },
   { id: 'images', title: 'Images', icon: Images, eyebrow: 'overview',
-    description: 'Everything in the dataset — keep ✓ the good shots, reject ✕ the rest, edit a caption right on its tile.',
+    description: 'Everything in the dataset · keep ✓ the good shots, reject ✕ the rest, edit a caption right on its tile.',
     panels: [
       { id: 'review', title: 'Review images', targetId: 'ds-images-review', when: 'always' },
       { id: 'bulk', title: 'Bulk actions', targetId: 'ds-images-bulk', when: 'hasSelectableImages' },
@@ -29,7 +29,7 @@ export const WORKSPACE_SECTIONS = [
   { id: 'curation', title: 'Curation', icon: Sparkles, eyebrow: 'quality',
     // "kept images" was true of every pass here until face resemblance started
     // scoring the undecided pile too — which is the whole point of scoring it.
-    description: 'Quality passes — face resemblance (kept + still undecided), watermark find & clean, cleanup.',
+    description: 'Quality passes · face resemblance (kept + still undecided), watermark find & clean, cleanup.',
     panels: [
       { id: 'small-image-rescue', title: 'Klein rescue review', targetId: 'ds-curation-small-image-rescue', when: 'smallImageRescue' },
       { id: 'face-analysis', title: 'Face analysis', targetId: 'ds-curation-face-analysis', when: 'character' },
@@ -39,7 +39,7 @@ export const WORKSPACE_SECTIONS = [
       { id: 'rejected-cleanup', title: 'Rejected cleanup', targetId: 'ds-curation-rejected-cleanup', when: 'unused' },
     ] },
   { id: 'captions', title: 'Captions', icon: PenLine, eyebrow: 'text',
-    description: 'Captions are what training reads each image by — generate them, watch for leaks, edit in bulk.',
+    description: 'Captions are what training reads each image by · generate them, watch for leaks, edit in bulk.',
     panels: [
       { id: 'generate', title: 'Generate captions', targetId: 'ds-captions-generate', when: 'always' },
       { id: 'leak-review', title: 'Leak review', targetId: 'ds-captions-leak-review', when: 'leakReview', reveal: 'caption-leak' },
@@ -54,7 +54,7 @@ export const WORKSPACE_SECTIONS = [
   // `export.action`, appended by sectionPanels() with their own `when(context)`
   // predicate — the rail, the deep links and the section all read the same list.
   { id: 'export', title: 'Import & export', icon: ArrowLeftRight, eyebrow: 'data', rowSlot: 'export.action',
-    description: 'Merge an existing dataset in — or get this one out: training ZIP, bank, portable backup, and what your plugins add.',
+    description: 'Merge an existing dataset in · or get this one out: training ZIP, bank, portable backup, and what your plugins add.',
     panels: [
       { id: 'import', title: 'Import dataset', targetId: 'ds-export-import', when: 'always' },
       { id: 'training-zip', title: 'Export training ZIP', targetId: 'ds-export-training-zip', when: 'always' },

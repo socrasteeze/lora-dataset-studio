@@ -95,7 +95,7 @@ export function graphContinueRefusal(node, pill, active = {}) {
     || (node?.base_model != null && (node.base_model || '') !== (active.base || ''));
   if (differs) {
     return `Step ${step} comes from a run trained with a different family, base or variant `
-      + `than the checkpoints selected here (${here}) — switch the Checkpoints selection to `
+      + `than the checkpoints selected here (${here}) · switch the Checkpoints selection to `
       + 'that run’s family, base and variant to continue it.';
   }
   if (node?.source === 'cloud') {
@@ -107,7 +107,7 @@ export function graphContinueRefusal(node, pill, active = {}) {
   const highest = steps.length ? Math.max(...steps) : null;
   return `Step ${step} is not among the checkpoints this machine holds for ${here}`
     + (highest ? ` (they stop at step ${highest})` : ' (none are on this machine)')
-    + ' — that save lives in its cloud run: continue it from the Runs page.';
+    + ' · that save lives in its cloud run: continue it from the Runs page.';
 }
 
 /* Why the ▶ Continue dialog's submit button is disabled, as text to SHOW — or
@@ -118,7 +118,7 @@ export function graphContinueRefusal(node, pill, active = {}) {
    checkpoint" printed nothing at all. */
 export function submitBlockedReason({ latest, laneBlocked, laneReason, lane } = {}) {
   if (!(latest > 0)) {
-    return 'This run has no checkpoint to resume from on this machine — continue it from '
+    return 'This run has no checkpoint to resume from on this machine · continue it from '
       + 'the Runs page (where its own saves live), or start a fresh run.';
   }
   if (laneBlocked && !laneReason) {

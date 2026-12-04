@@ -66,11 +66,11 @@ export const THRESHOLD_GROUPS = [
    four grouping thresholds are baked into stored group ids by their pass, so
    they cannot show a live preview and must say so instead of faking one. */
 export const APPLIES = {
-  instant: 'Applies immediately — the bank re-sorts, no rescan.',
+  instant: 'Applies immediately · the bank re-sorts, no rescan.',
   scan: 'Applies at the next quality scan.',
   faces: 'Applies at the next face pass.',
   score: 'Applies at the next score pass.',
-  dedup: 'Applies at the next ✂ semantic dedup (instant — cached embeddings).',
+  dedup: 'Applies at the next ✂ semantic dedup (instant · cached embeddings).',
 };
 
 /* The pass that has to re-run for a non-instant threshold to mean anything —
@@ -89,13 +89,13 @@ export const APPLIES = {
    a bank where the scan itself has nothing to do. */
 export const PASS_RERUN = {
   scan: { endpoint: 'scan', body: { regroup: true }, label: '↻ Re-group duplicates',
-    note: 'Regroups from the stored hashes — nothing is decoded again.' },
+    note: 'Regroups from the stored hashes · nothing is decoded again.' },
   faces: { endpoint: 'faces', label: '↻ Re-run the face pass',
     note: 'Re-clusters from the cached face embeddings.' },
   score: { endpoint: 'score', label: '↻ Re-run the score pass',
     note: 'Needs the score extra; re-clusters styles.' },
   dedup: { endpoint: 'semantic-dedup', label: '↻ Re-find the same shots',
-    note: 'Instant — runs off the cached embeddings.' },
+    note: 'Instant · runs off the cached embeddings.' },
 }
 
 /** The pass to offer re-running for this threshold, or null when the change is
@@ -114,7 +114,7 @@ export const BANK_THRESHOLDS = [
     label: 'Sharpness minimum', unit: 'Laplacian variance',
     step: 10, min: 0, integer: false,
     catchesMoreWhen: 'raised', applies: 'instant',
-    hint: 'Laplacian variance of the image\'s SHARPEST regions under this is flagged blurry — a bokeh subject on a soft background stays sharp. ~100 is the classic rule of thumb.',
+    hint: 'Laplacian variance of the image\'s SHARPEST regions under this is flagged blurry · a bokeh subject on a soft background stays sharp. ~100 is the classic rule of thumb.',
   },
   {
     field: 'noise_max', group: 'quality', flag: 'noise',
@@ -128,7 +128,7 @@ export const BANK_THRESHOLDS = [
     label: 'Uniformity minimum', unit: 'grayscale spread',
     step: 1, min: 0, integer: false,
     catchesMoreWhen: 'raised', applies: 'instant',
-    hint: 'Grayscale spread under this is flagged flat — solid colours, empty screenshots.',
+    hint: 'Grayscale spread under this is flagged flat · solid colours, empty screenshots.',
   },
   {
     field: 'min_side', group: 'resolution', flag: 'small',
@@ -139,17 +139,17 @@ export const BANK_THRESHOLDS = [
   },
   {
     field: 'detail_min', group: 'resolution', flag: 'soft_detail',
-    label: 'Real-detail minimum', unit: '0–1 of the stored size',
+    label: 'Real-detail minimum', unit: '0-1 of the stored size',
     step: 0.02, min: 0, max: 1, integer: false,
     catchesMoreWhen: 'raised', applies: 'instant',
-    hint: 'Share of the stored size that still carries real picture; under this is flagged soft detail. The usual cause is an enlargement — but a soft or out-of-focus photo reads the same, so treat it as a score, not proof.',
+    hint: 'Share of the stored size that still carries real picture; under this is flagged soft detail. The usual cause is an enlargement · but a soft or out-of-focus photo reads the same, so treat it as a score, not proof.',
   },
   {
     field: 'bars_max', group: 'resolution', flag: 'bars',
-    label: 'Black-bar maximum', unit: '0–1 of the frame',
+    label: 'Black-bar maximum', unit: '0-1 of the frame',
     step: 0.01, min: 0, max: 1, integer: false,
     catchesMoreWhen: 'lowered', applies: 'instant',
-    hint: 'Share of the frame allowed to be flat black letterbox before black bars — video screenshots, padded stills.',
+    hint: 'Share of the frame allowed to be flat black letterbox before black bars · video screenshots, padded stills.',
   },
   {
     field: 'dup_distance', group: 'duplicates', flag: null,
@@ -164,7 +164,7 @@ export const BANK_THRESHOLDS = [
     step: 0.01, min: 0, max: 1, integer: false,
     catchesMoreWhen: 'lowered', applies: 'dedup',
     // Spelled out because it is the exact mirror of the field above it.
-    hint: 'How alike two scored images must look to count as ✂ the same shot — a crop or a re-compression a hash misses. This is a SIMILARITY, so it moves the OPPOSITE way to the distance above.',
+    hint: 'How alike two scored images must look to count as ✂ the same shot · a crop or a re-compression a hash misses. This is a SIMILARITY, so it moves the OPPOSITE way to the distance above.',
   },
   {
     field: 'face_threshold', group: 'content', flag: null,
@@ -175,14 +175,14 @@ export const BANK_THRESHOLDS = [
   },
   {
     field: 'aesthetic_min', group: 'content', flag: 'low_aesthetic',
-    label: 'Aesthetic minimum', unit: 'LAION score, ~1–10',
+    label: 'Aesthetic minimum', unit: 'LAION score, ~1-10',
     step: 0.5, min: 0, max: 10, integer: false,
     catchesMoreWhen: 'raised', applies: 'instant',
     hint: 'LAION aesthetic rating under which an image is flagged low aesthetic. Needs the score pass.',
   },
   {
     field: 'nsfw_max', group: 'content', flag: 'nsfw',
-    label: 'NSFW maximum', unit: 'probability, 0–1',
+    label: 'NSFW maximum', unit: 'probability, 0-1',
     step: 0.05, min: 0, max: 1, integer: false,
     catchesMoreWhen: 'lowered', applies: 'instant',
     hint: 'NSFW probability over which an image is flagged NSFW, to split a mixed dump. Needs the score pass.',
@@ -192,7 +192,7 @@ export const BANK_THRESHOLDS = [
     label: 'Same-style similarity', unit: 'cosine similarity',
     step: 0.01, min: 0, max: 1, integer: false,
     catchesMoreWhen: 'lowered', applies: 'score',
-    hint: 'How alike two images must look to share a style cluster. Deliberately looser than the semantic-duplicate bar — a crop is far closer than merely "same style".',
+    hint: 'How alike two images must look to share a style cluster. Deliberately looser than the semantic-duplicate bar · a crop is far closer than merely "same style".',
   },
 ];
 

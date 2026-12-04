@@ -95,13 +95,13 @@ export function cascadeKeeps(impact) {
   const kept = count(c, 'images_kept_rated');
   if (kept) {
     lines.push(kept === 1
-      ? '1 image you rated good is kept — it only loses the link to this run.'
-      : `${kept} images you rated good are kept — they only lose the link to this run.`);
+      ? '1 image you rated good is kept · it only loses the link to this run.'
+      : `${kept} images you rated good are kept · they only lose the link to this run.`);
   }
   const dep = count(c, 'deployed_kept');
   if (dep) {
     lines.push(`${plural(dep, 'LoRA', 'LoRAs')} already deployed into ComfyUI `
-      + `${dep === 1 ? 'stays' : 'stay'} there — undeploy from Checkpoints & LoRAs `
+      + `${dep === 1 ? 'stays' : 'stay'} there · undeploy from Checkpoints & LoRAs `
       + `if you want ${dep === 1 ? 'it' : 'them'} gone.`);
   }
   if (!lines.length) lines.push('Nothing else in the app points at this run.');
@@ -134,7 +134,7 @@ export function cascadeResultMessage(res) {
   const bits = [];
   if (cks) bits.push(plural(cks, 'checkpoint', 'checkpoints'));
   if (imgs) bits.push(plural(imgs, 'image', 'images'));
-  let msg = bits.length ? `Run deleted — ${bits.join(' and ')} removed.` : 'Run deleted.';
+  let msg = bits.length ? `Run deleted · ${bits.join(' and ')} removed.` : 'Run deleted.';
   if (kept) msg += ` ${plural(kept, 'image', 'images')} kept.`;
   return msg;
 }

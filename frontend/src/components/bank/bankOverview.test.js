@@ -193,6 +193,6 @@ test('saved scores from an interrupted pass never pretend style grouping exists'
     style_clusters: [],
   })
   const styles = model.kpis.find((kpi) => kpi.label === 'Styles')
-  assert.equal(styles.value, '—')
+  assert.equal(styles.value, '-')
   assert.equal(styles.detail, 'No style grouping recorded; finish/re-run Score')
 })

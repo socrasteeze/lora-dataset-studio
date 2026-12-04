@@ -133,7 +133,7 @@ export default function SetupHealthNotice() {
           className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-sm">
           <span aria-hidden="true">⚠</span>
           <span className="text-content">
-            <span className="font-semibold">{notice.title}</span> — {notice.body}
+            <span className="font-semibold">{notice.title}</span> · {notice.body}
           </span>
           <Link to="/setup"
             className="rounded-md bg-gradient-primary px-3 py-1 text-xs font-semibold text-gray-950 no-underline transition-transform hover:-translate-y-px">

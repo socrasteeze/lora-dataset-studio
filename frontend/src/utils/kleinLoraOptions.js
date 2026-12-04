@@ -101,13 +101,13 @@ export function buildVisibleOptions(loras, query, max = MAX_VISIBLE_OPTIONS) {
 export function compatBadge(compatible, label, engineLabel = 'Klein') {
   if (compatible === 'yes') {
     return { tone: 'compatible', text: label || engineLabel,
-      title: `${label || engineLabel} — compatible with the ${engineLabel} graph` };
+      title: `${label || engineLabel} · compatible with the ${engineLabel} graph` };
   }
   if (compatible === 'no') {
     const arch = label || 'Other arch';
     return { tone: 'incompatible', text: arch,
-      title: `${arch} LoRA — a different architecture; ComfyUI would load it as a no-op in the ${engineLabel} graph` };
+      title: `${arch} LoRA · a different architecture; ComfyUI would load it as a no-op in the ${engineLabel} graph` };
   }
   return { tone: 'unknown', text: label || 'Unknown arch',
-    title: `Architecture couldn't be read from the file header — use only if you know it's ${engineLabel}-compatible` };
+    title: `Architecture couldn't be read from the file header · use only if you know it's ${engineLabel}-compatible` };
 }

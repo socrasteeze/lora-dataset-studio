@@ -42,11 +42,16 @@ test('sizes carry their type scale', () => {
   has(btnShape({ size: 'lg' }), 'font-semibold')
 })
 
-test('a field and a button of the same size share one height', () => {
-  for (const size of ['sm', 'md']) {
+test('fields keep 16px type and match the height of same-size buttons', () => {
+  for (const size of ['sm', 'md', 'lg']) {
     const h = controlHeight(size)
+    const field = fieldClass({ size })
     assert.ok(btnClass({ size }).includes(h))
-    assert.ok(fieldClass({ size }).includes(h))
+    assert.ok(field.includes(h))
+    has(field, 'text-base')
+    has(field, 'leading-5')
+    lacks(field, 'text-xs')
+    lacks(field, 'text-sm')
   }
 })
 
@@ -72,7 +77,6 @@ test('an unknown size or variant fails loudly instead of rendering "undefined"',
   assert.throws(() => btnShape({ size: 'xs' }), /unknown size/)
   assert.throws(() => fieldClass({ size: 'xl' }), /unknown field size "xl"/)
   has(fieldClass({ size: 'lg' }), 'lg:h-9')
-  has(fieldClass({ size: 'lg' }), 'text-sm')
 })
 
 test('no output contains a stray "undefined" or doubled space', () => {
@@ -111,11 +115,12 @@ test('Button, Input, Select and Chip render the shared classes', async () => {
   const input = html(createElement(Input, { 'aria-label': 'Name' }))
   assert.match(input, /<input/)
   assert.match(input, /lg:h-8/)
-  assert.match(input, /text-sm/)
+  assert.match(input, /text-base/)
 
   const select = html(createElement(Select, { 'aria-label': 'Size', children: 'S' }))
   assert.match(select, /<select/)
   assert.match(select, /lg:h-8/)
+  assert.match(select, /text-base/)
 
   const chip = html(createElement(Chip, { pressed: true, children: 'M' }))
   assert.match(chip, /aria-pressed="true"/)

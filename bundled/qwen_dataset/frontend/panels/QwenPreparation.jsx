@@ -20,7 +20,7 @@ export default function QwenPreparation({ caps = {}, onDone }) {
   return <Card id="qwen-dataset-preparation" title="Prepare Qwen-Image 2.1"
     help="Connect your ComfyUI installation, prepare the three model files, then re-check. Compatible files already present are reused.">
     <p className={`text-sm ${ready ? 'text-emerald-300' : 'text-content-muted'}`} role="status">
-      {ready ? 'Ready — ComfyUI reports the required nodes and model files.' : qwenUnavailableReason(caps)}
+      {ready ? 'Ready · ComfyUI reports the required nodes and model files.' : qwenUnavailableReason(caps)}
       <HelpBadge topic="qwen-dataset-prepare" className="ml-1" />
     </p>
     <p className="text-xs text-content-subtle">

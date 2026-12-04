@@ -165,7 +165,7 @@ test('empty optional sections are dropped so the healthy case stays short', () =
   // core sections still render.
   assert.ok(out.includes('── Engines ──') && out.includes('── ComfyUI ──'));
   // no git sha -> no trailing parenthesis on the header line.
-  assert.match(out, /diagnostic — v2026\.07\.17\.1\n/);
+  assert.match(out, /diagnostic · v2026\.07\.17\.1\n/);
   // Keys set line degrades to 'none' rather than blowing up.
   assert.match(out, /Keys set: none/);
 });

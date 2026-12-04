@@ -18,13 +18,13 @@ import { contributions } from '../../plugins/registry.js'
  */
 export const ML_INSTALL_CARDS = [
   { action: 'face_scoring', cap: 'face_scoring', icon: '🎭', title: 'Face-similarity scoring',
-    body: 'Powers the "Analyze faces" pass: scores how closely each generated image resembles your reference photo, so you keep the ones that truly look like the person. It only ranks — it never deletes anything.' },
+    body: 'Powers the "Analyze faces" pass: scores how closely each generated image resembles your reference photo, so you keep the ones that truly look like the person. It only ranks · it never deletes anything.' },
   { action: 'masks', cap: 'masks', icon: '🧍', title: 'Person masks',
     body: 'Isolates the subject from the background for masked training: the surroundings are weighted down so the LoRA binds the identity to the person, not the room. A training without masks is still valid.' },
   { action: 'watermark_inpaint', cap: 'watermark_inpaint', icon: '🧽', title: 'Watermark inpainting',
     body: 'Repaints small off-center watermarks (LaMa) during 🧽 Clean instead of only cropping border marks. It can use CUDA or CPU from Settings. Without it, off-center marks are skipped.' },
   { action: 'bank_scoring', cap: 'bank_scoring', icon: '✨', title: 'Bank scoring (aesthetic · NSFW · style)',
-    body: "Powers the 🗃️ Bank's ✨ Score pass: rates images for aesthetics (1–10), flags NSFW and groups them by visual style with one CLIP pass — and makes 'keep best' prefer the nicest-looking duplicate. Installs into its own Python (CLIP + a small NSFW model). Without it, the Score button is disabled with this hint." },
+    body: "Powers the 🗃️ Bank's ✨ Score pass: rates images for aesthetics (1-10), flags NSFW and groups them by visual style with one CLIP pass · and makes 'keep best' prefer the nicest-looking duplicate. Installs into its own Python (CLIP + a small NSFW model). Without it, the Score button is disabled with this hint." },
   { action: 'bank_siglip2', cap: 'bank_siglip2', icon: '🧠',
     title: 'SigLIP 2 semantic engine (optional)',
     body: "Adds Google's general SigLIP2 Base engine as a per-Bank alternative for semantic search, similarity, diversity and crop/variant detection. CLIP remains installed and keeps doing aesthetic, NSFW, style and medium scoring; switching a Bank never deletes either cache. Downloads one pinned Apache-2.0 checkpoint (~1.5 GB) into an LDS-managed Python only when you click Install. If Score uses a GPU Python you already have, that borrowed environment and your Score selection are never changed." },
@@ -34,19 +34,19 @@ export const ML_INSTALL_CARDS = [
   // string here.
   { action: 'wd14', cap: 'wd14', icon: '🔖', title: 'Image tagging (WD14)',
     detailKey: 'wd14_detail',
-    body: "Powers the 🗃️ Bank's 🔖 Tags pass: labels what is IN each picture as booru tags — hair colour, clothing, setting — so a huge unsorted dump can be filtered by those before you spend GPU hours captioning it. It never writes captions; the tags live in their own column. Supports GPU or CPU; choose Tagging Device in Settings > Captioning. Includes a ~400 MB model download." },
+    body: "Powers the 🗃️ Bank's 🔖 Tags pass: labels what is IN each picture as booru tags · hair colour, clothing, setting · so a huge unsorted dump can be filtered by those before you spend GPU hours captioning it. It never writes captions; the tags live in their own column. Supports GPU or CPU; choose Tagging Device in Settings > Captioning. Includes a ~400 MB model download." },
   { action: 'pixai', cap: 'pixai', icon: 'PT',
     title: 'PixAI Tagger',
     detailKey: 'pixai_detail',
     body: "Writes booru dataset captions and caches Bank pre-tags for reuse. Install prepares an isolated Python and local weights. Prose and Concept captions require a vision model." },
   { action: 'watermark_detect', cap: 'watermark_detect', icon: '🚩',
     title: 'Watermark detector (faster 🚩 Find)',
-    body: "Makes the Bank's 🚩 Find watermarks pass roughly ten times faster and lets it run without Ollama: a small classifier scores each image (~0.14 s instead of ~1.7 s asking the vision model in words), and a second model marks where the logo sits so ✂ Crop and 🧽 Inpaint have something to work on. Adds ~0.9 GB of weights into the scoring Python it shares with ✨ Score. Without it nothing breaks — the vision model keeps doing the same job, slower." },
+    body: "Makes the Bank's 🚩 Find watermarks pass roughly ten times faster and lets it run without Ollama: a small classifier scores each image (~0.14 s instead of ~1.7 s asking the vision model in words), and a second model marks where the logo sits so ✂ Crop and 🧽 Inpaint have something to work on. Adds ~0.9 GB of weights into the scoring Python it shares with ✨ Score. Without it nothing breaks · the vision model keeps doing the same job, slower." },
 
 
   { action: 'video_text', cap: 'video_text', icon: '🔳',
     title: 'Burned-in text (🔤 Find text + the 🔳 Safe zone pass)',
-    body: 'One OCR engine, two jobs. On Banks and Datasets it powers 🔤 Find text: speech bubbles, subtitles, captions and sound effects become zones 🧽 Repaint can erase. With the Video product installed, it also lets the 🔳 Safe zone pass find subtitles, chyrons and text watermarks and work out how much of each frame a crop would leave you. One small Apache-2.0 package (RapidOCR) into a compatible Python environment prepared by LDS — CPU only, no torch, no GPU, and its ~16 MB of weights ride inside the wheel so it works with no internet. Without it the Safe zone pass still measures letterbox bands ("bands only"), and 🔤 Find text stays greyed with this card as the fix.' },
+    body: 'One OCR engine, two jobs. On Banks and Datasets it powers 🔤 Find text: speech bubbles, subtitles, captions and sound effects become zones 🧽 Repaint can erase. With the Video product installed, it also lets the 🔳 Safe zone pass find subtitles, chyrons and text watermarks and work out how much of each frame a crop would leave you. One small Apache-2.0 package (RapidOCR) into a compatible Python environment prepared by LDS · CPU only, no torch, no GPU, and its ~16 MB of weights ride inside the wheel so it works with no internet. Without it the Safe zone pass still measures letterbox bands ("bands only"), and 🔤 Find text stays greyed with this card as the fix.' },
 
 ]
 

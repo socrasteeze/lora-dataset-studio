@@ -32,7 +32,7 @@ from .. import config as cfg
 # name the alternative turns a trap into a wall — and the alternative already
 # exists and already does the right thing (it copies).
 ALTERNATIVE = ('To re-triage a dataset\'s images in a bank, open the dataset and use '
-               '🗃 Import to bank — it COPIES them into a bank of their own, so '
+               '🗃 Import to bank · it COPIES them into a bank of their own, so '
                'curating the bank can never touch the dataset.')
 
 
@@ -136,9 +136,9 @@ def _message(rel, dataset_id) -> str:
     refused, and what to do instead."""
     if rel == 'inside':
         who = f'dataset #{dataset_id}' if dataset_id is not None else 'a dataset'
-        what = f'That folder belongs to {who} — it is where the app stores its images.'
+        what = f'That folder belongs to {who} · it is where the app stores its images.'
     elif rel == 'same':
-        what = ('That folder is the datasets folder itself — it holds the images of '
+        what = ('That folder is the datasets folder itself · it holds the images of '
                 'every dataset.')
     else:
         what = ('That folder contains the datasets folder, so a bank there would '

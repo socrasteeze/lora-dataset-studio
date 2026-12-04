@@ -91,7 +91,7 @@ export default function ScoringPythonDialog({ onClose, onChanged,
       await load({ force: true })
       onChanged?.()
     } catch (e) {
-      setError(e.message || 'That interpreter was refused — nothing changed.')
+      setError(e.message || 'That interpreter was refused · nothing changed.')
     } finally {
       setBusy('')
     }
@@ -198,7 +198,7 @@ export default function ScoringPythonDialog({ onClose, onChanged,
 
         {loading ? (
           <p className="text-sm text-content-muted">
-            Checking each interpreter — a cold PyTorch import can take a few seconds
+            Checking each interpreter · a cold PyTorch import can take a few seconds
           </p>
         ) : (
           <ul className="space-y-2">
@@ -297,7 +297,7 @@ export default function ScoringPythonDialog({ onClose, onChanged,
             </p>
           ) : (
             <p className="text-2xs text-content-subtle">
-              An interpreter, or the folder holding it — a venv, a conda env, a portable
+              An interpreter, or the folder holding it · a venv, a conda env, a portable
               bundle, anywhere on any disk. Checked and added to the list above; it is
               only used once you pick it.
             </p>
@@ -306,7 +306,7 @@ export default function ScoringPythonDialog({ onClose, onChanged,
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <button type="button" onClick={() => load({ force: true })} disabled={actionBusy}
-            title="Re-check every interpreter — use this right after installing a package"
+            title="Re-check every interpreter · use this right after installing a package"
             className="min-h-10 lg:min-h-0 rounded-md border border-border px-2.5 py-1 text-xs text-content-muted hover:text-content hover:bg-surface-raised disabled:opacity-40">
             ↻ Check again
           </button>

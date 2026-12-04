@@ -97,7 +97,7 @@ export default function LiveStudio() {
       try {
         ({ default: Hls } = await import('hls.js'));
       } catch {
-        if (!cancelled) setPlayerError('The player could not be loaded (hls.js) — open the address in VLC.');
+        if (!cancelled) setPlayerError('The player could not be loaded (hls.js) · open the address in VLC.');
         return;
       }
       if (cancelled) return;
@@ -113,7 +113,7 @@ export default function LiveStudio() {
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = playlist;
       } else {
-        setPlayerError('This browser cannot play the stream — open the address in VLC.');
+        setPlayerError('This browser cannot play the stream · open the address in VLC.');
       }
     })();
     return () => {
@@ -130,7 +130,7 @@ export default function LiveStudio() {
       const body = buildStartPayload({ scenes, subject, lora: lora.lora, loraStrength: strength, ...dials });
       const r = await postJson(liveStartUrl(), body);
       setStatus(r);
-      toast.success('Channel open — the first clips are rendering.');
+      toast.success('Channel open · the first clips are rendering.');
     } catch (e) {
       toast.error(e?.message || 'The channel could not start.');
     } finally {
@@ -158,7 +158,7 @@ export default function LiveStudio() {
   const copyUrl = async () => {
     try {
       await navigator.clipboard.writeText(vlcUrl);
-      toast.success('Stream address copied — open it in VLC (Media › Open Network Stream).');
+      toast.success('Stream address copied · open it in VLC (Media › Open Network Stream).');
     } catch {
       toast.info?.(vlcUrl);
     }
@@ -194,7 +194,7 @@ export default function LiveStudio() {
           <HelpBadge topic="page-video-live" />
         </h2>
         <span className="hidden text-xs text-content-subtle sm:inline">
-          Clips rendered back to back from your scenes, streamed as they land — here, or in VLC.
+          Clips rendered back to back from your scenes, streamed as they land · here, or in VLC.
         </span>
       </header>
 
@@ -243,7 +243,7 @@ export default function LiveStudio() {
             </label>
             <p className="mt-1 text-2xs text-content-subtle">
               Scenes are drawn in a shuffled order and never repeat until every one has played.
-              Write them in H3&apos;s own grammar — what is shown, then the soundscape.
+              Write them in H3&apos;s own grammar · what is shown, then the soundscape.
             </p>
           </section>
         </div>
@@ -300,7 +300,7 @@ export default function LiveStudio() {
             </div>
             <p className="mt-2 text-2xs text-content-subtle">
               H3 authors motion at 24 fps. A rate under that plays the same frames slower, with the
-              sound stretched to match — the only way one card keeps a channel fed.
+              sound stretched to match · the only way one card keeps a channel fed.
             </p>
             <p className="mt-2 truncate text-2xs text-content-subtle" title={readback}>{readback}</p>
             <div className="mt-3 flex gap-2">
@@ -327,7 +327,7 @@ export default function LiveStudio() {
                 {status.last_scene_index != null ? ` · scene ${status.last_scene_index + 1}/${status.scene_count}` : ''}
               </p>
               {pauseLine(status) && <p className="mt-1 text-content-subtle">{pauseLine(status)}</p>}
-              {pollFailed && <p className="mt-1 text-amber-200">The channel&apos;s status is unreachable — is the app still running?</p>}
+              {pollFailed && <p className="mt-1 text-amber-200">The channel&apos;s status is unreachable · is the app still running?</p>}
               {status.error && <p className="mt-1 text-red-300">{status.error}</p>}
               {streamReady && (
                 <div className="mt-2 flex items-center gap-2">
@@ -355,7 +355,7 @@ export default function LiveStudio() {
           data-testid="live-player" />
         {!playlist && (
           <p className="p-2 text-center text-xs text-content-subtle">
-            {running ? 'Prefilling — the player opens when the first clips have landed.'
+            {running ? 'Prefilling · the player opens when the first clips have landed.'
               : 'The channel plays here once it is started.'}
           </p>
         )}

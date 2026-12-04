@@ -79,10 +79,10 @@ export default function KreaSamplerInstallRow({ caps, onDone }) {
   return (
     <div className="mt-4 border-t border-border pt-3">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span className="text-sm font-medium text-content">Preset sampler — optional</span>
+        <span className="text-sm font-medium text-content">Preset sampler · optional</span>
         {(installed || justInstalled) ? (
           <span className={missing && !justInstalled ? 'text-xs text-amber-400' : 'text-xs text-emerald-400'}>
-            {missing || justInstalled ? '✓ installed — restart ComfyUI to load it' : '✓ installed'}
+            {missing || justInstalled ? '✓ installed · restart ComfyUI to load it' : '✓ installed'}
           </span>
         ) : (
           <button
@@ -98,7 +98,7 @@ export default function KreaSamplerInstallRow({ caps, onDone }) {
       <p className="mt-1 text-xs text-content-subtle">
         Adds a second way to sample Krea renders, built for its 8-step turbo setting:
         a scheduled multistep correction plus explicit control of the final step. It
-        appears in the Studio&rsquo;s Sampler menu once installed. Krea works without it —
+        appears in the Studio&rsquo;s Sampler menu once installed. Krea works without it ·
         the <span className="whitespace-nowrap">&ldquo;neutral&rdquo;</span> preset is
         plain Euler, there as the reference to compare the others against.
       </p>

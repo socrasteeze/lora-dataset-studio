@@ -94,7 +94,7 @@ def _cap(lines, max_lines):
     # WHOLE list — a silent no-op cap. Small callers must still get a real cap.
     tail = max(1, max_lines - 2)
     omitted = len(lines) - 1 - tail
-    return lines[:1] + [f'... ({omitted} more lines — open training.log for the full run) ...'] \
+    return lines[:1] + [f'... ({omitted} more lines · open training.log for the full run) ...'] \
         + lines[-tail:]
 
 
@@ -164,8 +164,8 @@ _REPO_TEXT_RE = re.compile(
 _REPO_URL_RE = re.compile(r'huggingface\.co/([\w.\-]+/[\w.\-]+)', re.IGNORECASE)
 _NOT_A_REPO_OWNER = {'settings', 'docs', 'api', 'join', 'login', 'pricing', 'blog'}
 
-GATED_401_TITLE = 'Hugging Face saw no valid token — this is not a licence problem'
-GATED_403_TITLE = 'Your token works — the licence has not been accepted yet'
+GATED_401_TITLE = 'Hugging Face saw no valid token · this is not a licence problem'
+GATED_403_TITLE = 'Your token works · the licence has not been accepted yet'
 
 
 def gated_repo_verdict(log_text, token_configured=None) -> dict | None:
@@ -213,7 +213,7 @@ def gated_repo_verdict(log_text, token_configured=None) -> dict | None:
         }
     if token_configured:
         detail = ('A Hugging Face token IS saved in Settings ▸ API keys, so that token was '
-                  'rejected — typically expired, revoked, or missing read access. Create a '
+                  'rejected · typically expired, revoked, or missing read access. Create a '
                   'fresh read token at https://huggingface.co/settings/tokens, paste it over '
                   'the old one, then train again.')
     else:
@@ -226,7 +226,7 @@ def gated_repo_verdict(log_text, token_configured=None) -> dict | None:
         'message': (
             f'The download of {name} was refused as NOT AUTHENTICATED (HTTP 401). Hugging Face '
             f'could not tell who was asking, so this says nothing about whether you have been '
-            f'granted access — asking for access again will not fix it. {detail}'),
+            f'granted access · asking for access again will not fix it. {detail}'),
     }
 
 
@@ -256,7 +256,7 @@ _WINDOWS_STORE_RE = re.compile(
 WINDOWS_STORE_NOTE = (
     'That path is the Windows Store "App Execution Alias" that Windows 11 puts on '
     'PATH by default. It is usually a stub that opens the Microsoft Store rather '
-    'than a real Python, and nothing can be installed into it — which is exactly '
+    'than a real Python, and nothing can be installed into it · which is exactly '
     'what an ai-toolkit that "runs but has no torch" looks like.')
 
 INTERPRETER_TITLE = 'The Python configured for ai-toolkit cannot import torch'
@@ -347,7 +347,7 @@ def interpreter_verdict(python, torch_ok, alternative='', module='torch',
         parts.append(WINDOWS_STORE_NOTE)
     if alt:
         parts.append(
-            f'A working interpreter WAS found in your ai-toolkit folder: {alt} — it '
+            f'A working interpreter WAS found in your ai-toolkit folder: {alt} · it '
             f'imports {module} fine. Put that path in Settings ▸ Local tools ▸ '
             '"Python interpreter", or clear that field entirely and the app will '
             'find it by itself.')
@@ -366,7 +366,7 @@ def interpreter_verdict(python, torch_ok, alternative='', module='torch',
         # PowerShell commands from another chatbot to get a run to start at all.
         parts.append(
             f'This is not the wrong interpreter: torch imports in that same Python, so '
-            f'it is the one ai-toolkit was installed into — the install is incomplete, '
+            f'it is the one ai-toolkit was installed into · the install is incomplete, '
             f'and `{module}` is simply not in it. Reinstalling ai-toolkit\'s '
             f'dependencies into that venv is the fix; changing the interpreter is not.')
     else:
@@ -377,13 +377,13 @@ def interpreter_verdict(python, torch_ok, alternative='', module='torch',
         parts.append(
             f'What the log proves is narrow: that interpreter could not `import '
             f'{module}`. Whether ai-toolkit\'s other packages are there was not '
-            f'established, so start by putting them back — and if the run then dies '
+            f'established, so start by putting them back · and if the run then dies '
             f'on torch itself, it is the interpreter that needs looking at.')
     # Said in every shape, because the OPPOSITE used to be said: the panel offered
     # "the base model needs a Hugging Face token" for this exact failure, and the
     # search went everywhere but the setting at fault.
     parts.append('This is not a Hugging Face token problem and not a missing base '
-                 'model — nothing was downloaded, the interpreter never got that far.')
+                 'model · nothing was downloaded, the interpreter never got that far.')
     command = ('' if dependency is False
                else dependency_repair_command(aitoolkit_dir, python))
     return {'python': shown, 'module': module, 'windows_store': store,
@@ -421,7 +421,7 @@ _HF_TRANSFER_FAIL_RE = re.compile(
     r'(?:importerror|runtimeerror|xetdownloaderror)[^\n]{0,80}?'
     r'\b(?:hf_transfer|hf_xet)\b', re.IGNORECASE)
 
-HF_TRANSFER_TITLE = 'The Hugging Face fast-download accelerator failed — not your network'
+HF_TRANSFER_TITLE = 'The Hugging Face fast-download accelerator failed · not your network'
 
 
 def hf_transfer_verdict(log_text) -> dict | None:
@@ -443,7 +443,7 @@ def hf_transfer_verdict(log_text) -> dict | None:
             '(`HF_HUB_ENABLE_HF_TRANSFER=1`), which needs the `hf_transfer` / `hf_xet` '
             'package installed in the SAME environment that downloads. When it is '
             'missing or fails, the transfer aborts with an error that reads like a '
-            'connection problem — your network is probably fine. The app never sets '
+            'connection problem · your network is probably fine. The app never sets '
             'that variable: it comes from your shell, from ai-toolkit\'s `.env`, or '
             'from a ComfyUI launcher. Two fixes, either one works: set '
             '`HF_HUB_ENABLE_HF_TRANSFER=0` to fall back to the plain (slower, very '
@@ -753,7 +753,7 @@ def torch_cuda_verdict(info, venv_python=None, aitoolkit_dir=None) -> dict | Non
         if repair and not repair.startswith('python -m manager'):
             # The pip fallback is the command that CREATES the CPU-only wheel on
             # Windows; say so here rather than let the next launch teach it.
-            remedy += (' That line installs the packages only — on Windows it also '
+            remedy += (' That line installs the packages only · on Windows it also '
                        'pulls a CPU-only PyTorch, and the app will hand you the CUDA '
                        'line on the next launch.')
         verdict['command'] = repair

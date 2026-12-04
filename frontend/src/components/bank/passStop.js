@@ -45,19 +45,3 @@ export function jobKey(activity) {
 export function stopLabel(requested) {
   return requested ? 'Stopping' : 'Stop'
 }
-
-/** The line under the bar. Before the click it is the PRICE; after it, what the
- *  pass is finishing. Empty when the phase promised nothing — a generic
- *  reassurance we cannot back up is worse than silence.
- *
- *  One exception to the silence rule: once the click has landed, a pass with no
- *  phase-specific wait still owes the user the fact that the request WAS taken.
- *  That sentence names no duration, because none is knowable here. */
-export function stopNote(activity, requested) {
-  if (!activity) return ''
-  if (requested) {
-    return activity.stop_wait
-      || 'Stopping — the request is in; the pass stops at its next safe point.'
-  }
-  return activity.stop_cost || ''
-}

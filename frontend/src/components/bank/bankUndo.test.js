@@ -19,9 +19,9 @@ test('undoOffer: no offer, or an offer that flipped nothing, draws nothing', () 
 
 test('undoBannerText: says the action and the size, singular-aware', () => {
   assert.equal(undoBannerText({ label: 'Auto-reject by flag', count: 412 }),
-    'Auto-reject by flag — 412 images');
+    'Auto-reject by flag · 412 images');
   assert.equal(undoBannerText({ label: 'Keep images', count: 1 }),
-    'Keep images — 1 image');
+    'Keep images · 1 image');
   assert.equal(undoBannerText(null), '');
 });
 

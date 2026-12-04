@@ -809,10 +809,10 @@ def suggest_from_frame(image_name, instruction=None, model=None,
     """
     ok, why = available()
     if not ok:
-        raise ValueError(f'no local model to write it with — {why}')
+        raise ValueError(f'no local model to write it with · {why}')
     still = describe_still(image_name, model=model)
     if len(still) < MIN_CHARS:
-        raise ValueError('the model could not describe that start frame — try '
+        raise ValueError('the model could not describe that start frame · try '
                          'again, or write the motion yourself')
     steer = str(instruction or '').strip()
     if steer:
@@ -833,7 +833,7 @@ def suggest_from_frame(image_name, instruction=None, model=None,
     text = _write(_AUTO_SYSTEM, ask, temperature=TEMP_AUTO, model=model,
                   with_image=True)
     if len(text) < MIN_CHARS:
-        raise ValueError('the model returned nothing usable — try again, or '
+        raise ValueError('the model returned nothing usable · try again, or '
                          'write the motion yourself')
     return text
 
@@ -855,10 +855,10 @@ def enhance(prompt, image=None, model=None, seconds=None, shots=1) -> str:
     """
     base = str(prompt or '').strip()
     if len(base) < MIN_ASK_CHARS:
-        raise ValueError('write a motion first — there is nothing to enrich')
+        raise ValueError('write a motion first · there is nothing to enrich')
     ok, why = available()
     if not ok:
-        raise ValueError(f'no local model to enrich it with — {why}')
+        raise ValueError(f'no local model to enrich it with · {why}')
     anchor = ''
     if image:
         try:
@@ -879,7 +879,7 @@ def enhance(prompt, image=None, model=None, seconds=None, shots=1) -> str:
         # that "worked" with nothing to show for it hid the model's failure
         # behind "nothing to add". Same answer as the image studio's writer.
         logger.warning('motion enhance: unusable answer (%d chars)', len(text))
-        raise RuntimeError('The model answered nothing usable as a prompt — your text '
+        raise RuntimeError('The model answered nothing usable as a prompt · your text '
                            'is unchanged; try again, or pick another model under ⚙.')
     return text
 

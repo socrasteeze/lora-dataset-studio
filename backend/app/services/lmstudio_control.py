@@ -166,8 +166,8 @@ def start_server(*, wait_timeout: float = _READY_TIMEOUT,
     if not exe:
         return {'ok': False, 'reachable': False,
                 'error': "LM Studio's command-line tool was not found (no `lms` on PATH "
-                         'or in the default per-user location). Open LM Studio once — it '
-                         'installs the tool on first run — or start the server from its '
+                         'or in the default per-user location). Open LM Studio once · it '
+                         'installs the tool on first run · or start the server from its '
                          'Developer tab.'}
 
     cmd = [exe, 'server', 'start']

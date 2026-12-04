@@ -173,7 +173,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
     <Card title="Server"
       help={bindManaged
         ? 'The launcher manages the host and port; change that mapping and restart the service.'
-        : 'Where the app listens. Host/port and LAN access need a restart to take effect — edit below, then use “Restart to apply”.'}>
+        : 'Where the app listens. Host/port and LAN access need a restart to take effect · edit below, then use “Restart to apply”.'}>
       {bindManaged && (
         <div id="server-bind-managed-note" role="note"
           className="rounded-lg border border-sky-400/30 bg-sky-500/10 px-3 py-2.5 text-sm text-content">
@@ -217,7 +217,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
               ? (lan
                 ? 'On because this browser is using a non-loopback address. Network rules still determine which other devices can reach it.'
                 : 'Off because this browser is using a loopback address. Open the app through the host’s LAN address to get a shareable link and QR code.')
-              : `Off (default): only this computer can open the app. On: any device on your Wi-Fi/LAN can reach it — e.g. from your phone — using the ${localTokenRequired ? 'token link' : 'plain URL'} below.`}
+              : `Off (default): only this computer can open the app. On: any device on your Wi-Fi/LAN can reach it · e.g. from your phone · using the ${localTokenRequired ? 'token link' : 'plain URL'} below.`}
           </p>
         </div>
         <button id="server-lan" type="button" role="switch" aria-checked={lan}
@@ -237,7 +237,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
           <p className="text-sm font-medium text-content">Open a browser tab on launch</p>
           <p className="mt-0.5 text-xs text-content-muted">
             On (default): a tab opens automatically once the server is up. Off: nothing
-            opens — useful if you keep a tab pinned, since every restart otherwise adds
+            opens · useful if you keep a tab pinned, since every restart otherwise adds
             another one (no browser lets an app reuse an already-open tab).
           </p>
         </div>
@@ -305,7 +305,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
               <p className="mb-1 text-xs text-content-muted">
                 {localTokenRequired ? (
                   <>
-                    Every browser and device, this computer included, presents this once — a signed
+                    Every browser and device, this computer included, presents this once · a signed
                     session cookie takes over from there.{' '}
                     {tokenPinned
                       ? <>It comes from <code>LDS_ACCESS_TOKEN</code> in this server’s environment: change it there, then stop and start LDS.</>
@@ -313,14 +313,14 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
                   </>
                 ) : (
                   <>
-                    Remote devices present this once (baked into the link below) — a signed session
+                    Remote devices present this once (baked into the link below) · a signed session
                     cookie takes over from there. Requests from this computer never need it.
                   </>
                 )}
               </p>
               <div className="flex gap-2">
                 <input id="server-token" type="text" readOnly
-                  value={fieldToken || '(created automatically on the next restart — or click “Generate new token”)'}
+                  value={fieldToken || '(created automatically on the next restart · or click “Generate new token”)'}
                   className={`${INPUT_CLASS} font-mono text-xs`} />
                 {fieldToken && (
                   <button type="button" onClick={copyToken}
@@ -348,7 +348,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
                     <p className="text-xs text-content-muted">
                       {bindManaged
                         ? 'Open the same address below from another device that can reach this host.'
-                        : 'Point your phone camera at the code — or open a link below. The LAN link needs the phone on the same Wi-Fi; the Tailscale link works from anywhere.'}
+                        : 'Point your phone camera at the code · or open a link below. The LAN link needs the phone on the same Wi-Fi; the Tailscale link works from anywhere.'}
                     </p>
                     {reachUrls.map((u) => (
                       <div key={u.key} className="flex items-center gap-2">
@@ -367,7 +367,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
               ) : tokenGate && !token ? (
                 <p className="mt-1 text-xs text-content-subtle">
                   Turn the token on, then <span className="text-content">Generate new token</span> (or
-                  Save &amp; restart) — the scannable link appears once a token exists.
+                  Save &amp; restart) · the scannable link appears once a token exists.
                 </p>
               ) : (
                 <p className="mt-1 break-all text-xs text-content-subtle">
@@ -392,7 +392,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
             <span className="text-content-muted">
               Running: <span className="font-medium text-content">{runtime.host}:{runtime.port}</span>
               {runtime.host === '0.0.0.0' && lanIp && !localTokenRequired && (
-                <span className="text-content-subtle"> — reachable at http://{lanIp}:{runtime.port}/</span>
+                <span className="text-content-subtle"> · reachable at http://{lanIp}:{runtime.port}/</span>
               )}
               {dirty && (
                 <> · Saved: <span className="font-medium text-content">{config.server.host}:{profilePort || config.server.port}</span></>

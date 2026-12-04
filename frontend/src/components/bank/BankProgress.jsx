@@ -11,7 +11,7 @@ import { useState } from 'react'
 import { STEP_SHORT } from './bankFacets.js'
 import { UNDO_HINT, undoBannerText } from './bankUndo.js'
 import { etaPhrase } from './passEta.js'
-import { jobKey, stopLabel, stopNote, stopRequested } from './passStop.js'
+import { jobKey, stopLabel, stopRequested } from './passStop.js'
 import {
   PROGRESS_HIDDEN, PROGRESS_STALE, PROGRESS_UNKNOWN, progressPresence,
 } from './progressPresence.js'
@@ -26,8 +26,8 @@ function ProgressUnknown({ stale }) {
     <p className="m-0 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-sm text-content-muted">
       <span aria-hidden>📡</span>{' '}
       {stale
-        ? 'Lost contact — the progress above is the last thing we heard. The pass keeps running on the server.'
-        : 'Lost contact — can’t read job progress right now. Anything you started keeps running on the server; this comes back when the connection does.'}
+        ? 'Lost contact. Showing last known progress.'
+        : 'Lost contact. Progress is unavailable.'}
     </p>
   )
 }
@@ -53,7 +53,7 @@ export function UndoBar({ offer, busy, onUndo, onDismiss }) {
       <p className="m-0 min-w-0 grow basis-full sm:basis-auto">
         <span aria-hidden>↩</span>{' '}
         <span className="font-semibold">{undoBannerText(offer)}</span>
-        <span className="block text-xs text-content-muted sm:inline sm:before:content-['_—_']">
+        <span className="block text-xs text-content-muted sm:inline sm:before:content-['_·_']">
           {UNDO_HINT}
         </span>
       </p>
@@ -98,8 +98,17 @@ export function ProgressBar({ activity, onCancel, offline = false }) {
   // the difference between waiting and going to do something else.
   const eta = etaPhrase(activity)
   const asked = stopRequested(activity, stopAskedFor)
-  const note = stopNote(activity, asked)
   const pipe = kind === 'pipeline' || kind === 'auto_curate' ? activity.pipeline : null
+  const wait = asked ? activity.stop_wait?.replace(/^Stopping [\u2013\u2014] /, '') : ''
+  let detail = activity.detail || ''
+  const legacyGrouping = detail.match(/^(?:writing the style grouping|grouping styles) over (\d+) image\(s\)/)
+  if (legacyGrouping) {
+    const count = legacyGrouping[1]
+    detail = `Grouping styles · ${count} ${count === '1' ? 'image' : 'images'}`
+  }
+  if (pipe) {
+    detail = detail.replace(/^Grouping styles · |^step \d+\/\d+: \w+$/i, '')
+  }
   const chips = pipe && Array.isArray(pipe.results) ? pipe.results : []
   return (
     <div className="space-y-2">
@@ -109,7 +118,7 @@ export function ProgressBar({ activity, onCancel, offline = false }) {
         <span className={`col-span-2 min-w-0 max-w-full break-words text-content lg:flex-1 ${stale ? 'opacity-60' : ''}`}>
           <span aria-hidden>⏳</span>{' '}
           {pipe
-            ? `${kind === 'auto_curate' ? 'Auto-Curate' : 'Launch all'} · step ${(pipe.index ?? 0) + 1}/${pipe.total_steps} · ${plainStepLabel(pipe.current) || pipe.current}`
+            ? `${kind === 'auto_curate' ? 'Auto-Curate' : 'Launch all'} · ${(pipe.index ?? 0) + 1}/${pipe.total_steps} · ${plainStepLabel(pipe.current) || pipe.current}`
             : ({ scan: 'Quality scan', faces: 'Face pass', score: 'Scoring pass',
               semantic_index: 'Semantic index',
               semantic_dedup: 'Crops & variants', watermark: 'Watermark scan',
@@ -126,9 +135,10 @@ export function ProgressBar({ activity, onCancel, offline = false }) {
           {/* A step with no per-image counter publishes done=total=0. Printing
               a bare "0" would read as "0 done" on work that is running — so
               the figure only appears when there is one. */}
-          {(done || total) ? <>{' — '}{done}{total ? ` / ${total}` : ''}</> : null}
-          {eta ? `${(done || total) ? ' · ' : ' — '}${eta}` : ''}
-          {activity.detail ? `${(done || total || eta) ? ' · ' : ' — '}${activity.detail}` : ''}
+          {(done || total) ? <>{' · '}{done}{total ? ` / ${total}` : ''}</> : null}
+          {eta ? ` · ${eta}` : ''}
+          {detail ? ` · ${detail}` : ''}
+          <span aria-live="polite">{wait ? ` · ${wait}` : ''}</span>
         </span>
         {pct != null && (
           <div className="h-1.5 min-w-0 w-full overflow-hidden rounded bg-surface-raised lg:w-40 lg:shrink-0" role="progressbar"
@@ -140,25 +150,16 @@ export function ProgressBar({ activity, onCancel, offline = false }) {
             so a phase that is working never looks like a pass that stopped. */}
         {pct == null && !stale && (
           <div className="h-1.5 min-w-0 w-full overflow-hidden rounded bg-surface-raised lg:w-40 lg:shrink-0" role="progressbar"
-            aria-valuetext={activity.detail || undefined} title={activity.detail || undefined}>
+            aria-valuetext={detail || undefined} title={detail || undefined}>
             <div className="h-full w-full animate-pulse bg-amber-400/70 motion-reduce:animate-none" />
           </div>
         )}
-        {/* `disabled` is the whole of requirement one: seven POSTs in 20 ms is
-            what an enabled button that looks identical after the click buys.
-            `title` carries the promise for the pointer that hovers before it
-            presses; the line below carries it for everyone else. */}
-        <button type="button" disabled={asked} title={note || undefined}
+        <button type="button" disabled={asked}
           onClick={() => { setStopAskedFor(jobKey(activity)); onCancel?.() }}
           className="col-start-2 min-h-10 min-w-20 rounded-md border border-border px-2 py-0.5 text-xs text-content hover:bg-surface-raised disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent lg:min-h-0">
           {stopLabel(asked)}
         </button>
       </div>
-      {note && (
-        <p aria-live="polite" className="mt-1.5 mb-0 h-16 overflow-y-auto break-words text-xs text-content-muted sm:h-12">
-          {note}
-        </p>
-      )}
       {stale && <ProgressUnknown stale />}
     </div>
     {/* Outside the live box on purpose. Scan belongs in this row; it does not

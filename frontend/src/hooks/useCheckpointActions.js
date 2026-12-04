@@ -64,7 +64,7 @@ export function useCheckpointActions({ onChanged, bestSettingsLora = null } = {}
     try {
       await postJson(`/api/dataset/${datasetId}/${target.path}`, target.body);
       toast.success(target.kind === 'deployed'
-        ? `Undeployed from ComfyUI — the training save is kept, you can deploy it again: ${target.filename}`
+        ? `Undeployed from ComfyUI · the training save is kept, you can deploy it again: ${target.filename}`
         : `Training save moved to the trash: ${target.filename}`);
       try { await onChanged?.(datasetId); } catch { /* it is deleted server-side */ }
       return true;

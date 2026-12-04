@@ -905,7 +905,7 @@ def _run_klein_job(user_id, crop_img, *, seed, steps=KLEIN_STEPS,
         for node in _REQUIRED_NODES:
             if node not in workflow:
                 return None, {'kind': 'failed',
-                              'detail': f'workflow node {node} missing — klein_inpaint.json changed'}
+                              'detail': f'workflow node {node} missing · klein_inpaint.json changed'}
         unet = keh.unet_for_job(klein_model)
         vae = keh.resolve_klein_vae()
         te = keh.resolve_klein_text_encoder()
@@ -1007,11 +1007,11 @@ def _run_klein_mask_job(user_id, frame_img, mask_img, *, seed, steps=KLEIN_MASK_
     if missing:
         if lanpaint_helper.lanpaint_node_pack_installed():
             detail = ('the LanPaint sampler is installed but this ComfyUI has '
-                      'not been restarted since — restart ComfyUI, then run the '
+                      'not been restarted since · restart ComfyUI, then run the '
                       'repair again')
         else:
             detail = ('masked repair runs on the LanPaint sampler, which this '
-                      'ComfyUI does not have yet — install it from Setup ▸ '
+                      'ComfyUI does not have yet · install it from Setup ▸ '
                       'Image generation ▸ LanPaint sampler nodes, restart '
                       'ComfyUI, then run the repair again')
         return None, {'kind': 'nodes_missing', 'detail': detail}
@@ -1022,7 +1022,7 @@ def _run_klein_mask_job(user_id, frame_img, mask_img, *, seed, steps=KLEIN_MASK_
     for node in _REQUIRED_MASK_NODES:
         if node not in workflow:
             return None, {'kind': 'failed',
-                          'detail': f'workflow node {node} missing — klein_mask_inpaint.json changed'}
+                          'detail': f'workflow node {node} missing · klein_mask_inpaint.json changed'}
     unet = keh.unet_for_job(klein_model)
     vae = keh.resolve_klein_vae()
     te = keh.resolve_klein_text_encoder()
@@ -1273,12 +1273,12 @@ def run_compare(user_id, rows, *, model, image_id=None, seed=None):
         return {'ok': False, 'error': 'name the Klein model to try'}
     if not keh.klein_model_on_disk(name):
         return {'ok': False,
-                'error': f'"{name}" is not on disk any more — re-open the dialog '
+                'error': f'"{name}" is not on disk any more · re-open the dialog '
                          'to refresh the list.'}
     pool = [r for r in rows if compare_candidate_boxes(r[3], r[4])]
     if not pool:
         return {'ok': False,
-                'error': 'No flagged image with zones to repaint — run '
+                'error': 'No flagged image with zones to repaint · run '
                          'Find watermarks first.'}
     if image_id is not None:
         row = next((r for r in pool if r[0] == image_id), None)

@@ -119,7 +119,7 @@ export default function StudioRunSetup({
             </label>
             {onInjectTrigger && (
               <label className="flex items-center gap-1 text-content-subtle text-2xs cursor-pointer"
-                title="Prefix each LoRA's trigger word to this prompt when generating. Uncheck to send the prompt exactly as written — useful when a render keeps typing the trigger back (speech bubbles, signs) or for pure style/scene tests.">
+                title="Prefix each LoRA's trigger word to this prompt when generating. Uncheck to send the prompt exactly as written · useful when a render keeps typing the trigger back (speech bubbles, signs) or for pure style/scene tests.">
                 <input type="checkbox" checked={injectTrigger}
                   onChange={(e) => onInjectTrigger(e.target.checked)} />
                 Trigger word

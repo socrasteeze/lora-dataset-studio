@@ -115,13 +115,13 @@ export function rowNote(job) {
   // emits it for exactly this. Reading `status` here announced "ComfyUI stopped
   // answering" about a job the user had just asked to cancel.
   if (job.raw_status === 'cancel_requested') {
-    return 'Cancelling — waiting for ComfyUI to let go of it.';
+    return 'Waiting for ComfyUI to stop the render.';
   }
   if (job.status === 'stalled') {
-    return 'Paused — ComfyUI stopped answering. Resolve it from the recovery banner.';
+    return 'Paused · ComfyUI stopped answering. Resolve it from the recovery banner.';
   }
   if (!job.cancellable && job.blocked_by) {
-    return `Owned by ${job.blocked_by} — stop it from there.`;
+    return `Owned by ${job.blocked_by} · stop it from there.`;
   }
   return null;
 }
@@ -132,7 +132,7 @@ export function rowNote(job) {
  */
 export function promoteBlockedReason(job) {
   if (!job) return null;
-  if (job.status !== 'queued') return 'Already running — there is nothing left to re-order.';
+  if (job.status !== 'queued') return 'Already running · there is nothing left to re-order.';
   if (job.position === 1) return 'Already next in line.';
   return null;
 }

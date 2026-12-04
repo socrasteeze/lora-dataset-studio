@@ -57,7 +57,7 @@ export default function RunSelector({
               <option key={r.key} value={r.key}>
                 {/* promptLabel shows the run's prompt or N prompts for a batch.
                     Naming only one of five would imply a single-prompt run. */}
-                {i === 0 ? '● Current run' : `Run #${runs.length - i}`} — {r.modelLabel || '?'} · 👍{r.likes} 👎{r.dislikes}{pct !== null ? ` · ${pct}% 👍` : ''} · “{(r.promptLabel || r.prompt || '').slice(0, 22)}”
+                {i === 0 ? '● Current run' : `Run #${runs.length - i}`} · {r.modelLabel || '?'} · 👍{r.likes} 👎{r.dislikes}{pct !== null ? ` · ${pct}% 👍` : ''} · “{(r.promptLabel || r.prompt || '').slice(0, 22)}”
               </option>
             );
           })}

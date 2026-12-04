@@ -145,7 +145,7 @@ def score_frames(bank_id, *, timeout=TIMEOUT):
                 text=True, encoding='utf-8', errors='replace', timeout=timeout,
                 env=env, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     except subprocess.TimeoutExpired:
-        raise RuntimeError('the look score timed out — check the ✨ Score '
+        raise RuntimeError('the look score timed out · check the ✨ Score '
                            'interpreter') from None
     except Exception as e:  # noqa: BLE001
         raise RuntimeError(f'could not start the look score: '
@@ -169,7 +169,7 @@ def score_frames(bank_id, *, timeout=TIMEOUT):
         # anywhere is not actionable by anyone.
         logger.warning('look score: no JSON from the worker (rc=%s) stderr=%s',
                        proc.returncode, (proc.stderr or '')[-400:])
-        raise RuntimeError('the look score produced no result — check the '
+        raise RuntimeError('the look score produced no result · check the '
                            '✨ Score interpreter')
     if not data.get('ok'):
         raise RuntimeError(str(data.get('error') or 'unknown look-score error'))

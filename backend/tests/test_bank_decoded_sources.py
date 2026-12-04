@@ -193,7 +193,7 @@ def test_promotion_to_a_dataset_takes_the_decoded_copy(bank_ctx):
          patch.object(banks.bank_jobs, 'progress', lambda _job, **values: progress.append(values)):
         banks._promote_job('local', bank.id, [row.id for row in rows.values()], dataset.id)(object())
 
-    assert progress[-1]['detail'].startswith('done — 3 imported'), progress[-1]
+    assert progress[-1]['detail'].startswith('done · 3 imported'), progress[-1]
     promoted = {row.bank_image_id: row for row in
                 FaceDatasetImage.query.filter_by(dataset_id=dataset.id)}
     assert sorted(os.path.splitext(row.filename)[1] for row in promoted.values()) == [

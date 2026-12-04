@@ -126,7 +126,7 @@ export default function BankEditPanel({
       toast[msg.type](msg.text)
       await onChanged?.()
     } catch (e) {
-      toast.error(e?.message || 'Could not revert — nothing was changed.')
+      toast.error(e?.message || 'Could not revert · nothing was changed.')
     } finally {
       setBusy(false)
     }

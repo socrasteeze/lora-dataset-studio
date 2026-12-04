@@ -46,7 +46,7 @@ export default function VideoThresholdsPanel({ bankId, saved, totalClips, onAppl
       await putJson('/api/settings', { config: { video_bank: draft } })
       setPreview(null)
       onApplied?.()
-      toast.success('Cuts applied — the grid re-flags instantly, nothing is deleted.')
+      toast.success('Cuts applied · the grid re-flags instantly, nothing is deleted.')
     } catch (e) {
       toast.error(e?.body?.error || 'Could not save the cuts.')
     } finally {
@@ -61,7 +61,7 @@ export default function VideoThresholdsPanel({ bankId, saved, totalClips, onAppl
       </summary>
       <div className="space-y-3 border-t border-border p-3">
         <p className="text-xs text-content-muted">
-          Flags mark clips to look at — nothing is rejected for you. Leave a field
+          Flags mark clips to look at · nothing is rejected for you. Leave a field
           empty to disable that cut. Preview first: these numbers only mean
           something against this bank&apos;s own distribution.
         </p>

@@ -34,7 +34,7 @@ export const STEP_COPY = {
   },
   score: {
     label: 'Score', needs: 'Bank scoring extra',
-    desc: 'Aesthetic 1–10, NSFW, style groups (GPU).',
+    desc: 'Aesthetic 1-10, NSFW, style groups (GPU).',
   },
   // Only present in the step list when the bank's semantic engine is SigLIP 2
   // (backend _SIGLIP2_PIPELINE_STEPS). The server decides that; this file only

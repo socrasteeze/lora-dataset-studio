@@ -45,7 +45,7 @@ export function hasLicenceAck(ds, storage) {
 export function licencePrompt(ds) {
   return (
     `⚖ ${ds.licence_note}\n\n` +
-    'Training proceeds under rights you actually hold where you operate — ' +
+    'Training proceeds under rights you actually hold where you operate · ' +
     'confirm to continue.'
   )
 }

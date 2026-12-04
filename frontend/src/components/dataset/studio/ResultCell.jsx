@@ -15,7 +15,7 @@ export default function ResultCell({ row, strength, variant, cellList, scoreMap,
   const key = cellKeyFor(row.filename, strength, variant);
   const list = cellList.get(key);
   if (!list || !list.length) {
-    return <td className="px-1 text-content-subtle text-2xs text-center">—</td>;
+    return <td className="px-1 text-content-subtle text-2xs text-center">-</td>;
   }
   const zk = variant.zModel || '';
   const score = scoreMap.get(`${row.filename}|${strength}|${variant.aspect || ''}|${zk}|${variant.cfg ?? ''}|${variant.steps ?? ''}|${variant.steps2 ?? ''}`);
@@ -41,7 +41,7 @@ export default function ResultCell({ row, strength, variant, cellList, scoreMap,
               {score.like_rate != null ? ` · ${Math.round(score.like_rate * 100)}%👍` : ''}</span>
           )}
           {score && score.low_confidence && score.voted > 0 && (
-            <span className="text-amber-400" title="Few votes — low reliability"> ⚠</span>
+            <span className="text-amber-400" title="Few votes · low reliability"> ⚠</span>
           )}
           {isBest && <span aria-label="best config" title="Best config"> ★</span>}
         </span>

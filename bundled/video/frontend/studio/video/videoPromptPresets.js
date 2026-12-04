@@ -148,7 +148,7 @@ export const VIDEO_QUICK_PROMPT_CATEGORIES = [
     prompts: [
       { label: 'Warm Whisper', prompt: 'The subject speaks softly to camera in a warm, intimate whisper, saying: "Hey I\'ve missed you."' },
       { label: 'Confident VO', prompt: 'A confident narrator voice speaks clearly over the scene in a calm, cinematic tone.' },
-      { label: 'Cheerful Greeting', prompt: 'The subject smiles and says cheerfully in a bright, friendly voice: "Welcome — so glad you\'re here!"' },
+      { label: 'Cheerful Greeting', prompt: 'The subject smiles and says cheerfully in a bright, friendly voice: "Welcome · so glad you\'re here!"' },
       { label: 'Singing Softly', prompt: 'The subject sings softly with a gentle melodic voice, a light and airy tone.' },
       { label: 'French Accent', prompt: 'The subject speaks in English with a soft French accent, warm and unhurried.' },
       { label: 'Excited Shout', prompt: 'The subject shouts excitedly toward the camera with high energy: "Let\'s go!"' },

@@ -69,7 +69,7 @@ export function kreaUnavailableReason({
     // what they just watched install is how a working feature reads as broken.
     if (nodePackInstalled) {
       return '⚠ The comfyui-krea2edit node pack is installed but ComfyUI has not loaded '
-        + 'it yet — restart ComfyUI';
+        + 'it yet · restart ComfyUI';
     }
     return '⚠ Install the comfyui-krea2edit node pack in ComfyUI, then restart it';
   }
@@ -84,7 +84,7 @@ export function kreaUnavailableReason({
   // Guide": it is that this message names a place that both exists and covers
   // Krea. Re-check that before rewording it again.
   if (words.length) {
-    return `⚠ Krea ${words.join(' + ')} missing — Setup can download them for you`;
+    return `⚠ Krea ${words.join(' + ')} missing · Setup can download them for you`;
   }
   // Present but NOT weights: an interrupted, proxied or error-page download saves
   // HTML or a half file as .safetensors. The file exists, which is why "missing"

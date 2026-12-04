@@ -71,7 +71,7 @@ def _item(row, source):
     label = getattr(row, 'filename', None) or getattr(row, 'relpath', None)
     if source == 'video_bank':
         origin = db.session.get(VideoSource, row.source_id)
-        label = f'{Path(origin.relpath).name} · {row.start_s:g}–{row.end_s:g}s'
+        label = f'{Path(origin.relpath).name} · {row.start_s:g}-{row.end_s:g}s'
         duration = _positive(row.end_s - row.start_s)
     elif source == 'video_dataset':
         dataset = db.session.get(VideoDataset, row.dataset_id)

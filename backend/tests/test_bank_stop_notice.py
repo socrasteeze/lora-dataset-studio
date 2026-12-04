@@ -124,30 +124,16 @@ def _score_phases(app, tmp_path):
     return seen
 
 
-def test_the_inference_phase_promises_the_scores_and_admits_the_grouping(app, tmp_path):
+def test_the_inference_phase_names_what_stop_waits_for(app, tmp_path):
     seen = _score_phases(app, tmp_path)
     first = seen['stop'][0]
-    assert 'saved when you stop' in first['cost']
-    # The one thing a stop really loses, named rather than glossed.
-    assert 'style grouping' in first['cost']
-    assert 'whole bank at once' in first['cost']
-    assert first['wait'].startswith('Stopping —')
-    assert 'current scoring batch' in first['wait']
+    assert first == {'wait': 'Finishing the scoring batch and saving scores'}
 
 
 def test_the_write_back_names_the_batch_the_stop_has_to_wait_out(app, tmp_path):
     from app.services.image_bank_service import _SCORE_COMMIT_EVERY
     seen = _score_phases(app, tmp_path)
-    write_back = [s for s in seen['stop']
-                  if s.get('wait') and 'rows' in s['wait']]
-    assert write_back, 'the write-back phase published no promise'
-    wait = write_back[0]['wait']
-    # The number is the REAL commit budget, read from the module — a hard-coded
-    # "200" in the sentence would keep promising 200 after someone retunes it.
-    assert f'batch of {_SCORE_COMMIT_EVERY} rows' in wait
-    cost = write_back[0]['cost']
-    assert 'already written stay' in cost
-    assert 'needs another full pass' in cost
+    assert {'wait': f'Finishing a batch of {_SCORE_COMMIT_EVERY} rows'} in seen['stop']
 
 
 def test_the_salvage_write_does_not_promise_a_batch_it_will_not_honour(app, tmp_path):
@@ -165,30 +151,14 @@ def test_the_salvage_write_does_not_promise_a_batch_it_will_not_honour(app, tmp_
              patch.object(banks.bank_jobs, 'set_stop_notice',
                           lambda job, **kw: seen.append(kw)):
             banks._apply_score_results(object(), {}, {}, interruptible=False)
-        assert 'runs to the end' in seen[0]['wait']
+        assert seen[0]['wait'] == 'Saving all computed scores'
         assert 'current batch' not in seen[0]['wait']
 
 
-def test_the_style_write_says_a_stop_costs_nothing_there(app, tmp_path):
+def test_the_style_write_reports_its_short_detail_and_wait(app, tmp_path):
     seen = _score_phases(app, tmp_path)
-    grouping = [s for s in seen['stop']
-                if s.get('cost') and 'finishes even if you Stop' in s['cost']]
-    assert grouping, 'the style-grouping phase published no promise'
-    assert 'Nothing already written is lost' in grouping[0]['cost']
-
-
-def test_the_running_label_no_longer_explains_Stop_to_everyone(app, tmp_path):
-    """The Stop sentence used to live INSIDE the style phase's progress detail.
-
-    Everyone read it, at all times, whether or not they were reaching for the
-    button — and at 400 px it pushed the pass name and the counter off their
-    row. It belongs next to the button, which is where it now is.
-    """
-    seen = _score_phases(app, tmp_path)
-    labels = [d for d in seen['details'] if d]
-    assert any(d.startswith('writing the style grouping over') for d in labels)
-    for detail in labels:
-        assert 'even if you Stop' not in detail, detail
+    assert 'Grouping styles · 0 images' in seen['details']
+    assert {'wait': 'Saving style groups'} in seen['stop']
 
 
 def test_the_promise_is_dropped_before_the_chained_medium_pass(app, tmp_path):

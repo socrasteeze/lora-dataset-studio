@@ -44,7 +44,7 @@ export function useFolderPersons({
 
   const assertFolderPerson = () => runFolderPerson(
     () => postJson(`/api/bank/${bankId}/folder-person`, { subfolder: filter.subfolder }),
-    (d) => `${d.images} image(s) grouped as person #${d.cluster_id} — the face pass `
+    (d) => `${d.images} image(s) grouped as person #${d.cluster_id} · the face pass `
       + 'will skip them',
   )
 
@@ -63,7 +63,7 @@ export function useFolderPersons({
 
   const scanFolderPersons = () => runFolderPerson(
     () => postJson(`/api/bank/${bankId}/folder-scan`, {}),
-    () => 'Sampling the folders — nothing is grouped until you confirm',
+    () => 'Sampling the folders · nothing is grouped until you confirm',
   )
   return {
     folderPersons, folderPersonInfo, folderPersonBusy, loadFolderPersons,

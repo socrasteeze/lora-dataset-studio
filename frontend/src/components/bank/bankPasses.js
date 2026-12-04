@@ -7,7 +7,7 @@ import { normalizeSemanticEngine, semanticEngineLabel } from './bankSemanticEngi
 const PARTITION_REASON = (what) =>
   `${what} is one numbering of the WHOLE bank, recomputed from scratch on every `
   + 'run. A pass handed part of the bank would number that part from 1 and land '
-  + 'those ids on top of unrelated groups already saved — so this pass covers '
+  + 'those ids on top of unrelated groups already saved · so this pass covers '
   + 'everything, always.';
 
 const SEMANTIC_INDEX_REASON = 'The semantic index is one cache for the WHOLE Bank. '
@@ -46,7 +46,7 @@ export const BANK_PASSES = {
           + 'duplicate GROUPING at the end, not by the measuring.' },
     ],
     notHere: [
-      'Sharpness / noise / flat / small / detail thresholds — those decide which '
+      'Sharpness / noise / flat / small / detail thresholds · those decide which '
         + 'measured images get FLAGGED and how the grid sorts. Change them and the '
         + 'grid re-sorts on save; no rescan is needed.',
     ],
@@ -82,7 +82,7 @@ export const BANK_PASSES = {
           + 'and training cannot start for its duration.' },
     ],
     notHere: [
-      'Aesthetic minimum and NSFW maximum — they only decide which scored images '
+      'Aesthetic minimum and NSFW maximum · they only decide which scored images '
         + 'get flagged and how the grid sorts. Retunable with no pass at all.',
     ],
     caveats: [],
@@ -110,8 +110,8 @@ export const BANK_PASSES = {
       { name: 'Managed model + Python (Setup ▸ Quality tools)' },
     ],
     notHere: [
-      'Which engine this Bank uses — choose it in Analyze before opening this window.',
-      'Score’s aesthetic, NSFW, visual-style and Medium results — they stay on CLIP.',
+      'Which engine this Bank uses · choose it in Analyze before opening this window.',
+      'Score’s aesthetic, NSFW, visual-style and Medium results · they stay on CLIP.',
     ],
     caveats: [
       'A rebuild recomputes this engine’s entire cache.',
@@ -123,7 +123,7 @@ export const BANK_PASSES = {
     label: 'Group by person',
     verb: 'Group',
     endpoint: 'faces',
-    what: 'Clusters the bank by person — no reference photo.',
+    what: 'Clusters the bank by person · no reference photo.',
     scopes: PARTITION_REASON('A person clustering'),
     selection: PARTITION_REASON('A person clustering'),
     fixedScopeLine: 'Kept + undecided · single-person folders excluded',
@@ -134,7 +134,7 @@ export const BANK_PASSES = {
       { name: 'Face scoring models folder, Python and device (Setup ▸ Quality tools)' },
     ],
     notHere: [
-      'Which folders count as “one person” — that is Single person here, on the '
+      'Which folders count as “one person” · that is Single person here, on the '
         + 'subfolder panel, and it takes effect without a pass.',
     ],
     caveats: [],
@@ -151,7 +151,7 @@ export const BANK_PASSES = {
     redo: null,
     settings: [
       { name: 'Face scoring models folder, Python and device (Setup ▸ Quality tools)' },
-      { name: 'Time estimate — NOT configurable',
+      { name: 'Time estimate · NOT configurable',
         note: 'The ~2 s per image the estimate uses is a measured constant in the '
           + 'code, not a setting.' },
     ],
@@ -160,7 +160,7 @@ export const BANK_PASSES = {
         + 'measured value; they need no re-measure.',
     ],
     caveats: [
-      'This lane has always reached the bin — its pool never filtered on status at '
+      'This lane has always reached the bin · its pool never filtered on status at '
         + 'all. Leaving the scope alone keeps that exactly; picking one narrows it '
         + 'for the first time.',
     ],
@@ -182,7 +182,7 @@ export const BANK_PASSES = {
     },
     settings: [],   // The launch dialog lists settings for the available detector route.
     notHere: [
-      'Which watermarked images get rejected, and the crop / repaint levels — '
+      'Which watermarked images get rejected, and the crop / repaint levels · '
         + 'those are their own actions on the watermark panel.',
     ],
     caveats: [],
@@ -198,8 +198,8 @@ export const BANK_PASSES = {
     label: 'Find text',
     verb: 'Scan',
     endpoint: 'text',
-    what: 'Reads burned-in text — speech bubbles, subtitles, captions, sound '
-      + 'effects — and marks each zone so 🧽 Repaint can erase it. Runs on the '
+    what: 'Reads burned-in text · speech bubbles, subtitles, captions, sound '
+      + 'effects · and marks each zone so 🧽 Repaint can erase it. Runs on the '
       + 'CPU (never the GPU), with the same engine as the Video bank\'s Safe '
       + 'zone pass.',
     scopes: true,
@@ -210,12 +210,12 @@ export const BANK_PASSES = {
       note: 'Includes prior scans. Dismissed flags stay dismissed.',
     },
     settings: [
-      { name: 'Sensitivity (this window — stored as a setting)',
+      { name: 'Sensitivity (this window · stored as a setting)',
         note: 'The OCR confidence a line needs to become a repaint zone. One '
           + 'stored value; the dataset’s 🔤 Find text reads it too.' },
     ],
     notHere: [
-      'The repaint itself — 🧽 Inpaint on the Watermarks panel erases the '
+      'The repaint itself · 🧽 Inpaint on the Watermarks panel erases the '
         + 'zones this pass records.',
     ],
     caveats: [],
@@ -249,18 +249,18 @@ export const BANK_PASSES = {
     redo: null,
     settings: [],
     notHere: [
-      'WHERE each mark sits — that is Find watermarks, and this level only '
+      'WHERE each mark sits · that is Find watermarks, and this level only '
         + 'routes on the box it stored.',
       'Images whose mask you drew by hand in ▶ Review: a crop cannot express '
         + 'several zones, or a zone on the subject, so those are Inpaint’s.',
     ],
     caveats: [
-      'Your own files are never written to — that is what makes this safe to try. '
+      'Your own files are never written to · that is what makes this safe to try. '
         + 'The crop lands in the bank’s own copy, and ↩ Undo cleaning throws every '
         + 'one of those copies away and re-flags the images. Two things undo does '
         + 'not reach: an image you already promoted (that copy was written into '
         + 'the dataset) and an image whose source file changed on disk since the '
-        + 'clean — that one keeps its cleaned copy and has to be re-scanned.',
+        + 'clean · that one keeps its cleaned copy and has to be re-scanned.',
       'Undo is bank-wide, not per run: it restores every cleaned image, including '
         + 'ones cleaned before this one. It also drops the measurements taken from '
         + 'the cleaned pixels, so Score has to pass over those rows again.',
@@ -279,22 +279,22 @@ export const BANK_PASSES = {
     what: 'Repaints the marks a crop cannot remove, on every image still flagged. '
       + 'LaMa is fast, invents little and only touches the marked zones; Klein '
       + 'erases those zones and re-renders the WHOLE photo with the instruction to '
-      + 'remove the marks, which also clears what the scan missed — a tiled mark, '
+      + 'remove the marks, which also clears what the scan missed · a tiled mark, '
       + 'or one sitting ON the subject.',
     scopes: true,
     selection: true,
     redo: null,
     settings: [
-      { name: 'Level 3 engine — LaMa or Klein (picked on this panel, for this run)' },
+      { name: 'Level 3 engine · LaMa or Klein (picked on this panel, for this run)' },
       { name: 'LaMa models folder, Python and device (Setup ▸ Quality tools)' },
       { name: 'Klein weights + ComfyUI (Setup ▸ Generation models), when Klein is picked',
         note: 'A bank has no dataset to inherit a Klein model from, so this pass '
-          + 'resolves it automatically — the panel names the one that will run.' },
+          + 'resolves it automatically · the panel names the one that will run.' },
     ],
     notHere: [
-      'WHERE each mark sits — Find watermarks stores the box, and ▶ Review is '
+      'WHERE each mark sits · Find watermarks stores the box, and ▶ Review is '
         + 'where you redraw it.',
-      'Whether a watermarked image is rejected at all — that is the flag’s own '
+      'Whether a watermarked image is rejected at all · that is the flag’s own '
         + 'chip in the grid.',
     ],
     caveats: [
@@ -302,17 +302,17 @@ export const BANK_PASSES = {
         + 'copy, and ↩ Undo cleaning throws every one of those copies away and '
         + 're-flags the images. Two things undo does not reach: an image you '
         + 'already promoted (that copy was written into the dataset) and an image '
-        + 'whose source file changed on disk since the clean — that one keeps its '
+        + 'whose source file changed on disk since the clean · that one keeps its '
         + 'cleaned copy and has to be re-scanned.',
       'Undo is bank-wide, not per run: it restores every cleaned image, including '
         + 'ones cleaned before this one. It also drops the measurements taken from '
         + 'the cleaned pixels, so Score has to pass over those rows again.',
-      'With LaMa, a mark ON the subject is left flagged rather than smeared — '
+      'With LaMa, a mark ON the subject is left flagged rather than smeared · '
         + 'switch the engine to Klein for those. An emptied mask repaints nothing, '
         + 'on purpose.',
       'Klein re-renders the ENTIRE photo (its zones are erased, then it is shown the '
         + 'whole frame and told to remove the watermarks), so details shift outside '
-        + 'the marks too — that is the price of also reaching a tiled mark, or one the '
+        + 'the marks too · that is the price of also reaching a tiled mark, or one the '
         + 'scan never found. It is not a guarantee either: a mark nobody detected can '
         + 'survive. Look at the result before promoting; ↩ Undo cleaning throws the '
         + 're-render away like any other.',
@@ -349,21 +349,21 @@ export const BANK_PASSES = {
     // GPU-minutes twice on the same image.
     redo: null,
     settings: [
-      { name: 'Engine — Klein or SeedVR2 (picked on this panel, for this run)',
+      { name: 'Engine · Klein or SeedVR2 (picked on this panel, for this run)',
         note: 'The Settings default (Settings ▸ Engines) governs the single-'
           + 'surfaces; a batch always states the engine on the button you press.' },
       { name: 'Klein weights + ComfyUI (Setup ▸ Generation models), when Klein runs',
         note: 'A bank has no dataset to inherit a Klein model from, so this pass '
-          + 'resolves it automatically — the panel names the one that will run.' },
+          + 'resolves it automatically · the panel names the one that will run.' },
       { name: 'The improve instruction, the LoRA preset and its strengths, and the '
-          + 'output size — all editable in this window when Klein is picked',
+          + 'output size · all editable in this window when Klein is picked',
         note: 'Klein only (SeedVR2 sends no instruction and chains no LoRA), and '
           + 'app-wide: the same values the dataset window edits, because a bank '
           + 'improve runs the very same pass. Building the presets themselves '
           + 'stays in Settings ▸ Engines.' },
     ],
     notHere: [
-      'WHICH images deserve it — that is the curation you already do in the grid, '
+      'WHICH images deserve it · that is the curation you already do in the grid, '
         + 'and it is why the scope below matters more here than anywhere else.',
       'The training resolution. A bank sits UPSTREAM of that choice: what an image '
         + 'is finally scaled to is decided when a dataset imports it.',
@@ -371,9 +371,9 @@ export const BANK_PASSES = {
     caveats: [
       'Your own files are never written to. The result is a copy kept by the app, '
         + 'and ↩ Revert on the Edits panel throws it away and brings the original '
-        + 'framing back — the rotation it absorbed included.',
-      'It replaces what the Bank SHOWS for that image, so everything downstream — '
-        + 'the grid, ▶ Review and what gets promoted — uses the improved version. '
+        + 'framing back · the rotation it absorbed included.',
+      'It replaces what the Bank SHOWS for that image, so everything downstream · '
+        + 'the grid, ▶ Review and what gets promoted · uses the improved version. '
         + 'There is no candidate to validate: the bank is the review.',
       'Every measurement taken from the old pixels is cleared, so Score, '
         + 'Framing and the rest pass over those images again. That is deliberate: '
@@ -400,11 +400,11 @@ export const BANK_PASSES = {
     settings: [
       { name: 'Vision model + local LLM URL (Settings ▸ Local tools)' },
       { name: 'Vision concurrency (Settings ▸ Local tools)' },
-      { name: 'The prompt — NOT configurable',
+      { name: 'The prompt · NOT configurable',
         note: 'It is the same fixed classifier prompt the datasets use.' },
     ],
     notHere: [
-      'The coverage advice and the framing target — they read the stored framing '
+      'The coverage advice and the framing target · they read the stored framing '
         + 'and recompute on the spot.',
     ],
     caveats: [],
@@ -424,7 +424,7 @@ export const BANK_PASSES = {
       label: 'Reclassify Images',
     },
     settings: [
-      { name: 'The decision margins — NOT configurable',
+      { name: 'The decision margins · NOT configurable',
         note: 'They are fixed constants in the code (0.005 for photographs, 0.030 '
           + 'for the rest). An empty block here would read as “we did not look”.' },
       { name: 'CLIP text encoder (its phrase cache is written once per install)' },
@@ -457,7 +457,7 @@ export const BANK_PASSES = {
           + 'numerically interchangeable.' },
     ],
     notHere: [
-      'How a group is resolved (keep best / keep first) — that is the Same shot '
+      'How a group is resolved (keep best / keep first) · that is the Same shot '
         + 'chip’s own action.',
     ],
     caveats: [],
@@ -506,7 +506,7 @@ export function bankPass(passId, { semanticEngine = 'clip' } = {}) {
       verb: `Build ${label} semantic index`,
       what: `Builds the ${label} cache for search and crops.`,
       settings: [
-        { name: `${label} — this Bank’s selected semantic engine` },
+        { name: `${label} · this Bank’s selected semantic engine` },
         ...spec.settings.slice(1),
       ],
     };
@@ -531,7 +531,7 @@ export function bankPass(passId, { semanticEngine = 'clip' } = {}) {
     ],
     notHere: engine === 'siglip2'
       ? [...spec.notHere,
-        'CLIP style clusters — SigLIP 2 never reuses them to block comparisons.']
+        'CLIP style clusters · SigLIP 2 never reuses them to block comparisons.']
       : spec.notHere,
   };
 }
@@ -578,7 +578,7 @@ export function passScopeRows(passId) {
 export function watermarkSettings(detectorReady) {
   if (detectorReady) {
     return {
-      route: 'The dedicated watermark detector (SigLIP2) — installed, so this is '
+      route: 'The dedicated watermark detector (SigLIP2) · installed, so this is '
         + 'the route this run will take. ~0.14 s per image.',
       settings: [
         { name: 'Detector threshold (Settings ▸ Captioning & quality ▸ watermark_detect)' },
@@ -587,12 +587,12 @@ export function watermarkSettings(detectorReady) {
     };
   }
   return {
-    route: 'The vision model (your local LLM) — the detector extra is not installed, so '
+    route: 'The vision model (your local LLM) · the detector extra is not installed, so '
       + 'this run falls back to the route that has always worked. ~1.7 s per image.',
     settings: [
       { name: 'Vision model + local LLM URL (Settings ▸ Local tools)' },
       { name: 'Vision concurrency (Settings ▸ Local tools)' },
-      { name: 'The prompt — NOT configurable' },
+      { name: 'The prompt · NOT configurable' },
     ],
   };
 }

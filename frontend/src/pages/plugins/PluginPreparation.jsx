@@ -54,7 +54,7 @@ export default function PluginPreparation({ pluginId, items, onPrepared }) {
     <div className="space-y-2">{items.map(item => <label key={item.action} className="flex min-h-10 items-start gap-2 text-sm">
       <input type="checkbox" className="mt-1" checked={selected.includes(item.action)} disabled={busy || !item.available}
         onChange={() => setSelected(current => current.includes(item.action) ? current.filter(action => action !== item.action) : [...current, item.action])} />
-      <span>{item.label}{item.present ? ' — installed' : ''}{!item.available && item.hint && <span className="block text-xs text-content-muted">{item.hint}</span>}</span>
+      <span>{item.label}{item.present ? ' · installed' : ''}{!item.available && item.hint && <span className="block text-xs text-content-muted">{item.hint}</span>}</span>
     </label>)}</div>
     {tracked.length > 0 && <ul aria-live="polite" className="space-y-1 text-sm">{tracked.map(action => <li key={action}>
       {items.find(item => item.action === action)?.label || action}: {statuses[action]?.state === 'success' ? 'prepared' : statuses[action]?.state || 'waiting for status'}

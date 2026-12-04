@@ -25,9 +25,9 @@ export function RunIdChip({ source, recordId, cloudId, className = '' }) {
   if (id == null) return null;
   const cloud = source === 'cloud';
   const title = recordId != null
-    ? `Training run #${recordId} — the run that produced this LoRA`
+    ? `Training run #${recordId} · the run that produced this LoRA`
       + (cloudId != null ? ` (cloud run #${cloudId})` : '')
-    : `Cloud run #${cloudId} — from before run tracking, so it has no run number`;
+    : `Cloud run #${cloudId} · from before run tracking, so it has no run number`;
   return (
     <span
       title={title}

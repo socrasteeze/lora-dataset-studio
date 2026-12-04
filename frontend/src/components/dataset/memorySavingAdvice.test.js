@@ -68,7 +68,7 @@ test('a mixed state never reads as "on"', () => {
   // Two of three off is exactly when the user has left the calibrated recipe and
   // most needs to see it; collapsing that to "on" would hide the change.
   const all = { quantize: true, quantize_te: true, low_vram: true };
-  assert.match(memoryStateLabel(all), /^on —/);
+  assert.match(memoryStateLabel(all), /^on ·/);
   assert.match(memoryStateLabel({ quantize: false, quantize_te: false, low_vram: false }), /^all off/);
   assert.equal(memoryStateLabel({ ...all, quantize: false, low_vram: false }), 'partly off (2 of 3)');
 });

@@ -491,7 +491,7 @@ def save_canvas_layout_preset(user_id, name, positions=None, images=None,
     if row is None:
         if CanvasLayoutPreset.query.filter_by(user_id=user_id).count() >= CANVAS_PRESET_MAX:
             raise ValueError(
-                f'{CANVAS_PRESET_MAX} layout presets is the limit — delete one first')
+                f'{CANVAS_PRESET_MAX} layout presets is the limit · delete one first')
         row = CanvasLayoutPreset(user_id=user_id, name=clean)
         db.session.add(row)
     row.payload = json.dumps(payload)

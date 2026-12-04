@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 # What the user is told when even the retries lost the race. Deliberately says
 # the change was NOT saved (so nobody walks away believing a reject landed) and
 # that retrying is the fix — the background pass releases the lock constantly.
-DB_BUSY_MESSAGE = ('The database is busy — a background pass is writing to it. '
+DB_BUSY_MESSAGE = ('The database is busy · a background pass is writing to it. '
                    'Your change was not saved; try again in a moment.')
 
 # sqlite3 spells the two write-lock collisions this way; both are transient and

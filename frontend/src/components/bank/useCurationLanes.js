@@ -223,8 +223,8 @@ export function useCurationLanes({
       showCuratedSelection(d.image_ids)
       setSimilarLast({ ...similarLast, taken: d.image_ids.length })
       toast.info(gained > 0
-        ? `Added ${gained} more — ${d.image_ids.length} selected, closest first (of ${d.pool}).`
-        : `Nothing left to add — the ranking already covers every match in this filter (${d.image_ids.length} of ${d.pool}).`)
+        ? `Added ${gained} more · ${d.image_ids.length} selected, closest first (of ${d.pool}).`
+        : `Nothing left to add · the ranking already covers every match in this filter (${d.image_ids.length} of ${d.pool}).`)
     } catch (e) {
       toast.error(e?.message || 'Similarity search failed.')
     } finally {

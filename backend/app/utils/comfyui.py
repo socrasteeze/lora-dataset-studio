@@ -1572,7 +1572,7 @@ def format_unavailable_models_message(items, rechecked=False):
         fixes.append(
             "A .gguf model cannot be loaded by ComfyUI on its own: .gguf is not one "
             "of the file types ComfyUI reads, so it stays invisible in every model "
-            f"folder — moving it will not help. Loading one needs the {pack} node "
+            f"folder · moving it will not help. Loading one needs the {pack} node "
             f"pack ({url}), and this app's workflows use ComfyUI's standard model "
             "loader, which cannot read .gguf even once that pack is installed. Use a "
             ".safetensors build of the model instead.")
@@ -1581,7 +1581,7 @@ def format_unavailable_models_message(items, rechecked=False):
             "This file is on disk where the app looked, but the ComfyUI answering on "
             "the configured API address does not list it. That list was re-read "
             "seconds ago, after any model you just deployed, and the file is still "
-            "not on it — so a fresh deploy is NOT what you are looking at, and "
+            "not on it · so a fresh deploy is NOT what you are looking at, and "
             "waiting or deploying it again will not change it. That leaves a second "
             "ComfyUI: check that the ComfyUI API address and the models folder in "
             "Settings point at the SAME install (ComfyUI Desktop keeps a shared "
@@ -1591,7 +1591,7 @@ def format_unavailable_models_message(items, rechecked=False):
         fixes.append(
             "This file is on disk where the app looked, but the ComfyUI answering on "
             "the configured API address does not list it. If you deployed this model "
-            "in the last minute, the list this check read may simply predate it — "
+            "in the last minute, the list this check read may simply predate it · "
             "try once more. Otherwise the two ends are looking at different ComfyUI "
             "installs: check that the ComfyUI API address and the models folder in "
             "Settings point at the SAME install (ComfyUI Desktop keeps a shared "
@@ -1663,7 +1663,7 @@ def format_unsupported_enums_message(items):
         pack, url = i.get('pack'), i.get('url')
         if pack:
             known_pack = True
-            where += f' — provided by the {pack} node pack'
+            where += f' · provided by the {pack} node pack'
             if url:
                 where += f': {url}'
         bits.append(where)
@@ -1673,7 +1673,7 @@ def format_unsupported_enums_message(items):
            "restart ComfyUI.")
     return ("Your ComfyUI does not offer a value this workflow requires: "
             + '; '.join(bits) + '. '
-            + "The app will not quietly swap in a different value — that would change "
+            + "The app will not quietly swap in a different value · that would change "
               "how your images look compared to everyone else's. " + fix)
 
 

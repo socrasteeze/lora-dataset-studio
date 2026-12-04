@@ -11,7 +11,7 @@ export default function Pagination({
   return (
     <div className="grid grid-cols-2 items-center gap-2 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:flex lg:flex-wrap lg:pb-0">
       <div className="min-w-0 text-sm lg:contents">
-        <span className="block text-content-muted lg:inline">{rangeStart}–{rangeEnd} of {total}</span>
+        <span className="block text-content-muted lg:inline">{rangeStart}-{rangeEnd} of {total}</span>
         <span className="block text-content lg:inline">page {page} of {pages}</span>
       </div>
       <Button size="md" className="row-start-2 min-w-0 w-full lg:w-auto" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</Button>

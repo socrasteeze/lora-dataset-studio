@@ -49,7 +49,7 @@ export function describePreviewSelection(selected, pillByKey) {
   const undeployedCount = count - testableCount;
   let hint = null;
   if (count === 0) hint = 'Check one or more checkpoints to generate previews';
-  else if (testableCount === 0) hint = "These checkpoints aren't deployed yet — import a checkpoint for this family first";
+  else if (testableCount === 0) hint = "These checkpoints aren't deployed yet · import a checkpoint for this family first";
   else if (undeployedCount > 0) hint = `${undeployedCount} not-deployed checkpoint${undeployedCount > 1 ? 's' : ''} will be skipped`;
   return { count, testableCount, undeployedCount, enabled: testableCount > 0, hint };
 }
@@ -149,7 +149,7 @@ export function checkpointDeleteTarget(node, pill) {
       body: { filename: pill.deployed_filename, train_type: node.train_type },
       filename: pill.deployed_filename,
       label: 'Remove from ComfyUI',
-      title: 'Move the imported copy out of ComfyUI\'s loras folder. The training save in the run folder is kept — this pill will then offer to delete that save.',
+      title: 'Move the imported copy out of ComfyUI\'s loras folder. The training save in the run folder is kept · this pill will then offer to delete that save.',
     };
   }
   if (pill.present === false) return null;
@@ -220,17 +220,17 @@ export function describeCheckpointDelete(node, pill, { bestSettingsLora = null }
   const lines = [];
   if (isBest) {
     lines.push(target.kind === 'deployed'
-      ? '⚠ This is the LoRA pinned as this dataset\'s ★ BEST SETTINGS in the Test Studio — the saved combo will stop working.'
+      ? '⚠ This is the LoRA pinned as this dataset\'s ★ BEST SETTINGS in the Test Studio · the saved combo will stop working.'
       : '⚠ This save is the one pinned as this dataset\'s ★ BEST SETTINGS in the Test Studio.', '');
   }
   if (target.kind === 'deployed') {
-    lines.push(`UNDEPLOY — REMOVE FROM COMFYUI — “${target.filename}”${step}?`, '',
+    lines.push(`UNDEPLOY · REMOVE FROM COMFYUI · “${target.filename}”${step}?`, '',
       'Only the copy imported into ComfyUI goes to the trash (recoverable until you empty it in Settings).',
-      'The training save in the run folder is KEPT — this frees no space there. Once removed, this checkpoint offers to deploy again (📦 Import), or to delete that save instead.');
+      'The training save in the run folder is KEPT · this frees no space there. Once removed, this checkpoint offers to deploy again (📦 Import), or to delete that save instead.');
   } else {
-    lines.push(`DELETE THE TRAINING SAVE — “${target.filename}”${step}?`, '',
+    lines.push(`DELETE THE TRAINING SAVE · “${target.filename}”${step}?`, '',
       'This is the run\'s own checkpoint file, not a ComfyUI copy (this checkpoint isn\'t imported).',
-      'It goes to the trash — recoverable until you empty it in Settings.');
+      'It goes to the trash · recoverable until you empty it in Settings.');
   }
   return { isBest, kind: target.kind, message: lines.join('\n') };
 }

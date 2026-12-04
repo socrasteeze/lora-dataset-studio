@@ -73,7 +73,7 @@ export function weightNotice({ destination, size }) {
   if (!size) return 'Measuring what that weighs on disk'
   const w = formatWeight(size.bytes)
   if (w == null) return 'Measuring what that weighs on disk'
-  return `That is ${w} of image files copied onto your disk — the two banks never share a file, `
+  return `That is ${w} of image files copied onto your disk · the two banks never share a file, `
     + 'so each one owns its own copy.'
 }
 
@@ -91,7 +91,7 @@ export function promoteSummary({ destination, useSelection, selectedCount,
   // yet has nothing "already in" it and no target to choose, so falling through
   // would print "into the CHOSEN dataset" about a dataset being named right now.
   if (destination === 'new-dataset') {
-    return `${many} will be COPIED into a brand-new dataset — normalized to webp,`
+    return `${many} will be COPIED into a brand-new dataset · normalized to webp,`
       + ' near-duplicates within the selection collapsed. The bank and its source'
       + ' folder are left as they are.'
   }

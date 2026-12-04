@@ -31,11 +31,11 @@ export function UseDatasetCaptionsButton({
   const limit = Math.max(0, Math.min(5, Number(max) || 0));
   const blocked = disabled || available === 0 || limit === 0;
   const title = available === 0
-    ? 'No captions yet — caption this dataset\'s kept images first.'
+    ? 'No captions yet · caption this dataset\'s kept images first.'
     : limit === 0
       ? 'This recipe accepts no preview prompts.'
       : `Fill with up to ${Math.min(limit, available)} random caption${
-        Math.min(limit, available) === 1 ? '' : 's'} from this dataset — click again for a new draw.`;
+        Math.min(limit, available) === 1 ? '' : 's'} from this dataset · click again for a new draw.`;
   return (
     <button type="button" disabled={blocked} title={title}
       aria-label="Use dataset captions as preview prompts"

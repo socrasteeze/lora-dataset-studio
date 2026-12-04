@@ -71,11 +71,11 @@ export function useCanvasStudio(selection, family,
       //    one the user asked.
       if (canvasUndeployed(picks).length) {
         const deployed = await onDeploy?.(canvasUndeployed(picks));
-        if (!deployed) return { ok: false, error: 'Deploy cancelled — nothing was generated' };
+        if (!deployed) return { ok: false, error: 'Deploy cancelled · nothing was generated' };
         picks = deployed;
         const stillMissing = canvasUndeployed(picks);
         if (stillMissing.length) {
-          const msg = `${stillMissing.length} checkpoint(s) could not be deployed — nothing was generated`;
+          const msg = `${stillMissing.length} checkpoint(s) could not be deployed · nothing was generated`;
           toast.error(msg);
           return { ok: false, error: msg };
         }

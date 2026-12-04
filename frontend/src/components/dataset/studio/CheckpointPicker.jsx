@@ -55,7 +55,7 @@ export default function CheckpointPicker({
         </summary>
         <div className="mt-1.5 flex flex-col gap-1.5">
           <span className="text-content-subtle text-2xs">
-            Compare a LoRA you did not train here — same prompt and seed, its own row.
+            Compare a LoRA you did not train here · same prompt and seed, its own row.
           </span>
           {guests.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -86,7 +86,7 @@ export default function CheckpointPicker({
           </button>
           {atCap && (
             <p className="m-0 text-2xs text-amber-300">
-              Limit of {MAX_GUEST_CHECKPOINTS} reached — remove one to add another.
+              Limit of {MAX_GUEST_CHECKPOINTS} reached · remove one to add another.
             </p>
           )}
         </div>

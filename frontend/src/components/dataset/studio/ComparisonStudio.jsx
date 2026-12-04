@@ -250,7 +250,7 @@ export default function ComparisonStudio({ selection, baseOnly = false, baseMode
     }
     setStackWeights((cur) => ({ ...cur, ...map }));
     setMode('combine');
-    toast.success('Weights loaded — adjust them and run again to add a variant');
+    toast.success('Weights loaded · adjust them and run again to add a variant');
   };
 
   const launch = async () => {
@@ -481,7 +481,7 @@ export default function ComparisonStudio({ selection, baseOnly = false, baseMode
         {!data?.pending && data?.resumable > 0 && (
           <div className="flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2" role="status">
             <span aria-hidden>⏸</span>
-            <span className="text-content text-sm">{data.resumable} stopped cell(s) — resumable with their settings</span>
+            <span className="text-content text-sm">{data.resumable} stopped cell(s) · resumable with their settings</span>
             <button type="button" disabled={!!data?.gpu_busy} onClick={run.resume}
               className="ml-auto px-2.5 py-1 rounded-lg bg-gradient-primary text-gray-950 text-xs font-semibold disabled:opacity-40">
               ▶ Resume the test

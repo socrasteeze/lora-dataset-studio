@@ -172,7 +172,7 @@ _SEMANTIC_TILE = 512       # at most 512x512 float/bool cells at once
 # non-event and only shows up in the folder-sync note.
 _MISSING_ABORT_AT = 20
 MOVED_FOLDER_MSG = (
-    "this folder no longer holds the bank's images — it may have been moved, "
+    "this folder no longer holds the bank's images · it may have been moved, "
     'renamed, or sit on a drive that is disconnected. Nothing was changed: '
     'point the bank at its new folder, then run the pass again.')
 
@@ -1178,11 +1178,11 @@ def create_bank(user_id, name, folder, *, excluded_folders=None, read_only=False
             # must not be counted to the end before being refused.
             raise ValueError(
                 f'this folder holds more than {BANK_MAX_FILES:,} images '
-                '— point the bank at a subfolder, or split it in two')
+                '· point the bank at a subfolder, or split it in two')
     cleaned = _normalize_excluded(excluded_folders, _known_folders(rels)) if excluded_folders else []
     excluded_set = set(cleaned)
     if cleaned and not any(not _rel_under_excluded(rel, excluded_set) for rel in rels):
-        raise ValueError('every image is excluded — select at least one folder')
+        raise ValueError('every image is excluded · select at least one folder')
     if cleaned:
         return _register_bank(user_id, name, folder, rels, excluded_folders=cleaned,
                               read_only=read_only)
@@ -1434,7 +1434,7 @@ def split_folder_into_banks(user_id, folder, name_prefix=None,
                                              root_only=True)
                 return [{'id': bank.id, 'name': bank.name, 'added': added,
                          'reused': False}]
-            raise ValueError('every subfolder was excluded — nothing left to create')
+            raise ValueError('every subfolder was excluded · nothing left to create')
         # create_bank reuses an existing bank on this folder by itself, so the
         # fallback inherits the no-duplicate rule without asking twice.
         reused = bank_for_source(user_id, folder) is not None
@@ -1732,7 +1732,7 @@ def relocate_preview(user_id, bank_id, folder) -> dict:
     # Moving a bank onto a folder that already IS another bank made the pair.
     other = bank_for_source(user_id, target, root_only=bool(bank.root_only))
     if other is not None and other.id != bank.id:
-        raise ValueError(f'that folder is already the bank "{other.name}" — open '
+        raise ValueError(f'that folder is already the bank "{other.name}" · open '
                          'that bank instead of pointing a second one at it')
     source = os.path.realpath(bank.source_path) if bank.source_path else None
     prefix = ''
@@ -1841,7 +1841,7 @@ def _rows_missing_on_disk(bank):
     if not folder or not os.path.isdir(folder):
         raise BankFolderUnavailable(
             'the source folder is unavailable (moved, renamed or on a '
-            'disconnected drive) — nothing was forgotten. Reconnect it, or use '
+            'disconnected drive) · nothing was forgotten. Reconnect it, or use '
             'Move folder… if it lives somewhere else now.')
 
     rows = (db.session.query(BankImage.id, BankImage.relpath)
@@ -1872,12 +1872,12 @@ def _rows_missing_on_disk(bank):
         after = os.stat(folder)
         if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
             raise BankFolderUnavailable(
-                'the source folder changed during the check — nothing was forgotten. '
+                'the source folder changed during the check · nothing was forgotten. '
                 'Try again when the folder is stable.')
     except OSError as e:
         raise BankFolderUnavailable(
             'part of the source folder could not be read '
-            f'({e}) — nothing was forgotten.') from e
+            f'({e}) · nothing was forgotten.') from e
     gone = sorted(((rid, rel) for rid, rel in rows
                    if os.path.normcase(rel) not in seen), key=lambda t: t[1])
     return gone, len(rows) - len(gone)
@@ -5056,6 +5056,11 @@ def scope_left_out(todo, statuses):
             else _PILE_WORDS[out[0][0]])
 
 
+def _image_count(count, *, grouped=False):
+    number = f'{count:,}' if grouped else str(count)
+    return f"{number} {'image' if count == 1 else 'images'}"
+
+
 def _scope_note(bank_id, todo_clause, statuses, ids=None):
     """The sentence naming what the SCOPE left out, or '' when it left out
     nothing. Empty for a run aimed at a selection: there the user named the
@@ -5066,7 +5071,7 @@ def _scope_note(bank_id, todo_clause, statuses, ids=None):
     n, words = scope_left_out(_todo_by_status(bank_id, todo_clause), statuses)
     if not n:
         return ''
-    return f'; {n} image(s) left out by the scope ({words})'
+    return f'; {_image_count(n)} left out by the scope ({words})'
 
 
 def _skipped_note(*, vanished=0, missing=0, unanswered=0, fenced=0, stale=0,
@@ -5104,17 +5109,17 @@ def _skipped_note(*, vanished=0, missing=0, unanswered=0, fenced=0, stale=0,
         note += f', {missing} skipped (the file was no longer on disk)'
     if unanswered:
         note += (f', {unanswered} not {verb} (the vision model returned '
-                 'nothing — check Ollama in Settings, then run it again)')
+                 'nothing · check Ollama in Settings, then run it again)')
     if fenced:
         # NOT "unreadable": the file was fine and the model never saw it. The
         # row was left empty on purpose so a re-run finishes it, and that is the
         # half the user cannot guess.
         reason = (fence_reason or '').strip().rstrip('.')
         if reason:
-            note += f', {fenced} not {verb} ({reason} — run the pass again to finish them)'
+            note += f', {fenced} not {verb} ({reason} · run the pass again to finish them)'
         else:
             note += (f', {fenced} not {verb} (the vision GPU window expired before '
-                     'the model could start — run the pass again to finish them)')
+                     'the model could start · run the pass again to finish them)')
     if stale:
         note += f', {stale} skipped (the image changed while the pass ran)'
     if unreadable:
@@ -5340,7 +5345,7 @@ def _scan_job(bank_id, rescan, regroup=False, statuses=None, ids=None, *, reject
         _flush_scan_batch(pending, unreadable_ids)
         if bank_jobs.cancelled(job):
             return
-        tail = (f' — {missing} file(s) were not on disk and were left '
+        tail = (f' · {missing} file(s) were not on disk and were left '
                 'untouched') if missing else ''
         tail += _skipped_note(vanished=vanished, stale=stale)
         # Regroup only when the input to the grouping CHANGED, or when the
@@ -5360,11 +5365,11 @@ def _scan_job(bank_id, rescan, regroup=False, statuses=None, ids=None, *, reject
                 bank_id, job=job, _bank_lease=_job_bank_capability(job))
             if bank_jobs.cancelled(job):
                 return
-            head = f'done — {groups} duplicate group(s)'
+            head = f'done · {groups} duplicate group(s)'
         elif done:
-            head = f'done — {done} image(s) checked, no new hash to group'
+            head = f'done · {_image_count(done)} checked, no new hash to group'
         else:
-            head = 'done — every image was already scanned'
+            head = 'done · every image was already scanned'
         bank_jobs.progress(job, detail=f'{head}{tail}' + _scope_note(
             bank_id, None if rescan else _scan_todo_clause(), statuses, ids))
     return run
@@ -5442,7 +5447,7 @@ def _dup_groups_from_hashes(hashes, d, job=None):
     work = [m for m in buckets.values() if len(m) >= 2]
     total = sum(len(m) for m in work)
     _job_progress(job, done=0, total=total,
-                  detail=f'grouping duplicates — comparing {n} hash(es)')
+                  detail=f'grouping duplicates · comparing {n} hash(es)')
     # NumPy is an optional acceleration dependency. Most buckets are tiny and
     # need no array at all; importing it eagerly made an otherwise pure-Python
     # quality scan crash at the final grouping step in the lean Flask venv.
@@ -5595,7 +5600,7 @@ def rebuild_dup_groups(bank_id, max_distance=None, job=None, *,
         db.session.commit()
         return 0
     _job_progress(job, done=0, total=len(groups),
-                  detail=f'grouping duplicates — writing {len(groups)} group(s)')
+                  detail=f'grouping duplicates · writing {len(groups)} group(s)')
     BankImage.query.filter_by(bank_id=bank_id).update(
         {'dup_group': None}, synchronize_session=False)
     db.session.commit()
@@ -6138,7 +6143,8 @@ def _sdg_group_by_similarity(items, t, _phase):
 
     compared = 0
     comparable = sum(len(m) for m in blocks.values() if len(m) >= 2)
-    _phase(0, comparable, f'comparing {comparable:,} image(s) for same-shot groups')
+    _phase(0, comparable,
+           f'comparing {_image_count(comparable, grouped=True)} for same-shot groups')
     for members in blocks.values():
         if len(members) < 2:
             continue
@@ -6169,7 +6175,7 @@ def _sdg_group_by_similarity(items, t, _phase):
                             union(left, right)
         compared += len(members)
         _phase(compared, comparable,
-               f'comparing {comparable:,} image(s) for same-shot groups')
+               f'comparing {_image_count(comparable, grouped=True)} for same-shot groups')
     comps: dict = {}
     for i in range(len(items)):
         comps.setdefault(find(i), []).append(i)
@@ -6368,9 +6374,9 @@ def start_semantic_dedup(app, user_id, bank_id, threshold=None, force=False):
     threshold = _semantic_dup_threshold(engine, threshold)
     if not _load_semantic_embeddings(bank):
         if engine == 'clip':
-            raise ValueError('run ✨ Score first — semantic near-duplicates reuse '
+            raise ValueError('run ✨ Score first · semantic near-duplicates reuse '
                              'its embeddings')
-        raise ValueError('run Semantic index first — no SigLIP2 embeddings are '
+        raise ValueError('run Semantic index first · no SigLIP2 embeddings are '
                          'available')
     return bank_jobs.start(app, bank_id, 'semantic_dedup',
                            _semantic_dedup_job(bank_id, threshold, force=force),
@@ -6391,16 +6397,16 @@ def _semantic_dedup_job(bank_id, threshold, force=False):
             n = (previous.get('counts') or {}).get('semantic_groups', 0)
             bank_jobs.progress(
                 job, done=0, total=0,
-                detail=f'already up to date — {n} group(s), nothing changed')
+                detail=f'already up to date · {n} group(s), nothing changed')
             return
         n = rebuild_semantic_dup_groups(
             bank_id, threshold, _bank_lease=_job_bank_capability(job),
             on_phase=lambda done, total, detail: bank_jobs.progress(
                 job, done=done, total=total, detail=detail))
         if n is None:
-            bank_jobs.progress(job, detail='no embeddings — run ✨ Score first')
+            bank_jobs.progress(job, detail='no embeddings · run ✨ Score first')
             return
-        detail = f'done — {n} semantic near-duplicate group(s)'
+        detail = f'done · {n} semantic near-duplicate group(s)'
         bank_jobs.progress(job, detail=detail)
         note_pass_run(bank_id, 'semantic_dedup', detail=detail,
                       counts={'semantic_groups': n},
@@ -6697,7 +6703,7 @@ def mark_group_distinct(user_id, bank_id, group, col=BankImage.dup_group, *,
         # the threshold is wrong, not that all 3 000 are different pictures. The
         # remedy names the dial rather than the limit.
         raise ValueError(
-            f'this group holds {len(members)} copies — too many for ≠, which '
+            f'this group holds {len(members)} copies · too many for ≠, which '
             f'records a decision about every pair. A group that size usually '
             f'means the duplicate distance is too loose: lower it in 🎚 filter '
             f'thresholds and re-group, then rule on what is left.')
@@ -7431,13 +7437,13 @@ def _verified_semantic_result_provenance(bank: ImageBank, captured_engine: str,
         db.session.refresh(bank, attribute_names=['semantic_engine'])
     except Exception as exc:  # deleted/detached/concurrently unavailable
         raise ValueError(
-            'the Bank changed during semantic selection — retry') from exc
+            'the Bank changed during semantic selection · retry') from exc
     current_engine = _selected_semantic_engine(bank)
     current_model_key = engine_model_key(current_engine)
     if ((current_engine, current_model_key)
             != (captured_engine, captured_model_key)):
         raise ValueError(
-            'the semantic engine changed during selection — retry in the '
+            'the semantic engine changed during selection · retry in the '
             'current space')
     return {'engine': captured_engine, 'model_key': captured_model_key}
 
@@ -7676,9 +7682,9 @@ def select_diverse(user_id, bank_id, n=60, *, typicality=_TYPICALITY_DEFAULT,
     emb_by_path = _load_semantic_embeddings(bank)
     if not emb_by_path:
         if engine == 'clip':
-            raise ValueError('run ✨ Score first — diversity sampling reuses its '
+            raise ValueError('run ✨ Score first · diversity sampling reuses its '
                              'embeddings')
-        raise ValueError('run Semantic index first — diversity sampling needs '
+        raise ValueError('run Semantic index first · diversity sampling needs '
                          'SigLIP2 embeddings')
     n = max(1, min(int(n), _CURATION_MAX_N))
     try:
@@ -7802,10 +7808,10 @@ def _balance_axis_hint(axis, m, unlabelled, unknown) -> str:
               else 'run the 📐 Framing and 👥 Group by person passes first')
     tail = ''
     if unknown and not unlabelled:
-        tail = (f' — {unknown} of {m} came back as "unknown" framing, which is a '
+        tail = (f' · {unknown} of {m} came back as "unknown" framing, which is a '
                 f'classification the balance cannot use')
     else:
-        tail = f' — {unlabelled} of {m} images here have no label yet'
+        tail = f' · {unlabelled} of {m} images here have no label yet'
     return (f'{passes}: balanced selection needs {what}{tail}. '
             f'🎨 Pick diverse works without it.')
 
@@ -7849,9 +7855,9 @@ def select_balanced(user_id, bank_id, n=60, *, axis=_BALANCE_DEFAULT_AXIS,
     emb_by_path = _load_semantic_embeddings(bank)
     if not emb_by_path:
         if engine == 'clip':
-            raise ValueError('run ✨ Score first — balanced selection reuses its '
+            raise ValueError('run ✨ Score first · balanced selection reuses its '
                              'embeddings')
-        raise ValueError('run Semantic index first — balanced selection needs '
+        raise ValueError('run Semantic index first · balanced selection needs '
                          'SigLIP2 embeddings')
     n = max(1, min(int(n), _CURATION_MAX_N))
     try:
@@ -7946,9 +7952,9 @@ def select_similar(user_id, bank_id, ref_id, n=60, min_score=None, *, filters=No
     emb_by_path = _load_semantic_embeddings(bank)
     if not emb_by_path:
         if engine == 'clip':
-            raise ValueError('run ✨ Score first — reference similarity reuses '
+            raise ValueError('run ✨ Score first · reference similarity reuses '
                              'its embeddings')
-        raise ValueError('run Semantic index first — reference similarity needs '
+        raise ValueError('run Semantic index first · reference similarity needs '
                          'SigLIP2 embeddings')
     ref = db.session.get(BankImage, int(ref_id))
     if ref is None or ref.bank_id != bank_id:
@@ -7957,10 +7963,10 @@ def select_similar(user_id, bank_id, ref_id, n=60, min_score=None, *, filters=No
     ref_emb = emb_by_path.get(ref_path) if ref_path else None
     if ref_emb is None:
         if engine == 'clip':
-            raise ValueError('the reference image has no ✨ Score embedding — '
+            raise ValueError('the reference image has no ✨ Score embedding · '
                              'score it first (it may have been rejected before '
                              'Score ran)')
-        raise ValueError('the reference image has no SigLIP2 embedding — run '
+        raise ValueError('the reference image has no SigLIP2 embedding · run '
                          'Semantic index first')
     ids, E = _pool_embeddings(bank, emb_by_path, filters or {})
     if not ids:
@@ -8117,7 +8123,7 @@ def search_by_text(user_id, bank_id, query, n=60, *, push_down=None,
         # A bare "-hat" is not a search. Ranking by "least like a hat" would
         # return whatever is least like ANYTHING, which is noise wearing the
         # costume of an answer — so it is refused rather than served.
-        raise ValueError('a search query is required — an excluded term alone '
+        raise ValueError('a search query is required · an excluded term alone '
                          'cannot rank anything')
     weight = _push_down_weight(push_down_weight if push_down_weight is not None
                                else PUSH_DOWN_WEIGHT_DEFAULT)
@@ -8126,9 +8132,9 @@ def search_by_text(user_id, bank_id, query, n=60, *, push_down=None,
     emb_by_path = _load_semantic_embeddings(bank)
     if not emb_by_path:
         if engine == 'clip':
-            raise ValueError('run ✨ Score first — text search ranks the '
+            raise ValueError('run ✨ Score first · text search ranks the '
                              'embeddings it computes')
-        raise ValueError('run Semantic index first — text search ranks the '
+        raise ValueError('run Semantic index first · text search ranks the '
                          'SigLIP2 embeddings it computes')
     filters = filters or {}
     # How many rows the current filter holds AT ALL — the denominator that makes
@@ -8372,7 +8378,7 @@ def _delete_rejected_guard(user_id, bank_id, check_busy=True):
     if not bank:
         raise ValueError('bank not found')
     if check_busy and bank_jobs.running(bank_id):
-        raise RuntimeError('a job is running on this bank — stop it first')
+        raise RuntimeError('a job is running on this bank · stop it first')
     _require_writable_source(bank)
     # An install that predates the create-time guard can still hold a bank whose
     # folder IS a dataset's. Here, and only here, that stops being cosmetic: these
@@ -8610,12 +8616,18 @@ def _stopped_detail(noun, data, cache_path, total, suffix='', *,
     if n is None:
         n = _read_cache_count(cache_path)
     if n is None:
-        return ('Stopped — progress saved to cache'
+        return ('Stopped · progress saved to cache'
                 f'{suffix}; {final}')
     n = int(n)
     remaining = data.get('remaining')
     remaining = int(remaining) if remaining is not None else max(0, int(total) - n)
-    return (f'Stopped — {n} {noun} ({remaining} remaining)'
+    unit = noun
+    if n == 1:
+        if unit.startswith('images '):
+            unit = 'image ' + unit[7:]
+        elif unit.startswith('face embeddings '):
+            unit = 'face embedding ' + unit[len('face embeddings '):]
+    return (f'Stopped · {n} {unit} ({remaining} remaining)'
             f'{suffix}; {final}')
 
 
@@ -8628,7 +8640,7 @@ def _remote_stopped_detail(noun, stop, cache_path, total):
     the wording and the counts come from the same place a local stop uses."""
     if stop.kept:
         return _stopped_detail(noun, stop.kept, cache_path, total)
-    return ('Stopped — the peer was told to abort and did not hand anything '
+    return ('Stopped · the peer was told to abort and did not hand anything '
             'back in time; relaunch to run it again')
 # --- rows that can vanish under a long pass ---------------------------------
 # A pass reads its rows, then spends minutes to hours walking them, committing as
@@ -8813,7 +8825,7 @@ def _drive_infer_subprocess(job, python, script, payload, cache_path,
                     # which is more specific, wins when it fires.
                     loading_said['yes'] = True
                     bank_jobs.progress(
-                        job, detail=f'{busy_detail} — loading the model')
+                        job, detail=f'{busy_detail} · loading the model')
                 mp = _PHASE_RE.search(line)
                 if mp:
                     # A step with no per-image counter. The count is CLEARED with
@@ -8834,7 +8846,7 @@ def _drive_infer_subprocess(job, python, script, payload, cache_path,
                         if 0 < cached <= total:
                             bank_jobs.progress(
                                 job,
-                                detail=f'resuming — {cached} of {total} already cached')
+                                detail=f'resuming · {cached} of {total} already cached')
 
         def _watch_for_stall():
             while not watchdog_stop.wait(min(_INFER_STALL_POLL, stall_timeout)):
@@ -8874,7 +8886,7 @@ def _drive_infer_subprocess(job, python, script, payload, cache_path,
     if alive['stalled']:
         raise InferStalled(
             f'the {stall_label} helper produced no output for '
-            f'{int(stall_timeout // 60)} minutes and was stopped — the GPU is '
+            f'{int(stall_timeout // 60)} minutes and was stopped · the GPU is '
             'free again. If you pointed ✨ Score at another Python, that '
             'interpreter may be stalling on CUDA start-up: close ComfyUI and '
             'retry, or use "Back to the app default".')
@@ -9223,9 +9235,9 @@ def _faces_job(bank_id, device_id=None, angles_only=False, statuses=None, ids=No
         # Same sentence-with-its-shape as the style grouping, for the same
         # reason: "1 person cluster of 2+" over a bank where ONE cluster holds
         # everybody reads as "nobody grouped", the exact opposite of the truth.
-        detail = (f'done — {sum(1 for r in results.values() if r.get("yaw") is not None)}'
+        detail = (f'done · {sum(1 for r in results.values() if r.get("yaw") is not None)}'
                   ' angle(s) measured' if angles_only
-                  else 'done — ' + group_summary(
+                  else 'done · ' + group_summary(
                       sizes.values(), 'person cluster', th['face_threshold'],
                       '🎚 Filter thresholds ▸ face_threshold'))
         if not angles_only and not cluster_valid:
@@ -9233,7 +9245,7 @@ def _faces_job(bank_id, device_id=None, angles_only=False, statuses=None, ids=No
         if skipped_asserted:
             # Never mute: an image the pass did not look at must be reported as
             # such, or "0 clusters" would read as "no one in this bank".
-            detail += (f', {skipped_asserted} image(s) skipped '
+            detail += (f', {_image_count(skipped_asserted)} skipped '
                        f'(subfolder asserted as one person)')
         # The embeddings are cached NOW, so asking "which folders look like one
         # person?" costs nothing here and would cost a pass of its own later.
@@ -9260,9 +9272,9 @@ def _gpu_busy_reason() -> str | None:
     guarantee). Checked up-front for an immediate 503 rather than a doomed 202."""
     from ..job_queue import queue_manager
     if queue_manager._get_system_state('training_in_progress'):
-        return 'training is running on the GPU — try again once it finishes'
+        return 'training is running on the GPU · try again once it finishes'
     if queue_manager._get_system_state('vision_in_progress'):
-        return 'a vision/GPU pass is already running — try again in a moment'
+        return 'a vision/GPU pass is already running · try again in a moment'
     return None
 
 
@@ -9330,7 +9342,7 @@ def _semantic_index_job(bank_id, rescan=False):
             f'SigLIP2 semantic index ({device.upper()})'))
         if not paths:
             bank_jobs.progress(job, detail=(
-                'done — nothing to index: this Bank has no readable image'))
+                'done · nothing to index: this Bank has no readable image'))
             return
         _bank_dir(bank_id).mkdir(parents=True, exist_ok=True)
         cache_path = _semantic_cache_path(bank_id)
@@ -9360,12 +9372,13 @@ def _semantic_index_job(bank_id, rescan=False):
         computed = int(data.get('computed') or 0)
         reused = int(data.get('reused') or 0)
         unreadable = max(0, len(rows) - len(paths))
-        detail = (f'done — {ready} semantic embedding(s) ready '
+        detail = (f'done · {ready} semantic embedding(s) ready '
                   f'({computed} computed, {reused} reused)')
         if failed:
             detail += f', {failed} failed (will retry)'
         if unreadable:
-            detail += f', {unreadable} unreadable image(s) still need indexing'
+            verb = 'needs' if unreadable == 1 else 'need'
+            detail += f', {_image_count(unreadable)} still {verb} indexing (unreadable)'
         bank_jobs.progress(job, done=ready, total=len(rows), detail=detail)
     return run
 
@@ -9430,7 +9443,7 @@ def _remote_pass_device(device_id) -> bool:
     if d == cluster_svc.LOCAL_DEVICE_ID:
         return False
     if cluster_svc.is_backend_id(d):
-        raise ValueError('this pass needs the full app on the other machine — '
+        raise ValueError('this pass needs the full app on the other machine · '
                          'a remote ComfyUI backend only renders images. '
                          'Join it as a compute peer instead.')
     return True
@@ -9463,7 +9476,7 @@ def refuse_steps_for_device(device_id, steps) -> None:
     from . import cluster as cluster_svc
     label = cluster_svc.device_label(device_id) or 'that machine'
     raise ValueError(
-        f"{label} cannot run every pass you picked — {'; '.join(blocked)}. "
+        f"{label} cannot run every pass you picked · {'; '.join(blocked)}. "
         f'Untick those passes, or Run on a different device.')
 
 
@@ -9595,9 +9608,7 @@ def _apply_score_results(job, by_path, results, interruptible, *,
     # run under the child's last progress line ("373 / 373"), so the pass looked
     # finished and hung at the same time. Its own counter starts here.
     total = len(by_path)
-    bank_jobs.progress(job, done=0, total=total, detail=(
-        f'writing {total} score(s) to the database…'
-        + (' — a few minutes on a bank this size' if total >= 5000 else '')))
+    bank_jobs.progress(job, done=0, total=total, detail='Saving scores')
     # What Stop costs HERE, in the phase the user is actually looking at. The
     # commit batch below is why the promise has to name a wait at all: the flag
     # is read once every `_SCORE_COMMIT_EVERY` rows, so a click can sit for a
@@ -9610,12 +9621,8 @@ def _apply_score_results(job, by_path, results, interruptible, *,
     # there would be a lie the user watches fail: the counter runs to the end.
     bank_jobs.set_stop_notice(
         job,
-        cost='Scores already written stay. The style grouping is not written '
-             'yet and only re-runs whole, so it needs another full pass.',
-        wait=(f'Stopping — finishing the current batch of {_SCORE_COMMIT_EVERY} '
-              'rows, then saving.') if interruptible else
-             ('Stopping — saving the scores this run already computed; this '
-              'last write runs to the end so none of them is thrown away.'))
+        wait=(f'Finishing a batch of {_SCORE_COMMIT_EVERY} rows' if interruptible
+              else 'Saving all computed scores'))
     for p, image_id in by_path.items():
         res = results.get(p)
         if res is None:
@@ -9688,16 +9695,16 @@ def group_summary(sizes, noun='style group', threshold=None, setting=''):
     sizes = sorted((int(n) for n in sizes), reverse=True)
     total = sum(sizes)
     if not total:
-        return f'no {noun} — no image carried a usable embedding'
+        return f'no {noun} · no image carried a usable embedding'
     multi = sum(1 for n in sizes if n >= 2)
     biggest = sizes[0]
     th = '' if threshold is None else f' ({threshold:g})'
-    where = f' — retune it in {setting} and re-run' if setting else ''
+    where = f' · retune it in {setting} and re-run' if setting else ''
     if total >= _STYLE_DIAGNOSIS_MIN and biggest >= _STYLE_DOMINANT_SHARE * total:
-        return (f'1 {noun} holds {biggest} of {total} images — the threshold{th} '
+        return (f'1 {noun} holds {biggest} of {total} images · the threshold{th} '
                 'is too permissive to separate anything' + where)
     if total >= _STYLE_DIAGNOSIS_MIN and not multi:
-        return (f'no two images grouped — {len(sizes)} {noun}s of one; the '
+        return (f'no two images grouped · {len(sizes)} {noun}s of one; the '
                 f'threshold{th} is too strict to join anything' + where)
     return (f'{multi} {noun}(s) of 2+ '
             f'(the biggest holds {biggest} of {total} images)')
@@ -9797,18 +9804,14 @@ def _score_job(bank_id, device_id=None, rescore=False):
         # lost (it is computed over the whole bank at once and cannot be halved).
         bank_jobs.set_stop_notice(
             job,
-            cost='Every image already scored is saved when you stop. The style '
-                 'grouping is computed over the whole bank at once, so it is '
-                 'the one thing a stop loses.',
-            wait='Stopping — finishing the current scoring batch, then saving '
-                 'what was scored.')
+            wait='Finishing the scoring batch and saving scores')
         if not paths:
             # Never leave the label of a pass that did not run: the one-click
             # tunnel falls back to a count read from the DATABASE when a step
             # says nothing, so a mute return here reported "scored N image(s)"
             # over a run that scored none of them.
             bank_jobs.progress(job, detail=(
-                'done — nothing to score: every image in this bank is either '
+                'done · nothing to score: every image in this bank is either '
                 'rejected or unreadable'))
             return
         _bank_dir(bank_id).mkdir(parents=True, exist_ok=True)
@@ -9885,7 +9888,7 @@ def _score_job(bank_id, device_id=None, rescore=False):
                     job, by_path, score_results, interruptible=False,
                     preserved_siglip2_groups=preserved_siglip2_groups,
                     selected_engine=selected_engine)
-            suffix = (f'; {saved} score(s) saved, style groups need a full pass'
+            suffix = (f"; {saved} {'score' if saved == 1 else 'scores'} saved, style groups need a full pass"
                       if saved else '')
             bank_jobs.progress(job, detail=_stopped_detail(
                 'images scored', data, cache_path, len(paths), suffix=suffix))
@@ -9912,7 +9915,7 @@ def _score_job(bank_id, device_id=None, rescore=False):
             # Stopped while saving. What landed is committed; the partition is
             # left alone precisely because only part of the bank got its scores.
             bank_jobs.progress(job, detail=(
-                f'Stopped while saving — {written} image(s) written '
+                f'Stopped while saving · {_image_count(written)} written '
                 # Rows that vanished under the pass are neither written nor
                 # left: counting them here would inflate the only number the
                 # user has to judge how much is still pending.
@@ -9927,13 +9930,10 @@ def _score_job(bank_id, device_id=None, rescore=False):
         # reaching for the button is asking — and at 400 px it pushed the
         # counter and the pass name off their line. It now sits next to the
         # button, as this phase's promise.
-        bank_jobs.progress(job, done=0, total=0, detail=(
-            f'writing the style grouping over {len(clusters)} image(s)'))
-        bank_jobs.set_stop_notice(
-            job,
-            cost='This step finishes even if you Stop — a half-written grouping '
-                 'would mix two numberings. Nothing already written is lost.',
-            wait='Stopping — the style grouping is written whole first.')
+        count = len(clusters)
+        bank_jobs.progress(job, done=0, total=0,
+                           detail=f'Grouping styles · {_image_count(count)}')
+        bank_jobs.set_stop_notice(job, wait='Saving style groups')
         style_written = _write_style_clusters(by_path, clusters, results)
         # 🎨 Medium runs next inside this same job and stops on its own terms;
         # leaving the grouping's promise up would describe a step that is over.
@@ -9950,7 +9950,7 @@ def _score_job(bank_id, device_id=None, rescore=False):
             job['_usage_result'] = 'partial' if ok else 'failed'
         failure_note = ''
         if failed:
-            failure_note = (f'{failed} image(s) failed; run Score again to retry '
+            failure_note = (f'{_image_count(failed)} failed; run Score again to retry '
                             'them. Successful cached images are kept.')
             causes = list(dict.fromkeys(
                 redact_user_paths(redact_tokens(str(reason)))
@@ -9958,7 +9958,7 @@ def _score_job(bank_id, device_id=None, rescore=False):
             if causes:
                 failure_note += ' ' + ' · '.join(causes)
         if failed and not ok:
-            bank_jobs.fail(job, 'Scoring failed — ' + failure_note)
+            bank_jobs.fail(job, 'Scoring failed · ' + failure_note)
             return
         # Name any head that produced nothing, so a degraded pass says so out loud
         # (graceful degradation must be visible, never a silent gap).
@@ -9975,7 +9975,7 @@ def _score_job(bank_id, device_id=None, rescore=False):
             grouping = group_summary(sizes.values(), 'style group',
                                      th['style_threshold'],
                                      '🎚 Filter thresholds ▸ style_threshold')
-        detail = f'done — scored {scored} image(s), ' + grouping
+        detail = f'done · scored {_image_count(scored)}, ' + grouping
         if not style_written:
             detail += ' (style grouping discarded: an image changed during write-back)'
         # Where the work went. Both numbers count images HANDED to the pass, so
@@ -10003,7 +10003,7 @@ def _score_job(bank_id, device_id=None, rescore=False):
                 redact_user_paths(redact_tokens(str(why[k])))
                 for k in ('aesthetic', 'nsfw') if why.get(k)))
             if causes:
-                detail += ' — ' + ' · '.join(causes)
+                detail += ' · ' + ' · '.join(causes)
             detail += ')'
         if not bank_jobs.cancelled(job):
             detail += _chain_medium_after_score(job, bank_id)
@@ -10048,7 +10048,7 @@ def _chain_medium_after_score(job, bank_id) -> str:
     except Exception as e:  # noqa: BLE001 — see the docstring
         logger.warning('bank %s: chained medium pass failed', bank_id,
                        exc_info=True)
-        return (f' · 🎨 Medium could not run ({type(e).__name__}) — '
+        return (f' · 🎨 Medium could not run ({type(e).__name__}) · '
                 'the 🎨 Medium button re-runs it')
     after = (BankImage.query.filter_by(bank_id=bank_id)
              .filter(BankImage.medium.isnot(None)).count())
@@ -10231,7 +10231,7 @@ def _watermark_job(bank_id, rescan, device_id=None, use_detector=False,
         # run. Said at the start (so it is visible while the pass runs) and again
         # in the final sentence (so it survives the pass).
         bank_jobs.progress(job, done=0, total=len(items),
-                           detail=(f'watermark scan — ℹ {note}' if note else 'watermark scan'))
+                           detail=(f'watermark scan · ℹ {note}' if note else 'watermark scan'))
         if not items:
             return
         detected = clean = errors = checked = unanswered = seen = vanished = 0
@@ -10468,11 +10468,11 @@ def _watermark_job(bank_id, rescan, device_id=None, use_detector=False,
                                 unanswered=unanswered, stale=stale,
                                 unreadable=errors)
         if bank_jobs.cancelled(job):
-            bank_jobs.progress(job, detail=f'cancelled — {detected} with a watermark '
+            bank_jobs.progress(job, detail=f'cancelled · {detected} with a watermark '
                                            f'so far' + (f' · ℹ {note}' if note else '')
                                            + skipped)
             return
-        detail = f'done — {detected} with a watermark, {clean} clean'
+        detail = f'done · {detected} with a watermark, {clean} clean'
         if note:
             detail += f' · ℹ {note}'
         detail += skipped
@@ -10546,7 +10546,7 @@ def _watermark_detector_job(bank_id, rescan, statuses=None, ids=None, limit=None
         db.session.commit()
         if not planned:
             bank_jobs.progress(
-                job, detail='done — nothing left to scan'
+                job, detail='done · nothing left to scan'
                 + (f' ({vanished} skipped: gone while the pass ran)' if vanished else ''))
             return
         by_path = {}
@@ -10676,7 +10676,7 @@ def _watermark_detector_job(bank_id, rescan, statuses=None, ids=None, limit=None
             db.session.commit()
             logger.warning('bank watermark scan: detector unavailable (%s)', e)
             bank_jobs.progress(
-                job, detail=f'stopped — the watermark detector could not run ({e}). '
+                job, detail=f'stopped · the watermark detector could not run ({e}). '
                             'Nothing was mis-flagged; the images it had not reached '
                             'are still unscanned.')
             return
@@ -10685,7 +10685,7 @@ def _watermark_detector_job(bank_id, rescan, statuses=None, ids=None, limit=None
             shutil.rmtree(cancel_dir, ignore_errors=True)
         skipped = _skipped_note(vanished=vanished, stale=stale, unreadable=errors)
         if bank_jobs.cancelled(job):
-            bank_jobs.progress(job, detail=f'cancelled — {detected} with a watermark '
+            bank_jobs.progress(job, detail=f'cancelled · {detected} with a watermark '
                                            f'so far' + skipped)
             return
         # 'on GPU' / 'on CPU' comes from the child's own summary, not from the
@@ -10693,12 +10693,12 @@ def _watermark_detector_job(bank_id, rescan, statuses=None, ids=None, limit=None
         # what DID. A CPU verdict on a machine with a card is the cue to pick a
         # GPU Python in Settings ▸ Watermarks.
         ran_on = {'cuda': ' on GPU', 'cpu': ' on CPU'}.get(run_info.get('device'), '')
-        detail = (f'done — {detected} with a watermark, {clean} clean '
+        detail = (f'done · {detected} with a watermark, {clean} clean '
                   f'(detector{ran_on}, score ≥ {threshold:g})')
         if not detected and top_clean_score is not None:
             # Parity with the dataset toast: 0 flagged is two different stories,
             # and the near-miss number is what separates them.
-            detail += (f' · highest score {top_clean_score} — nothing crossed the '
+            detail += (f' · highest score {top_clean_score} · nothing crossed the '
                        f'threshold ({threshold}); lower it to flag fainter marks')
         if detected and located < detected:
             detail += (f', {detected - located} flagged without a position '
@@ -10790,7 +10790,7 @@ def start_text_scan(app, user_id, bank_id, rescan=False, statuses=None, ids=None
     if not probe.get('ok'):
         detail = probe.get('detail')
         raise RuntimeError('the text reader is not installed'
-                           + (f' — {detail}' if detail else '')
+                           + (f' · {detail}' if detail else '')
                            + '. Install "Burned-in text" from Setup, then run it again.')
     want = normalize_pass_statuses(statuses)
     total_query = _text_scan_query(bank_id, rescan, want, ids)
@@ -10859,7 +10859,7 @@ def _text_scan_job(bank_id, rescan, statuses=None, ids=None, limit=None):
             # where a whole vanished source folder lands (every file counted
             # 'no longer on disk'), and it must say so, not just "nothing left".
             bank_jobs.progress(
-                job, detail='done — nothing left to scan'
+                job, detail='done · nothing left to scan'
                 + _skipped_note(vanished=vanished, missing=missing))
             return
         for chunk_start in range(0, len(planned), TEXT_SCAN_CHUNK):
@@ -10887,7 +10887,7 @@ def _text_scan_job(bank_id, rescan, statuses=None, ids=None, limit=None):
                 db.session.commit()
                 logger.warning('bank text scan: reader unavailable (%s)', e)
                 bank_jobs.progress(
-                    job, detail=f'stopped — the text reader could not run ({e}). '
+                    job, detail=f'stopped · the text reader could not run ({e}). '
                                 'Nothing was mis-flagged; the images it had not '
                                 'reached are still unscanned.')
                 return
@@ -10977,10 +10977,10 @@ def _text_scan_job(bank_id, rescan, statuses=None, ids=None, limit=None):
         skipped = _skipped_note(vanished=vanished, missing=missing, stale=stale,
                                 unreadable=errors)
         if bank_jobs.cancelled(job):
-            bank_jobs.progress(job, detail=f'cancelled — {found} with text so far'
+            bank_jobs.progress(job, detail=f'cancelled · {found} with text so far'
                                            + skipped)
             return
-        detail = f'done — {found} with text, {clean} without'
+        detail = f'done · {found} with text, {clean} without'
         if uncovered:
             # The mask channel holds 32 zones per image; a text-heavy page can
             # produce more. The kept zones are the biggest blocks — say what the
@@ -10993,7 +10993,7 @@ def _text_scan_job(bank_id, rescan, statuses=None, ids=None, limit=None):
             # next click is, instead of a bare count that reads like the pass
             # covered everything it could.
             detail = ('sample ' + detail
-                      + ' — open ▶ Review (flagged) to judge the zones, then '
+                      + ' · open ▶ Review (flagged) to judge the zones, then '
                         'run again for the rest, or re-read the same sample '
                         'after changing the sensitivity')
         detail += _scope_note(bank_id, _text_todo_clause(), statuses, ids)
@@ -11448,16 +11448,16 @@ def start_watermark_crop(app, user_id, bank_id, statuses=None, ids=None):
     total = scoped.filter(BankImage.watermark_regions.is_(None)).count()
     if not total:
         if scoped.count():
-            raise ValueError('the flagged images all carry a hand-edited mask — '
+            raise ValueError('the flagged images all carry a hand-edited mask · '
                              'use 🧽 Inpaint, which repaints the zones you drew')
         # The scope is NAMED in the refusal when there is work outside it. A bare
         # "run the watermark scan first" on a bank holding thousands of flagged
         # images in another pile sends the user to re-run a pass that already did
         # its job.
         if _clean_pool_query(bank_id, list(PASS_SCOPES)).count():
-            raise ValueError('nothing to crop in this scope — the flagged images '
+            raise ValueError('nothing to crop in this scope · the flagged images '
                              'are in another pile (kept / undecided / unkept)')
-        raise ValueError('no flagged image to clean — run the watermark scan first')
+        raise ValueError('no flagged image to clean · run the watermark scan first')
     return bank_jobs.start(app, bank_id, 'watermark_crop',
                            _watermark_crop_job(bank_id, want, ids), total=total)
 
@@ -11546,9 +11546,9 @@ def _watermark_crop_job(bank_id, statuses=None, ids=None):
             if cropped:
                 reset_score_memo()
         if bank_jobs.cancelled(job):
-            bank_jobs.progress(job, detail=f'cancelled — {cropped} cropped so far')
+            bank_jobs.progress(job, detail=f'cancelled · {cropped} cropped so far')
             return
-        detail = f'done — {cropped} cropped, {left} left for inpainting'
+        detail = f'done · {cropped} cropped, {left} left for inpainting'
         if vanished:
             detail += f', {vanished} skipped (deleted while the pass ran)'
         if failed:
@@ -11697,10 +11697,10 @@ def improve_scope(user_id, bank_id, statuses=None, ids=None):
     total = _improve_pool_query(bank_id, want, ids).count()
     if not total:
         if _improve_pool_query(bank_id, list(PASS_SCOPES)).count():
-            raise ValueError('nothing to improve in this scope — the images left '
+            raise ValueError('nothing to improve in this scope · the images left '
                              'to improve are in another pile (kept / undecided / '
                              'unkept)')
-        raise ValueError('every image in this bank has already been improved — '
+        raise ValueError('every image in this bank has already been improved · '
                          '↩ Revert one to run it again')
     return want, total
 
@@ -11780,11 +11780,7 @@ def _improve_job(bank_id, engine, statuses=None, ids=None):
         # one thing this pass drops on the way out.
         bank_jobs.set_stop_notice(
             job,
-            cost='Every image already improved stays. The one being rendered '
-                 'right now is abandoned — its GPU time is lost, and the image '
-                 'keeps its current version.',
-            wait='Stopping — no new image is sent to ComfyUI; the pass ends as '
-                 'soon as it stops waiting for the render in flight.')
+            wait='Ending the pass. The current render will be discarded.')
         row_ids = [r.id for r in rows]
         improved = failed = vanished = unreadable = 0
         # A bank has no dataset to inherit a Klein model pick from, so this runs
@@ -11892,9 +11888,9 @@ def _improve_job(bank_id, engine, statuses=None, ids=None):
                 reset_score_memo()
         if bank_jobs.cancelled(job):
             bank_jobs.progress(
-                job, detail=f'cancelled — {improved} improved so far')
+                job, detail=f'cancelled · {improved} improved so far')
             return
-        detail = f'done — {improved} improved with {engine}'
+        detail = f'done · {improved} improved with {engine}'
         detail += _skipped_note(vanished=vanished, unreadable=unreadable)
         if failed:
             detail += f', {failed} failed'
@@ -11975,13 +11971,13 @@ def start_watermark_inpaint(app, user_id, bank_id, method='auto', device_id=None
         # a third situation with its own next move.
         if target != 'all' and _clean_pool_query(bank_id, want, ids).count():
             other = 'watermark' if target == 'text' else 'text'
-            raise ValueError(f'nothing to repaint in the {target} family — '
+            raise ValueError(f'nothing to repaint in the {target} family · '
                              f'the flagged pages here are {other}-flagged '
                              '(switch What to clean)')
         if _clean_pool_query(bank_id, list(PASS_SCOPES)).count():
-            raise ValueError('nothing to repaint in this scope — the flagged '
+            raise ValueError('nothing to repaint in this scope · the flagged '
                              'images are in another pile (kept / undecided / unkept)')
-        raise ValueError('nothing left to inpaint — every flagged image is handled')
+        raise ValueError('nothing left to inpaint · every flagged image is handled')
     problem = _watermark_inpaint_prereq(method, device_id)
     if problem:
         raise RuntimeError(problem)
@@ -12096,7 +12092,7 @@ def _selected_watermark_inpaint_job(bank_id, row_ids, method, device_id, klein_m
         if failed:
             detail += f', {failed} failed: {first_error}'
         if bank_jobs.cancelled(job):
-            detail = f'cancelled — {detail}'
+            detail = f'cancelled · {detail}'
         bank_jobs.progress(job, done=done, detail=detail)
     return run
 
@@ -12405,9 +12401,9 @@ def _watermark_inpaint_job(bank_id, method, device_id=None,
         done = counts['inpainted'] + counts['klein'] + counts['text_filled']
         if bank_jobs.cancelled(job):
             bank_jobs.progress(job, done=sum(counts.values()), total=len(row_ids),
-                               detail=f'cancelled — {done} inpainted so far')
+                               detail=f'cancelled · {done} inpainted so far')
             return
-        detail = f'done — {done} inpainted'
+        detail = f'done · {done} inpainted'
         if target != 'all':
             detail += f' ({target}-flagged pages only)'
         if counts['text_filled']:
@@ -12428,7 +12424,7 @@ def _watermark_inpaint_job(bank_id, method, device_id=None,
         if counts['failed']:
             detail += f", {counts['failed']} failed"
             if error and error.get('detail'):
-                detail += f" — {error['detail']}"
+                detail += f" · {error['detail']}"
         # What the SCOPE never reached, named. Silent when it reached everything,
         # and silent on a selection — there the user pointed at the images.
         detail += _scope_note(bank_id, _clean_todo_clause(), statuses, ids)
@@ -12468,7 +12464,7 @@ def set_watermark_regions(user_id, bank_id, image_id, regions, *,
     if not row:
         return None
     if row.watermark_state == 'cleaned':
-        raise RuntimeError('this image was already cleaned — undo the cleaning '
+        raise RuntimeError('this image was already cleaned · undo the cleaning '
                            'before masking it again')
     was_detected = row.watermark_state == 'detected'
     normalized = normalize_watermark_regions(regions)
@@ -12490,7 +12486,7 @@ def set_watermark_regions(user_id, bank_id, image_id, regions, *,
         # Rolling it back would leave stale geometry active after this request
         # has proved that the source bytes changed.
         db.session.commit()
-        raise RuntimeError('the source image changed — scan it again before masking')
+        raise RuntimeError('the source image changed · scan it again before masking')
     row.watermark_state = 'detected'
     row.watermark_regions = stored
     if not was_detected:
@@ -12885,7 +12881,7 @@ def _framing_job(bank_id, rescan, device_id=None, statuses=None, ids=None, *,
             # A pass that ran over nothing used to return MUTE, so the screen
             # showed the previous pass's line and the click read as ignored.
             bank_jobs.progress(job, detail=(
-                'done — nothing to classify in this scope'
+                'done · nothing to classify in this scope'
                 + _scope_note(bank_id, todo_clause, statuses, ids)))
             return
         classified = errors = missing = seen = vanished = 0
@@ -13005,10 +13001,10 @@ def _framing_job(bank_id, rescan, device_id=None, statuses=None, ids=None, *,
                             # stop and fix Ollama instead of paying for a pass
                             # that classifies nothing.
                             bank_jobs.progress(job, detail=(
-                                f'framing — {fence_streak} images in a row could not '
+                                f'framing · {fence_streak} images in a row could not '
                                 'reach the vision model (the GPU window keeps '
                                 'expiring). They stay unclassified and a re-run '
-                                'finishes them — stop the pass if you want to look '
+                                'finishes them · stop the pass if you want to look '
                                 'at Ollama first.'))
                     elif fence_streak:
                         fence_streak = 0
@@ -13124,9 +13120,9 @@ def _framing_job(bank_id, rescan, device_id=None, statuses=None, ids=None, *,
                         f' · {crop_failed} crop failed · minimum confidence {minimum * 100:g}%')
         if bank_jobs.cancelled(job):
             bank_jobs.progress(
-                job, detail=f'cancelled — {classified} classified so far' + skipped)
+                job, detail=f'cancelled · {classified} classified so far' + skipped)
             return
-        detail = f'done — {classified} classified' + skipped
+        detail = f'done · {classified} classified' + skipped
         detail += _scope_note(bank_id, todo_clause, statuses, ids)
         bank_jobs.progress(job, detail=detail)
         if missing and not classified:
@@ -13157,7 +13153,7 @@ def _tags_prereq() -> str | None:
     if p.get('ok'):
         from . import wd14_tagger
         return wd14_tagger.gpu_refusal()
-    return f"the WD14 tagger is not ready — {p.get('detail')} (Setup ▸ Quality tools)"
+    return f"the WD14 tagger is not ready · {p.get('detail')} (Setup ▸ Quality tools)"
 
 
 def start_tags(app, user_id, bank_id, rescan=False, threshold=None):
@@ -13263,7 +13259,7 @@ def _tags_job(bank_id, rescan, threshold=None):
                     # that). The phase names carry the wait the counter cannot —
                     # a first run downloads ~400 MB before image 1.
                     if rec.get('phase') in ('downloading', 'loading'):
-                        bank_jobs.progress(job, detail=f"tagging — {rec['phase']}")
+                        bank_jobs.progress(job, detail=f"tagging · {rec['phase']}")
                     elif rec.get('done') is not None:
                         bank_jobs.progress(job, done=_base + rec['done'],
                                            detail='tagging')
@@ -13277,7 +13273,7 @@ def _tags_job(bank_id, rescan, threshold=None):
                     # would fail identically. Say so once and stop, rather than
                     # grinding through 80 000 images to report the same error.
                     bank_jobs.progress(
-                        job, detail=f"stopped — {out.get('error') or 'tagging failed'}")
+                        job, detail=f"stopped · {out.get('error') or 'tagging failed'}")
                     logger.warning('bank tags: bank=%s chunk failed: %s',
                                    bank_id, out.get('error'))
                     return
@@ -13304,9 +13300,9 @@ def _tags_job(bank_id, rescan, threshold=None):
                 _flush_row_updates(pending)
                 bank_jobs.progress(job, done=seen)
         if bank_jobs.cancelled(job):
-            bank_jobs.progress(job, detail=f'cancelled — {tagged} tagged so far')
+            bank_jobs.progress(job, detail=f'cancelled · {tagged} tagged so far')
             return
-        detail = f'done — {tagged} tagged'
+        detail = f'done · {tagged} tagged'
         if errors:
             detail += f', {errors} unreadable'
         # Files that were not THERE are their own outcome. Unreported, a bank
@@ -13438,7 +13434,7 @@ def medium_prereq(bank_id=None) -> str | None:
                   .filter(or_(BankImage.aesthetic_score.isnot(None),
                               BankImage.nsfw_score.isnot(None))).count())
         if not scored:
-            return ('run ✨ Score first — 🎨 Medium reads the embeddings it '
+            return ('run ✨ Score first · 🎨 Medium reads the embeddings it '
                     'computes, and computes none of its own')
     return clip_text_encoder.unavailable_reason()
 
@@ -13510,7 +13506,7 @@ def _medium_job(bank_id, rescan, statuses=None, ids=None):
         bank = db.session.get(ImageBank, bank_id)
         if not bank:
             return
-        bank_jobs.progress(job, done=0, detail='medium pass — encoding prototypes')
+        bank_jobs.progress(job, done=0, detail='medium pass · encoding prototypes')
         names, P = _medium_prototype_matrix()
         emb_by_path = _load_score_embeddings(bank)
         rows = (_medium_pool(bank_id, rescan, statuses, ids)
@@ -13568,12 +13564,12 @@ def _medium_job(bank_id, rescan, statuses=None, ids=None):
             # medium, and "0 results" without that sentence reads as a bug.
             skipped += f', {unscored} skipped (not scored yet)'
         skipped += _skipped_note(stale=stale)
-        detail = f'done — {classified} classified' + skipped
+        detail = f'done · {classified} classified' + skipped
         detail += _scope_note(bank_id,
                               None if rescan else BankImage.medium.is_(None),
                               statuses, ids)
         if bank_jobs.cancelled(job):
-            detail = (f'stopped — {classified} classified, '
+            detail = (f'stopped · {classified} classified, '
                       f'{len(rows) - done} left (re-run to finish)' + skipped)
         bank_jobs.progress(job, detail=detail)
     return run
@@ -14209,7 +14205,7 @@ def _caption_job(bank_id, ids, force, vocabulary=None, length=None, device_id=No
                 bank_jobs.fail(job, MOVED_FOLDER_MSG)
                 return
             bank_jobs.progress(job, done=0, total=0,
-                               detail='nothing to caption — every image already '
+                               detail='nothing to caption · every image already '
                                       'has one')
             return
         backend_name = (cfg.get('captioning.backend') or 'auto').lower()
@@ -14222,7 +14218,7 @@ def _caption_job(bank_id, ids, force, vocabulary=None, length=None, device_id=No
         # which is drawn identically to a hang. Reported as "looks like it's
         # stuck now" on a pass that then finished all 61 normally.
         bank_jobs.progress(job, done=0, total=len(paths),
-                           detail='captioning — loading the caption model '
+                           detail='captioning · loading the caption model '
                                   '(the first image can take a minute)')
         captioned = vanished = 0
         captioned = vanished = stale = spared_mid_pass = 0
@@ -14330,11 +14326,11 @@ def _caption_job(bank_id, ids, force, vocabulary=None, length=None, device_id=No
                 logger.info('bank caption: device %s cannot caption and this '
                             'machine cannot either (%s)', device_id, local_reason)
                 bank_jobs.fail(job, f'the chosen machine has no captioner, and '
-                                    f'this one cannot run it either — {local_reason}')
+                                    f'this one cannot run it either · {local_reason}')
                 return
             logger.info('bank caption: device %s cannot caption; running locally',
                         device_id)
-            bank_jobs.progress(job, detail='captioning — the chosen machine has no '
+            bank_jobs.progress(job, detail='captioning · the chosen machine has no '
                                            'captioner, so this runs here')
             run_on = None
         try:
@@ -14417,7 +14413,7 @@ def _caption_job(bank_id, ids, force, vocabulary=None, length=None, device_id=No
             logger.info('bank caption stopped: bank=%s %d/%d captioned',
                         bank_id, captioned, len(paths))
             bank_jobs.progress(
-                job, detail=f'cancelled — {captioned} captioned so far' + skipped)
+                job, detail=f'cancelled · {captioned} captioned so far' + skipped)
             return
         logger.info('bank caption finished: bank=%s %d/%d captioned',
                     bank_id, captioned, len(paths))
@@ -14433,11 +14429,11 @@ def _caption_job(bank_id, ids, force, vocabulary=None, length=None, device_id=No
         # to fix a setting that was never wrong. Checked AFTER cancelled: a
         # stopped pass is its own outcome, never mistaken for this one.
         if not captioned and not vanished and not stale:
-            bank_jobs.fail(job, 'no captions were produced — the caption engine '
+            bank_jobs.fail(job, 'no captions were produced · the caption engine '
                                 'answered nothing for every image. Check Ollama / '
                                 'JoyCaption in Settings ▸ Captioning, then retry.')
             return
-        detail = f'done — {captioned} captioned'
+        detail = f'done · {captioned} captioned'
         detail += _caption_writers_note(wrote, unrecorded_writes)
         detail += skipped
         detail += _scope_note(
@@ -14551,7 +14547,7 @@ def _caption_prereq() -> str | None:
         from .joycaption import availability
         av = availability()
         return None if av.get('ok') else (
-            f"JoyCaption is not ready — {av.get('detail') or 'check Settings ▸ Captioning'}")
+            f"JoyCaption is not ready · {av.get('detail') or 'check Settings ▸ Captioning'}")
     if backend == 'ollama':
         return (None if probe_ollama_model().get('ok')
                 else 'vision model not available (Settings ▸ Captioning & quality)')
@@ -14568,7 +14564,7 @@ def _caption_prereq() -> str | None:
         pass
     if probe_ollama_model().get('ok'):
         return None
-    return ('no caption engine is ready — pull the Ollama vision model or install '
+    return ('no caption engine is ready · pull the Ollama vision model or install '
             'JoyCaption (Settings ▸ Captioning & quality)')
 
 
@@ -14789,8 +14785,7 @@ def _pipeline_job(user_id, bank_id, steps, reject_flags, resolve_dups,
             if bank_jobs.cancelled(job):
                 break
             _sync(current=step, index=i)
-            bank_jobs.progress(job, done=0, total=0,
-                               detail=f'step {i + 1}/{len(steps)}: {step}')
+            bank_jobs.progress(job, done=0, total=0, detail='')
             # `blocked` is the verdict the bank card reads: did the MACHINE
             # refuse this pass, or did the pass decline itself for a stated
             # prerequisite? The two look identical in prose, and the card used to
@@ -14814,7 +14809,7 @@ def _pipeline_job(user_id, bank_id, steps, reject_flags, resolve_dups,
                 # A vision/training job grabbed the GPU mid-pipeline — skip this
                 # pass and keep going (never wake the user for a transient clash).
                 entry['status'] = 'skipped'
-                entry['reason'] = f'GPU busy — {e}'
+                entry['reason'] = f'GPU busy · {e}'
                 entry['blocked'] = True
             except Exception as e:  # noqa: BLE001 — one bad pass never sinks the rest
                 entry['status'] = 'error'
@@ -14871,13 +14866,13 @@ def _pipeline_job(user_id, bank_id, steps, reject_flags, resolve_dups,
         done_n = sum(1 for e in results if e['status'] == 'done')
         skipped_n = sum(1 for e in results if e['status'] in ('skipped', 'cancelled'))
         err_n = sum(1 for e in results if e['status'] == 'error')
-        tail = f'done — {done_n}/{len(steps)} steps ran'
+        tail = f'done · {done_n}/{len(steps)} steps ran'
         if skipped_n:
             tail += f', {skipped_n} skipped'
         if err_n:
             tail += f', {err_n} errored'
         if cancelled:
-            tail = f'cancelled — {done_n}/{len(steps)} steps ran'
+            tail = f'cancelled · {done_n}/{len(steps)} steps ran'
         elif auto_curate:
             tail = 'Auto-Curate review ready' if review is not None else 'Auto-Curate needs attention'
         bank_jobs.progress(job, detail=tail)
@@ -14922,7 +14917,7 @@ def _run_pipeline_step(job, user_id, bank_id, step, reject_flags, resolve_dups,
         # "Launch all", so the unit they would take back is the auto-reject, not
         # its second half. The later steps only ADD analysis columns, so undoing
         # this one leaves them consistent.
-        snap = bank_undo.Snapshot('Launch all — auto-reject')
+        snap = bank_undo.Snapshot('Launch all · auto-reject')
         capability = _job_bank_capability(job)
         dup_rejected = 0
         if resolve_dups:
@@ -14939,9 +14934,9 @@ def _run_pipeline_step(job, user_id, bank_id, step, reject_flags, resolve_dups,
         parts = [f'{v} {k}' for k, v in rejected.items() if v]
         if dup_rejected:
             parts.append(f'{dup_rejected} duplicate')
-        entry['detail'] = (f"rejected {n} image(s)"
+        entry['detail'] = (f"rejected {_image_count(n)}"
                            + (f" ({', '.join(parts)})" if parts else '')
-                           + ' — manual ✓/✕ untouched')
+                           + ' · manual ✓/✕ untouched')
         return
     if step == 'score':
         # A remote pass answers to the PEER's stack and the PEER's GPU — the
@@ -14951,7 +14946,7 @@ def _run_pipeline_step(job, user_id, bank_id, step, reject_flags, resolve_dups,
         _score_job(bank_id, device_id)(job)
         c = _bank_counts(bank_id)
         entry['counts'] = {'scored': c['scored'], 'style_groups': c['style_groups']}
-        entry['detail'] = job.get('detail') or f"scored {c['scored']} image(s)"
+        entry['detail'] = job.get('detail') or f"scored {_image_count(c['scored'])}"
         return
     if step == 'semantic_index':
         bank = db.session.get(ImageBank, bank_id)
@@ -14977,7 +14972,7 @@ def _run_pipeline_step(job, user_id, bank_id, step, reject_flags, resolve_dups,
         entry['counts'] = {'semantic_indexed': measured['ok'],
                            'semantic_total': measured['total']}
         entry['detail'] = (job.get('detail') or
-                           f"indexed {measured['ok']} image(s) with SigLIP2")
+                           f"indexed {_image_count(measured['ok'])} with SigLIP2")
         return
     if step == 'semantic_dedup':
         # Runs right after Score, reusing its cached embeddings (no GPU). Groups
@@ -14994,9 +14989,9 @@ def _run_pipeline_step(job, user_id, bank_id, step, reject_flags, resolve_dups,
         if n is None:
             bank = db.session.get(ImageBank, bank_id)
             if bank is not None and _selected_semantic_engine(bank) == 'siglip2':
-                reason = 'run Semantic index first — no SigLIP2 embeddings'
+                reason = 'run Semantic index first · no SigLIP2 embeddings'
             else:
-                reason = 'run ✨ Score first — no embeddings'
+                reason = 'run ✨ Score first · no embeddings'
             entry['status'], entry['reason'] = 'skipped', reason
             return
         entry['counts'] = {'semantic_groups': n}
@@ -15354,13 +15349,13 @@ def _coverage_advice(stats: dict) -> list:
     out = []
     if total == 0:
         return [{'tone': 'info',
-                 'text': 'Nothing to advise on yet — keep some images (or run a '
+                 'text': 'Nothing to advise on yet · keep some images (or run a '
                          'pass) and the coverage read appears here.'}]
 
     # Size — most families want a couple dozen.
     if total < 20:
         out.append({'tone': 'warn',
-                    'text': f'Only {total} {noun} — most LoRA families train more '
+                    'text': f'Only {total} {noun} · most LoRA families train more '
                             f'reliably with 20+ images.'})
 
     # Framing balance (needs the 📐 Framing pass).
@@ -15377,11 +15372,11 @@ def _coverage_advice(stats: dict) -> list:
             add = ' / '.join(k for k in ('body', 'back', 'bust', 'face')
                              if k in thin) or 'other angles'
             out.append({'tone': 'warn',
-                        'text': f'{_pct(fr[dom], known)}% {dom} shots — add '
+                        'text': f'{_pct(fr[dom], known)}% {dom} shots · add '
                                 f'{add} for a fuller character.'})
         elif fr['back'] == 0 and known >= 10:
             out.append({'tone': 'info',
-                        'text': 'No back views — a few help a character hold up '
+                        'text': 'No back views · a few help a character hold up '
                                 'from behind (optional).'})
 
     # Person mix — a dominance is a question, not a verdict.
@@ -15391,10 +15386,10 @@ def _coverage_advice(stats: dict) -> list:
         if len(ppl['clusters']) >= 2 and top / ppl['total'] >= 0.5:
             out.append({'tone': 'info',
                         'text': f'Person #{ppl["top_id"]} is {_pct(top, ppl["total"])}% '
-                                f'of the set — is this one subject, or a mix?'})
+                                f'of the set · is this one subject, or a mix?'})
         if ppl['singletons'] >= 3 and total >= 10:
             out.append({'tone': 'info',
-                        'text': f'{ppl["singletons"]} people appear only once — a '
+                        'text': f'{ppl["singletons"]} people appear only once · a '
                                 f'character LoRA wants one consistent subject.'})
 
     # Style spread — only when it's genuinely mixed (no single dominant style).
@@ -15402,7 +15397,7 @@ def _coverage_advice(stats: dict) -> list:
     if len(st['clusters']) >= 2 and st['total'] > 0 \
             and st['clusters'][0] / st['total'] < 0.7 and total >= 8:
         out.append({'tone': 'info',
-                    'text': f'{len(st["clusters"])} visual styles in the set — '
+                    'text': f'{len(st["clusters"])} visual styles in the set · '
                             f'mixing photoreal and illustration can dilute a LoRA.'})
 
     # Resolution — low-res caps the training resolution.
@@ -15412,11 +15407,11 @@ def _coverage_advice(stats: dict) -> list:
         if share >= 0.3:
             out.append({'tone': 'info',
                         'text': f'{_pct(res["under_1mp"], res["scanned"])}% are under '
-                                f'1 MP — low-res images cap the detail a LoRA can learn.'})
+                                f'1 MP · low-res images cap the detail a LoRA can learn.'})
 
     if not out:
         out.append({'tone': 'info',
-                    'text': 'Nothing stands out — your set looks reasonably balanced.'})
+                    'text': 'Nothing stands out · your set looks reasonably balanced.'})
     # Warnings first so the panel reads worst-to-mildest.
     out.sort(key=lambda a: 0 if a['tone'] == 'warn' else 1)
     return out
@@ -15434,10 +15429,10 @@ def _spread_advice(spread, total) -> list:
         if spread.get('engine') == 'siglip2':
             return [{'tone': 'info',
                      'text': 'Run Semantic index to also see how varied the set '
-                             'LOOKS — the labels above cannot tell two hundred '
+                             'LOOKS · the labels above cannot tell two hundred '
                              'near-identical shots from two hundred different ones.'}]
         return [{'tone': 'info',
-                 'text': 'Run ✨ Score to also see how varied the set LOOKS — the '
+                 'text': 'Run ✨ Score to also see how varied the set LOOKS · the '
                          'labels above cannot tell two hundred near-identical shots '
                          'from two hundred different ones.'}]
     if spread['similarity'] is None:
@@ -15445,12 +15440,12 @@ def _spread_advice(spread, total) -> list:
     pct = int(round(100 * spread['similarity']))
     if spread['band'] == 'redundant':
         return [{'tone': 'warn',
-                 'text': f'The images look very alike ({pct}% average similarity) — '
+                 'text': f'The images look very alike ({pct}% average similarity) · '
                          f'a set this repetitive teaches one look. Use ⚖️ or the '
                          f'diverse pick to spread it out.'}]
     if spread['band'] == 'leaning':
         return [{'tone': 'info',
-                 'text': f'The images lean alike ({pct}% average similarity) — '
+                 'text': f'The images lean alike ({pct}% average similarity) · '
                          f'workable, but more variety would generalise better.'}]
     return []
 
@@ -15968,7 +15963,7 @@ def start_dataset_import(app, user_id, dataset_id, name, preserve_analysis=True)
                     .filter(FaceDatasetImage.filename.isnot(None))
                     .order_by(FaceDatasetImage.id.asc()).all())
             if not rows:
-                raise ValueError('nothing to import — keep some images first')
+                raise ValueError('nothing to import · keep some images first')
             if len(rows) > BANK_MAX_FILES:
                 raise ValueError(f'too many images (max {BANK_MAX_FILES})')
             dataset_activity.progress(token, total=len(rows))
@@ -16064,14 +16059,14 @@ def _dataset_import_job(bank_id, dataset_id, src_dir, image_rows, activity_token
                     expected_generation, expected_sidecar_generation) in enumerate(
                         image_rows, 1):
                 if bank_jobs.cancelled(job):
-                    abort('Dataset copy cancelled — the partial Bank was discarded.')
+                    abort('Dataset copy cancelled · the partial Bank was discarded.')
                     return
                 row = (FaceDatasetImage.query
                        .filter_by(id=image_id, dataset_id=dataset_id)
                        .populate_existing().one_or_none())
                 if (row is None or row.filename != filename
                         or _dataset_bank_generation(row) != expected_generation):
-                    abort('The Dataset changed during copy — the new Bank was '
+                    abort('The Dataset changed during copy · the new Bank was '
                           'discarded and the Dataset was left unchanged.')
                     return
                 src = os.path.join(src_dir, filename)
@@ -16084,16 +16079,16 @@ def _dataset_import_job(bank_id, dataset_id, src_dir, image_rows, activity_token
                         Image.DecompressionBombError,
                         Image.DecompressionBombWarning):
                     abort('A Dataset image disappeared or became unreadable during '
-                          'copy — the new Bank was discarded.')
+                          'copy · the new Bank was discarded.')
                     return
                 if _file_generation(src) != expected_file_generation:
-                    abort('A Dataset image changed during copy — the new Bank was '
+                    abort('A Dataset image changed during copy · the new Bank was '
                           'discarded and the Dataset was left unchanged.')
                     return
                 expected_fingerprint = (
                     bank_transfer_metadata.content_fingerprint_bytes(payload))
                 if expected_fingerprint is None:
-                    abort('Could not fingerprint a Dataset image — the new Bank '
+                    abort('Could not fingerprint a Dataset image · the new Bank '
                           'was discarded.')
                     return
                 compatible_now = (bank_transfer_metadata.compatible_snapshot(
@@ -16115,7 +16110,7 @@ def _dataset_import_job(bank_id, dataset_id, src_dir, image_rows, activity_token
                             or len(sidecar_raw) != expected_sidecar_generation[2]
                             or bank_transfer_metadata.read_cache_sidecar_bytes(
                                 sidecar_raw) is None):
-                        abort('Bank analysis cache changed during copy — the new '
+                        abort('Bank analysis cache changed during copy · the new '
                               'Bank was discarded.')
                         return
                 dest = os.path.join(bank.source_path, filename)
@@ -16134,7 +16129,7 @@ def _dataset_import_job(bank_id, dataset_id, src_dir, image_rows, activity_token
                     logger.warning('dataset import: copy %s failed', filename,
                                    exc_info=True)
                     abort('Could not preserve the complete Dataset image and its '
-                          'analysis — the new Bank was discarded.')
+                          'analysis · the new Bank was discarded.')
                     return
                 engine_claim = None
                 if compatible:
@@ -16198,7 +16193,7 @@ def _dataset_import_job(bank_id, dataset_id, src_dir, image_rows, activity_token
                 if (current is None or current.filename != filename
                         or _dataset_bank_generation(current) != expected_generation
                         or _file_generation(source) != expected_file_generation):
-                    abort('The Dataset changed during copy — the new Bank was '
+                    abort('The Dataset changed during copy · the new Bank was '
                           'discarded and the Dataset was left unchanged.')
                     return
                 if expected_sidecar_generation is not None:
@@ -16210,7 +16205,7 @@ def _dataset_import_job(bank_id, dataset_id, src_dir, image_rows, activity_token
                         analysis_cache_dir, f'{current_ref}.npz')
                                if current_ref else None)
                     if _file_generation(sidecar) != expected_sidecar_generation:
-                        abort('The Dataset analysis cache changed during copy — '
+                        abort('The Dataset analysis cache changed during copy · '
                               'the new Bank was discarded and the Dataset was '
                               'left unchanged.')
                         return
@@ -16235,14 +16230,14 @@ def _dataset_import_job(bank_id, dataset_id, src_dir, image_rows, activity_token
             db.session.commit()
             if not _write_required_transfer_caches(
                     bank_id, cache_entries, cache_fingerprints):
-                abort('Could not preserve every Score/Face cache and Semantic cache — the new Bank '
+                abort('Could not preserve every Score/Face cache and Semantic cache · the new Bank '
                       'was discarded and the Dataset was left unchanged.')
                 return
             reset_score_memo()
-            bank_jobs.progress(job, detail=f'{copied} image(s) imported')
+            bank_jobs.progress(job, detail=f'{_image_count(copied)} imported')
         except Exception:  # noqa: BLE001 — make the advertised operation atomic
             logger.exception('dataset import crashed; discarding destination Bank')
-            abort('Dataset copy failed — the partial Bank was discarded and the '
+            abort('Dataset copy failed · the partial Bank was discarded and the '
                   'Dataset was left unchanged.')
         finally:
             dataset_activity.end(activity_token)
@@ -16372,7 +16367,7 @@ def start_bank_promote(app, user_id, bank_id, ids, name):
         dest.semantic_engine = _selected_semantic_engine(bank)
         rows = _promote_source_rows(bank_id, ids)
         if not rows:
-            raise ValueError('nothing to promote — keep or select some images first')
+            raise ValueError('nothing to promote · keep or select some images first')
         if len(rows) > BANK_MAX_FILES:
             raise ValueError(f'too many images (max {BANK_MAX_FILES})')
         bank_jobs.progress(reservation, total=len(rows))
@@ -16786,7 +16781,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
             if dest is not None:
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
-                    'The source Bank disappeared — the new bank was discarded.')
+                    'The source Bank disappeared · the new bank was discarded.')
             return
         # Detached SNAPSHOTS, taken before anything commits. Every commit below
         # expires the ORM objects, so reading src.source_path or r.relpath after
@@ -16833,7 +16828,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
                     or os.path.isabs(relpath)):
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
-                    'A selected source has an invalid path — the new Bank was '
+                    'A selected source has an invalid path · the new Bank was '
                     'discarded.')
                 return
             normalized = os.path.normpath(relpath)
@@ -16848,7 +16843,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
                     or key in ('.', '..') or key.startswith('../')):
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
-                    'Selected source paths collide in the new Bank — the new '
+                    'Selected source paths collide in the new Bank · the new '
                     'Bank was discarded before copying.')
                 return
             target_keys.add(key)
@@ -16860,7 +16855,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
                     'A selected source path collides with another image folder '
-                    'in the new Bank — the new Bank was discarded before copying.')
+                    'in the new Bank · the new Bank was discarded before copying.')
                 return
         copied, unreadable, source_plans = [], 0, []
         cache_index = bank_transfer_metadata.load_runtime_cache_index(
@@ -16875,7 +16870,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
             if bank_jobs.cancelled(job):
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
-                    'Copy cancelled — the partial Bank was discarded.')
+                    'Copy cancelled · the partial Bank was discarded.')
                 return
             expected_generation = _bank_transfer_generation(r)
             # RESOLVED path: a watermark-cleaned image must land cleaned, same
@@ -16895,7 +16890,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
                     Image.DecompressionBombError, Image.DecompressionBombWarning):
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
-                    'A selected source image became unreadable — the new Bank '
+                    'A selected source image became unreadable · the new Bank '
                     'was discarded.')
                 return
             target = target_by_id[r.id]
@@ -16913,7 +16908,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
                                exc_info=True)
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
-                    'Could not write the copies — the new bank was discarded '
+                    'Could not write the copies · the new bank was discarded '
                     'and nothing was changed. Check the free space on the drive '
                     "holding the app's data, then try again. "
                     f'({e.strerror or "write failed"})')
@@ -16931,14 +16926,14 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
             except (RuntimeError, TypeError, ValueError):
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
-                    'Could not preserve the complete Bank metadata — the new '
+                    'Could not preserve the complete Bank metadata · the new '
                     'bank was discarded and the source Bank was left unchanged.')
                 return
             if (_has_bank_pixel_analysis(r) or bundle) and not preserved:
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
                     'Could not prove every analysis lane for the exact source '
-                    'bytes — the new bank was discarded and the source Bank was '
+                    'bytes · the new bank was discarded and the source Bank was '
                     'left unchanged. Re-run the stale analysis passes and try '
                     'again.')
                 return
@@ -16962,7 +16957,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
         if not copied:
             _fail_discarding_promoted_bank(
                 job, user_id, dest_bank_id,
-                'Nothing could be copied — the new bank was discarded. The '
+                'Nothing could be copied · the new bank was discarded. The '
                 'selected files could not be read.')
             return
         # The route-level busy check is advisory; a synchronous mutation could
@@ -16981,7 +16976,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
                         current_path) != expected_fingerprint):
                 _fail_discarding_promoted_bank(
                     job, user_id, dest_bank_id,
-                    'The source Bank changed during the copy — the new bank was '
+                    'The source Bank changed during the copy · the new bank was '
                     'discarded and the source was left unchanged.')
                 return
         # The selected set is not necessarily the copied set: unreadable files
@@ -16995,7 +16990,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
                 dest_bank_id, cache_entries, cache_fingerprints):
             _fail_discarding_promoted_bank(
                 job, user_id, dest_bank_id,
-                'Could not preserve every Score/Face cache and Semantic cache — the new bank was '
+                'Could not preserve every Score/Face cache and Semantic cache · the new bank was '
                 'discarded and the source Bank was left unchanged.')
             return
         reset_score_memo()
@@ -17009,7 +17004,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
              .update({'promoted_bank_id': dest_bank_id},
                      synchronize_session=False))
         db.session.commit()
-        detail = f'{len(copied)} image(s) copied into "{dest_name}"'
+        detail = f'{_image_count(len(copied))} copied into "{dest_name}"'
         if unreadable:
             detail += f', {unreadable} unreadable'
         bank_jobs.progress(job, detail=detail)
@@ -17022,7 +17017,7 @@ def _bank_promote_job(user_id, src_bank_id, dest_bank_id, ids):
             logger.exception('bank-to-bank promotion crashed')
             _fail_discarding_promoted_bank(
                 job, user_id, dest_bank_id,
-                'Bank copy failed — the partial Bank was discarded and the '
+                'Bank copy failed · the partial Bank was discarded and the '
                 'source Bank was left unchanged.')
             return None
     return run
@@ -17054,7 +17049,7 @@ def start_promote(app, user_id, bank_id, ids, dataset_id):
                        _promotable_query(bank_id, dataset_id)
                        .order_by(BankImage.id.asc()).all()]
             if not ids:
-                raise ValueError('nothing to promote — keep some images first')
+                raise ValueError('nothing to promote · keep some images first')
             bank_jobs.progress(reservation, total=len(ids))
             activity_token = dataset_activity.begin_exclusive(
                 dataset_id, 'bank_import', total=len(ids),
@@ -17121,7 +17116,7 @@ def start_new_dataset_promote(app, user_id, bank_id, ids, name, trigger_word, *,
         raise ValueError('name and trigger_word are required except for a Style trigger')
     rows = _promote_source_rows(bank_id, ids)
     if not rows:
-        raise ValueError('nothing to promote — keep or select some images first')
+        raise ValueError('nothing to promote · keep or select some images first')
     if bank_jobs.running(bank_id):
         raise bank_jobs.BankJobBusy(bank_jobs.get(bank_id)['kind'])
     ds = create_dataset(user_id, name, trigger, kind=kind, concept_desc=concept_desc,
@@ -17291,7 +17286,7 @@ def _promote_rows(job, bank, ids, user_id, dataset_id, stats, dedupe_seen=None):
     return imported, failed
 
 
-def _promote_detail(imported, failed, stats, prefix='done — '):
+def _promote_detail(imported, failed, stats, prefix='done · '):
     """The end-of-run line, shared by the single-bank and group promotions so
     the two never report the same run in two different vocabularies."""
     dups = stats.get('duplicates', 0)
@@ -17340,10 +17335,10 @@ def _promote_job(user_id, bank_id, ids, dataset_id, activity_token=None):
             total=already_present + len(rows), detail='copying images from a Bank')
         if not rows:
             bank_jobs.progress(
-                job, detail=f'done — {already_present} already present')
+                job, detail=f'done · {already_present} already present')
             dataset_activity.progress(
                 activity_token,
-                detail=f'done — {already_present} already present')
+                detail=f'done · {already_present} already present')
             return
         stats: dict = {}
         imported_ids = []
@@ -17402,7 +17397,7 @@ def _promote_job(user_id, bank_id, ids, dataset_id, activity_token=None):
         try:
             for c0 in range(0, len(plans), _PROMOTE_CHUNK):
                 if bank_jobs.cancelled(job):
-                    abort('Promotion cancelled — imported rows were rolled back.')
+                    abort('Promotion cancelled · imported rows were rolled back.')
                     return
                 chunk_plans = plans[c0:c0 + _PROMOTE_CHUNK]
                 blobs, chunk_rows = [], []
@@ -17549,10 +17544,10 @@ def _promote_job(user_id, bank_id, ids, dataset_id, activity_token=None):
             db.session.commit()
         except Exception:  # noqa: BLE001 — promotion is all-or-nothing
             logger.exception('bank dataset promotion failed')
-            abort('Promotion failed — imported rows were rolled back.')
+            abort('Promotion failed · imported rows were rolled back.')
             return
         small = stats.get('small', 0)
-        detail = f'done — {len(imported_ids)} imported'
+        detail = f'done · {len(imported_ids)} imported'
         if already_present:
             detail += f', {already_present} already present'
         if small:
@@ -17619,7 +17614,7 @@ def start_group_promote(app, user_id, bank_id, dataset_id):
         plan[member] = [r.id for r in _promotable_query(member, dataset_id)
                         .order_by(BankImage.id.asc()).all()]
     if not any(plan.values()):
-        raise ValueError('nothing to promote — keep some images first')
+        raise ValueError('nothing to promote · keep some images first')
     total = sum(len(v) for v in plan.values())
     # Registered against the LEAD bank: bank_jobs is one live job per bank, and
     # the group card polls the lead. The up-front busy check above is what stops
@@ -17645,7 +17640,7 @@ def _group_promote_job(user_id, plan, dataset_id):
             if bank is None or not ids:
                 continue
             bank_jobs.progress(
-                job, detail=f'promoting bank {i}/{len(plan)} — {bank.name}')
+                job, detail=f'promoting bank {i}/{len(plan)} · {bank.name}')
             # _promote_rows carries the SAME per-image metadata preservation
             # (caption/framing/source attribution/watermark state/bank
             # analysis snapshot) as the single-bank path — this loop and
@@ -17655,7 +17650,7 @@ def _group_promote_job(user_id, plan, dataset_id):
             imported += got
             failed += bad
         bank_jobs.progress(job, detail=_promote_detail(
-            imported, failed, stats, prefix=f'done — {len(plan)} bank(s), '))
+            imported, failed, stats, prefix=f'done · {len(plan)} bank(s), '))
     def run_locked(job):
         with _dataset_ingest_lock(user_id, dataset_id):
             return run(job)

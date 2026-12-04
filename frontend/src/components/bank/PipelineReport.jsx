@@ -58,7 +58,7 @@ export default function PipelineReport({ report, onDismiss, onReview }) {
           className="min-w-0 flex-1 justify-start overflow-hidden font-semibold text-content">
           <span aria-hidden className="shrink-0">{icon}</span>
           <span className="min-w-0 truncate">
-            <span hidden={autoCurate}>Last Launch-all run — </span>
+            <span hidden={autoCurate}>Last Launch-all run · </span>
             <span hidden={!autoCurate}>Auto-Curate · </span>
             {covered}/{total} passes ran
             {redone > 0 && (

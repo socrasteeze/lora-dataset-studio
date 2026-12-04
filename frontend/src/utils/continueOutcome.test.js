@@ -19,7 +19,7 @@ test('a hint rides the refusal instead of being dropped', () => {
   // under test is "hint is appended to error", which any refusal exercises.
   assert.deepEqual(
     continueAttemptOutcome({ response: { ok: false, error: 'Training refused', hint: 'free up some disk space' } }),
-    { close: false, error: 'Training refused — free up some disk space' })
+    { close: false, error: 'Training refused · free up some disk space' })
 })
 
 test('only a success closes the dialog', () => {

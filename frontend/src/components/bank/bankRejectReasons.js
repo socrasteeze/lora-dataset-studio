@@ -69,13 +69,13 @@ export function reasonBuckets(flagLabel = {}) {
 export const REASON_HINT = {
   duplicate: 'Rejected as an exact or resized copy of another image, by the '
     + '🔎 scan\'s perceptual hash. Once a group is resolved the ≈ Duplicates '
-    + 'chip correctly drops to 0 — this is where those images went.',
+    + 'chip correctly drops to 0 · this is where those images went.',
   semantic_dup: 'Rejected as the same shot in a different crop or compression, '
     + 'found by ✂ Find crops & variants. Same story as ≈ Duplicate: the ✂ chip '
     + 'goes quiet once the groups are resolved.',
-  manual: 'You rejected these yourself, one at a time or by selection — not a '
+  manual: 'You rejected these yourself, one at a time or by selection · not a '
     + 'pass, a decision.',
-  unrecorded: 'Rejected before the app recorded WHY — an older version, or a '
+  unrecorded: 'Rejected before the app recorded WHY · an older version, or a '
     + 'path that never wrote a reason. Nothing is wrong with these images '
     + 'beyond the decision itself; they are here so the pile is reachable '
     + 'rather than invisible.',

@@ -359,7 +359,7 @@ def describe(python: str, info, profile=None) -> dict:
         'deps': [dict(d, present=False) for d in prof.deps],
         'missing': [d['pip'] for d in prof.deps],
         'install_command': '', 'usable': False, 'gpu': False,
-        'detail': 'this interpreter did not answer — check the path',
+        'detail': 'this interpreter did not answer · check the path',
     }
     if not info:
         return out
@@ -453,7 +453,7 @@ def candidates(profile=None) -> list:
         pass
     try:
         add(cfg.aitoolkit_path('venv_python'), 'aitoolkit',
-            'ai-toolkit — the environment that trains your LoRAs')
+            'ai-toolkit · the environment that trains your LoRAs')
     except Exception:      # noqa: BLE001
         pass
     for p in _comfyui_pythons():
@@ -617,11 +617,11 @@ def select(path: str, profile=None) -> dict:
     if not verdict['usable']:
         if verdict['status'] == 'unreachable':
             raise SelectionError(
-                'That path did not answer as a Python interpreter — '
+                'That path did not answer as a Python interpreter · '
                 'nothing was changed.', verdict)
         raise SelectionError(
             f"That Python cannot run {prof.feature}: {verdict['detail']}. "
-            'Nothing was changed — install the missing packages there first.',
+            'Nothing was changed · install the missing packages there first.',
             verdict)
     _save_selection(prof.config_key, target)
     capabilities.clear_import_cache()

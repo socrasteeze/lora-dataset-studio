@@ -2360,7 +2360,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 <select value={variant} onChange={(e) => setVariant(e.target.value)}
                   disabled={trainingModeBusy}
                   aria-label="FLUX.2 Klein model size"
-                  title="4B needs 16–24 GB VRAM. 9B needs 32–48 GB."
+                  title="4B needs 16-24 GB VRAM. 9B needs 32-48 GB."
                   className={fieldClass({ size: 'sm' })}>
                   <option value="4b">4B (16-24 GB)</option>
                   <option value="9b">9B (32-48 GB)</option>

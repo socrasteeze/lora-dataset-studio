@@ -37,16 +37,16 @@ test('summarizeBackupResult headlines count + size and lists skips', () => {
   const clean = summarizeBackupResult({
     name: 'x.zip', size_bytes: 1.2e9, datasets_total: 3, datasets_backed_up: 3, skipped: [],
   });
-  assert.equal(clean.headline, 'Backup ready — 3 datasets, 1.2 GB');
+  assert.equal(clean.headline, 'Backup ready · 3 datasets, 1.2 GB');
   assert.deepEqual(clean.notes, []);
 
   const withSkip = summarizeBackupResult({
     size_bytes: 5e6, datasets_backed_up: 1,
     skipped: [{ name: 'Busy', reason: 'a file was locked' }],
   });
-  assert.equal(withSkip.headline, 'Backup ready — 1 dataset, 5 MB');
+  assert.equal(withSkip.headline, 'Backup ready · 1 dataset, 5 MB');
   assert.equal(withSkip.notes[0], '1 dataset skipped:');
-  assert.match(withSkip.notes[1], /Busy — a file was locked/);
+  assert.match(withSkip.notes[1], /Busy · a file was locked/);
 });
 
 test('summarizeRestoreReport is honest about restored/renamed/skipped/config', () => {
@@ -60,7 +60,7 @@ test('summarizeRestoreReport is honest about restored/renamed/skipped/config', (
   assert.equal(r.headline, 'Restored 2 of 3 datasets');
   assert.ok(r.notes.some((n) => /Settings restored/.test(n)));
   assert.ok(r.notes.some((n) => /Renamed .Alice. →/.test(n)));
-  assert.ok(r.notes.some((n) => /datasets\/9-bad\.zip — corrupt/.test(n)));
+  assert.ok(r.notes.some((n) => /datasets\/9-bad\.zip · corrupt/.test(n)));
 });
 
 test('summarizeBackupResult surfaces training history and bundled LoRAs', () => {
@@ -91,7 +91,7 @@ test('summarizeRestoreReport reports restored runs and skipped LoRAs', () => {
   });
   assert.ok(resync.notes.some((n) => /1 dataset re-detected as trained from files already/.test(n)));
   assert.ok(r.notes.some((n) => /1 LoRA file not restored:/.test(n)));
-  assert.ok(r.notes.some((n) => /lora_bob\.safetensors — ComfyUI not configured/.test(n)));
+  assert.ok(r.notes.some((n) => /lora_bob\.safetensors · ComfyUI not configured/.test(n)));
 });
 
 test('isSettled only for done/error', () => {

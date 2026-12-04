@@ -148,7 +148,7 @@ def git_update_status(root=None) -> dict | None:
                                    f"{base['current_sha']}...{base['remote_sha']}")
     except FileNotFoundError:
         base['git_missing'] = True
-        base['reason'] = 'git is not installed / not on PATH — install Git to enable in-app updates.'
+        base['reason'] = 'git is not installed / not on PATH · install Git to enable in-app updates.'
     except subprocess.SubprocessError:
         base['reason'] = 'git command timed out.'
     return base
@@ -236,7 +236,7 @@ def apply_update(root=None) -> dict:
         from ..config import get as cfg_get
         repo = cfg_get('updates.repo') or 'socrasteeze/lora-dataset-studio'
         return {'ok': False, 'manual': True,
-                'reason': 'This is a packaged build (no git checkout) — download the latest '
+                'reason': 'This is a packaged build (no git checkout) · download the latest '
                           'release and replace the folder.',
                 'url': f'https://github.com/{repo}/releases'}
     try:
@@ -256,7 +256,7 @@ def apply_update(root=None) -> dict:
         rebuilt = _resync_rewritten_history(root, branch)
         if rebuilt:
             after = rebuilt
-            log = (log + '\n' + f'Upstream history was rewritten — resynced to origin/{branch}.').strip()
+            log = (log + '\n' + f'Upstream history was rewritten · resynced to origin/{branch}.').strip()
         else:
             # Never tell anyone to "re-clone": by default their datasets, database
             # and config.json (API keys) live INSIDE this folder, ignored by git —
@@ -266,7 +266,7 @@ def apply_update(root=None) -> dict:
                     'reason': "Couldn't fast-forward: you have local changes, or this "
                               'checkout has diverged from the project history. Your '
                               'datasets, database and settings are NOT in git and are '
-                              'never touched by the fix below — but do NOT delete this '
+                              'never touched by the fix below · but do NOT delete this '
                               'folder, they live in it. Commit or discard your changes, '
                               'then run in this folder: '
                               f'git fetch origin && git reset --hard origin/{branch}',
@@ -477,7 +477,7 @@ def apply_zip_update(root=None, *, release=None, on_progress=None) -> dict:
     app_root = _staged_app_root(staging)
     if not (app_root / 'backend' / 'app').is_dir() or not (app_root / 'backend' / 'run.py').exists():
         return {'ok': False,
-                'reason': 'the release archive is missing backend/ — refusing to swap.'}
+                'reason': 'the release archive is missing backend/ · refusing to swap.'}
     deps_changed = _requirements_changed(app_root, root)
 
     # Move out of any directory being replaced before the swap: after an in-app

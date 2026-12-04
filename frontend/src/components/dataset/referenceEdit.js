@@ -148,7 +148,7 @@ export function editRefNote(engine, { datasetExtraCount = 0 } = {}) {
     // it to place a second, DIFFERENT subject ("scene first, subject second"),
     // which is also WHY it reads this dialog and not the dataset's angles: that
     // pool holds more views of the same face, the one photo the slot mishandles.
-    return `${label} uses your reference photo plus one image you add right here — its `
+    return `${label} uses your reference photo plus one image you add right here · its `
       + 'second slot was trained to hold a different subject, so use it to compose: '
       + 'another person, or a scene to place yours in. It does not read the dataset\'s '
       + 'extra angles; those are for the engines that lock identity with them.';
@@ -177,11 +177,11 @@ export function editCostNote(engineOrEngines) {
   if (!engines.length) return 'Select at least one engine to see its cost.';
   if (engines.length === 1) {
     const engine = engines[0];
-    return `${engineLabel(engine)} renders on your own ComfyUI — no API key, no `
+    return `${engineLabel(engine)} renders on your own ComfyUI · no API key, no `
       + 'bill, nothing leaves your machine, so you can retry a prompt as often as you like. '
       + 'It queues behind any generation already running on your GPU.';
   }
-  return `${engines.length} edits will run, all on your own ComfyUI — no API key, no bill, `
+  return `${engines.length} edits will run, all on your own ComfyUI · no API key, no bill, `
     + 'nothing leaves your machine. They queue one after another on your GPU, so the '
     + 'last result lands later than the first.';
 }
@@ -189,9 +189,9 @@ export function editCostNote(engineOrEngines) {
 /** The line under Before/After. Upstream's claimed a refund that never existed;
  *  here there was never anything to refund. */
 export function editKeepNote() {
-  return 'Keep replaces the reference — this can’t be undone after you Keep it. It changes '
+  return 'Keep replaces the reference · this can’t be undone after you Keep it. It changes '
     + 'only future variations, not images already generated. Discarding costs you nothing '
-    + '— it ran on your own GPU.';
+    + '· it ran on your own GPU.';
 }
 
 /** Why an engine can't be picked on THIS install, or null when it can.
@@ -344,7 +344,7 @@ export function pendingEditNote(referenceEdit) {
 export function batchLiveNote(activity) {
   return activity && activity.kind === 'generate'
     ? "A batch is running. Editing the reference won't change variations already "
-      + 'generated or still in flight — only future batches use the edited photo.'
+      + 'generated or still in flight · only future batches use the edited photo.'
     : null;
 }
 

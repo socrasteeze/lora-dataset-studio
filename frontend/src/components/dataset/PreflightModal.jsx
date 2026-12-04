@@ -94,7 +94,7 @@ export default function PreflightModal({ report, datasetId, ds, onResolve, revie
         {leaks.length > 0 && (
           <div className="flex flex-col gap-2">
             <span className="text-amber-300 text-xs font-semibold">
-              Captions describing the identity ({leaks.length}) — remove the face / hair words
+              Captions describing the identity ({leaks.length}) · remove the face / hair words
             </span>
             {leaks.map((li) => (
               <div key={li.id} className="flex gap-2 items-start">

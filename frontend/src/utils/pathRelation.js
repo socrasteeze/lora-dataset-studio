@@ -83,14 +83,14 @@ export function datasetFolderNotice(folder, datasets) {
     const who = d.name ? `“${d.name}”` : `#${d.id}`
     const what = rel === 'contains'
       ? `That folder contains the image folder of dataset ${who}.`
-      : `That folder belongs to dataset ${who} — it is where the app stores its images.`
+      : `That folder belongs to dataset ${who} · it is where the app stores its images.`
     return {
       datasetId: d.id ?? null,
       name: d.name || '',
       relation: rel,
       text: `${what} A bank and a dataset must never share files: a bank points at a `
         + 'LIVE folder, so 🗑 Delete rejected here would delete the dataset’s images. '
-        + 'Open the dataset and use 🗃 Import to bank instead — it copies them into a '
+        + 'Open the dataset and use 🗃 Import to bank instead · it copies them into a '
         + 'bank of their own.',
     }
   }

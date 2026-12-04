@@ -56,7 +56,7 @@ export default function VideoDatasetsPanel() {
     if (!window.confirm(`Delete the video dataset “${ds.name}”?\n\nThe encoded clips are deleted. Original source videos and any bank shots are kept.`)) return
     try {
       await del(`/api/video-dataset/${ds.id}`)
-      toast.success('Video dataset deleted — original sources are untouched.')
+      toast.success('Video dataset deleted · original sources are untouched.')
       refresh()
     } catch (e) {
       toast.error(e?.message || 'Could not delete that dataset.')
@@ -116,7 +116,7 @@ export default function VideoDatasetsPanel() {
                 say which set is not launchable yet, not to fix it. */}
             {d.requires_references && d.references === 0 && (
               <p className="rounded border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-2xs text-amber-100">
-                📎 No identity reference attached — the launch is refused without one.
+                📎 No identity reference attached · the launch is refused without one.
               </p>
             )}
             {!d.training_verified && (
@@ -187,7 +187,7 @@ function StillsFromDatasetButton({ onCreated }) {
     try {
       const r = await postJson('/api/video-datasets/from-dataset',
         { dataset_id: Number(picked) })
-      toast.success(`“${r.name}” created — ${r.clips} still(s), ready to train.`)
+      toast.success(`“${r.name}” created · ${r.clips} still(s), ready to train.`)
       setOpen(false)
       setPicked('')
       onCreated?.()

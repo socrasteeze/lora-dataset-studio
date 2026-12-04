@@ -112,7 +112,7 @@ export default function AxisPickers({
           The selected base models want different sampler settings (a distilled
           “Turbo” build runs at CFG 1 / 8 steps; a non-distilled “Base” build needs
           higher guidance and far more steps). The CFG and steps axes below apply to
-          every base in the run — add the values both need, or run them separately.
+          every base in the run · add the values both need, or run them separately.
         </p>
       )}
 

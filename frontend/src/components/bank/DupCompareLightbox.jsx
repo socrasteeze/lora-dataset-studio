@@ -66,7 +66,7 @@ function Facts({ images, img }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-1">
       {twins && (
-        <span title="Same dimensions and the same weight — this is the identical file. Keeping either one keeps the same pixels."
+        <span title="Same dimensions and the same weight · this is the identical file. Keeping either one keeps the same pixels."
           className="rounded bg-sky-500/25 px-1.5 py-px text-2xs font-medium text-sky-100">
           ≡ same file as {twins.join(', ')}
         </span>
@@ -147,7 +147,7 @@ export default function DupCompareLightbox({
         // A refill that FAILED is not "you are finished". `drained` stops the
         // retry loop, and `refillFailed` is what keeps the end screen from
         // claiming a clean bank over a network error — see the done branch.
-        setError(e?.message || 'Could not load the next groups — this is a network'
+        setError(e?.message || 'Could not load the next groups · this is a network'
           + ' error, not an empty bank.')
         setRefillFailed(true)
         setDrained(true)
@@ -179,7 +179,7 @@ export default function DupCompareLightbox({
       await postJson(`/api/bank/${bankId}/${resolvePath}`, { keep_ids: [im.id] })
       setSession((s) => resolveGroup(s, gid, im.id))
     } catch (e) {
-      setError(e?.message || 'Could not settle that group — nothing was changed.')
+      setError(e?.message || 'Could not settle that group · nothing was changed.')
     } finally {
       setBusy(false)
     }
@@ -196,7 +196,7 @@ export default function DupCompareLightbox({
       await postJson(`/api/bank/${bankId}/images/status`, { ids: [im.id], status: 'reject' })
       setSession((s) => rejectMember(s, im.id))
     } catch (e) {
-      setError(e?.message || 'Could not reject that copy — nothing was changed.')
+      setError(e?.message || 'Could not reject that copy · nothing was changed.')
     } finally {
       setBusy(false)
     }
@@ -218,7 +218,7 @@ export default function DupCompareLightbox({
       // The server refuses a group too big for a per-pair verdict, and names the
       // dial to turn instead — that sentence is the useful part, so it is shown
       // whole rather than replaced by a generic failure.
-      setError(e?.message || 'Could not mark that group — nothing was changed.')
+      setError(e?.message || 'Could not mark that group · nothing was changed.')
     } finally {
       setBusy(false)
     }
@@ -312,7 +312,7 @@ export default function DupCompareLightbox({
           {p.skipped ? ` · ${p.skipped} skipped` : ''}
         </span>
         <button type="button" onClick={toggleLayout} aria-pressed={layout === 'single'}
-          title="Side by side settles framing and crop; full screen settles detail — flipping between copies with ← → puts the difference on the same pixels. (F)"
+          title="Side by side settles framing and crop; full screen settles detail · flipping between copies with ← → puts the difference on the same pixels. (F)"
           className="min-h-10 lg:min-h-0 rounded-lg border border-white/25 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10">
           {layout === 'side'
             ? <><Maximize2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Full screen</>
@@ -343,13 +343,13 @@ export default function DupCompareLightbox({
                 rejected copies, the other kept every one of them. A single
                 "settled" number would hide which of the two the run did. */}
             {p.resolved
-              ? `${p.resolved} collapsed to one copy — the losers were rejected, never deleted, and the ✕ Rejected filter brings any of them back. `
+              ? `${p.resolved} collapsed to one copy · the losers were rejected, never deleted, and the ✕ Rejected filter brings any of them back. `
               : ''}
             {p.vetoed
-              ? `${p.vetoed} marked ≠ not duplicates — every copy kept, and those groups will not be proposed again. `
+              ? `${p.vetoed} marked ≠ not duplicates · every copy kept, and those groups will not be proposed again. `
               : ''}
             {p.skipped
-              ? `${p.skipped} skipped — still unresolved, and waiting for you next time.`
+              ? `${p.skipped} skipped · still unresolved, and waiting for you next time.`
               : ''}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -397,13 +397,13 @@ export default function DupCompareLightbox({
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
                   <button type="button" disabled={busy || live || dead}
                     onClick={() => keepImage(im)}
-                    title="Keep this copy and reject the rest of the group — reversible, nothing is deleted"
+                    title="Keep this copy and reject the rest of the group · reversible, nothing is deleted"
                     className="min-h-10 lg:min-h-0 rounded-lg border border-emerald-400/60 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-100 disabled:opacity-40 hover:bg-emerald-500/30">
                     ✓ Keep this one
                   </button>
                   <button type="button" disabled={busy || live || dead || standing < 2}
                     onClick={() => rejectImage(im)}
-                    title="Reject this copy only — reversible, nothing is deleted"
+                    title="Reject this copy only · reversible, nothing is deleted"
                     aria-label={`Reject copy ${i + 1}`}
                     className="min-h-10 lg:min-h-0 rounded-lg border border-rose-400/60 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-100 disabled:opacity-40 hover:bg-rose-500/30">
                     ✕
@@ -450,49 +450,49 @@ export default function DupCompareLightbox({
           {error && <p role="alert" className="text-center text-sm text-rose-300">⚠️ {error}</p>}
           {live && (
             <p role="status" className="text-center text-xs text-amber-200">
-              A pass is running on this bank — you can look and move around, but decisions wait for it to finish.
+              A pass is running on this bank · you can look and move around, but decisions wait for it to finish.
             </p>
           )}
           {member && layout === 'single' && <Facts images={images} img={member} />}
           <div className="flex flex-wrap items-center justify-center gap-2">
             <button type="button" onClick={() => setSession((s) => moveMember(s, -1))}
-              title="Previous copy (←) — decides nothing" aria-label="Previous copy"
+              title="Previous copy (←) · decides nothing" aria-label="Previous copy"
               className="min-h-10 lg:min-h-0 rounded-lg border border-white/20 px-3 py-2 text-sm text-white hover:bg-white/10">←</button>
             <button type="button" onClick={() => setSession((s) => moveMember(s, 1))}
-              title="Next copy (→) — decides nothing" aria-label="Next copy"
+              title="Next copy (→) · decides nothing" aria-label="Next copy"
               className="min-h-10 lg:min-h-0 rounded-lg border border-white/20 px-3 py-2 text-sm text-white hover:bg-white/10">→</button>
             <button type="button" onClick={() => setSession((s) => pickBest(s))}
-              title="Put the cursor back on the copy the app elected (B) — decides nothing"
+              title="Put the cursor back on the copy the app elected (B) · decides nothing"
               className="min-h-10 lg:min-h-0 rounded-lg border border-white/20 px-3 py-2 text-sm text-white hover:bg-white/10">
               ★ App’s pick{shortcut('B')}
             </button>
             <button type="button" onClick={() => keepImage(member)}
               disabled={busy || live || !member || isRejected(member, session.rejected)}
-              title="Keep the copy under the cursor and reject the rest of this group (K) — reversible, nothing is deleted"
+              title="Keep the copy under the cursor and reject the rest of this group (K) · reversible, nothing is deleted"
               className="min-h-10 lg:min-h-0 rounded-lg border border-emerald-400/60 bg-emerald-500/20 px-5 py-2 text-sm font-semibold text-emerald-100 disabled:opacity-50 hover:bg-emerald-500/30">
               ✓ Keep this one{shortcut('K')}
             </button>
             <button type="button" onClick={() => rejectImage(member)}
               disabled={busy || live || !member || standing < 2}
-              title="Reject only the copy under the cursor and move to the next (R) — reversible"
+              title="Reject only the copy under the cursor and move to the next (R) · reversible"
               className="min-h-10 lg:min-h-0 rounded-lg border border-rose-400/60 bg-rose-500/20 px-4 py-2 text-sm font-semibold text-rose-100 disabled:opacity-50 hover:bg-rose-500/30">
               ✕ Reject this one{shortcut('R')}
             </button>
             {/* ≠ sits with the decisions but reads differently on purpose: it is
                 the only one that ends a group WITHOUT rejecting anything. */}
             <button type="button" onClick={markDistinct} disabled={busy || live || !group}
-              title="Not duplicates (N) — keep every copy and never propose this group again. It rejects nothing; the restore line above the list takes it back."
+              title="Not duplicates (N) · keep every copy and never propose this group again. It rejects nothing; the restore line above the list takes it back."
               className="min-h-10 lg:min-h-0 rounded-lg border border-sky-400/60 bg-sky-500/20 px-4 py-2 text-sm font-semibold text-sky-100 disabled:opacity-50 hover:bg-sky-500/30">
               ≠ Not duplicates{shortcut('N')}
             </button>
             <button type="button" onClick={skip} disabled={busy}
-              title="Decide later (S) — the group stays unresolved and is shown again next time, but not again in this run"
+              title="Decide later (S) · the group stays unresolved and is shown again next time, but not again in this run"
               className="min-h-10 lg:min-h-0 rounded-lg border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10">
               ⏭ Skip group{shortcut('S')}
             </button>
           </div>
           <p className="text-center text-2xs text-white/45">
-            {COMPARE_HINT}. Losers are rejected, never deleted — undo any of it from the ✕ Rejected filter.
+            {COMPARE_HINT}. Losers are rejected, never deleted · undo any of it from the ✕ Rejected filter.
           </p>
         </div>
       )}

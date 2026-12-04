@@ -231,7 +231,7 @@ test('describeCheckpointDelete names the target of the moment and what survives'
   assert.equal(save.kind, 'save');
   assert.match(save.message, /DELETE THE TRAINING SAVE/);
   assert.match(save.message, /isn't imported/);
-  assert.match(save.message, /trash — recoverable until you empty it in Settings/);
+  assert.match(save.message, /trash · recoverable until you empty it in Settings/);
   assert.doesNotMatch(save.message, /REMOVE FROM COMFYUI/);
 });
 

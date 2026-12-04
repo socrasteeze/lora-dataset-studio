@@ -51,7 +51,7 @@ function ReferenceCut({ reference, clipSeconds, disabled, onCut }) {
   return (
     <div className="flex flex-col gap-1 rounded-md border border-border p-2" data-testid="reference-cut">
       <p className="text-2xs text-content-subtle">
-        Keep this interval of the video ({CUT_MIN_SECONDS}–{CUT_MAX_SECONDS} s); the rest is dropped. Times start at the beginning of this copy.
+        Keep this interval of the video ({CUT_MIN_SECONDS}-{CUT_MAX_SECONDS} s); the rest is dropped. Times start at the beginning of this copy.
         {Number.isFinite(clipSeconds) && clipSeconds > 0 ? ` Only a cut shorter than the clip (${clipSeconds.toFixed(1)} s) lightens the render.` : ''}
       </p>
       <div className="grid grid-cols-2 gap-2">
@@ -215,7 +215,7 @@ export default function VideoReferencesPanel({ value, limits, disabled, onInsert
         })}
       </div>
       {!guideTarget && libraryPicker}
-      {!identitiesOnly && <p className="text-2xs text-content-subtle">Videos: 2–15 s, prepared at 24 fps. Audio: 0.2–15 s. Video sound is off until you include it below. H3 uses video frames from the beginning of each reference, up to the generated clip length.</p>}
+      {!identitiesOnly && <p className="text-2xs text-content-subtle">Videos: 2-15 s, prepared at 24 fps. Audio: 0.2-15 s. Video sound is off until you include it below. H3 uses video frames from the beginning of each reference, up to the generated clip length.</p>}
       <div role="status" aria-live="polite" className="text-xs text-content-muted">{busy ? 'Preparing references' : notice}</div>
       <div className="min-w-0 space-y-2">
         {rows.map((r) => {

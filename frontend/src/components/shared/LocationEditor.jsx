@@ -80,7 +80,7 @@ export function LocationEditor({
   return (
     <Card title={label} help={help}>
       <p className="break-all text-xs text-content-subtle">
-        <span className="text-content-muted">Current:</span> {current || '—'}
+        <span className="text-content-muted">Current:</span> {current || '-'}
       </p>
       <div>
         <label htmlFor={id} className="block text-sm font-medium text-content">

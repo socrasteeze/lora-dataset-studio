@@ -93,9 +93,9 @@ export function baseOptionSuffix(entry) {
  * button must state the refusal instead of enabling itself and spending the
  * round trip to be told no. Anima's is a "not yet", the other two a "not here". */
 const CLOUD_UNSUPPORTED = {
-  sdxl: 'SDXL trains locally only — the cloud lane covers Z-Image, Krea 2 and FLUX.2 Klein',
-  flux: 'FLUX.1 trains locally only — the cloud lane covers Z-Image, Krea 2 and FLUX.2 Klein',
-  anima: 'Anima cloud training is coming once the pod image is verified — train it locally for now',
+  sdxl: 'SDXL trains locally only · the cloud lane covers Z-Image, Krea 2 and FLUX.2 Klein',
+  flux: 'FLUX.1 trains locally only · the cloud lane covers Z-Image, Krea 2 and FLUX.2 Klein',
+  anima: 'Anima cloud training is coming once the pod image is verified · train it locally for now',
 };
 
 export function cloudUnsupportedFamilyReason(family) {

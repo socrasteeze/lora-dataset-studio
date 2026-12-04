@@ -16,7 +16,7 @@
 
 const ANIME_FAMILY_NOTE =
   'This dataset is an anime character; Anima trains on an anime base. '
-  + 'Switching is optional — every family can train it.';
+  + 'Switching is optional · every family can train it.';
 
 /** The note to show under the LoRA-type selector, or null. */
 export function animeFamilyNote({ subjectType, trainType, animaSupported } = {}) {

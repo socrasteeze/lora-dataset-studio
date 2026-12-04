@@ -28,7 +28,7 @@ test('editable controls override small text sizes on coarse pointers and narrow 
   }
 })
 
-test('the viewport limits iOS focus zoom and exposes safe-area insets', () => {
+test('the viewport allows zoom and exposes safe-area insets', () => {
   const viewport = read('../index.html').match(/<meta\s+name="viewport"\s+content="([^"]+)"/i)?.[1]
-  assert.equal(viewport, 'width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover')
+  assert.equal(viewport, 'width=device-width, initial-scale=1.0, viewport-fit=cover')
 })

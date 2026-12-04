@@ -106,7 +106,7 @@ export function stepsDescription(value) {
  *  number is not a setting — same reasoning as groundingDescription. */
 export function refBoostDescription(value) {
   const n = clampRefBoost(value);
-  if (n === 0) return '0 · off — the reference is not pushed back in at all';
+  if (n === 0) return '0 · off · the reference is not pushed back in at all';
   if (n < 0.5) return `${n} · light pull, the prompt and shot card stay in charge`;
   if (n < 2) return `${n} · noticeably stronger likeness`;
   if (n < 5) return `${n} · reference-dominated, it starts copying pose and outfit`;
@@ -116,7 +116,7 @@ export function refBoostDescription(value) {
 /** Same for the identity LoRA's weight. */
 export function identityStrengthDescription(value) {
   const n = clampIdentityStrength(value);
-  if (n === 0) return '0 · identity LoRA off — no face transfer';
+  if (n === 0) return '0 · identity LoRA off · no face transfer';
   if (n < 1) return `${n} · softened identity, more room for the prompt`;
   if (n === 1) return `${n} · the weight the LoRA was trained for`;
   return `${n} · pushed past its training weight, can look waxy or blocky`;

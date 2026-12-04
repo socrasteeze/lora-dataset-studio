@@ -19,22 +19,22 @@ export function stepLabel(step) {
   const head = step.final
     ? (step.step != null ? `Final (step ${step.step})` : 'Final')
     : `Step ${step.step}`
-  return n > 1 ? `${head} — ${n} files (both experts)` : head
+  return n > 1 ? `${head} · ${n} files (both experts)` : head
 }
 
-export const EMPTY_NOTE = 'No checkpoints yet — train this dataset, and each save appears here.'
+export const EMPTY_NOTE = 'No checkpoints yet · train this dataset, and each save appears here.'
 
 /* Why a LOCAL save offers no ▶ Continue: ai-toolkit resumes from whatever it
    finds in the run folder, so the next local launch continues from the NEWEST
    save whatever row the click came from. Offering the button would do
    something other than what it says. */
 export const CONTINUE_LOCAL_REASON = 'Resumes from its newest save on the next '
-  + 'local launch — the run folder is the resume state, so no step is picked here'
+  + 'local launch · the run folder is the resume state, so no step is picked here'
 export const ACTIVE_LOCAL_REASON = 'Training is running and still writing these '
-  + 'saves — stop it first'
-export const NO_LORAS_ROOT_REASON = 'ComfyUI\'s loras folder is not configured — '
+  + 'saves · stop it first'
+export const NO_LORAS_ROOT_REASON = 'ComfyUI\'s loras folder is not configured · '
   + 'nothing to deploy into'
-export const HAND_PLACED_REASON = 'Deployed by hand — remove it from ComfyUI\'s '
+export const HAND_PLACED_REASON = 'Deployed by hand · remove it from ComfyUI\'s '
   + 'loras folder yourself'
 
 /** The local run, when it has at least one save. */
@@ -52,11 +52,11 @@ export function checkpointGroups(payload) {
 }
 
 export function groupTitle(group) {
-  return `On this PC — ${group.run_name || 'local run'}`
+  return `On this PC · ${group.run_name || 'local run'}`
 }
 
 export function groupSub(group, now = Date.now()) {
-  return group.active ? 'training now — saves still being written' : 'this machine\'s run folder'
+  return group.active ? 'training now · saves still being written' : 'this machine\'s run folder'
 }
 
 export function fmtSize(bytes) {
@@ -127,7 +127,7 @@ export function stepActionModel(datasetId, group, step, ctx = {}) {
       ok: true,
       label: files.length > 1 ? 'Delete the training saves' : 'Delete the training save',
       title: `Move every file of this step to ${deleteDestination(deleteMode)}`
-        + (isRecoverable(deleteMode) ? ' — recoverable until you empty it' : ''),
+        + (isRecoverable(deleteMode) ? ' · recoverable until you empty it' : ''),
     }
   }
 
@@ -156,16 +156,16 @@ export function describeStepDelete(group, step, mode, bestLoras = []) {
   const many = files.length > 1
   const where = deleteDestination(mode)
   const lines = [
-    `DELETE THE TRAINING SAVE${many ? 'S' : ''} — ${quoted(files)} (${stepLabel(step)})?`, '',
+    `DELETE THE TRAINING SAVE${many ? 'S' : ''} · ${quoted(files)} (${stepLabel(step)})?`, '',
     many
-      ? 'These are the run\'s own checkpoint files — both experts of the pair go together, never half.'
+      ? 'These are the run\'s own checkpoint files · both experts of the pair go together, never half.'
       : 'This is the run\'s own checkpoint file, not a ComfyUI copy.',
     isRecoverable(mode)
-      ? `${many ? 'They go' : 'It goes'} to ${where} — recoverable until you empty it.`
+      ? `${many ? 'They go' : 'It goes'} to ${where} · recoverable until you empty it.`
       : `${many ? 'They go' : 'It goes'} to ${where}.`,
   ]
   if (deployed(step)) {
-    lines.push('', 'The copy deployed into ComfyUI is a separate file and is KEPT — use ⏏ Undeploy for that one.')
+    lines.push('', 'The copy deployed into ComfyUI is a separate file and is KEPT · use ⏏ Undeploy for that one.')
   }
   return lines.join('\n') + (stepUsesBest(step, bestLoras) ? BEST_WARNING : '')
 }
@@ -175,9 +175,9 @@ const deployed = (step) => !!step?.deployed
 export function describeUndeploy(step, mode = 'app_trash', bestLoras = []) {
   const files = (step.files || []).filter((f) => f.deployed_as)
   return [
-    `UNDEPLOY — REMOVE FROM COMFYUI — ${quoted(files)} (${stepLabel(step)})?`, '',
+    `UNDEPLOY · REMOVE FROM COMFYUI · ${quoted(files)} (${stepLabel(step)})?`, '',
     `Only the copy in ComfyUI's loras folder goes to ${deleteDestination(mode)}.`,
-    'The training save is KEPT — this step offers to deploy again right after.',
+    'The training save is KEPT · this step offers to deploy again right after.',
   ].join('\n') + (stepUsesBest(step, bestLoras) ? BEST_WARNING : '')
 }
 
@@ -192,7 +192,7 @@ export function deleteReport(res = {}) {
     ? `Moved ${removed.length} file${removed.length === 1 ? '' : 's'} to ${where}.`
     : 'Nothing was moved.'
   if (!kept.length) return head
-  return `${head} ${kept.length} file${kept.length === 1 ? '' : 's'} kept — held open by `
+  return `${head} ${kept.length} file${kept.length === 1 ? '' : 's'} kept · held open by `
     + `another program: ${kept.join(', ')}.`
 }
 

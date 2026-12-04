@@ -37,7 +37,7 @@ export default {
     'settings.group': [
       { id: 'model-tools', section: 'storage', after: 'models',
         title: 'Model tools',
-        blurb: 'Quantize a full-precision model to the fp8 file ComfyUI loads — no dataset or training run needed.',
+        blurb: 'Quantize a full-precision model to the fp8 file ComfyUI loads · no dataset or training run needed.',
         // The words the Settings sidebar search matches the section on, in
         // addition to the core's own.
         keywords: ['quantize', 'quantise', 'fp8', 'shrink', 'smaller', 'convert', 'safetensors',
@@ -58,7 +58,7 @@ export default {
     guide: { chapter: 'dataset-guide', anchor: 'quantizing-a-model-you-already-have' },
     app: { route: '/datasets?section=training' },
     tip: { trigger: 'fp8-deliver-one-click',
-      text: 'New: “✨ Quantize to fp8” on a delivered full model does the whole thing — it fetches the master from your private Hugging Face repo, converts it, and leaves the fp8 file in ComfyUI’s own models folder. It tells you which checkpoint it takes and where the file lands before it starts, refuses if the disk is too small, and can be stopped and resumed.' } },
+      text: 'New: “✨ Quantize to fp8” on a delivered full model does the whole thing · it fetches the master from your private Hugging Face repo, converts it, and leaves the fp8 file in ComfyUI’s own models folder. It tells you which checkpoint it takes and where the file lands before it starts, refuses if the disk is too small, and can be stopped and resumed.' } },
     // The fp8 tool's SECOND door, and the findable one. Its first
     // (training.fp8_quantize_local, below) sits inside a dense dataset's recipe
     // card — which the person this helps most, someone who downloaded a 26 GB
@@ -80,7 +80,7 @@ export default {
       guide: { chapter: 'dataset-guide', anchor: '10-full-model-recipe-what-you-can-change' },
       app: { route: '/datasets?section=training' },
       tip: { trigger: 'fp8-quantize-local',
-        text: 'New: the fp8 tool no longer needs a path for the model your run delivered — it aims at it by itself. The path field is still there for a file nothing in the app points at, and it pre-fills with your custom training base.' } },
+        text: 'New: the fp8 tool no longer needs a path for the model your run delivered · it aims at it by itself. The path field is still there for a file nothing in the app points at, and it pre-fills with your custom training base.' } },
     // Its own topic, not a line under "Full models": a merge is how most published
     // checkpoints are actually made, and someone searching "turbo", "bake",
     // "finetune" or "publish a checkpoint" is asking for THIS, not for the

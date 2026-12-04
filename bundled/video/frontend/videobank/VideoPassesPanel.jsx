@@ -76,7 +76,7 @@ export default function VideoPassesPanel({
                 onClick={() => (pass === 'caption' ? onDescribe() : startPass(pass))}
                 disabled={busy || !!blocked}
                 title={blocked ? blocked.why
-                  : partial ? `Bands only — ${capability.video_text_detail
+                  : partial ? `Bands only · ${capability.video_text_detail
                       || 'the burned-in text extra is not installed'}`
                   : undefined}>
                 {PASS_LABELS[pass]}

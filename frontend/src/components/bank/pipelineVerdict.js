@@ -171,5 +171,5 @@ export function queueOutcomeLine(verdicts) {
   if (!list.length) return null
   const bad = list.filter((v) => v.state !== 'ok').length
   if (!bad) return `${list.length} finished.`
-  return `${list.length - bad} finished, ${bad} with problems — open them for the report.`
+  return `${list.length - bad} finished, ${bad} with problems · open them for the report.`
 }

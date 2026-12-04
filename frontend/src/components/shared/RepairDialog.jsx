@@ -115,7 +115,7 @@ export default function RepairDialog({ open, src, alt = 'image', onClose, onSubm
         return;
       }
       if (d.undone === false) {
-        setError('There was nothing to undo — this image has not been repaired since.');
+        setError('There was nothing to undo · this image has not been repaired since.');
         return;
       }
       setDone(false);
@@ -160,14 +160,14 @@ export default function RepairDialog({ open, src, alt = 'image', onClose, onSubm
           className="flex items-center gap-1.5">
           <button type="button" aria-pressed={!brush} disabled={busy}
             onClick={() => setMode('box')}
-            title="Draw a rectangle — quickest, and the model works on a crop of it"
+            title="Draw a rectangle · quickest, and the model works on a crop of it"
             className={`${btnShape({ size: 'sm' })} font-semibold ${!brush
               ? 'bg-sky-500/25 text-sky-100' : 'text-white/60 hover:text-white'}`}>
             ▭ Box
           </button>
           <button type="button" aria-pressed={brush} disabled={busy}
             onClick={() => setMode('brush')}
-            title="Paint over the thing to remove — the model sees the whole picture, better for jewelry, glasses or straps"
+            title="Paint over the thing to remove · the model sees the whole picture, better for jewelry, glasses or straps"
             className={`${btnShape({ size: 'sm' })} font-semibold ${brush
               ? 'bg-pink-500/25 text-pink-100' : 'text-white/60 hover:text-white'}`}>
             🖌 Brush
@@ -225,7 +225,7 @@ export default function RepairDialog({ open, src, alt = 'image', onClose, onSubm
       <div className="mt-2 flex flex-col gap-2">
         {done && !error && (
           <p role="status" className="m-0 rounded-lg border border-sky-400/40 bg-sky-500/10 px-3 py-1.5 text-xs text-sky-100">
-            ✦ Repaired — everything outside your zone is untouched. Not right? Change the
+            ✦ Repaired · everything outside your zone is untouched. Not right? Change the
             description and repair again, or ↩ undo.
           </p>
         )}
@@ -257,7 +257,7 @@ export default function RepairDialog({ open, src, alt = 'image', onClose, onSubm
                 ? 'Draw the area to repair first'
                 : !prompt.trim()
                   ? 'Say what should be painted in that area'
-                  : 'Repaint only that area — everything outside it stays byte-identical'}
+                  : 'Repaint only that area · everything outside it stays byte-identical'}
             className={`${btnShape({ size: 'lg' })} border border-sky-400/60 bg-sky-500/25 text-sky-50`}>
             {busy ? '✦ Repairing' : done ? '✦ Repair Again' : '✦ Repair'}
           </button>

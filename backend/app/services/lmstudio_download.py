@@ -115,10 +115,10 @@ def _friendly_error(body: dict) -> str:
     kind = (err.get('type') or '').strip()
     msg = (err.get('message') or '').strip()
     if kind == 'model_not_found':
-        return ('LM Studio does not know that model — check the spelling, or paste '
+        return ('LM Studio does not know that model · check the spelling, or paste '
                 'the model page URL from huggingface.co.')
     if kind == 'unreachable':
-        return f'LM Studio is not answering — {msg}'
+        return f'LM Studio is not answering · {msg}'
     return msg or 'LM Studio refused the download.'
 
 

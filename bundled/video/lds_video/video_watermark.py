@@ -70,7 +70,7 @@ def unavailable_reason():
     probe = probe_watermark_detect()
     if probe.get('ok'):
         return None
-    return (f'the watermark detector is not ready — {probe.get("detail")}'
+    return (f'the watermark detector is not ready · {probe.get("detail")}'
             if probe.get('detail') else 'the watermark detector is not ready')
 
 

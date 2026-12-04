@@ -57,7 +57,7 @@ export function Fp8DeliverPlan({
         {' '}({fmtGB(plan.source_bytes)})
         {choice && choice.total > 1 ? (
           <span className="opacity-85">
-            {' '}— the {choice.is_final ? 'final save' : `step ${choice.step} checkpoint`},
+            {' '}· the {choice.is_final ? 'final save' : `step ${choice.step} checkpoint`},
             {' '}chosen over {choice.total - 1} other checkpoint{choice.total > 2 ? 's' : ''}
             {' '}in this repository
           </span>
@@ -69,13 +69,13 @@ export function Fp8DeliverPlan({
       </p>
       <p className={`m-0 mt-1 ${['comfyui', 'source'].includes(plan.destination_dir_kind) ? 'opacity-85' : 'text-amber-200'}`}>
         {plan.destination_dir_kind === 'comfyui'
-          ? `✓ ${plan.destination_dir_note} — ComfyUI lists it after a refresh.`
+          ? `✓ ${plan.destination_dir_note} · ComfyUI lists it after a refresh.`
           : plan.destination_dir_kind === 'source' ? plan.destination_dir_note
             : `⚠ ${plan.destination_dir_note}.`}
       </p>
       {plan.download_bytes > 0 && (
         <p className="m-0 mt-1 opacity-85">
-          {fmtGB(plan.download_bytes)} still has to come down from Hugging Face — this is the
+          {fmtGB(plan.download_bytes)} still has to come down from Hugging Face · this is the
           long part, and it can be stopped and resumed.
         </p>
       )}
@@ -91,13 +91,13 @@ export function Fp8DeliverPlan({
           <label className="mt-0.5 flex items-start gap-1.5">
             <input type="radio" name="fp8-keep-master" checked={keepMaster}
               onChange={() => onKeepMaster && onKeepMaster(true)} className="mt-0.5" />
-            <span>Keep it — a local backup you can train from again ({fmtGB(plan.source_bytes)} of disk)</span>
+            <span>Keep it · a local backup you can train from again ({fmtGB(plan.source_bytes)} of disk)</span>
           </label>
           <label className="mt-0.5 flex items-start gap-1.5">
             <input type="radio" name="fp8-keep-master" checked={!keepMaster}
               onChange={() => onKeepMaster && onKeepMaster(false)} className="mt-0.5" />
             <span>
-              Delete it — frees {fmtGB(plan.source_bytes)}. It stays on Hugging Face, but
+              Delete it · frees {fmtGB(plan.source_bytes)}. It stays on Hugging Face, but
               getting it back is another {fmtGB(plan.source_bytes)} download.
             </span>
           </label>
@@ -152,8 +152,8 @@ export function Fp8DeliverProgress({ state, onCancel = null }) {
       role="status">
       <p className="m-0">
         {downloading
-          ? `⬇ Downloading ${state.weight_name || 'the master'} — ${fmtGB(state.downloaded_bytes)} of ${fmtGB(state.download_total_bytes)}`
-          : `✨ Quantizing on the CPU${state.total ? ` — ${state.done}/${state.total} tensors` : ''}`}
+          ? `⬇ Downloading ${state.weight_name || 'the master'} · ${fmtGB(state.downloaded_bytes)} of ${fmtGB(state.download_total_bytes)}`
+          : `✨ Quantizing on the CPU${state.total ? ` · ${state.done}/${state.total} tensors` : ''}`}
       </p>
       <div className="mt-1 h-1.5 w-full overflow-hidden rounded bg-black/30"
         role="progressbar" aria-valuenow={width} aria-valuemin={0} aria-valuemax={100}>
@@ -182,7 +182,7 @@ export function Fp8DeliverOutcome({ state }) {
         {' '}({fmtGB(result?.bytes_after)}) is in
         {' '}<span className="font-mono break-all">{state.destination_dir}</span> and was
         re-opened successfully{result?.scaled_tensors
-          ? ` — ${result.scaled_tensors} scaled tensors verified` : ''}.
+          ? ` · ${result.scaled_tensors} scaled tensors verified` : ''}.
         {' '}{result?.master_removed
           ? 'The full-precision master was deleted, as you asked.'
           : 'The full-precision master was kept next to it.'}
@@ -338,18 +338,18 @@ export default function Fp8QuantizeTool({
         <div className={framed ? 'mt-2' : ''}>
           <p className="m-0 text-2xs leading-relaxed">
             <span className="font-semibold">{target.label || 'The model this run delivered'}</span>
-            {target.name ? <> — <span className="font-mono break-all">{target.name}</span></> : null}
+            {target.name ? <> · <span className="font-mono break-all">{target.name}</span></> : null}
             {target.sizeBytes ? <> · {fmtGB(target.sizeBytes)}</> : null}
             <span className="block opacity-80">
               {target.path
-                ? 'Already on this computer — nothing to download; the conversion starts straight away.'
-                : 'In your private Hugging Face repository, not on this machine — it is fetched first, '
+                ? 'Already on this computer · nothing to download; the conversion starts straight away.'
+                : 'In your private Hugging Face repository, not on this machine · it is fetched first, '
                   + 'with progress, and the transfer can be stopped and resumed.'}
             </span>
           </p>
           <button type="button" onClick={askForTarget}
             disabled={disabled || busy || running || delivery === null || (!delivery && !target.path)}
-            title="Fetch this model, convert it to fp8 and put it where ComfyUI loads it — nothing to type"
+            title="Fetch this model, convert it to fp8 and put it where ComfyUI loads it · nothing to type"
             className={`mt-1.5 ${controlClass}`}>
             ✨ Quantize to fp8
           </button>

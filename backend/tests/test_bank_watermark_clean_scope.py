@@ -430,7 +430,7 @@ def test_crop_bilan_names_what_the_scope_left_out(client, tmp_path, app):
                            json={'statuses': ['keep']}).status_code == 202
         detail = (bank_jobs.get(bank_id) or {}).get('detail') or ''
     assert '1 cropped' in detail
-    assert '2 image(s) left out by the scope (1 undecided + 1 rejected)' in detail
+    assert '2 images left out by the scope (1 undecided + 1 rejected)' in detail
 
 
 def test_the_same_run_at_full_scope_has_nothing_to_report(client, tmp_path, app):

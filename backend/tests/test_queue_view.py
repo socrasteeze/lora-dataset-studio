@@ -401,7 +401,7 @@ def test_every_refusal_these_routes_send_is_a_sentence(app, client):
                      client.post('/api/system/queue/ghost/cancel')):
         error = response.get_json()['error']
         assert error[0].isupper(), error
-        assert error.endswith('.') or '—' in error, error
+        assert error.endswith('.') or '·' in error, error
         assert len(error.split()) >= 4, error
 
 

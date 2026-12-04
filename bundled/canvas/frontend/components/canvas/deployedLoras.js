@@ -99,10 +99,10 @@ export function undeployOutcome(ledger) {
   if (missing) bits.push(`${missing} already gone`);
   if (failed) bits.push(`${failed} refused`);
   if (!bits.length) {
-    return { type: 'info', text: 'Nothing to undeploy — no file was selected.' };
+    return { type: 'info', text: 'Nothing to undeploy · no file was selected.' };
   }
   const tail = removed
-    ? ' Training saves are kept — you can deploy any of them again.'
+    ? ' Training saves are kept · you can deploy any of them again.'
     : '';
   return {
     type: failed ? 'warning' : 'success',

@@ -64,7 +64,7 @@ export default function DescribeShotsDialog({ captionModel, initialStyle, onLaun
           <HelpBadge topic="video-captions" />
         </h2>
         <p className="text-sm text-content-muted">
-          Watches each shot and writes what happens in it — the caption a
+          Watches each shot and writes what happens in it · the caption a
           training run reads as the shot&rsquo;s prompt.
         </p>
         {/* WHICH ENGINE, before the click: this app also drives Ollama,
@@ -73,14 +73,14 @@ export default function DescribeShotsDialog({ captionModel, initialStyle, onLaun
             someone a wait on a server that has nothing to do with this pass. */}
         <p className="text-xs text-content-subtle">
           {captionModel?.runtime?.backend === 'local_llm'
-            ? `Runs through ${captionModel.runtime.label} — the local server `
-              + 'this machine already operates — using its vision model'
+            ? `Runs through ${captionModel.runtime.label} · the local server `
+              + 'this machine already operates · using its vision model'
               + `${captionModel.runtime.model ? ` ${captionModel.runtime.model}` : ''}. `
               + 'Change either in Settings → Local LLM.'
             : 'Runs in LDS\u2019s own local captioning process (Hugging Face '
               + `Transformers${captionModel?.runtime?.device
                 ? `, on the ${captionModel.runtime.device.toUpperCase()}` : ''}) `
-              + '\u2014 not Ollama or LM\u00a0Studio. Models download from Hugging Face.'}
+              + '· not Ollama or LM\u00a0Studio. Models download from Hugging Face.'}
         </p>
         </header>
 
@@ -145,7 +145,7 @@ export default function DescribeShotsDialog({ captionModel, initialStyle, onLaun
                 <span className="font-semibold">Only shots without a caption</span>
                 <span className="block text-xs text-content-muted">
                   Resumes where the last pass stopped. Shots that already have a
-                  caption keep it — including one written with another wording.
+                  caption keep it · including one written with another wording.
                 </span>
               </span>
             </label>

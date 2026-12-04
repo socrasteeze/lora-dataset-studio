@@ -125,7 +125,7 @@ test('forceHq is an override, so the per-picture button stays honest about it', 
   assert.match(on, /HQ is on for the whole strip/)
   const off = render(CanvasImageNode, { node, datasetId: 7, laneName: 'l', forceHq: false })
   assert.doesNotMatch(off, /HQ is on for the whole strip/)
-  assert.match(off, /HQ — show this picture at full quality/)
+  assert.match(off, /HQ · show this picture at full quality/)
 })
 
 /* --- the button, in the bar ------------------------------------------------ */
@@ -134,7 +134,7 @@ test('the bar carries HQ beside Export grid, with the state on it', () => {
   const off = render(CanvasGroupBar, { group, datasetId: 7, boardScale: 0.4, hq: false })
   assert.match(off, /data-testid="canvas-group-hq"/)
   assert.match(off, /aria-pressed="false"/)
-  assert.match(off, /HQ — show every picture in this strip at full quality/)
+  assert.match(off, /HQ · show every picture in this strip at full quality/)
   // Beside Export grid and after it: the two "do it to all of them" actions of
   // a group read as a pair, and ✕ stays last.
   assert.ok(off.indexOf('canvas-group-export-grid') < off.indexOf('canvas-group-hq'))

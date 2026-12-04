@@ -82,7 +82,7 @@ def _variant_header(z_model_label, aspect, cfg, steps, steps2) -> str:
     parts = []
     if z_model_label:
         parts.append(z_model_label)
-    parts.append(f'FORMAT {aspect or "—"}')
+    parts.append(f'FORMAT {aspect or "-"}')
     if cfg is not None:
         parts.append(f'CFG {_fmt_strength(cfg)}')
     if steps is not None:

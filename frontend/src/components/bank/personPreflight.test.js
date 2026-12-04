@@ -71,7 +71,7 @@ test('only a consistent verdict is pre-ticked; mixed and inconclusive are not', 
   assert.deepEqual(defaultPicked(rows), ['anna']);
   // And each says WHY, in the sample's own terms.
   assert.match(rows[0].line, /15\/15 of 15 sampled images look like the same person/);
-  assert.match(rows[1].line, /3 different faces in the sample — analyzed in full/);
+  assert.match(rows[1].line, /3 different faces in the sample · analyzed in full/);
   assert.match(rows[2].line, /only 1 readable face in 60 images tried/);
   assert.deepEqual(rows.map((r) => r.tone), ['ok', 'warn', 'muted']);
 });
@@ -151,7 +151,7 @@ test('the headline is the sentence the critique asked for', () => {
 
 test('one folder reads as one folder, not "1 folders"', () => {
   assert.match(preflightHeadline(preflightRows(plan({ known: [probe('a')] }))),
-    /1 folder looks like a single person — treat it as one person and skip its full analysis/);
+    /1 folder looks like a single person · treat it as one person and skip its full analysis/);
 });
 
 test('a preflight that found nothing says so instead of showing an empty list', () => {

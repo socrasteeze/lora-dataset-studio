@@ -284,7 +284,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
   // (a clip is rendering, training runs) — the same join the dataset passes
   // use, because "GPU busy" alone does not say what to wait for.
   const said = (e, fallback) =>
-    [e?.message, e?.body?.detail].filter(Boolean).join(' — ') || fallback;
+    [e?.message, e?.body?.detail].filter(Boolean).join(' · ') || fallback;
   /* ✨ One prompt for one picture, the way the two buttons ask: the typed
      motion enriched with the frame, or a proposal from the frame alone.
 
@@ -348,15 +348,15 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
         const named = written.fallen.map((f) => `picture ${f.index + 1}`).join(', ');
         const why = said(written.error, 'the writer could not answer for them');
         if (written.fallen.length === launches.length) {
-          toast.error(`The writer answered for none of the ${launches.length} pictures — ${why}. Nothing was queued.`);
+          toast.error(`The writer answered for none of the ${launches.length} pictures · ${why}. Nothing was queued.`);
           return;
         }
         if (!prompt.trim()) {
           // No typed motion to fall back on: those pictures sit this batch out.
           launches = launches.filter((f) => f.prompt);
-          if (written.fallen.length) toast.warning(`${named} skipped — ${why}.`);
+          if (written.fallen.length) toast.warning(`${named} skipped · ${why}.`);
         } else if (written.fallen.length) {
-          toast.warning(`${named} launch with the prompt as typed — ${why}.`);
+          toast.warning(`${named} launch with the prompt as typed · ${why}.`);
         }
         setProgress({ done: 0, total: launches.length, phase: 'queueing' });
       }
@@ -372,7 +372,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
       else toast.success(queuedNotice(outcome));
       // The launch went through with the prompt as typed: the writer could
       // not run (fence, server away). Said, or the checkbox looks ignored.
-      if (outcome.enrichSkipped) toast.warning(`Queued without enrichment — ${outcome.enrichSkipped}`);
+      if (outcome.enrichSkipped) toast.warning(`Queued without enrichment · ${outcome.enrichSkipped}`);
       const warnings = outcome.queued.flatMap((r) => r?.warnings || r?.context_warnings || []);
       if (warnings.length) setWriterNotice([...new Set(warnings)].join(' '));
       if (outcome.queued.length) refreshClips();
@@ -444,7 +444,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
   const frameDatasetId = frameDatasetIdOf({ pageDatasetId: datasetId });
   const restoreImproveSettings = useRestoreImproveSettings();
   const improveImage = useCanvasImageImprove({
-    launchMessage: (label) => `${label || 'Improve'} started — the result lands in the 🖼 Gallery; pick it from the Gallery tab to animate it.`,
+    launchMessage: (label) => `${label || 'Improve'} started · the result lands in the 🖼 Gallery; pick it from the Gallery tab to animate it.`,
   });
   const openFrame = useCallback(async (frame, index) => {
     try {
@@ -506,7 +506,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
     try {
       await postJson(clipNeuralRenderUrl(clip.id), params);
       setNrClip(null);
-      toast.info?.('Neural render queued — the new clip appears below when it is done.');
+      toast.info?.('Neural render queued · the new clip appears below when it is done.');
       await refreshClips();
     } catch (e) {
       toast.error(e?.message || 'That clip could not be neural-rendered.');
@@ -519,7 +519,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
     try {
       const r = await postJson(clipVfiUrl(clip.id), { multiplier });
       setVfiClip(null);
-      toast.info?.(`Smoothing to ${Math.round(r?.fps || 0) || ''} fps queued — the new clip appears below when it is done.`);
+      toast.info?.(`Smoothing to ${Math.round(r?.fps || 0) || ''} fps queued · the new clip appears below when it is done.`);
       await refreshClips();
     } catch (e) {
       toast.error(e?.message || 'That clip could not be smoothed.');
@@ -619,7 +619,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
       setWriterNotice((r.warnings || []).join(' '));
       // "Nothing to add" and "it worked" look the same in the field; the
       // server says which, so a silent click is never mistaken for a rewrite.
-      if (r?.unchanged) toast.info('The model had nothing to add — your text is unchanged.');
+      if (r?.unchanged) toast.info('The model had nothing to add · your text is unchanged.');
       else if (r?.prompt) setPrompt(r.prompt);
     };
     try {
@@ -689,7 +689,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
     releasePreview(endFrame);
     setEndFrame(clip.end_image
       ? { key: `end:staged:${clip.end_image}`, image: clip.end_image, ratio: null, preview: null } : null);
-    toast.info?.('Settings loaded — change one thing and generate again.');
+    toast.info?.('Settings loaded · change one thing and generate again.');
   };
 
   const needsImage = mode === 'i2v' && sources.length === 0 && !useRefmods;
@@ -824,7 +824,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
     const asGuide = reference.firstFrame?.continues === clip.id;
     const wantsGuide = continuesAsReference(clip);
     if (inStrip && (asGuide || !wantsGuide)) {
-      toast.info(`Clip #${clip.id} is already armed — its last frame is queued to be continued.`);
+      toast.info(`Clip #${clip.id} is already armed · its last frame is queued to be continued.`);
       return;
     }
     if (inStrip && wantsGuide) {
@@ -842,7 +842,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
          (verification, 2026-09-07). */
       if (wantsGuide) {
         setMode('ref2va');
-        toast.info(`Clip #${clip.id} is armed on the first frame guide — back to References to continue it.`);
+        toast.info(`Clip #${clip.id} is armed on the first frame guide · back to References to continue it.`);
         return;
       }
       addSources([{ key: `continue:${clip.id}`, image: reference.firstFrame.image, ratio: null,
@@ -873,8 +873,8 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
       }
       setMode(asReference ? 'ref2va' : 'i2v');
       toast.success(asReference
-        ? `Last frame of clip #${clip.id} staged as the first frame guide, with the selected references — write the next motion, then Generate. The result plays as clip #${clip.id} followed by the new one.`
-        : `Last frame of clip #${clip.id} staged — write the next motion, then Generate. The result plays as clip #${clip.id} followed by the new one.`);
+        ? `Last frame of clip #${clip.id} staged as the first frame guide, with the selected references · write the next motion, then Generate. The result plays as clip #${clip.id} followed by the new one.`
+        : `Last frame of clip #${clip.id} staged · write the next motion, then Generate. The result plays as clip #${clip.id} followed by the new one.`);
       const el = document.getElementById('vs-motion');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
@@ -927,8 +927,8 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
           MiniMax H3 · beta
         </span>
         <span className="hidden text-xs text-content-subtle sm:inline">
-          {isReference ? 'One clip from your references — keep identities, motion and sound together.'
-            : 'One clip per start frame — compare in time, same seed, one dial changed.'}
+          {isReference ? 'One clip from your references · keep identities, motion and sound together.'
+            : 'One clip per start frame · compare in time, same seed, one dial changed.'}
         </span>
       </header>
 
@@ -941,12 +941,12 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
           <p className="font-semibold text-amber-200">This lane is not installed yet</p>
           <p className="mt-1 text-content-muted">
             {(options.missing_weights || []).filter((m) => m.required).length} required
-            file(s) are missing — about 39.5 GB in total. Install them from the
+            file(s) are missing · about 39.5 GB in total. Install them from the
             Setup screen, under 🎬 Video Test Studio.
           </p>
           <ul className="mt-1 list-disc pl-5 text-2xs text-content-subtle">
             {(options.missing_weights || []).filter((m) => m.required).map((m) => (
-              <li key={m.filename}>{m.what} — <code className="break-all">{m.filename}</code></li>
+              <li key={m.filename}>{m.what} · <code className="break-all">{m.filename}</code></li>
             ))}
           </ul>
         </div>
@@ -964,7 +964,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
           <p className="mt-1 text-content-muted">
             The video weights (about {options.launch_advice.weights_gb} GB) are then kept in
             system RAM, and the machine running ComfyUI has {options.launch_advice.ram_total_gb} GB
-            — clips take minutes instead of seconds while models page in and out.{' '}
+            · clips take minutes instead of seconds while models page in and out.{' '}
             {launchAdvice.action}
           </p>
         </div>
@@ -1043,7 +1043,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
               <button type="button" onClick={autoMotion}
                 disabled={busy || reference.staging || !!motionBusy || ((isReference || useRefmods) ? !reference.references.length : launchMode === 't2v' || !source.image)}
                 title={(isReference || useRefmods) ? 'Write the motion using the references and their roles' : mode === 't2v'
-                  ? 'Auto reads the start frame — switch to “From an image” to use it'
+                  ? 'Auto reads the start frame · switch to “From an image” to use it'
                   : (source.image ? 'Write the movement from the start frame'
                     : 'Pick a start frame first')}
                 className="ml-auto min-h-10 rounded-lg border border-border px-2 py-1 text-2xs text-content-muted hover:text-content disabled:opacity-40 lg:min-h-0">
@@ -1079,7 +1079,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
             </span>
             <textarea id="vs-motion-text" value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={5}
               placeholder={isReference ? 'The person in <Picture 1> wears the outfit from <Picture 2> and follows the movement in <Video 1>'
-                : 'What happens in the shot — she turns her head and smiles, the camera pushes in slowly'}
+                : 'What happens in the shot · she turns her head and smiles, the camera pushes in slowly'}
               className="w-full resize-y rounded-lg border border-border bg-app px-2.5 py-2 text-sm text-content" />
             <span className="text-2xs text-content-subtle">
               {isReference ? 'Name the tags above to say what each reference contributes. Auto and Enrich read the references together and keep those roles in H3’s reference prompt.' : <>Describe the movement, not the picture: the start frame already says
@@ -1145,7 +1145,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
                 <span className="font-semibold text-content">✨ Enrich at launch</span>
                 <span className="block">
                   Rewrites the motion with more detail when you press Generate,
-                  and the clip records what actually ran — your field is left as
+                  and the clip records what actually ran · your field is left as
                   you typed it.
                 </span>
               </span>
@@ -1205,7 +1205,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
 
       <section id="vs-clips" className="flex flex-col gap-2 scroll-mt-16">
         <h2 className="font-mono text-2xs uppercase tracking-[0.18em] text-content-subtle">
-          Clips — newest first
+          Clips · newest first
         </h2>
         <AutoContinuePanel session={auto.session} ready={auto.ready} busy={auto.busy} error={auto.error}
           referenceMode={isReference}

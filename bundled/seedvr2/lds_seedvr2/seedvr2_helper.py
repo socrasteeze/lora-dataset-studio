@@ -1262,7 +1262,7 @@ def choose_lane(width, height, *, short_edge, tiling_ok, ceiling_mp=None,
     notice = None
     if over:
         notice = (f"This asks for about {round(out_mp, 1)} MP in one pass, and this "
-                  f"GPU is only good for roughly {ceiling_mp} MP full-frame — it may "
+                  f"GPU is only good for roughly {ceiling_mp} MP full-frame · it may "
                   f"run out of memory. Install the {TTP_NODE_PACK['pack']} node pack "
                   f"to upscale it in tiles instead, or lower the target resolution.")
     return {'lane': 'full', 'plan': None, 'output_mp': round(out_mp, 1),

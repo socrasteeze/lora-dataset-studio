@@ -360,7 +360,7 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
           onClick={(e) => { e.stopPropagation(); setFactsOpen((v) => !v); }}
           aria-expanded={factsOpen}
           title={factsOpen
-            ? 'Hide the details and give the picture the whole screen — or just tap the picture'
+            ? 'Hide the details and give the picture the whole screen · or just tap the picture'
             : 'Show the seed, the settings and the prompt again'}
           aria-label={factsOpen ? 'Hide the image details' : 'Show the image details'}
           className="absolute right-14 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-base leading-none text-white hover:bg-white/20">
@@ -484,7 +484,7 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
             <button type="button" data-testid="lightbox-download"
               disabled={dl.busy || img.id == null}
               onClick={(e) => { e.stopPropagation(); dl.download(img.id); }}
-              title="Download this image — the file name keeps its dataset, run, step and seed"
+              title="Download this image · the file name keeps its dataset, run, step and seed"
               className="rounded-md border border-white/25 px-3 py-1.5 text-xs font-semibold text-white/85 hover:border-white/50 hover:text-white disabled:opacity-40">
               <span aria-hidden>⬇</span> {dl.busy ? 'Downloading' : 'Download'}
             </button>
@@ -505,7 +505,7 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
               <button type="button" data-testid="lightbox-use-improve-settings"
                 onClick={(e) => { e.stopPropagation(); onUseImproveSettings(img); }}
                 disabled={busy}
-                title="Make the next ✨ improves use what THIS image was made with — its instruction and LoRA preset become the app-wide improve settings"
+                title="Make the next ✨ improves use what THIS image was made with · its instruction and LoRA preset become the app-wide improve settings"
                 className="rounded-md border border-emerald-400/50 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-500/25 disabled:opacity-40">
                 <span aria-hidden>↩</span> Use these improve settings
               </button>
@@ -518,7 +518,7 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
               <button type="button" data-testid="lightbox-repair"
                 onClick={(e) => { e.stopPropagation(); setRepairOpen(true); }}
                 disabled={busy}
-                title="Repaint one area of this image from your own description — draw the zone, say what should be there, and everything outside it stays byte-identical"
+                title="Repaint one area of this image from your own description · draw the zone, say what should be there, and everything outside it stays byte-identical"
                 className="rounded-md border border-sky-400/50 bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-50 hover:bg-sky-500/30 disabled:opacity-40">
                 <span aria-hidden>✦</span> Repair
               </button>

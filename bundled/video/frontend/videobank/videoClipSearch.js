@@ -39,9 +39,9 @@ export function searchUnavailableReason(counts, status) {
   if (status && status.available === false) {
     return status.reason || 'Searching by words is unavailable on this install.'
   }
-  if (!Number(c.clips)) return 'This bank has no shots yet — find the shots first.'
+  if (!Number(c.clips)) return 'This bank has no shots yet · find the shots first.'
   if (!Number(c.embedded)) {
-    return 'Run 🔎 Find scenes first — it looks at a few frames of every shot so '
+    return 'Run 🔎 Find scenes first · it looks at a few frames of every shot so '
       + 'a typed word can reach them.'
   }
   return ''
@@ -64,7 +64,7 @@ export function summarize(result) {
       + `“${result.query}”, best first.`,
     // Raw cosines, shown as what they are and never as a percentage: on this
     // model even a perfect match tops out around 0.2, so "22%" reads as failure.
-    `Similarity ${fmt(r.top)} down to ${fmt(r.bottom)}${spread ? ` — ${spread}` : ''}.`,
+    `Similarity ${fmt(r.top)} down to ${fmt(r.bottom)}${spread ? ` · ${spread}` : ''}.`,
     'Search brings the likeliest shots to the front; it does not select them. '
       + 'Every shot scores something against every phrase.',
   ]
@@ -82,7 +82,7 @@ export function summarize(result) {
 
 function fmt(v) {
   const n = Number(v)
-  return Number.isFinite(n) ? n.toFixed(2) : '—'
+  return Number.isFinite(n) ? n.toFixed(2) : '-'
 }
 
 /** The load-bearing warning. A shot with no vectors cannot be found by ANY
@@ -92,7 +92,7 @@ export function unsearchableNote(result) {
   const missing = Number(result?.unembedded) || 0
   if (missing <= 0) return ''
   return `${missing} shot(s) here have not been looked at yet and could NOT be `
-    + 'searched — run 🔎 Find scenes to include them.'
+    + 'searched · run 🔎 Find scenes to include them.'
 }
 
 /** "1:23.4" — the position a human can find on a scrub bar. One decimal because
@@ -101,7 +101,7 @@ export function unsearchableNote(result) {
  * "61:11" is easier to scrub to than "1:01:11". */
 export function formatTimestamp(seconds) {
   const s = Number(seconds)
-  if (seconds == null || !Number.isFinite(s) || s < 0) return '—'
+  if (seconds == null || !Number.isFinite(s) || s < 0) return '-'
   const m = Math.floor(s / 60)
   const rest = s - m * 60
   return `${m}:${rest < 10 ? '0' : ''}${rest.toFixed(1)}`
@@ -165,12 +165,12 @@ function round3(v) {
  * nothing anywhere to reveal it. Hence `-term`, which subtracts instead of
  * speaking. */
 export const VIDEO_CLIP_LIMITS = [
-  'Negation — “without a hat” returns hats. Type “-hat” instead: it subtracts '
+  'Negation · “without a hat” returns hats. Type “-hat” instead: it subtracts '
     + 'the unwanted thing from the score rather than saying the word.',
-  'Counting — “two people” barely outranks one person; expect “one vs several” '
+  'Counting · “two people” barely outranks one person; expect “one vs several” '
     + 'at best.',
-  'Spatial relations — “to the left of” carries almost no meaning.',
-  'Sound and motion — only frames are looked at, so “a door slamming” or '
+  'Spatial relations · “to the left of” carries almost no meaning.',
+  'Sound and motion · only frames are looked at, so “a door slamming” or '
     + '“panning left” describe nothing it can see.',
 ]
 
@@ -189,13 +189,13 @@ export function searchBasisNote(counts) {
   if (!embedded) return ''
   if (!captioned) {
     return 'Searching what the frames LOOK like. An action that no single frame '
-      + 'shows — “turns and walks away” — needs captions; run 🗣 Describe shots.'
+      + 'shows · “turns and walks away” · needs captions; run 🗣 Describe shots.'
   }
   if (captioned < clips) {
     return `Searching what the frames look like, plus the words in ${captioned} of `
-      + `${clips} captions — the rest can only be found by how they look.`
+      + `${clips} captions · the rest can only be found by how they look.`
   }
-  return 'Searching what the frames look like AND what happens in them — the '
+  return 'Searching what the frames look like AND what happens in them · the '
     + 'captions carry the action.'
 }
 
@@ -210,7 +210,7 @@ export function captionMatchNote(hit) {
 /** What state this shot's caption is in, and what to do about it. */
 export function captionStateNote(clip) {
   const state = clip?.caption_state
-  if (state === 'edited') return 'You wrote this caption — the pass will not overwrite it.'
+  if (state === 'edited') return 'You wrote this caption · the pass will not overwrite it.'
   if (state === 'error') return 'The model could not caption this shot. Run the pass again, or write one.'
   if ((clip?.caption || '').trim()) return ''
   return 'No caption yet. It is what this clip trains on, and what a word search reads.'
@@ -229,7 +229,7 @@ export function captionModelNote(info) {
   if (!model) return ''
   if (info.cached === false) {
     return `Captions will be written by ${model}, which is not on this machine `
-      + 'yet — the first run downloads it before captioning anything.'
+      + 'yet · the first run downloads it before captioning anything.'
   }
   if (info.is_default === false) {
     return `Captions will be written by ${model} (set in your config, not the default).`
@@ -245,7 +245,7 @@ export function captionModelNote(info) {
 export function captionStyleLabel(styles, key) {
   const found = (styles || []).find((s) => s.key === key)
   if (!found) return ''
-  return found.hint ? `${found.label} — ${found.hint}` : found.label
+  return found.hint ? `${found.label} · ${found.hint}` : found.label
 }
 
 /** The promotion's load-bearing warning. An empty sidecar is not a neutral
@@ -254,7 +254,7 @@ export function uncaptionedWarning(composition) {
   const missing = Number(composition?.uncaptioned) || 0
   if (missing <= 0) return ''
   return `${missing} clip(s) have no caption and will ship with an EMPTY prompt `
-    + '— the trainer accepts that silently. Run 🗣 Describe shots first, or accept it.'
+    + '· the trainer accepts that silently. Run 🗣 Describe shots first, or accept it.'
 }
 
 /** Over the target's PUBLISHED word budget — WAN caps its own prompts at
@@ -266,7 +266,7 @@ export function overBudgetWarning(composition) {
   const budget = Number(composition?.caption_word_budget) || 0
   if (over <= 0 || budget <= 0) return ''
   return `${over} caption(s) run past this model's ${budget}-word prompt budget `
-    + `(longest: ${composition?.caption_words_max} words) — the trainer will cut `
+    + `(longest: ${composition?.caption_words_max} words) · the trainer will cut `
     + 'them off mid-sentence without saying so. Shorten them, or accept the cut.'
 }
 
@@ -281,7 +281,7 @@ export function overTokenBudgetWarning(composition) {
   if (over <= 0 || budget <= 0) return ''
   const blocked = Number(composition?.short_blocked) || 0
   return `${over} prompt(s) still run past this model's ${budget}-token encoder window `
-    + `(longest: up to ${composition?.caption_tokens_max} tokens) — the encoder drops `
+    + `(longest: up to ${composition?.caption_tokens_max} tokens) · the encoder drops `
     + 'the tail without saying so. Shorten those captions, or accept the cut.'
     + (blocked > 0
       ? ` ${blocked} of them wrote an unfinished short form (cut by the `
@@ -299,7 +299,7 @@ export function overTokenBudgetWarning(composition) {
 export function sliceGainNote(composition) {
   const extra = Number(composition?.slice_extra_clips) || 0
   if (extra <= 0) return ''
-  return `${extra} extra clip(s) came from slicing long shots — each carries its `
+  return `${extra} extra clip(s) came from slicing long shots · each carries its `
     + 'shot’s caption, so check the ones whose action changes mid-shot.'
 }
 
@@ -312,7 +312,7 @@ export function servedShortNote(composition) {
 
 export function limitsSentence() {
   return 'Best at subjects, settings, styles and framing, in the frames it '
-    + 'looked at. It cannot count, cannot hear, and ignores “without” — so '
+    + 'looked at. It cannot count, cannot hear, and ignores “without” · so '
     + 'describe what IS on screen, and type “-word” for what should be pushed '
     + 'down.'
 }

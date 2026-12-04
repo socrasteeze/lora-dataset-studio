@@ -14,12 +14,12 @@ import { importInputLimitLine, IMPORT_INPUT_UNLIMITED_NOTE } from '../dataset/im
 // the limit" is a legitimate answer for a panorama or a camera master; it is
 // last, and it says what it disarms.
 const INPUT_MAX_PIXELS_OPTIONS = [
-  { value: 16 * 1024 * 1024, label: '16 Mi-pixels — ~48 MiB per decode (old fixed limit)' },
-  { value: 32 * 1024 * 1024, label: '32 Mi-pixels — ~96 MiB per decode' },
-  { value: 64 * 1024 * 1024, label: '64 Mi-pixels — ~192 MiB per decode (default)' },
-  { value: 128 * 1024 * 1024, label: '128 Mi-pixels — ~384 MiB per decode' },
-  { value: 256 * 1024 * 1024, label: '256 Mi-pixels — ~768 MiB per decode' },
-  { value: 0, label: 'No limit — accept any pixel count' },
+  { value: 16 * 1024 * 1024, label: '16 Mi-pixels · ~48 MiB per decode (old fixed limit)' },
+  { value: 32 * 1024 * 1024, label: '32 Mi-pixels · ~96 MiB per decode' },
+  { value: 64 * 1024 * 1024, label: '64 Mi-pixels · ~192 MiB per decode (default)' },
+  { value: 128 * 1024 * 1024, label: '128 Mi-pixels · ~384 MiB per decode' },
+  { value: 256 * 1024 * 1024, label: '256 Mi-pixels · ~768 MiB per decode' },
+  { value: 0, label: 'No limit · accept any pixel count' },
 ]
 
 const INPUT_MAX_SIDE_OPTIONS = [
@@ -27,7 +27,7 @@ const INPUT_MAX_SIDE_OPTIONS = [
   { value: 16384, label: '16384 px (default)' },
   { value: 32768, label: '32768 px' },
   { value: 65536, label: '65536 px' },
-  { value: 0, label: 'No limit — accept any side' },
+  { value: 0, label: 'No limit · accept any side' },
 ]
 
 // The stored id 'ollama' is in users' config files and means "the configured local
@@ -105,7 +105,7 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
               <option value="1536">1536 px long side</option>
               <option value="2048">2048 px long side</option>
               <option value="4096">4096 px long side</option>
-              <option value="0">Original size — no downscale</option>
+              <option value="0">Original size · no downscale</option>
             </select>
             <p className="mt-0.5 text-xs text-content-muted">
               {preservesOriginals
@@ -123,10 +123,10 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
               value={importEncoding}
               onChange={(e) => setField('dataset_import', 'encoding', e.target.value)}
               className={INPUT_CLASS}>
-              <option value="preserve">Preserve originals — no resize or conversion (default)</option>
-              <option value="standard">Standard — resize + WebP quality 92</option>
-              <option value="high">High — WebP quality 100</option>
-              <option value="lossless">Lossless — pixel-identical</option>
+              <option value="preserve">Preserve originals · no resize or conversion (default)</option>
+              <option value="standard">Standard · resize + WebP quality 92</option>
+              <option value="high">High · WebP quality 100</option>
+              <option value="lossless">Lossless · pixel-identical</option>
             </select>
             <p className="mt-0.5 text-xs text-content-muted">
               {preservesOriginals
@@ -140,7 +140,7 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
         <p className="mt-3 text-xs text-content-muted">
           <span className="font-medium">Import safety limit:</span> every source, including
           WebP modes and Auto head-crop, must be no larger than {inputLimit}. A larger file is
-          rejected — change the budget in <span className="font-medium">Image size budget</span> below,
+          rejected · change the budget in <span className="font-medium">Image size budget</span> below,
           or resize the file before importing.
         </p>
         <p className="mt-3 text-xs text-content-muted">
@@ -337,7 +337,7 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="face-threshold-green" className="block text-sm font-medium text-content">
-              Face score — green threshold
+              Face score · green threshold
             </label>
             <input
               id="face-threshold-green"
@@ -349,12 +349,12 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
               onChange={(e) => setField('face_scoring', 'green', parseFloat(e.target.value) || 0)}
               className={INPUT_CLASS}
             />
-            <ResetToDefault label="Face score — green threshold" section="face_scoring" field="green"
+            <ResetToDefault label="Face score · green threshold" section="face_scoring" field="green"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="face-threshold-orange" className="block text-sm font-medium text-content">
-              Face score — orange threshold
+              Face score · orange threshold
             </label>
             <input
               id="face-threshold-orange"
@@ -366,12 +366,12 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
               onChange={(e) => setField('face_scoring', 'orange', parseFloat(e.target.value) || 0)}
               className={INPUT_CLASS}
             />
-            <ResetToDefault label="Face score — orange threshold" section="face_scoring" field="orange"
+            <ResetToDefault label="Face score · orange threshold" section="face_scoring" field="orange"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
         </div>
         <p className="text-xs text-content-muted">
-          Green marks a strong match to the reference face; orange is borderline — review it before keeping.
+          Green marks a strong match to the reference face; orange is borderline · review it before keeping.
           Anything below orange is likely a different person and worth rejecting.
         </p>
       </Card>

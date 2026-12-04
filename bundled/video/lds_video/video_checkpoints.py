@@ -326,12 +326,12 @@ def delete_step(user_id, dataset_id, run_id, step, final=False) -> dict:
     if run_id is None:
         if vtl.video_training_progress(ds.id, ds.user_id)['active']:
             raise RuntimeError('training is running on this set and still writing '
-                               'these saves — stop it first')
+                               'these saves · stop it first')
         run = None
     else:
         run = _cloud_run(ds, run_id)
         if run.status in rg.ACTIVE_STATES:
-            raise RuntimeError('this cloud run is still active — its save would '
+            raise RuntimeError('this cloud run is still active · its save would '
                                'just be re-synced; stop the run first')
     files = _step_files(ds, run_id, step, final)
     removed, kept = [], []

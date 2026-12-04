@@ -172,7 +172,7 @@ def parse_manifest(data: dict, directory: Path, *, where: str = MANIFEST_NAME,
     if type(in_process) is not bool:
         raise ManifestError(f'{where}: "in_process_requirements" must be a boolean')
     if in_process and not (bundled or official):
-        raise ManifestError(f'{where}: "in_process_requirements" is only accepted from a bundled plugin — '
+        raise ManifestError(f'{where}: "in_process_requirements" is only accepted from a bundled plugin · '
                             'a third-party plugin installs into its own environment')
     owns_raw = data.get('owns', {})
     if not isinstance(owns_raw, dict):
@@ -227,7 +227,7 @@ def parse_manifest(data: dict, directory: Path, *, where: str = MANIFEST_NAME,
         for k in ('key', 'url', 'sha256', 'dest'):
             _require(m, k, str, f'{where} models[{i}]')
         if not SHA256.match(m['sha256']):
-            raise ManifestError(f'{where}: models[{i}].sha256 must be 64 hex characters — a weight without '
+            raise ManifestError(f'{where}: models[{i}].sha256 must be 64 hex characters · a weight without '
                                 'a verifiable hash is not listed')
         models.append({k: m[k] for k in ('key', 'url', 'sha256', 'dest')}
                       | ({'size_bytes': int(m['size_bytes'])} if 'size_bytes' in m else {}))

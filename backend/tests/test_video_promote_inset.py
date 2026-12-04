@@ -154,7 +154,7 @@ def test_the_two_reasons_are_reported_side_by_side(app, tmp_path, seams):
 
     result = _promote(app, bank_id, edge_inset_s=0.25)
 
-    assert result['detail'] == ('done — 1 clips encoded, 1 too short for 81 '
+    assert result['detail'] == ('done · 1 clips encoded, 1 too short for 81 '
                                 'frames, 1 dropped by the 0.25s edge trim')
     assert len(seams) == 1
 

@@ -46,7 +46,7 @@ export function deployBadge(state) {
     return {
       show: true, tone: 'deployed', glyph: '●',
       short: 'Deployed',
-      text: 'deployed to ComfyUI — you can generate from this checkpoint now',
+      text: 'deployed to ComfyUI · you can generate from this checkpoint now',
     };
   }
   if (state === 'on-disk') {
@@ -56,7 +56,7 @@ export function deployBadge(state) {
       // Says what to do about it, and names the button that does it — the board
       // already deploys the picks that need it, and a second mechanism would be
       // a second thing to keep true.
-      text: 'on disk but not deployed to ComfyUI — tick it and 🎨 Generate will '
+      text: 'on disk but not deployed to ComfyUI · tick it and 🎨 Generate will '
         + 'deploy it first',
     };
   }
@@ -80,7 +80,7 @@ export const DEPLOY_BAR_CLASS = {
  *  gone — that pill already says its own, more urgent thing. */
 export function deployTitleSuffix(pill) {
   const badge = deployBadge(deployState(pill));
-  return badge.show ? ` — ${badge.text}` : '';
+  return badge.show ? ` · ${badge.text}` : '';
 }
 
 /**
@@ -94,8 +94,8 @@ export function deployTitleSuffix(pill) {
    a key at 400 px, which is the contract; what it loses is the half of the
    sentence the ☝ Gestures sheet gives back in full, one tap away. */
 export const DEPLOY_LEGEND = [
-  { tone: 'deployed', glyph: '●', short: 'deployed', label: 'deployed — ready to generate' },
-  { tone: 'on-disk', glyph: '○', short: 'on disk', label: 'on disk only — Generate deploys it first' },
+  { tone: 'deployed', glyph: '●', short: 'deployed', label: 'deployed · ready to generate' },
+  { tone: 'on-disk', glyph: '○', short: 'on disk', label: 'on disk only · Generate deploys it first' },
 ];
 
 /**

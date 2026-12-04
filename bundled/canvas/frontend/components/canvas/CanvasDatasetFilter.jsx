@@ -161,7 +161,7 @@ export default function CanvasDatasetFilter({
         )}
         {total === 0 && (
           <p className="m-0 px-2 py-1.5 text-content-subtle text-2xs">
-            No dataset has been trained yet — the canvas draws training runs, so it
+            No dataset has been trained yet · the canvas draws training runs, so it
             fills up after your first run finishes.
           </p>
         )}
@@ -196,7 +196,7 @@ export default function CanvasDatasetFilter({
         </div>
         {familySel.size === 0 && (
           <p className="m-0 mt-1 text-amber-200/80 text-2xs">
-            No model selected — your dataset choices are kept, but the board is empty.
+            No model selected · your dataset choices are kept, but the board is empty.
           </p>
         )}
       </CanvasFilterMenu>
@@ -227,8 +227,8 @@ export default function CanvasDatasetFilter({
         aria-label="Pinned images on the board"
         data-testid="canvas-filter-pinned"
         title={showPinned
-          ? 'Pinned images are on the board — click to hide them'
-          : 'Pinned images are HIDDEN — click to put them back on the board'}
+          ? 'Pinned images are on the board · click to hide them'
+          : 'Pinned images are HIDDEN · click to put them back on the board'}
         className={'flex h-10 items-center gap-1 md:gap-1.5 rounded-md border px-2 md:px-2.5 text-xs font-semibold lg:h-9 '
           + (showPinned
             ? 'border-border bg-app/60 text-content hover:border-indigo-400/50'
@@ -278,8 +278,8 @@ export default function CanvasDatasetFilter({
         aria-controls="canvas-filter-search"
         data-testid="canvas-filter-search-toggle"
         title={queryActive
-          ? `Search is narrowing the board: “${query}” — tap to edit or clear it`
-          : 'Search runs — dataset, ID, model, variant'}
+          ? `Search is narrowing the board: “${query}” · tap to edit or clear it`
+          : 'Search runs · dataset, ID, model, variant'}
         aria-label="Search runs"
         className={'flex h-10 items-center gap-1 md:gap-1.5 rounded-md border px-2 md:px-2.5 text-xs font-semibold lg:hidden '
           + (queryActive
@@ -292,7 +292,7 @@ export default function CanvasDatasetFilter({
       <label className="sr-only" htmlFor="canvas-filter-search">Search canvas runs</label>
       <input id="canvas-filter-search" ref={searchRef} type="search" value={query}
         onChange={(e) => onQueryChange(e.target.value)}
-        placeholder="Search runs — dataset, ID, model, variant"
+        placeholder="Search runs · dataset, ID, model, variant"
         /* 📏 `basis-full` puts the field on a ROW OF ITS OWN, which is right
            when there is height to spend and wrong when there is not: on a phone
            held sideways the bar went from 54 px to 146, and with the toolbar

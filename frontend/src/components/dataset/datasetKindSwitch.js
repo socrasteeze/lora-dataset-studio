@@ -48,19 +48,19 @@ export function kindSwitchSummary(prevKind, nextKind, { hasCaptions = false } = 
   if (to === 'character') {
     changes.push('The Reference photo, Generate variations and Face analysis panels become available (build the set from a reference).');
   } else if (from === 'character') {
-    changes.push('The Reference photo, Generate variations and Face analysis panels are hidden — build the set from Import or Scrape instead.');
+    changes.push('The Reference photo, Generate variations and Face analysis panels are hidden · build the set from Import or Scrape instead.');
   }
 
   // Trigger role.
   if (to === 'style') {
-    changes.push('No activation trigger: a style is always on once loaded — control it with the LoRA weight. Your trigger word is kept but no longer written into captions or prompts.');
+    changes.push('No activation trigger: a style is always on once loaded · control it with the LoRA weight. Your trigger word is kept but no longer written into captions or prompts.');
   } else if (from === 'style') {
-    changes.push('The trigger word returns: the stored token is prefilled — set the word you’ll type in prompts to summon this LoRA.');
+    changes.push('The trigger word returns: the stored token is prefilled · set the word you’ll type in prompts to summon this LoRA.');
   }
 
   // Concept needs its omit-description.
   if (to === 'concept') {
-    changes.push('A concept description is required — the recurring thing every caption must omit.');
+    changes.push('A concept description is required · the recurring thing every caption must omit.');
   }
 
   // Fidelity is character-only.
@@ -70,7 +70,7 @@ export function kindSwitchSummary(prevKind, nextKind, { hasCaptions = false } = 
 
   const preserved = [
     'Every image, its caption text, keep/reject status, face scores and watermark work stay exactly as they are.',
-    'Past training runs and checkpoints keep their identity — runs are named by the model family and trigger, never the kind.',
+    'Past training runs and checkpoints keep their identity · runs are named by the model family and trigger, never the kind.',
   ];
   if (from === 'concept' || to === 'concept') {
     preserved.push('Your concept description is remembered, so switching back restores it.');

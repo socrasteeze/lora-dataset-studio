@@ -54,7 +54,7 @@ export function popoverHeight(surface) {
    two very different causes the user can act on differently. */
 export function deployRefusal(node, pill) {
   if (!pill || !pill.filename) return 'This checkpoint has no file on this machine to deploy';
-  if (pill.present === false) return 'This save is no longer on disk — nothing to deploy';
+  if (pill.present === false) return 'This save is no longer on disk · nothing to deploy';
   if (node?.source === 'cloud' && node?.run_id == null) {
     return 'This cloud run is not linked on this machine, so its file cannot be resolved';
   }

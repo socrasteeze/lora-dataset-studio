@@ -159,7 +159,7 @@ class BackendWorkerManager:
             src = staged_paths.get(name)
             if not src or not os.path.isfile(src):
                 return None, True, (f'input {os.path.basename(str(name))} is no '
-                                    f'longer on the hub — regenerate the job')
+                                    f'longer on the hub · regenerate the job')
             upload_input_image_to_worker(name, src, url)
 
         workflow = json.loads(job.workflow_data or '{}')
@@ -234,7 +234,7 @@ class BackendWorkerManager:
         out_dir = cfg.comfyui_dir('output')
         if not out_dir:
             return None, True, ('the hub has no local ComfyUI output folder '
-                                'configured — Settings → Local tools — so a '
+                                'configured · Settings → Local tools · so a '
                                 'backend render has nowhere to land')
         local_name = f'backend_{job.job_id[:8]}_{os.path.basename(remote_filename)}'
         try:

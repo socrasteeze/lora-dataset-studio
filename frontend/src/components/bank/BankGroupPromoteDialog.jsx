@@ -35,7 +35,7 @@ export default function BankGroupPromoteDialog({ row, onClose, onStarted }) {
     try {
       await postJson(`/api/bank-group/${row.leadId}/promote`,
         { dataset_id: Number(datasetId) })
-      toast.success(`Promoting ${row.members.length} bank(s) into the dataset — `
+      toast.success(`Promoting ${row.members.length} bank(s) into the dataset · `
         + 'watch the first bank for progress.')
       onStarted?.()
       onClose?.()
@@ -57,7 +57,7 @@ export default function BankGroupPromoteDialog({ row, onClose, onStarted }) {
           <h2 className="text-base font-bold text-content">⬆ Promote “{row.name}”</h2>
           <p className="mt-1 text-sm text-content-muted">
             Every kept image across the {row.members.length} banks in this group goes
-            into one dataset — {row.keep} kept in total. The banks keep their images;
+            into one dataset · {row.keep} kept in total. The banks keep their images;
             promotion copies. Images held by more than one of them are imported once.
           </p>
         </div>
@@ -75,7 +75,7 @@ export default function BankGroupPromoteDialog({ row, onClose, onStarted }) {
 
         {datasets && datasets.length === 0 && (
           <p className="text-xs text-content-muted">
-            No dataset yet — create one first, then come back.
+            No dataset yet · create one first, then come back.
           </p>
         )}
 

@@ -31,7 +31,7 @@ const numWeight = (weight) => (weight == null || weight === '' ? NaN : Number(we
 /* Display weight with two decimals, or a dash when absent from the backend. */
 export function fmtWeight(weight) {
   const n = numWeight(weight);
-  return Number.isFinite(n) ? n.toFixed(2) : '—';
+  return Number.isFinite(n) ? n.toFixed(2) : '-';
 }
 
 /**

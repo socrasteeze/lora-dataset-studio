@@ -22,7 +22,7 @@ export function formatDiagnostic(d) {
 
   const L = []
   L.push('```')
-  L.push(`LoRA Dataset Studio diagnostic — v${d.app_version}${d.git_sha ? ` (${d.git_sha})` : ''}`)
+  L.push(`LoRA Dataset Studio diagnostic · v${d.app_version}${d.git_sha ? ` (${d.git_sha})` : ''}`)
   L.push(`OS: ${d.os} · Python ${d.python}${pml.ml_supported === false ? ` (⚠ outside ML wheel range ${pml.ml_range})` : ''}`)
 
   L.push('── Engines ──')
@@ -46,7 +46,7 @@ export function formatDiagnostic(d) {
   // were traced to different probes. Say what it means, only when it applies.
   if (c.comfyui_reachable && !c.klein_model && e.klein) {
     L.push('  klein model resolved from a custom path (nothing named "klein" '
-           + 'under diffusion_models) — expected on a shared/extra_model_paths setup')
+           + 'under diffusion_models) · expected on a shared/extra_model_paths setup')
   }
 
   // WHICH file each engine would load. A "generation fails" report used to say

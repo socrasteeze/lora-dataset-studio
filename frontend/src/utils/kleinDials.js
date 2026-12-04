@@ -32,7 +32,7 @@ export const clampKleinSteps = (v, fallback) => {
 export function kleinStepsDescription(value) {
   const n = clampKleinSteps(value);
   if (n <= 4) return `${n} · faster than the shipped 5, expect rougher renders`;
-  if (n === 5) return `${n} · the shipped default — what every Klein run used before this dial`;
+  if (n === 5) return `${n} · the shipped default · what every Klein run used before this dial`;
   if (n <= 12) return `${n} · cleaner renders, and ${(n / 5).toFixed(1)}× the wait per image`;
   return `${n} · much longer waits, with little left to gain on this graph`;
 }

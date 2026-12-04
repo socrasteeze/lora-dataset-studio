@@ -78,7 +78,7 @@ export function splitAvailability(clip, currentTime) {
   }
   if (at - Number(clip.start_s) < MIN_CLIP_S
       || Number(clip.end_s) - at < MIN_CLIP_S) {
-    return { why: `Both halves must last at least ${MIN_CLIP_S}s — move the `
+    return { why: `Both halves must last at least ${MIN_CLIP_S}s · move the `
       + 'playhead further from the ends.' }
   }
   return { at }
@@ -200,7 +200,7 @@ export function firstShotBounds(source, lengthS = NEW_SHOT_S) {
  * A constant rather than prose in the JSX so the wording is testable and lives
  * next to the rule it describes. */
 export const I2V_FIRST_FRAME_HINT =
-  'For image-to-video targets, the first frame is the conditioning image — '
+  'For image-to-video targets, the first frame is the conditioning image · '
   + 'moving the start picks which frame the model learns to animate from.'
 
 /** What to tell the user right after a retouch.
@@ -214,7 +214,7 @@ export function retouchToast(kind) {
   const thumbs = ' Run Make thumbnails again when you are done cutting.'
   if (kind === 'create') {
     // Nothing was dropped — this shot never had a thumbnail to lose.
-    return `New shot added — it has no thumbnail yet.${thumbs}`
+    return `New shot added · it has no thumbnail yet.${thumbs}`
   }
   const dropped = ' Its thumbnail and quality scores were dropped, because they '
     + 'described the old bounds.'

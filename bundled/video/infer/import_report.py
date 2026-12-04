@@ -34,6 +34,6 @@ def import_failure(exc: BaseException) -> str:
     name = getattr(exc, 'name', None)
     if isinstance(exc, ModuleNotFoundError) and name:
         return (f'ML dependency not installed: no module named {name!r} in this '
-                f'interpreter — install it from Setup')
+                f'interpreter · install it from Setup')
     return (f'ML dependency installed but broken: importing it raised '
             f'{type(exc).__name__}: {exc}')

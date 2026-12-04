@@ -66,7 +66,7 @@ test('genuinely idle says so, and counts what is waiting', () => {
   const queued = activityHeadline({
     running: [], gpu_flags: {}, bank_queue: { items: [{ bank_id: 1 }, { bank_id: 2 }] },
   })
-  assert.match(queued.text, /Idle — 2 bank\(s\) waiting/)
+  assert.match(queued.text, /Idle · 2 bank\(s\) waiting/)
 })
 
 test('a healthy run counts what is running and what is behind it', () => {

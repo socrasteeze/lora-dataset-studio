@@ -28,7 +28,7 @@ export function clipboardUnavailableReason(env = globalThis) {
   // rather than guessing from the URL (file://, extensions and about: pages all
   // have their own rules).
   if (env?.isSecureContext === false) {
-    return 'this page is not on a secure origin — browsers only allow the clipboard on HTTPS or localhost';
+    return 'this page is not on a secure origin · browsers only allow the clipboard on HTTPS or localhost';
   }
   return 'this browser did not offer a clipboard';
 }
@@ -88,7 +88,7 @@ export function writeFailureReason(err) {
   if (name === 'NotAllowedError') {
     // Either the permission was denied, or the write was not inside a user
     // gesture. Both look identical from here, so say both.
-    return 'the browser blocked the clipboard — it only allows a copy directly from a click, and the page must have clipboard permission';
+    return 'the browser blocked the clipboard · it only allows a copy directly from a click, and the page must have clipboard permission';
   }
   if (name === 'SecurityError') {
     return 'the browser refused the clipboard on this origin';

@@ -23,7 +23,7 @@ export default function ResultsGrid({ gridRows, gridCols, variantsInData, showPr
       )}
       {variantsInData.length > 1 && (
         <span className="text-content-muted text-2xs uppercase">
-          {variant.zModelLabel ? `${variant.zModelLabel} · ` : ''}Format {variant.aspect || '—'}{variant.cfg != null ? ` · CFG ${fmt(variant.cfg)}` : ''}{variant.steps != null ? ` · ${variant.steps}${variant.steps2 != null ? '/' + variant.steps2 : ''} steps` : ''}
+          {variant.zModelLabel ? `${variant.zModelLabel} · ` : ''}Format {variant.aspect || '-'}{variant.cfg != null ? ` · CFG ${fmt(variant.cfg)}` : ''}{variant.steps != null ? ` · ${variant.steps}${variant.steps2 != null ? '/' + variant.steps2 : ''} steps` : ''}
         </span>
       )}
       <div className="overflow-x-auto">

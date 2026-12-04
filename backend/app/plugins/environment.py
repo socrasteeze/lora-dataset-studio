@@ -167,7 +167,7 @@ def interpreter(record, *, ready=True):
     env_dir = _owned_dir(record)
     python = Path(_venv_python(env_dir))
     if not python.is_file() or not (env_dir / 'pyvenv.cfg').is_file():
-        raise EnvironmentError('No environment yet — install the Python environment on this plugin’s card in Setup ▸ Plugins.')
+        raise EnvironmentError('No environment yet · install the Python environment on this plugin’s card in Setup ▸ Plugins.')
     if ready and not _matches_signature(_metadata(_inside(env_dir / RECEIPT, env_dir.parent.parent)),
                                        _signature(record)):
         raise EnvironmentError('The plugin environment needs installation or repair from Setup ▸ Plugins.')
@@ -321,7 +321,7 @@ def _verify_interpreter(python, env_dir):
     if not valid:
         raise EnvironmentError('The plugin interpreter did not verify as its own isolated environment.')
     if not compatible:
-        raise EnvironmentError('Plugin CPU workers require Python 3.10–3.12. Move this plugin’s old environment aside, then install its environment again; its packages have not been changed.')
+        raise EnvironmentError('Plugin CPU workers require Python 3.10-3.12. Move this plugin’s old environment aside, then install its environment again; its packages have not been changed.')
 
 
 # Runs in the plugin interpreter. pip keeps an installed version whose files

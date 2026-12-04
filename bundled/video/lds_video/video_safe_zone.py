@@ -163,7 +163,7 @@ def text_engine_reason():
     probe = probe_video_text()
     if probe.get('ok'):
         return None
-    return (f'burned-in text was not read — {probe.get("detail")}'
+    return (f'burned-in text was not read · {probe.get("detail")}'
             if probe.get('detail') else 'burned-in text was not read')
 
 

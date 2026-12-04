@@ -50,5 +50,5 @@ def scene_framing(framing) -> str:
 def scene_label(index: int, stem: str) -> str:
     """"Scene 3 — page_003.jpg" — ``index`` is 0-based over the KEPT scenes, so
     the numbering follows the sequence a user reads, not the row ids behind it."""
-    label = f'Scene {index + 1} — {stem}'
+    label = f'Scene {index + 1} · {stem}'
     return label if len(label) <= SCENE_MAX_LABEL else label[:SCENE_MAX_LABEL - 1] + '…'

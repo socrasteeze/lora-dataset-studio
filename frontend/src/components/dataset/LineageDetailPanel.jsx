@@ -157,7 +157,7 @@ export default function LineageDetailPanel({ node, onClose, onNodeChanged, onNod
           onChange={(e) => setRunNote(e.target.value)}
           onBlur={saveRunNote}
           rows={3}
-          placeholder="e.g. best overall — v3 dataset, ProdigyPlus"
+          placeholder="e.g. best overall · v3 dataset, ProdigyPlus"
           className="mt-1 w-full resize-y rounded-md border border-border bg-app/60 p-2 text-xs text-content placeholder:text-content-subtle focus:border-indigo-400/60 focus:outline-none" />
       </section>
 

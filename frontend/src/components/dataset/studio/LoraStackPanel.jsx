@@ -54,7 +54,7 @@ export default function LoraStackPanel({ selection, mode, onMode, weights, onWei
           ? 'All checked LoRAs load together in the same image, each at its own weight. '
             + (injectTrigger
               ? 'Every trigger word is injected into the prompt. '
-              : 'The Trigger word box is unticked — no trigger words are injected. ')
+              : 'The Trigger word box is unticked · no trigger words are injected. ')
             + 'Tick several weights on a LoRA and the launch renders every combination of them.'
           : 'Each LoRA is tested on its own, one column per LoRA, swept across the '
             + 'strengths below.'}

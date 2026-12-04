@@ -154,7 +154,7 @@ def dataset_train(dataset_id):
             # none, so naming one would send the user looking for a button
             # that does not exist. Say what IS true: LoRA is the lane here.
             'error': ('full_transformer training needs more VRAM than a local '
-                      'run can offer — switch to LoRA'),
+                      'run can offer · switch to LoRA'),
             'training_mode': mode,
         }), 400
     # A machine other than this one runs in its OWN lane (peer_training), never
@@ -441,7 +441,7 @@ def dataset_train_stop():
         return jsonify({
             'ok': False,
             'error': 'Sent the stop signal but could not confirm the training '
-                     'process actually exited. It may still be running — try '
+                     'process actually exited. It may still be running · try '
                      'Stop again in a moment.',
         }), 502
     if stopped is False:
@@ -980,7 +980,7 @@ def train_base_file_advisory():
         # a single-file checkpoint at all. Both are "not a base", said the same way.
         return jsonify({'status': 'not_a_model', 'filename': name,
                         'trainable': False, 'level': 'error', 'quantization': '',
-                        'note': f'{name} is not a .safetensors checkpoint — training '
+                        'note': f'{name} is not a .safetensors checkpoint · training '
                                 f'needs a single-file model in that format.'}), 200
     if not os.path.isfile(raw):
         return jsonify({'status': 'missing', 'filename': name, 'trainable': False,
@@ -1192,7 +1192,7 @@ _STYLE_BUILTIN_PRESETS = [
         # compatibility spelling for callers that used the model's public name.
         'variants': ['base', 'raw'],
         'builtin': True,
-        'description': "Krea's own style path — rank 32/32 with linear "
+        'description': "Krea's own style path · rank 32/32 with linear "
                        'timesteps, trained on Raw (validate on Turbo); '
                        'content-only probes every 250 steps.',
         'settings': _style_preset_settings(32, 32, timestep_type='linear'),
@@ -1208,7 +1208,7 @@ _STYLE_BUILTIN_PRESETS = [
         'variants': ['4b', '9b'],
         'builtin': True,
         'description': "Rank 32/32 with Klein's canonical weighted timesteps; "
-                       'BFL recommends the shorter step envelope for style — '
+                       'BFL recommends the shorter step envelope for style · '
                        'content-only probes every 250 steps.',
         'settings': _style_preset_settings(32, 32, timestep_type='weighted'),
     },
@@ -1260,7 +1260,7 @@ _STYLE_BUILTIN_PRESETS = [
         'dataset_kind': 'style',
         'variants': [],
         'builtin': True,
-        'description': 'Full-strength rank 32/32 at native 1024 — research '
+        'description': 'Full-strength rank 32/32 at native 1024 · research '
                        'recommends alpha = rank for style (half-strength is a '
                        'character trick).',
         'settings': _style_preset_settings(32, 32, resolution='1024'),
@@ -1995,7 +1995,7 @@ def dataset_train_import(dataset_id):
     if res.get('collision'):
         # A different LoRA already used that name — the import was renamed rather
         # than silently overwriting it; tell the UI so it can surface the note.
-        out['note'] = (f'A different LoRA already used that name — saved as '
+        out['note'] = (f'A different LoRA already used that name · saved as '
                        f'{res["name"]} to avoid overwriting it.')
     return jsonify(out)
 
@@ -2074,7 +2074,7 @@ def dataset_train_cloud_custom_base_push(dataset_id):
         return jsonify({'error': 'not found'}), 404
     token = cfg.secret('HF_TOKEN')
     if not token:
-        return jsonify({'error': 'no Hugging Face token configured — paste an '
+        return jsonify({'error': 'no Hugging Face token configured · paste an '
                         'HF_TOKEN in Settings ▸ API keys'}), 400
     d = request.get_json(silent=True) or {}
     from ..services import hf_base_push
@@ -2399,7 +2399,7 @@ def _dataset_train_run_delete_cascade(record_id):
         return jsonify({'error': 'unknown run'}), 404
     if status == 'training':
         where = ('a cloud pod' if out.get('error') == 'cloud' else 'this dataset')
-        return jsonify({**out, 'error': f'{where} is training right now — stop the '
+        return jsonify({**out, 'error': f'{where} is training right now · stop the '
                                         'run before deleting it.'}), 409
     if status == 'partial':
         return jsonify({**out, 'error': 'Some files could not be removed, so the run '
@@ -2444,7 +2444,7 @@ def dataset_lineage_generate_previews(dataset_id):
         return jsonify({'error': 'not found'}), 404
     if ct.training_in_progress():
         return jsonify({'error': 'GPU busy',
-                        'detail': 'A LoRA training is running — previews share the '
+                        'detail': 'A LoRA training is running · previews share the '
                                   'GPU with training, so try again once it finishes.'
                         }), 409
     d = request.get_json(silent=True) or {}
@@ -2460,7 +2460,7 @@ def dataset_lineage_generate_previews(dataset_id):
     if out.get('needs_setup'):
         return jsonify({'error': 'No deployed checkpoint to preview',
                         'detail': 'None of the selected checkpoints has a deployed '
-                                  'LoRA for this family yet — import/deploy it first, '
+                                  'LoRA for this family yet · import/deploy it first, '
                                   'then generate a preview.',
                         'needs_setup': True, 'skipped': out.get('skipped', [])}), 409
     return jsonify(out)
@@ -2745,7 +2745,7 @@ def train_checkpoint_images_delete(record_id, step):
         out = ct.delete_checkpoint_images(record_id, step, ids)
     except OSError as e:
         current_app.logger.warning('checkpoint gallery delete failed: %s', e)
-        return jsonify({'error': 'Could not delete these images — a file is '
+        return jsonify({'error': 'Could not delete these images · a file is '
                                  'locked or unreachable. Try again.'}), 500
     return jsonify({'ok': True, **out})
 
@@ -2783,7 +2783,7 @@ def app_gallery_images_delete():
         out = ct.delete_gallery_images(ids)
     except OSError as e:
         current_app.logger.warning('gallery delete failed: %s', e)
-        return jsonify({'error': 'Could not delete these images — a file is '
+        return jsonify({'error': 'Could not delete these images · a file is '
                                  'locked or unreachable. Try again.'}), 500
     return jsonify({'ok': True, **out})
 
@@ -2796,7 +2796,7 @@ def app_gallery_images_zip():
     from .datasets import _zip_download
     ids = _zip_ids_arg()
     if ids is None:
-        return jsonify({'error': 'ids is required — pick the images first'}), 400
+        return jsonify({'error': 'ids is required · pick the images first'}), 400
     plan = gdl.app_gallery_download_plan(ids)
     if not plan['ok']:
         return jsonify({'error': plan['note']}), 404
@@ -2814,7 +2814,7 @@ def app_gallery_images_zip_plan():
     from ..services import gallery_download as gdl
     ids = _zip_ids_arg()
     if ids is None:
-        return jsonify({'error': 'ids is required — pick the images first'}), 400
+        return jsonify({'error': 'ids is required · pick the images first'}), 400
     plan = gdl.app_gallery_download_plan(ids)
     return jsonify({k: v for k, v in plan.items() if k != 'entries'})
 
@@ -2953,7 +2953,7 @@ def train_run_images_delete(record_id):
         out = ct.delete_checkpoint_images(record_id, None, ids)
     except OSError as e:
         current_app.logger.warning('run gallery delete failed: %s', e)
-        return jsonify({'error': 'Could not delete these images — a file is '
+        return jsonify({'error': 'Could not delete these images · a file is '
                                  'locked or unreachable. Try again.'}), 500
     return jsonify({'ok': True, **out})
 

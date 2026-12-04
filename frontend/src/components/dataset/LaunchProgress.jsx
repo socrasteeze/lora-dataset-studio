@@ -30,7 +30,7 @@ export default function LaunchProgress({ launch }) {
             <span className="min-w-0 break-words">
               {s.label}
               <span className="sr-only">
-                {s.state === 'done' ? ' — done' : s.state === 'active' ? ' — in progress' : ' — pending'}
+                {s.state === 'done' ? ' · done' : s.state === 'active' ? ' · in progress' : ' · pending'}
               </span>
               {s.state === 'active' && view.detail && (
                 <span className="block font-normal text-content-muted">{view.detail}</span>

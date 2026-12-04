@@ -60,7 +60,7 @@ export default function NewVideoDatasetForm() {
           setTargetKey(e.target.value); setFrames(defaultFrames(targets.find((t) => t.key === e.target.value))); setSizeKey('source')
         }}>
           {!targets.length && <option value="">Loading targets</option>}
-          {targets.map((t) => <option key={t.key} value={t.key}>{t.label}{t.training_verified ? '' : ' — training not verified'}</option>)}
+          {targets.map((t) => <option key={t.key} value={t.key}>{t.label}{t.training_verified ? '' : ' · training not verified'}</option>)}
         </select>
       </label>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

@@ -155,7 +155,7 @@ export default function RunDeleteSection({ recordId, datasetId, onDeleted, onClo
                 <ul className="m-0 mb-3 list-disc space-y-1 pl-4 text-content-muted text-xs">
                   {confirmation.losses.length
                     ? confirmation.losses.map((l) => <li key={l}>{l}</li>)
-                    : <li>the run entry only — nothing else is attached to it</li>}
+                    : <li>the run entry only · nothing else is attached to it</li>}
                 </ul>
               </>
             )}

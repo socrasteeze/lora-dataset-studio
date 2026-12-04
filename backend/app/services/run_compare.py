@@ -192,7 +192,7 @@ def compare(a_id, b_id) -> dict:
         # per-image half, whose ids belonged to another install). The wording
         # covers both rather than asserting a history it cannot know.
         if snap is None:
-            notes.append(f'Run {label} (#{rec.id}) has no full snapshot — its '
+            notes.append(f'Run {label} (#{rec.id}) has no full snapshot · its '
                          'caption text, image content hashes and machine details '
                          'are not available. It predates full snapshots, or was '
                          'restored from a backup.')

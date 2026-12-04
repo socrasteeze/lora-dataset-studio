@@ -49,10 +49,10 @@ export const FLAG_PREREQ = {
 
 /** The gesture that unblocks each prerequisite, in the app's own button names. */
 const FLAG_PREREQ_TEXT = {
-  scan: 'run 🔎 Scan first — no image here has been measured yet',
-  provenance: 'run 🔎 Rescan first — this bank was scanned before the pass that measures it',
-  score: 'run ✨ Score first — nothing here has been scored yet',
-  watermark: 'run 🚩 Find watermarks first — nothing here has been checked yet',
+  scan: 'run 🔎 Scan first · no image here has been measured yet',
+  provenance: 'run 🔎 Rescan first · this bank was scanned before the pass that measures it',
+  score: 'run ✨ Score first · nothing here has been scored yet',
+  watermark: 'run 🚩 Find watermarks first · nothing here has been checked yet',
 }
 
 /** How many images the pass behind `kind` has reached in this bank.
@@ -94,11 +94,11 @@ export function unscannedNotice(counts) {
     unscanned,
     scannable,
     text: `${n(unscanned)} of ${n(total)} image(s) have never been scanned. `
-      + 'Quality flags cannot see them — that is not "they are clean", it is '
+      + 'Quality flags cannot see them · that is not "they are clean", it is '
       + '"nothing has been measured".',
     action: scannable > 0
       ? `🔎 Scan picks up ${n(scannable)} of them.`
-      : 'They are all rejected already, so 🔎 Scan skips them — un-reject to measure them.',
+      : 'They are all rejected already, so 🔎 Scan skips them · un-reject to measure them.',
     // Only voiced when the two numbers actually differ; on most banks they do not.
     caveat: left > 0 && scannable > 0
       ? `The other ${n(left)} are already rejected and stay out of the scan.`
@@ -121,7 +121,7 @@ export function pickedCandidates(picked, flagsActionable) {
   if (!flags.length) return null
   const sum = flags.reduce((a, f) => a + (flagsActionable?.[f] ?? 0), 0)
   if (sum === 0) {
-    return { sum, exact: true, text: 'Nothing to reject — no undecided image carries these flags.' }
+    return { sum, exact: true, text: 'Nothing to reject · no undecided image carries these flags.' }
   }
   // One flag ticked: the number is exact, so say it plainly.
   const exact = flags.length === 1
@@ -130,7 +130,7 @@ export function pickedCandidates(picked, flagsActionable) {
     exact,
     text: exact
       ? `${n(sum)} undecided image(s) will be rejected.`
-      : `Up to ${n(sum)} undecided image(s) — one carrying two ticked flags is counted twice here.`,
+      : `Up to ${n(sum)} undecided image(s) · one carrying two ticked flags is counted twice here.`,
   }
 }
 

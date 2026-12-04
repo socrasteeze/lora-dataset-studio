@@ -144,9 +144,9 @@ export default function VideoClipLightbox({
                      decode that codec (ProRes in a .mov, HEVC in a .mkv…). The
                      bank does not care — detection reads the file server-side and
                      promotion re-encodes it. Only this preview is unavailable. */
-                  'Your browser can’t play this file’s format. The shot is still fine — '
+                  'Your browser can’t play this file’s format. The shot is still fine · '
                   + 'detection read it, its thumbnail is real, and promotion re-encodes it.'
-                : 'This shot has no playable range — its start and end are the same.'}
+                : 'This shot has no playable range · its start and end are the same.'}
             </p>
           )}
         </div>
@@ -183,7 +183,7 @@ export default function VideoClipLightbox({
         <div className="rounded-lg border border-white/15 bg-black/40 p-2">
           <label htmlFor="video-clip-caption"
             className="block text-xs font-semibold text-white/80">
-            Caption <span className="font-normal text-white/50">— the training prompt</span>
+            Caption <span className="font-normal text-white/50">· the training prompt</span>
           </label>
           <textarea id="video-clip-caption" rows={2} value={caption}
             onChange={(e) => setCaption(e.target.value)}

@@ -557,7 +557,7 @@ def test_stopping_writes_the_computed_scores_and_leaves_style_alone(
     other = next(n for n in rows if n != first)
     assert rows[other].aesthetic_score is None
     detail = client.get(f'/api/bank/{bank_id}').get_json()['activity']['detail']
-    assert 'Stopped' in detail and '1 score(s) saved' in detail
+    assert 'Stopped' in detail and '1 score saved' in detail and '1 image scored' in detail
     assert 'style groups need a full pass' in detail
 
 
@@ -645,7 +645,7 @@ def test_the_closing_line_separates_recomputed_from_reused(
     monkeypatch.setattr(banks, '_SCORE_SCRIPT', script)
     client.post(f'/api/bank/{bank_id}/score', json={})
     detail = client.get(f'/api/bank/{bank_id}').get_json()['activity']['detail']
-    assert 'scored 3 image(s)' in detail
+    assert 'scored 3 images' in detail
     assert '1 newly computed, 2 reused from cache' in detail
 
 
@@ -883,7 +883,7 @@ def test_one_unreadable_image_does_not_discard_the_style_grouping(
     detail = client.get(f'/api/bank/{bank_id}').get_json()['activity']['detail']
     assert 'discarded' not in detail
     assert 'changed' not in detail, 'a failed image is not a changed one'
-    assert '1 image(s) failed' in detail
+    assert '1 image failed' in detail
 
 
 def test_cuda_stop_saves_the_whole_current_batch_and_resume_skips_it(tmp_path, monkeypatch):

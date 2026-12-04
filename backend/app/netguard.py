@@ -208,7 +208,7 @@ def install_network_guard(app):
         if not token:
             # Non-loopback client but no token configured (custom WSGI launch that
             # bypassed run.py): fail CLOSED with an actionable message.
-            return jsonify({'error': 'access requires an access token — '
+            return jsonify({'error': 'access requires an access token · '
                                      'set LDS_ACCESS_TOKEN or start LDS with its launcher'}), 403
         # Bind a session to the current credential. A bare legacy flag, or a
         # session from before a token change, must not bypass local protection.

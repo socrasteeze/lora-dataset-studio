@@ -25,7 +25,7 @@ export default function LoraRankingPanel({ ranking }) {
               <li key={r.dataset_id}
                 className="flex items-center gap-2 flex-wrap text-2xs rounded px-1.5 py-1 bg-app/30">
                 <span className="text-content-subtle tabular-nums w-5 text-right" aria-label={`Rank ${i + 1}`}>#{i + 1}</span>
-                <span className="text-content font-medium truncate max-w-[160px]" title={`${r.lora_label} — ${r.dataset_name || ''}`}>
+                <span className="text-content font-medium truncate max-w-[160px]" title={`${r.lora_label} · ${r.dataset_name || ''}`}>
                   {r.lora_label}
                 </span>
                 <span className="text-green-300 tabular-nums" aria-label={`${r.likes || 0} likes`}>👍 {r.likes || 0}</span>
@@ -62,14 +62,14 @@ function HowVotingWorks() {
       <div className="flex flex-col gap-1.5 px-2 pb-2 text-2xs leading-relaxed text-content-muted">
         <p className="m-0">
           You rate each generated image 👍 or 👎. Ratings are grouped per
-          <strong> configuration</strong> — the LoRA and its strength, plus the base model,
-          aspect, CFG and steps — so what is being judged is a whole recipe, not one picture.
+          <strong> configuration</strong> · the LoRA and its strength, plus the base model,
+          aspect, CFG and steps · so what is being judged is a whole recipe, not one picture.
           Images that failed to generate are left out entirely: a broken config cannot be
           judged, and counting it would distort the result.
         </p>
         <p className="m-0">
           The percentage is <strong>not</strong> the share of 👍. It is the low end of the
-          plausible range for that share, given how many votes you cast — so it rewards a
+          plausible range for that share, given how many votes you cast · so it rewards a
           high approval rate <em>and</em> enough votes to believe it. That is why a config
           with <strong>2👍/2</strong> (34%) outranks one with <strong>6👍4👎</strong> (31%),
           and <strong>5👍/5</strong> (57%) outranks <strong>2👍/2</strong>.
@@ -77,7 +77,7 @@ function HowVotingWorks() {
         <p className="m-0">
           Ranking on raw 👍−👎 would just favour whatever you tested the most, and ranking on
           the plain rate would put a single lucky vote on top. Below 3 votes a configuration is
-          flagged low-confidence: it is a hint, not a verdict — keep voting to settle it.
+          flagged low-confidence: it is a hint, not a verdict · keep voting to settle it.
         </p>
       </div>
     </details>

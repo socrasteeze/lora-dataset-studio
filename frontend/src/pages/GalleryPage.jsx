@@ -455,7 +455,7 @@ export default function GalleryPage() {
                     : setZoomIndex(idx))}
                   aria-pressed={picking ? isPicked : undefined}
                   title={picking
-                    ? (isPicked ? 'Selected — tap to unselect' : 'Tap to select')
+                    ? (isPicked ? 'Selected · tap to unselect' : 'Tap to select')
                     : imageFactsLine(img)}
                   className={`block aspect-square w-full overflow-hidden rounded-md border bg-black/40 ${isPicked
                     ? 'border-rose-400 ring-2 ring-rose-400/70'
@@ -493,7 +493,7 @@ export default function GalleryPage() {
                      otherwise. */
                   <span aria-hidden
                     title={isCameraView(img)
-                      ? `Camera view — ${poseLabel(img.camera_pose) || 'another angle'}`
+                      ? `Camera view · ${poseLabel(img.camera_pose) || 'another angle'}`
                       : 'Upscale & improve result'}
                     className="pointer-events-none absolute bottom-0.5 left-1 text-2xs">
                     {isCameraView(img) ? '📷' : '✨'}
@@ -555,7 +555,7 @@ export default function GalleryPage() {
             <button type="button" data-testid="gallery-download-files"
               onClick={runFiles} disabled={!!filesProgress}
               aria-busy={!!filesProgress}
-              title="Save each selected image as its own file — no archive to unpack; your browser may ask once to allow multiple downloads"
+              title="Save each selected image as its own file · no archive to unpack; your browser may ask once to allow multiple downloads"
               className={`${btnClass({ size: 'sm', noShrink: true })} hover:border-indigo-400/50`}>
               {filesProgress
                 ? `Saving ${Math.min(filesProgress.done + 1, filesProgress.total)}/${filesProgress.total}`

@@ -84,7 +84,7 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
       ? [{ pack: cu.video_studio_sage.pack, url: cu.video_studio_sage.url,
         search: cu.video_studio_sage.search,
         present: cu.video_studio_sage.present,
-        unlocks: 'SageAttention — a speed patch, used when present' }]
+        unlocks: 'SageAttention · a speed patch, used when present' }]
       : []),
   ]
   const rows = (phase === 'idle' ? plan : tracked) || []
@@ -166,7 +166,7 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
       <p className="mt-1 text-sm text-content-muted">
         Renders a clip from a trained video LoRA, in the Test Studio’s Video tab.
         The four required files are about <strong>39.5 GB</strong>, and this card
-        downloads them — from{' '}
+        downloads them · from{' '}
         <a href={MODEL_URL} target="_blank" rel="noreferrer" className="underline">
           Comfy-Org/MiniMax-H3
         </a>. The optional 4-step{' '}
@@ -180,7 +180,7 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
 
       {!dirValid && (
         <p className="mt-3 text-sm text-amber-300">
-          Set a valid ComfyUI folder first — the weights are downloaded into it.
+          Set a valid ComfyUI folder first · the weights are downloaded into it.
         </p>
       )}
       {error && <p role="alert" className="mt-3 text-sm text-amber-300">{error}</p>}
@@ -215,7 +215,7 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
           </button>
           {phase === 'done' && !error && (
             <p className="mt-2 text-sm text-content-muted">
-              Weights are read on demand — nothing to restart. A node pack you
+              Weights are read on demand · nothing to restart. A node pack you
               install yourself does need a ComfyUI restart.
             </p>
           )}
@@ -224,12 +224,12 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
 
       {/* Third-party ComfyUI packs are installed manually. */}
       <div className="lds-section mt-4 py-3 text-sm">
-        <p className="font-medium text-content">Optional — installed on the ComfyUI side</p>
+        <p className="font-medium text-content">Optional · installed on the ComfyUI side</p>
         <p className="mt-1 text-content-subtle">
           These third-party packs are ComfyUI custom nodes, not model files.
           Install them yourself through ComfyUI-Manager
           (search terms below) or by cloning, then restart ComfyUI. Everything
-          renders without them — each one unlocks one checkbox.
+          renders without them · each one unlocks one checkbox.
         </p>
         <ul className="mt-2 space-y-1 text-content-muted">
           {packRows.map((r) => (
@@ -238,7 +238,7 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
                 {r.present === false ? '○' : r.present ? '✓' : '·'}
               </span>
               <a href={r.url} target="_blank" rel="noreferrer" className="underline">{r.pack}</a>
-              <span className="text-content-subtle">— {r.unlocks}</span>
+              <span className="text-content-subtle">- {r.unlocks}</span>
               <span className="text-content-subtle">· search “{r.search}”</span>
             </li>
           ))}
@@ -254,14 +254,14 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
                 <code className="break-all">{m.filename}</code> → put it in{' '}
                 <code>{m.place_in}</code>
                 <span className="text-content-subtle">
-                  {' '}— only needed for the {m.what === 'eros' ? '10Eros base' : 'latent upscale'} option.
+                  {' '}· only needed for the {m.what === 'eros' ? '10Eros base' : 'latent upscale'} option.
                 </span>
               </li>
             ))}
           </ul>
           <p className="mt-1 text-content-subtle">
             The upscaler has no source this app can verify, and the 10Eros base is
-            somebody else’s finetune — both stay a deliberate choice, not a
+            somebody else’s finetune · both stay a deliberate choice, not a
             default download.
           </p>
         </div>

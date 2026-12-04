@@ -76,7 +76,7 @@ export default function BlendWeightRow({
       </div>
       <p className="m-0 text-content-subtle text-2xs">
         {sweeping
-          ? `Sweeping ${set.length} weight${set.length > 1 ? 's' : ''} — the slider is ignored for this LoRA.`
+          ? `Sweeping ${set.length} weight${set.length > 1 ? 's' : ''} · the slider is ignored for this LoRA.`
           : 'No box ticked: the slider above is this LoRA’s weight.'}
       </p>
     </li>

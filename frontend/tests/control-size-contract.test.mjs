@@ -73,7 +73,7 @@ test('standalone plugin fields match host controls and release textarea height',
   for (const token of controlHeight('md').split(/\s+/)) {
     assert.ok(classes.includes(token), `plugin fields lost host height ${token}`)
   }
-  for (const token of ['text-sm', 'py-0', '[&:is(textarea)]:h-auto',
+  for (const token of ['text-base', 'leading-5', 'py-0', '[&:is(textarea)]:h-auto',
     '[&:is(textarea)]:min-h-0', '[&:is(textarea)]:py-2']) {
     assert.ok(classes.includes(token), `plugin fields lost ${token}`)
   }
