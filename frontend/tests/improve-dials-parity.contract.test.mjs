@@ -53,21 +53,10 @@ test('the bank mounts them Klein-only, and inside the launch window', () => {
   assert.match(dialog.split('</PassDialog>')[0], /<KleinImproveNote/)
 })
 
-test('the bank stops pointing at Settings for what it now offers', () => {
-  const passes = readSource('src/components/bank/bankPasses.js')
-  const improve = passes.split('  improve: {')[1].split('\n  },')[0]
-  assert.match(improve, /editable in this window/)
-  assert.doesNotMatch(improve, /The improve instruction \(Settings/,
-    'the line that sent the reader away is the one this port replaces')
-})
-
-test('the app-wide sentence is true on a bank, not only in a dataset', () => {
-  // The panel states its own reach unconditionally; on a bank the old wording
-  // ("in every dataset") described a scope the reader is not even in.
-  const editor = readSource('../bundled/image_upscale/frontend/lib/kleinImproveEditor.js')
-  const scope = editor.split('export const IMPROVE_SCOPE_NOTE =')[1].split(';')[0]
-  assert.match(scope, /every dataset/)
-  assert.match(scope, /every bank/)
+test('the bank settles shared Klein settings before submitting', () => {
+  const bank = readSource('src/components/bank/BankEditPanel.jsx')
+  const launch = bank.split('const launchImprove =')[1].split('const undo =')[0]
+  assert.match(launch, /if \(kleinPicked\)[\s\S]*flushImproveSettings\(\)[\s\S]*await whenImproveSettingsSettled\(\)[\s\S]*await postJson/)
 })
 
 test('Klein finishing resets use the visible field names', () => {

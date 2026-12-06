@@ -128,20 +128,13 @@ test('the ✨ pass is in the catalog, named in refusals, and out of the pass row
   // No "run it again" tick box: an improved image leaves the pool and comes
   // back through ↩ Revert, so a second render is never a quiet side effect.
   assert.equal(spec.redo, null)
-  assert.ok(spec.binCost, 'the bin is offered with no stated cost')
   // Named when it holds the bank, so another pass refuses in the user's words.
   assert.equal(JOB_LABELS.improve, '✨ Upscale & improve')
   // Its button lives on the ✂ Edits panel — a second copy in the pass row would
   // read as two different actions (the rule the cleaning levels already follow).
   assert.ok(!BANK_PASS_ORDER.includes('improve'))
   assert.match(passes, /<BankEditPanel/)
-})
-
-test('the caveats say the three things that cost the user something', () => {
-  const text = BANK_PASSES.improve.caveats.join(' ')
-  assert.match(text, /never written to/i)           // your files
-  assert.match(text, /no candidate to validate/i)   // it REPLACES the image
-  assert.match(text, /pass over those images again/i) // the measurements go
+  assert.doesNotMatch(passes, /<Fold[^>]*title="Edits"/)
 })
 
 /* --- the panel renders, in the states that matter ------------------------- */
@@ -174,13 +167,20 @@ test('a bank that HAS edits opens itself, with both engines and the ↩ Revert',
   // to SAY where it is. A feature nobody can find reads as one never shipped.
   assert.match(html, /title="Draw a crop in Review\."/)
   // And it quotes the pool it would run on, from the server's own table.
-  assert.match(html, /4 image\(s\) in this scope/)
+  assert.match(html, /4 images/)
+  assert.doesNotMatch(html, /image\(s\)|Runs on/)
 })
 
 test('a selection retargets ↩ Revert at the selection, not the whole bank', () => {
   const html = panel({ payload: payload(12, 4), selectedIds: [1, 2, 3] })
   assert.match(html, /↩ Revert \(3\)/)
   assert.doesNotMatch(html, /Revert All/)
+})
+
+test('one selected image uses singular copy and leaves improve available', () => {
+  const html = panel({ payload: payload(1, 0, 0), selectedIds: [1] })
+  assert.match(html, />1 image</)
+  assert.match(html, /<button(?![^>]*disabled="")[^>]*>✨ Upscale &amp; improve<\/button>/)
 })
 
 test('the feature is announced and documented', () => {

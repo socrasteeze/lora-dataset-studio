@@ -82,6 +82,29 @@ test('the bin line, whose images ARE scored, gains nothing', () => {
 
 test('the window states the dependency on ✨ Score where the scope is chosen', () => {
   assert.match(dialog(''), /The bin can use only scores saved before rejection/)
+  assert.match(dialog(''), /Saved Settings/)
+  assert.match(dialog(''), /CLIP text encoder/)
+})
+
+const improveDialog = (props = {}) => renderToStaticMarkup(createElement(PassDialog, {
+  passId: 'improve', compact: true, onClose: () => {}, onLaunch: () => {},
+  payload: { pass_scopes: { improve: { todo: { keep: 3, pending: 0, reject: 2 } } } },
+  ...props,
+}))
+
+test('compact improve defaults to selection and lists every nonzero scope', () => {
+  const html = improveDialog({ selectionSize: 1 })
+  assert.match(html, /<option value="selection" selected="">Selection \(up to 1\)/)
+  assert.match(text(html), /Kept \+ Undecided \(3\) Kept \(3\) Unkept \(2\) All Images \(5\)/)
+  assert.doesNotMatch(html, /value="pending"|type="radio"|Saved Settings|This Run/)
+  assert.match(text(html), /Cancel Improve 1$/)
+})
+
+test('compact improve keeps a zero-count scope visible while selected', () => {
+  const html = improveDialog({ scope: 'pending' })
+  assert.match(html, /<option value="pending" selected="">Undecided \(0\)/)
+  assert.match(text(html), /No eligible images\./)
+  assert.match(html, /<button[^>]*disabled[^>]*>Improve<\/button>/)
 })
 
 test('enabled auto-crop shows its consequence and confidence limit in visible text', () => {

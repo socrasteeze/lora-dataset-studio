@@ -203,11 +203,9 @@ export default function BankPassesPanel({
               the watermark cleaning because they are the same KIND of thing: the
               three actions that produce new pixels, each undone by throwing away
               a copy the app made (nofaceman, Discord). */}
-          <Fold compact={compact} title="Edits">
           <BankEditPanel bankId={bankId} live={live}
             payload={payload} selectedIds={[...selected]}
             onChanged={onChanged} />
-          </Fold>
           {!capsLoading && !caps.bank_scoring && (
             <p className="text-xs text-content-muted">
               Install Score in Setup ▸ Quality Tools, or select a Python that has it.

@@ -172,31 +172,15 @@ test('a target computed at runtime still resolves — the setup verdict case', (
   assert.match(read('src/pages/SetupPage.jsx'), /focus=\{verdict\.settingsFocus\}/)
 })
 
-// ---- the reported link -----------------------------------------------------
-
-test('the three improve pointers land on the three things they name', () => {
-  // All three live in KleinImproveNote now (rendered by the lightbox AND the
-  // grid's bulk toolbar) instead of a lone link in the lightbox: the strength
-  // knobs never answered "why did my anime turn realistic" — the instruction
-  // did. The third arrived with the preset chain: the panel tunes a preset's
-  // strengths in place, and BUILDING that preset (adding, removing,
-  // reordering) stays one click away, in the card that owns the list.
+test('improve opens its inline prompt editor and keeps the Settings controls registered', () => {
   const note = read('../bundled/image_upscale/frontend/panels/KleinImproveNote.jsx')
-  const tags = [...note.matchAll(/<SettingsLink\b[\s\S]*?>/g)].map((m) => m[0])
-  assert.equal(tags.length, 3,
-    'the note must offer the instruction, strength and preset controls')
-  assert.ok(tags.filter((tag) => /pluginId="image_upscale"/.test(tag)).length >= 2)
-  assert.ok(tags.some((t) => /focus="identity-prompt-klein-improve"/.test(t)))
-  assert.ok(tags.some((t) => /focus="klein-improve-strength"/.test(t)))
-  assert.ok(tags.some((t) => /focus="klein-generation-lora-presets"/.test(t)))
-  // Each target is the thing its label names, not a section that contains it.
+  assert.doesNotMatch(note, /<SettingsLink\b/)
+  assert.match(note, /Edit prompt/)
+  assert.match(note, /<PromptOverrideField\b/)
   const engines = read('../bundled/image_upscale/frontend/panels/KleinImproveSettings.jsx')
-  assert.match(engines, /id="klein-improve-strength"/)
   assert.match(engines, /id="klein-improve-strength"[^>]*>\s*[\s\S]{0,200}?Upscale Strength/)
   assert.match(engines, /id="identity-prompt-klein-improve"/)
-  // The preset CARD is the half the panel does not do: it is where a row is
-  // added, removed or reordered, which is why the chain points at it by id
-  // rather than at Engines at large.
+  assert.match(read('src/components/settings/EnginesSection.jsx'), /id="klein-generation-lora-presets"/)
 })
 
 // ---- nothing ships targetless by accident ---------------------------------

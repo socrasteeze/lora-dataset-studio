@@ -15,9 +15,7 @@ test('every section a link points at really exists in the settings registry', ()
   const known = new Set([...registry.matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]));
   assert.ok(known.size >= 8, 'settings registry did not parse');
   const files = [
-    // The lightbox's own improve links moved into KleinImproveNote, which the
-    // lightbox AND the grid's bulk toolbar both render — one note, two surfaces.
-    '../../../../bundled/image_upscale/frontend/panels/KleinImproveNote.jsx', '../dataset/CaptionToolsBar.jsx',
+    '../dataset/CaptionToolsBar.jsx',
     '../dataset/TrainingPanel.jsx',
   ];
   let found = 0;
@@ -43,32 +41,21 @@ test('a settings link never triggers the surface it sits on', () => {
   assert.match(link, /onClick=\{\(e\) => e\.stopPropagation\(\)\}/);
 });
 
-test('the improve link is offered where the improve action is', () => {
+test('the improve action opens the shared controls', () => {
   const lightbox = read('../dataset/DatasetLightbox.jsx');
   assert.match(lightbox, /lightboxImproveButtons\(/);
-  // The Klein settings prose no longer mounts inline: the ✨ button opens the
-  // shared ImproveModal, and the note (with its settings links) is that
-  // modal's settings screen — still read in the second before generating,
-  // which is the second that matters. Both lightbox hosts mount the SAME
-  // modal, so the link travels with the action on every surface.
   const modal = read('../shared/ImproveModal.jsx');
   assert.match(modal, /<KleinImproveNote\b/);
   assert.match(lightbox, /<ImproveModal\b/);
   assert.match(read('../shared/GeneratedImageLightbox.jsx'), /<ImproveModal\b/);
-  // The BULK improve is the same action at scale, and it went targetless for a
-  // long time: the instruction that spoils one tile spoils the whole selection.
-  // A batch panel SHOWS its instruction before launching a lot, so its inline
-  // note stays.
   assert.match(read('../dataset/DatasetGrid.jsx'), /<KleinImproveNote\b/);
 });
 
-test('the note offers BOTH improve levers — the words and the amount', () => {
-  // "Adjust improve strength" was the only pointer for a long time, and it aims
-  // at the knobs. The reported complaint (anime turned realistic, Qeeyana on
-  // Reddit) is caused by the INSTRUCTION, which had no pointer at all.
+test('the note offers an inline editor and output size', () => {
   const note = read('../../../../bundled/image_upscale/frontend/panels/KleinImproveNote.jsx');
-  assert.match(note, /focus="identity-prompt-klein-improve"/);
-  assert.match(note, /focus="klein-improve-strength"/);
+  assert.match(note, /Edit prompt/);
+  assert.match(note, /Output MP/);
+  assert.doesNotMatch(note, /<SettingsLink\b/);
 });
 
 // No cloud-rental banner test here: this fork is local-only (FORK_NOTES

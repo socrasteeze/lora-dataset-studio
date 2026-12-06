@@ -1,62 +1,20 @@
-/* The "here is what improve will ask for, and here is where to change it" block,
-   rendered wherever ✨ Upscale & improve can be triggered (the dataset lightbox,
-   the grid's bulk toolbar, the generated-image lightbox). Reasoning, and the
-   report behind it, in kleinImproveHint.js.
-
-   ONE fetch, shared: /api/settings is a full settings payload and this note can
-   mount several times per screen (every lightbox open, the bulk toolbar). The
-   module-level promise below is the whole cache — with a short TTL, because a
-   user who goes to Settings, edits the instruction and comes straight back must
-   not be shown the text they just replaced. A failed request stays loaded:false
-   and the note degrades to "there IS an instruction, it is editable" rather than
-   inventing its content.
-
-   IT NOW SETS, NOT ONLY QUOTES. This file used to declare itself "deliberately
-   NOT a second editor" — pointing at Settings instead. That was reversed on
-   purpose: reading the sentence that ruined your image and then being told to go
-   find it somewhere else is most of the original complaint, not a fix for it.
-   The rule that survives the reversal is the one that mattered in the first
-   place: THERE IS STILL ONLY ONE TRUTH. What the box below writes is the GLOBAL
-   `identity_prompts.klein_improve` setting — the same value Settings edits, with
-   the same "blank = follow the shipped default" contract (shared, not
-   re-implemented: PromptOverrideField + promptOverride.js). No per-image
-   override, no per-run copy. The panel states its own reach out loud
-   (IMPROVE_SCOPE_NOTE), because a control inside a dataset screen reads as
-   per-dataset until something says otherwise.
-
-   AND THAT IS WHAT MAKES THE CACHE THE LOAD-BEARING PART. The 15 s TTL existed
-   for a reader; a WRITER turns it into a correctness problem, because this note
-   is mounted several times at once and the other copies would keep quoting the
-   text the user just replaced — the exact staleness the TTL was added to
-   prevent, now caused from inside. So a successful save does not merely
-   invalidate the cache: it PUBLISHES the payload the server returned to every
-   mounted instance (`subscribers`) and seeds the cache with it. One write, every
-   copy correct, and the next mount does not even re-fetch.
-
-   Settings keeps its link: the other identity prompts, the per-subject picker
-   and the four strength knobs are not here, and never will be. */
+/* Shared Klein controls. Edits write the same app-wide settings as Settings.
+   Publish each saved payload to all mounted copies and the next mount. */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { readImproveSettings, saveImproveSettings } from '../lib/settings.js';
 export { readImproveSettings, saveImproveSettings } from '../lib/settings.js';
-import { SettingsLink, controlHeight } from '@lds/plugin-sdk/ui';
-import { PromptOverrideField } from '@lds/plugin-sdk/ui';
-import { KleinModelSetting } from '@lds/plugin-sdk/ui';
-import { improveInstructionLine, improveAnimeCaution } from '../lib/kleinImproveHint.js';
-import { isFixedLoraDuplicate, fixedLoraDuplicateWarning } from '@lds/plugin-sdk/lora';
+import { KleinModelSetting, PromptOverrideField, controlHeight } from '@lds/plugin-sdk/ui';
+import { isFixedLoraDuplicate } from '@lds/plugin-sdk/lora';
 import {
   IMPROVE_MEGAPIXELS_MAX, IMPROVE_MEGAPIXELS_MIN, IMPROVE_MEGAPIXELS_STEP,
   IMPROVE_OFF_NOTE, IMPROVE_SCOPE_NOTE, PRESET_LORA_STRENGTH_MAX,
   PRESET_LORA_STRENGTH_MIN, PRESET_LORA_STRENGTH_STEP, createImproveSaver,
-  effectiveImprovePrompt, improveEditorState, improveSettingsPatch,
+  improveEditorState, improveSettingsPatch,
   presetChainRows, withPresetRowStrength,
 } from '../lib/kleinImproveEditor.js';
 
 const TTL_MS = 15000;
-/* `value` is the RESOLVED payload, kept beside the promise so a note mounting
-   while the cache is warm can render loaded on its very first frame instead of
-   flashing the "there IS an instruction" wording for a tick. That matters more
-   now than it did: opening the editor on a note that has not settled yet would
-   show a box the user cannot tell from "no instruction". */
+// Keep the last resolved payload so warm mounts can render immediately.
 let cache = { at: 0, promise: null, value: null };
 /** Every mounted note. A save reaches all of them — see the header. */
 const subscribers = new Set();
@@ -91,8 +49,6 @@ function loadSettings() {
   if (!cache.promise || now - cache.at > TTL_MS) {
     const entry = {
       at: now,
-      // Resolve to null on failure: the caller renders the honest "unknown"
-      // wording instead of a toast about a hint nobody asked for.
       promise: readImproveSettings().catch(() => null),
       value: null,
     };
@@ -102,14 +58,7 @@ function loadSettings() {
   return cache.promise;
 }
 
-/** Hand a freshly saved settings payload to the cache AND to every mounted note.
- *  Invalidating alone would only fix the NEXT mount; the copies already on
- *  screen are the ones showing the replaced text.
- *
- *  Exported (as publishKleinImproveSettings) for the OTHER writer of these
- *  values: ↩ "Use these improve settings" saves through its own PUT, and a
- *  note left quoting the replaced instruction for 15 s is the exact staleness
- *  this publish exists to prevent. */
+/** Refresh the mounted controls and the cache after a save. */
 export function publishSettings(payload) {
   if (!payload || typeof payload !== 'object') return;
   cache = { at: Date.now(), promise: Promise.resolve(payload), value: payload };
@@ -132,16 +81,8 @@ export function _seedKleinImproveNoteCache(payload) {
 }
 
 export default function KleinImproveNote({
-  subjectType = '', className = '', datasetId = null,
-  /* Users always start closed — the note is a line, not a form, and it mounts in
-     a 17 rem rail and in a horizontal bar where an always-open textarea would
-     dominate the actions it annotates. The prop exists so the static render test
-     can execute the OPEN branch: mountJsx runs no effects and fires no events,
-     so a branch no test asks for is a branch nothing ever renders (the lesson
-     `dropHint === 'leaving'` shipped). */
-  defaultEditorOpen = false,
+  className = '', datasetId = null, defaultEditorOpen = false,
 }) {
-  // Seeded from the warm cache so a second note does not flash the loading line.
   const [payload, setPayload] = useState(() => cache.value);
   const [open, setOpen] = useState(defaultEditorOpen);
   // Several copies of this note can be open at once (rail + bulk toolbar), and
@@ -189,7 +130,7 @@ export default function KleinImproveNote({
     try {
       publishSettings(await req);
     } catch (e) {
-      if (alive.current) setError(e?.message || 'Could not save the instruction.');
+      if (alive.current) setError(e?.message || 'Could not save improve settings.');
     } finally {
       if (alive.current) setSaving(false);
     }
@@ -220,14 +161,6 @@ export default function KleinImproveNote({
   const presets = draft?.presets ?? server.presets;
   const chain = presetChainRows(presets, loraPreset);
   const presetExists = server.loraPresets.includes(loraPreset);
-  const state = {
-    loaded: server.loaded,
-    enabled,
-    prompt: effectiveImprovePrompt({ stored, shipped: server.shipped }),
-  };
-  const line = improveInstructionLine(state);
-  const caution = improveAnimeCaution({ ...state, subjectType });
-
   const setStored = (v) => {
     setDraft((d) => ({ ...(d || {}), stored: v, enabled: d?.enabled ?? server.enabled }));
     saver.current.schedule('prompt', v);
@@ -262,38 +195,25 @@ export default function KleinImproveNote({
   };
 
   return (
-    // min-w-0 + break-words: the quoted instruction is user text of arbitrary
-    // length and this sits inside flex rows that would otherwise be widened past
-    // a 400 px screen by a single long word.
-    <div className={`min-w-0 space-y-1 text-2xs leading-relaxed ${className}`}>
-      <p className="text-content-subtle break-words">
-        {line.text}
-        {line.quote && (
-          <>
-            {' '}
-            <span className="text-content-muted italic" title={line.full}>“{line.quote}”</span>
-          </>
-        )}
-      </p>
-      {caution && (
-        <p className="text-amber-300 break-words">{caution}</p>
-      )}
-      {/* WHICH model executes the instruction — the other half of the same
-          question, and the half nothing on this screen ever answered. Named
-          even on a one-model install; the picker itself only appears when
-          there is more than one thing to pick. */}
-      <KleinModelSetting datasetId={datasetId} />
-      {/* WHICH LoRA preset the pass chains (klein.improve_lora_preset) — the
-          third half of "what will improve run with", and app-wide exactly like
-          the instruction, which the label says out loud because this control
-          sits inside dataset screens. Only drawn when there IS something to
-          pick — presets are defined in Settings ▸ Engines — or when a stale
-          pick is stored, which must stay visible so it can be cleared (the
-          backend already resolves it fail-closed to "none"). Klein only:
-          SeedVR2 is a restoration and chains nothing. */}
+    <div className={`min-w-0 space-y-2 text-xs ${className}`}>
+      <label className="flex min-w-0 items-center gap-2">
+        <span className="whitespace-nowrap text-content-muted">Output MP</span>
+        <input
+          type="number"
+          data-testid="klein-improve-megapixels"
+          aria-label="Output size of every Klein improve, in megapixels"
+          min={IMPROVE_MEGAPIXELS_MIN} max={IMPROVE_MEGAPIXELS_MAX}
+          step={IMPROVE_MEGAPIXELS_STEP}
+          disabled={saving || !server.loaded}
+          value={megapixels}
+          onChange={(e) => setMegapixels(e.target.value)}
+          className={`${controlHeight()} w-20 rounded-md border border-border bg-surface px-2 text-base text-content disabled:opacity-50`}
+        />
+      </label>
+      {datasetId != null && <KleinModelSetting datasetId={datasetId} hideSummary />}
       {(server.loraPresets.length > 0 || loraPreset) && (
-        <label className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 text-xs">
-          <span className="text-content-muted">LoRA Preset</span>
+        <label className="flex min-w-0 items-center gap-2">
+          <span className="whitespace-nowrap text-content-muted">LoRA Preset</span>
           <select
             data-testid="klein-improve-lora-preset"
             aria-label="Generation-LoRA preset chained by every Klein improve"
@@ -301,7 +221,7 @@ export default function KleinImproveNote({
             value={loraPreset}
             onChange={(e) => setLoraPreset(e.target.value)}
             title="Saved for every Klein improvement"
-            className={`${controlHeight('sm')} min-w-0 max-w-full flex-1 bg-white/[0.03] border border-white/10 rounded-md px-2 py-0 text-xs text-content focus:outline-none focus:border-primary/60 disabled:opacity-50`}
+            className={`${controlHeight()} min-w-0 flex-1 rounded-md border border-border bg-surface px-2 text-base text-content disabled:opacity-50`}
           >
             <option value="" className="bg-surface-overlay">None</option>
             {server.loraPresets.map((name) => (
@@ -309,29 +229,18 @@ export default function KleinImproveNote({
             ))}
             {loraPreset && !presetExists && (
               <option value={loraPreset} className="bg-surface-overlay">
-                {loraPreset} (missing · runs as None)
+                {loraPreset} (Missing)
               </option>
             )}
           </select>
         </label>
       )}
-      {/* WHAT the picked preset actually chains, and the one number people came
-          for. Naming a preset and then saying nothing about its contents left
-          the strength — the dial you turn when a LoRA is too strong on THIS
-          picture — one settings trip away from the picture itself.
-
-          Tuning only. Adding, removing, reordering and renaming stay in
-          Settings ▸ Engines: those change what the preset IS, for every surface
-          that runs Klein, while a strength is the reversible half you want in
-          front of the render. Drawn only for a preset that EXISTS — a stale
-          pick already says so in the select above, and inventing empty rows
-          under it would read as "this preset is broken" instead of "gone". */}
       {loraPreset && presetExists && (
         <div data-testid="klein-improve-lora-chain"
-          className="min-w-0 space-y-1 rounded-md border border-white/10 bg-white/[0.02] p-2">
+          className="min-w-0 space-y-1 rounded-md border border-border bg-surface p-2">
           {chain.length === 0 && (
             <p className="text-content-subtle break-words">
-              This preset chains no LoRA yet · its files are added in Settings ▸ Engines.
+              Empty Preset
             </p>
           )}
           {chain.map((row) => {
@@ -371,100 +280,39 @@ export default function KleinImproveNote({
                      ends of the gesture: pointer and keyboard. */
                   onPointerUp={() => saver.current.flush()}
                   onKeyUp={() => saver.current.flush()}
-                  className="h-6 w-24 shrink-0 accent-indigo-400 disabled:opacity-50 lg:h-4"
+                  className="h-6 w-24 shrink-0 accent-primary disabled:opacity-50 lg:h-4"
                 />
                 {/* w-full inside the WRAPPING row = its own line under it. */}
                 {duplicate && (
                   <p role="alert" className="w-full text-amber-400 break-words">
-                    {fixedLoraDuplicateWarning('klein')}
+                    Klein already loads this LoRA.
                   </p>
                 )}
               </div>
             );
           })}
-          {/* A failed PUT used to be reported ONLY inside the instruction
-              editor, which is closed by default — so a slider could sit on a
-              value the server never stored, saying nothing. The sliders write
-              through the same saver; they owe the same answer. */}
-          {error && (
-            <p role="alert" className="text-rose-400 break-words">
-              <span aria-hidden="true">✗ </span>{error}
-            </p>
-          )}
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-content-subtle break-words">
-              Strengths belong to the preset · a change here applies wherever it runs.
-            </span>
-            <SettingsLink section="engines" focus="klein-generation-lora-presets"
-              className="min-h-10 lg:min-h-0 inline-flex items-center">
-              Add or remove LoRAs
-            </SettingsLink>
-          </p>
         </div>
       )}
-      {/* The output budget (klein.improve_megapixels) — the size the result
-          comes back at, and the knob people left this panel for (reported the
-          day the rest of the improve controls arrived here). Same single truth
-          as the Settings card: same key, same 0.5–8 bounds, said app-wide. */}
-      <label className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 text-xs">
-        <span className="text-content-muted">Output MP</span>
-        <input
-          type="number"
-          data-testid="klein-improve-megapixels"
-          aria-label="Output size of every Klein improve, in megapixels"
-          min={IMPROVE_MEGAPIXELS_MIN} max={IMPROVE_MEGAPIXELS_MAX}
-          step={IMPROVE_MEGAPIXELS_STEP}
-          disabled={saving || !server.loaded}
-          value={megapixels}
-          onChange={(e) => setMegapixels(e.target.value)}
-          className={`${controlHeight('sm')} w-20 bg-white/[0.03] border border-white/10 rounded-md px-2 py-0 text-xs text-content focus:outline-none focus:border-primary/60 disabled:opacity-50`}
-        />
-      </label>
-      {/* Two targets because they are two different problems: the WORDS
-          (why it turned realistic) and the AMOUNT (how far it moved).
-          flex-wrap so they stack rather than overflow on a phone. */}
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <button
-          type="button"
-          data-testid="klein-improve-edit-toggle"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          disabled={!server.loaded}
-          className="min-h-10 lg:min-h-0 inline-flex items-center underline text-indigo-300 hover:text-indigo-200 disabled:opacity-40"
-        >
-          <span aria-hidden="true">✎ </span>
-          {open ? 'Close the instruction editor' : 'Edit this instruction here'}
-        </button>
-        <SettingsLink pluginId="image_upscale" focus="identity-prompt-klein-improve" className="min-h-10 lg:min-h-0 inline-flex items-center">
-          All Klein prompts in Settings
-        </SettingsLink>
-        <SettingsLink pluginId="image_upscale" focus="klein-improve-strength" className="min-h-10 lg:min-h-0 inline-flex items-center">
-          Adjust improve strength
-        </SettingsLink>
-      </p>
+      <button
+        type="button"
+        data-testid="klein-improve-edit-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        disabled={!server.loaded}
+        className={`${controlHeight()} inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-surface text-sm text-content hover:bg-surface-raised disabled:opacity-40`}
+      >
+        <span aria-hidden="true">✎</span>
+        {open ? 'Close Editor' : 'Edit prompt'}
+      </button>
       {open && server.loaded && (
-        // min-w-0 + w-full: the panel is the width of its host — 17 rem in the
-        // lightbox rail, the toolbar's width in the grid — and never wider. The
-        // textarea inside PromptOverrideField is w-full, so it follows.
         <div data-testid="klein-improve-editor"
-          className="min-w-0 w-full rounded-lg border border-indigo-400/30 bg-indigo-500/[0.06] p-2 space-y-2">
-          {/* Stated first, unconditionally, and before the box it qualifies:
-              this control sits in a dataset screen but does not belong to it. */}
-          <p className="text-amber-200/90 break-words">
-            <span aria-hidden="true">⚠ </span>{IMPROVE_SCOPE_NOTE}
-          </p>
-          {/* "Turn off this instruction" was half of what the old Settings link
-              promised. Losing it here would have made the panel a downgrade for
-              the anime case, which is the case that started all of this. */}
-          <label className="flex items-start gap-2 min-w-0 cursor-pointer">
+          className="min-w-0 w-full space-y-2 rounded-md border border-border p-2">
+          <label className="flex items-center gap-2 text-content-muted">
             <input type="checkbox" checked={enabled} disabled={saving}
-              onChange={(e) => setEnabled(e.target.checked)}
-              className="mt-0.5 accent-indigo-400" />
-            <span className="min-w-0 break-words text-content-muted">
-              Send this instruction with every improve
-              {!enabled && <span className="block text-content-subtle">{IMPROVE_OFF_NOTE}</span>}
-            </span>
+              onChange={(e) => setEnabled(e.target.checked)} className="accent-primary" />
+            Use Prompt
           </label>
+          <p className="text-content-subtle">{enabled ? IMPROVE_SCOPE_NOTE : IMPROVE_OFF_NOTE}</p>
           {/* The SAME field Settings uses, on purpose: the box shows the text in
               force, an edit becomes an override, and text equal to the shipped
               default collapses back to '' so nobody freezes a copy of a prompt
@@ -473,7 +321,7 @@ export default function KleinImproveNote({
               marker that says "you changed this". */}
           <PromptOverrideField
             id={fieldId}
-            label="Improve instruction"
+            label="Improve Prompt"
             value={stored}
             defaultText={server.shipped}
             onChange={setStored}
@@ -486,14 +334,10 @@ export default function KleinImproveNote({
             disabled={!enabled}
             rows={4}
           />
-          <p className="text-content-subtle break-words">
-            {saving ? 'Saving' : 'Saved automatically as you type.'}
-          </p>
-          {error && (
-            <p className="text-rose-400 break-words"><span aria-hidden="true">✗ </span>{error}</p>
-          )}
         </div>
       )}
+      {saving && <p role="status" className="text-content-subtle">Saving</p>}
+      {error && <p role="alert" className="break-words text-rose-400">{error}</p>}
     </div>
   );
 }

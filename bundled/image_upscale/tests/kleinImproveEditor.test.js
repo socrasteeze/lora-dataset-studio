@@ -158,8 +158,7 @@ test('the output budget saves clamped to the Settings bounds, half-typed never w
 });
 
 test('the scope note actually says the change is app-wide', () => {
-  assert.match(IMPROVE_SCOPE_NOTE, /every/i);
-  assert.match(IMPROVE_SCOPE_NOTE, /Settings/);
+  assert.equal(IMPROVE_SCOPE_NOTE, 'Applies to all Klein improvements.');
 });
 
 // ---- the saver -------------------------------------------------------------

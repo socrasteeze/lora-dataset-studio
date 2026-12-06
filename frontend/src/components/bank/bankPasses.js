@@ -348,41 +348,7 @@ export const BANK_PASSES = {
     // A tick box here would be a second, quieter way to spend the same
     // GPU-minutes twice on the same image.
     redo: null,
-    settings: [
-      { name: 'Engine · Klein or SeedVR2 (picked on this panel, for this run)',
-        note: 'The Settings default (Settings ▸ Engines) governs the single-'
-          + 'surfaces; a batch always states the engine on the button you press.' },
-      { name: 'Klein weights + ComfyUI (Setup ▸ Generation models), when Klein runs',
-        note: 'A bank has no dataset to inherit a Klein model from, so this pass '
-          + 'resolves it automatically · the panel names the one that will run.' },
-      { name: 'The improve instruction, the LoRA preset and its strengths, and the '
-          + 'output size · all editable in this window when Klein is picked',
-        note: 'Klein only (SeedVR2 sends no instruction and chains no LoRA), and '
-          + 'app-wide: the same values the dataset window edits, because a bank '
-          + 'improve runs the very same pass. Building the presets themselves '
-          + 'stays in Settings ▸ Engines.' },
-    ],
-    notHere: [
-      'WHICH images deserve it · that is the curation you already do in the grid, '
-        + 'and it is why the scope below matters more here than anywhere else.',
-      'The training resolution. A bank sits UPSTREAM of that choice: what an image '
-        + 'is finally scaled to is decided when a dataset imports it.',
-    ],
-    caveats: [
-      'Your own files are never written to. The result is a copy kept by the app, '
-        + 'and ↩ Revert on the Edits panel throws it away and brings the original '
-        + 'framing back · the rotation it absorbed included.',
-      'It replaces what the Bank SHOWS for that image, so everything downstream · '
-        + 'the grid, ▶ Review and what gets promoted · uses the improved version. '
-        + 'There is no candidate to validate: the bank is the review.',
-      'Every measurement taken from the old pixels is cleared, so Score, '
-        + 'Framing and the rest pass over those images again. That is deliberate: '
-        + 'scores read off the version before the upscale would describe an image '
-        + 'this bank no longer holds.',
-      'One ComfyUI round-trip per image, minutes apiece on a modest card. ⏹ Stop '
-        + 'ends the run between two images and keeps what is already done.',
-    ],
-    binCost: 'each rejected image costs a full GPU render, the most expensive line in the app',
+    settings: [],
   },
 
   framing: {

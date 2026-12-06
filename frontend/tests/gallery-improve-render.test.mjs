@@ -81,7 +81,9 @@ test("the modal ✨ opens carries Klein's note — pointers and the instruction 
   const html = await new Response(stream).text();
   assert.match(html, /data-testid="improve-modal-generate"/)
   assert.match(html, /data-testid="klein-improve-edit-toggle"/)
-  assert.match(html, /focus=identity-prompt-klein-improve/)
+  assert.match(html, /Edit prompt/)
+  assert.match(html, /Output MP/)
+  assert.doesNotMatch(html, /focus=identity-prompt-klein-improve|Runs on/)
 })
 
 test('the same lightbox with NO handler renders no improve button at all', () => {

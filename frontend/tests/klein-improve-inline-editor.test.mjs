@@ -6,7 +6,7 @@ import { installRestorationOwners } from './support/restorationOwners.mjs'
  * The pure decisions (what is read, what is written, when) are covered by
  * src/components/dataset/kleinImproveEditor.test.js. What that file cannot see
  * is whether the panel actually RENDERS: KleinImproveNote pulls in
- * PromptOverrideField, KleinModelSetting and SettingsLink, and the editor branch
+ * PromptOverrideField and KleinModelSetting, and the editor branch
  * is a branch no user click can reach inside `node --test`. mountJsx executes
  * the component, so a ReferenceError or a bad prop in that branch becomes a
  * failing test here instead of a blank rail on someone's screen.
@@ -38,7 +38,7 @@ const render = (identityPrompts, props = {}) => {
   if (identityPrompts === null) _resetKleinImproveNoteCache()
   else _seedKleinImproveNoteCache(payload(identityPrompts))
   const html = renderToStaticMarkup(
-    createElement(KleinImproveNote, { subjectType: 'human', ...props }))
+    createElement(KleinImproveNote, props))
   _resetKleinImproveNoteCache()
   return html
 }
@@ -61,10 +61,9 @@ test('closed by default, but the way in is on screen and named', () => {
     'the editor has to be reachable from the note itself')
   assert.doesNotMatch(html, /data-testid="klein-improve-editor"/,
     'a note is a line, not a form: the box stays out of the rail until asked for')
-  // Settings stays reachable: the per-subject identity prompts and the four
-  // strength knobs are not in this panel and never will be.
-  assert.match(html, /focus=identity-prompt-klein-improve/)
-  assert.match(html, /focus=klein-improve-strength/)
+  assert.match(text(html), /Edit prompt/)
+  assert.match(text(html), /Output MP/)
+  assert.doesNotMatch(html, /href=|Runs on/)
 })
 
 test('the box holds the SHIPPED text when nothing is overridden', () => {
@@ -87,7 +86,6 @@ test('the box holds the OVERRIDE when there is one, and offers the way back', ()
 })
 
 test('turning the instruction off stays reachable here', () => {
-  // Half of what the old "Edit or turn off this instruction →" link promised.
   const on = render({}, { defaultEditorOpen: true })
   assert.match(on, /type="checkbox"[^>]*checked/)
   assert.doesNotMatch(text(on), new RegExp(IMPROVE_OFF_NOTE.slice(0, 30)))
@@ -105,18 +103,17 @@ test('the panel states, in the markup, that the change is app-wide', () => {
   // reads as per-dataset until something says otherwise.
   const html = text(render({}, { defaultEditorOpen: true }))
   assert.ok(html.includes(IMPROVE_SCOPE_NOTE), 'the scope sentence must be rendered')
-  assert.match(IMPROVE_SCOPE_NOTE, /every dataset/i)
+  assert.equal(IMPROVE_SCOPE_NOTE, 'Applies to all Klein improvements.')
 })
 
-test('the quoted line above the box shows the same text the box holds', () => {
-  // Quoting one sentence while editing another would be worse than the link
-  // this panel replaced.
-  const html = text(render({ klein_improve: 'keep it a flat drawing' },
-    { defaultEditorOpen: true }))
-  assert.ok(html.includes('keep it a flat drawing'))
-  assert.ok(html.includes('Improve asks Klein to:'))
-  assert.equal(textareaValue(render({ klein_improve: 'keep it a flat drawing' },
-    { defaultEditorOpen: true })), 'keep it a flat drawing')
+test('the prompt text appears only in the editor', () => {
+  const prompt = 'keep it a flat drawing'
+  const settings = { klein_improve: prompt }
+  assert.doesNotMatch(text(render(settings)), /keep it a flat drawing/)
+  const open = render(settings, { defaultEditorOpen: true })
+  assert.equal(textareaValue(open), prompt)
+  assert.equal(text(open).split(prompt).length, 2)
+  assert.match(text(open), /Close Editor/)
 })
 
 test('with no settings answer yet, the panel refuses to open', () => {
@@ -140,12 +137,6 @@ test('the note renders on every host that mounts it, open and closed', () => {
         `threw for ${JSON.stringify(props)} open=${open}`)
     }
   }
-})
-
-test('the anime caution survives the editor being open', () => {
-  const html = text(render({}, { subjectType: 'anime', defaultEditorOpen: true }))
-  assert.match(html, /subject type is set to anime/,
-    'the warning that explains WHY the box needs editing must stay above it')
 })
 
 /* ── The picked preset's chain, ON SCREEN ────────────────────────────────────
@@ -174,7 +165,7 @@ const renderKlein = (klein, props = {}) => {
     identity_prompt_defaults: { klein_improve: SHIPPED },
   })
   const html = renderToStaticMarkup(
-    createElement(KleinImproveNote, { subjectType: 'human', ...props }))
+    createElement(KleinImproveNote, props))
   _resetKleinImproveNoteCache()
   return html
 }
@@ -202,13 +193,12 @@ test('the picked preset shows its LoRAs, each with the strength it will run at',
     'the file is named, not just a slider with no subject')
 })
 
-test('the chain says whose strengths those are, and where the list is built', () => {
-  const html = text(renderKlein(KLEIN))
-  assert.match(html, /Strengths belong to the preset/,
-    'a dial inside a dataset screen reads as per-dataset until it says otherwise')
-  assert.match(html, /Add or remove LoRAs/)
-  assert.match(renderKlein(KLEIN), /focus=klein-generation-lora-presets/,
-    'the link lands ON the preset card, not at the top of Engines')
+test('preset controls are inline and use readable fields', () => {
+  const html = renderKlein(KLEIN)
+  assert.match(text(html), /LoRA Preset/)
+  assert.match(html, /data-testid="klein-improve-lora-preset"[^>]*text-base/)
+  assert.match(html, /data-testid="klein-improve-megapixels"[^>]*text-base/)
+  assert.doesNotMatch(html, /href=/)
 })
 
 test('a row the engine already loads says so where it is being tuned', () => {
@@ -224,10 +214,10 @@ test('a row the engine already loads says so where it is being tuned', () => {
   assert.match(html, /Ignored|already loads/i)
 })
 
-test('an empty preset says where its files come from instead of drawing nothing', () => {
+test('an empty preset is labeled and has no sliders', () => {
   const html = renderKlein({ ...KLEIN, improve_lora_preset: 'Soft' })
   assert.equal(sliders(html).length, 0)
-  assert.match(text(html), /chains no LoRA yet/)
+  assert.match(text(html), /Empty Preset/)
 })
 
 test('no pick, and a pick that no longer exists, draw no chain at all', () => {
@@ -238,7 +228,7 @@ test('no pick, and a pick that no longer exists, draw no chain at all', () => {
   }
   // …and the stale one is still visible in the picker, so it can be cleared.
   assert.match(text(renderKlein({ ...KLEIN, improve_lora_preset: 'Deleted last week' })),
-    /Deleted last week \(missing · runs as None\)/)
+    /Deleted last week \(Missing\)/)
 })
 
 test('the chain renders on every host, with and without a dataset', () => {
@@ -292,12 +282,9 @@ test('a publish LETS GO of the drafted preset list — the app-wide value cannot
 
 test('a failed save is reported with the editor CLOSED, where the sliders are', () => {
   const src = readSource('../bundled/image_upscale/frontend/panels/KleinImproveNote.jsx')
-  // From the chain block to the dial that follows it — the error line has to
-  // live INSIDE that span, not in the instruction editor that starts closed.
-  const chain = src.split('data-testid="klein-improve-lora-chain"')[1]
-    .split('Output MP')[0]
-  assert.match(chain, /error &&/,
-    'a slider sitting on a value the server never stored must not stay silent')
+  const afterEditor = src.split('disabled={!enabled}')[1].split('</div>\n  );')[0]
+  assert.match(afterEditor, /\)\}\s*\{saving &&/)
+  assert.match(afterEditor, /\{error && <p role="alert"/)
 })
 
 

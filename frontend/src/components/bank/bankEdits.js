@@ -159,9 +159,10 @@ export function cropOutcomeMessage(state) {
 export function revertConfirmMessage(payload, ids = null) {
   const { total } = editCounts(payload);
   const n = ids && ids.length ? ids.length : total;
+  const images = n === 1 ? 'image' : 'images';
   const what = ids && ids.length
-    ? `the ${n} selected image(s)`
-    : `all ${n} image(s) edited in this bank`;
+    ? `the ${n} selected ${images}`
+    : `all ${n} ${images} edited in this bank`;
   return `Throw away the ✂ crops and ✨ upscales of ${what}?\n\n`
     + 'Only copies made by the app are deleted · your own files were never modified,'
     + ' so this simply brings the original framing back. Any rotation the edit'
@@ -184,6 +185,6 @@ export function revertOutcomeMessage(result) {
   }
   return {
     type: 'success',
-    text: `${n} image(s) back to the version this bank started from.`,
+    text: `Restored ${n} ${n === 1 ? 'image' : 'images'}.`,
   };
 }

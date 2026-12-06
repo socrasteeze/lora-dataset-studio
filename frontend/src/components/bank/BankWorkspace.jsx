@@ -162,10 +162,8 @@ const PAGE_SIZE = 120
 const CURATE_BTN = 'inline-flex w-full min-w-0 items-center justify-center '
   + 'rounded-md border px-3 py-1.5 text-center text-sm font-semibold '
   + `${FILTER_ACTIVE} ${FILTER_HOVER} ${CONTROL_DISABLED}`
-/* Portrait gives the results count two cells, then groups selection actions on
-   the next row. Desktop retains the five-cell toolbar. */
 const TOOLBAR_CELL = 'inline-flex h-full min-h-10 w-full min-w-0 items-center justify-center '
-  + 'rounded-md px-1.5 text-center text-xs leading-tight lg:min-h-0 lg:h-7'
+  + 'whitespace-nowrap rounded-md px-1.5 text-center text-xs leading-tight lg:min-h-0 lg:h-7'
 /* How often the bank-wide counts refresh while a pass runs. The banner ticks
    every 2 s off /activity; the dashboard follows on this slower beat — plus
    immediately when the job lands, so the numbers you end on are exact. The
@@ -2319,16 +2317,17 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
             {comparisonLoading && <span role="status" className="text-xs text-content-muted">Loading comparison</span>}
           </div>
         )}
-        {/* Results and Review share the first portrait row. Selection actions
-            share the second. The full toolbar fits one row at xl. */}
         <div className="space-y-1.5">
-        <div className="grid w-full grid-cols-3 items-stretch gap-1.5 lg:grid-cols-5 xl:grid-cols-8">
-          <span className={`${TOOLBAR_CELL} col-span-2 flex-wrap gap-x-1 text-content-muted lg:col-span-1`}>
+        <p className="flex flex-wrap items-center gap-x-1 text-xs text-content-muted">
+          <span className="flex flex-wrap gap-x-1">
             <span className="whitespace-nowrap"><span className="font-semibold tabular-nums text-content">{(page.total ?? 0).toLocaleString()}</span> shown</span>
             {isFiltered && (
               <span className="whitespace-nowrap text-content-subtle">of {(counts?.total ?? 0).toLocaleString()}</span>
             )}
           </span>
+          <span className="whitespace-nowrap pl-2">{selected.size.toLocaleString()} selected</span>
+        </p>
+        <div className="grid w-full grid-cols-3 items-stretch gap-1.5 xl:grid-cols-6">
           {/* The fast lane: full-size, one image at a time, Keep/Reject/Skip with
               K/R/S. Deliberately a button of its own rather than a tile gesture —
               the tile click stays the bulk-selection gesture it has always been. */}
@@ -2338,12 +2337,11 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
             className={`${TOOLBAR_CELL} border font-semibold ${FILTER_ACTIVE} ${FILTER_HOVER} ${CONTROL_DISABLED}`}>
             {reviewLoading ? 'Preparing' : 'Review'}
           </button>
-          <span className={`${TOOLBAR_CELL} text-content-muted`}>{selected.size} selected</span>
           <button type="button" onClick={cleanSelected}
             disabled={!selected.size || bankBusy || !!payload?.source_write_block}
             title={payload?.source_write_block || 'Repaint selected images with the Level 3 engine. The entire frame can change. Undo restores the original.'}
-            className={`${TOOLBAR_CELL} whitespace-nowrap border ${FILTER_IDLE} ${FILTER_HOVER} ${CONTROL_DISABLED}`}>
-            Clean selected
+            className={`${TOOLBAR_CELL} border ${FILTER_IDLE} ${FILTER_HOVER} ${CONTROL_DISABLED}`}>
+            Clean Selected
           </button>
           <button type="button" onClick={selectAllCurrent} disabled={!(page.total > 0)}
             title="Selects every image the current filters show · all pages, not just the tiles on screen"

@@ -45,9 +45,9 @@ test('the passes panel is a READING surface: asked for, one tap away, used again
   // …and below lg it folds everything that is not a pass button: measured at
   // 360 px, the unfolded panel was ~1 500 px tall.
   assert.match(passes, /function Fold\(\{ compact, title, children \}\)/);
-  for (const title of ['Semantic engine', 'Edits']) {
-    assert.ok(passes.includes(`<Fold compact={compact} title="${title}">`), `${title} is no longer folded below lg`);
-  }
+  assert.match(passes, /<Fold compact=\{compact\} title="Semantic engine">/);
+  assert.doesNotMatch(passes, /<Fold compact=\{compact\} title="Edits"/);
+  assert.match(read('BankEditPanel.jsx'), /onClick=\{\(\) => setOpen\(\(v\) => !v\)\} aria-expanded=\{open\}/);
   assert.doesNotMatch(passes, /<Fold compact=\{compact\} title="Watermarks"/);
   assert.match(passes, /<BankWatermarkPanel\b/);
   assert.match(watermarks, /const \[open, setOpen\] = useState\(false\)/);
@@ -135,10 +135,15 @@ test('the header keeps portrait actions visible and short windows compact', () =
   assert.match(workspace, /\[@media\(max-height:500px\)\]:flex \[@media\(max-height:500px\)\]:flex-nowrap/);
 });
 
-test('large result counts have room above the portrait selection actions', () => {
-  assert.match(workspace, /grid w-full grid-cols-3 items-stretch gap-1\.5 lg:grid-cols-5/);
-  assert.match(workspace, /TOOLBAR_CELL\} col-span-2 flex-wrap gap-x-1[^\n]*lg:col-span-1/);
-  assert.match(workspace, /className="whitespace-nowrap text-content-subtle">of /);
+test('result and selection counts sit outside the six-action grid', () => {
+  const grid = workspace.indexOf('grid w-full grid-cols-3 items-stretch gap-1.5 xl:grid-cols-6');
+  assert.ok(grid > 0);
+  const readout = workspace.slice(workspace.lastIndexOf('<p ', grid), grid);
+  assert.match(readout, /shown/);
+  assert.match(readout, /className="whitespace-nowrap text-content-subtle">of /);
+  assert.match(readout, /selected\.size\.toLocaleString\(\)\} selected/);
+  assert.doesNotMatch(workspace, /<span className=\{.*TOOLBAR_CELL/);
+  assert.equal((workspace.match(/className=\{\x60\$\{TOOLBAR_CELL\}/g) || []).length, 6);
 });
 
 test('the probe knows what a layer is, and charges it to no budget', () => {

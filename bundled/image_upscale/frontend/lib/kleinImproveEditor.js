@@ -225,14 +225,10 @@ export function effectiveImprovePrompt({ stored = '', shipped = '' } = {}) {
 /** Said in full, always. A global setting edited from a dataset screen reads as
  *  per-dataset unless something states otherwise, and by the time the user finds
  *  out, they have already re-run every other dataset. */
-export const IMPROVE_SCOPE_NOTE =
-  'This is the app-wide instruction · the same one Settings shows. Changing it here '
-  + 'changes every ✨ Upscale & improve from now on · in every dataset, and in '
-  + 'every bank.';
+export const IMPROVE_SCOPE_NOTE = 'Applies to all Klein improvements.';
 
 /** Shown while the toggle is off, in place of the box's usual footer. */
-export const IMPROVE_OFF_NOTE =
-  'Improve will only upscale · no instruction is sent.';
+export const IMPROVE_OFF_NOTE = 'Upscale Only';
 
 /** The PUT /api/settings body for the improve setting. PARTIAL by design: the
  *  endpoint deep-merges, so this touches neither the other identity prompts nor

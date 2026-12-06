@@ -27,7 +27,7 @@ import {
   canChooseModel, legacyNotice, modelEndpoint, modelLine, readLegacyPick, selectValue,
 } from './kleinModelChoice';
 
-export default function KleinModelSetting({ datasetId = null, className = '', onChange }) {
+export default function KleinModelSetting({ datasetId = null, className = '', onChange, hideSummary = false }) {
   const [state, setState] = useState({ loaded: false, stored: null, effective: null,
     missing: null, choices: [] });
   const [legacy, setLegacy] = useState('');
@@ -62,17 +62,20 @@ export default function KleinModelSetting({ datasetId = null, className = '', on
     onChange?.(d.stored || null);
   }, [datasetId, onChange]);
 
-  const line = modelLine(state);
+  const line = hideSummary ? null : modelLine(state);
   const notice = dismissed ? null : legacyNotice({ ...state, legacy });
   const canChoose = canChooseModel({ datasetId, choices: state.choices });
+  if (!line && !canChoose && !notice) return null;
 
   return (
     <div className={`min-w-0 space-y-1 text-2xs leading-relaxed ${className}`}>
       {/* break-words: a model file name is arbitrary user content and this sits
           in flex rows that a single long word would widen past a 400 px screen. */}
-      <p className={`break-words ${line.tone === 'warn' ? 'text-amber-300' : 'text-content-subtle'}`}>
-        {line.text}
-      </p>
+      {line && (
+        <p className={`break-words ${line.tone === 'warn' ? 'text-amber-300' : 'text-content-subtle'}`}>
+          {line.text}
+        </p>
+      )}
       {canChoose && (
         // flex-wrap + min-w-0: label and select stack rather than overflow at 400 px.
         <label className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">

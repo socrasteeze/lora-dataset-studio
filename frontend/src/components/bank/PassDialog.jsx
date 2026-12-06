@@ -38,10 +38,10 @@ import {
  * Run options and saved settings stay separate because they have different scope.
  */
 
-function Block({ title, children }) {
+function Block({ title, children, compact = false }) {
   return (
-    <section className="lds-section py-3 space-y-2">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-content-muted">{title}</h3>
+    <section className={compact ? 'space-y-2' : 'lds-section py-3 space-y-2'}>
+      {!compact && <h3 className="text-xs font-bold uppercase tracking-wide text-content-muted">{title}</h3>}
       {children}
     </section>
   )
@@ -52,7 +52,7 @@ export default function PassDialog({
   semanticEngine = 'clip',
   scope = '', onScope, redo = false, onRedo,
   onClose, onLaunch, children, secondary, extraSettings, scopeRecovery,
-  stayOpenOnLaunch = false,
+  stayOpenOnLaunch = false, compact = false,
 }) {
   const spec = bankPass(passId, { semanticEngine })
   const selection = passSelectionAvailability(passId)
@@ -102,7 +102,9 @@ export default function PassDialog({
 
   const effectiveSelection = useSelection && canUseSelection ? selectionSize : 0
   const countable = spec.countable !== false
-  const runLabel = passLaunchLabel({
+  const compactCount = compact
+    ? effectiveSelection || passScopeCount(payload, passId, scope, effectiveRedo) : null
+  const runLabel = compact ? (compactCount > 0 ? `${spec.verb} ${compactCount}` : spec.verb) : passLaunchLabel({
     verb: cropActive ? 'Classify & Crop' : spec.verb, payload, passId, scopeId: scope, redo: effectiveRedo,
     selectionSize: effectiveSelection, countable,
   })
@@ -111,7 +113,7 @@ export default function PassDialog({
     payload, passId, scopeId: scope, redo: effectiveRedo, selectionSize: effectiveSelection,
     countable, live,
   })
-  const binWarning = effectiveSelection ? '' : passBinWarning(scope, {
+  const binWarning = compact || effectiveSelection ? '' : passBinWarning(scope, {
     free: !!spec.binFree, cost: spec.binCost || '',
   })
   const wmRoute = passId === 'watermark' ? watermarkSettings(detectorReady) : null
@@ -141,24 +143,24 @@ export default function PassDialog({
     <div role="dialog" aria-modal="true" aria-label={spec.label}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4"
       onMouseDown={(e) => { if (e.target === e.currentTarget) dismiss() }}>
-      <div className="flex w-full max-w-lg lg:max-w-3xl xl:max-w-4xl max-h-[92vh] flex-col overflow-hidden rounded-xl border border-border bg-surface-overlay shadow-2xl">
-        <header className="shrink-0 border-b border-border p-4">
+      <div className={`flex w-full ${compact ? 'max-w-sm' : 'max-w-lg lg:max-w-3xl xl:max-w-4xl'} max-h-[92vh] flex-col overflow-hidden rounded-xl border border-border bg-surface-overlay shadow-2xl`}>
+        <header className={`shrink-0 border-b border-border ${compact ? 'p-3' : 'p-4'}`}>
           <h2 className="text-base font-bold text-content" title={spec.what}>{spec.label}</h2>
           {/* "Did I already run this?" used to be answerable only by running it
               again and watching. See lastPassNote.js for why this line stops at
               what the last run FOUND and leaves "is it still current" to the run
               itself. */}
-          {lastRun && (
+          {!compact && lastRun && (
             <p className="mt-1 text-xs text-content-subtle">↻ {lastPassSentence(lastRun)}</p>
           )}
         </header>
 
         <div ref={bodyRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3 sm:p-4">
-          <Block title="This Run">
+          <Block title="This Run" compact={compact}>
             <PassScopeChoices columns="lg:grid-cols-2" payload={payload} passId={passId} scope={scope} redo={effectiveRedo}
               onScope={setScope} selectionSize={selectionSize} selection={selection}
               useSelection={useSelection} onUseSelection={setUseSelection}
-              rows={spec.scopes === true ? rows : []} disabled={busy} />
+              rows={spec.scopes === true ? rows : []} disabled={busy} compact={compact} />
             {spec.scopes !== true && (
               <div className="lds-section py-2 text-sm" title={spec.scopes}>
                 <p className="m-0 font-medium text-content">
@@ -199,14 +201,14 @@ export default function PassDialog({
               : children}
           </Block>
 
-          {settings.length > 0 && (
+          {!compact && settings.length > 0 && (
             <Block title="Saved Settings">
               <ul className="m-0 grid list-disc gap-x-6 gap-y-1 pl-5 text-xs text-content-muted lg:grid-cols-2">
                 {settings.map((s) => <li key={s.name} title={s.note}>{s.name}</li>)}
               </ul>
             </Block>
           )}
-          {spec.caveats?.length > 0 && (
+          {!compact && spec.caveats?.length > 0 && (
             <ul className="m-0 list-disc space-y-1 pl-5 text-xs text-amber-200/90">
               {spec.caveats.map((c) => <li key={c}>{c}</li>)}
             </ul>
@@ -226,18 +228,20 @@ export default function PassDialog({
             </div>
           )}
           {blocked && !error && (
-            <p className="m-0 text-2xs leading-snug text-amber-300/90">{blocked}</p>
+            <p className="m-0 text-2xs leading-snug text-amber-300/90">
+              {compact && compactCount === 0 && !live ? 'No eligible images.' : blocked}
+            </p>
           )}
           {typeof secondary === 'function'
             ? secondary({ scope, redo, busy, close: onClose, fail: setError })
             : secondary}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={dismiss} disabled={busy}
-              className={`${btnClass()} !h-auto lg:!min-h-8`}>
+              className={`${btnClass()}${compact ? '' : ' !h-auto lg:!min-h-8'}`}>
               {launched ? 'Close' : 'Cancel'}
             </button>
             <button type="button" onClick={launch} disabled={busy || !!blocked}
-              className={`${btnClass({ variant: 'primary' })} !h-auto !whitespace-normal lg:!min-h-8`}>
+              className={`${btnClass({ variant: 'primary' })}${compact ? '' : ' !h-auto !whitespace-normal lg:!min-h-8'}`}>
               {busy ? 'Starting' : runLabel}
             </button>
           </div>

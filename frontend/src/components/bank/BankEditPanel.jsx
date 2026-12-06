@@ -26,8 +26,7 @@ import { SEGMENT_CLASS, SEGMENT_GROUP_CLASS, btnClass } from '../common/controls
 import { useEffect, useRef, useState } from 'react'
 import { postJson } from '../../api/fetchClient'
 import PassDialog from './PassDialog.jsx'
-import KleinModelSetting from '../shared/KleinModelSetting'
-import KleinImproveNote from '../dataset/KleinImproveNote'
+import KleinImproveNote, { flushImproveSettings, whenImproveSettingsSettled } from '../dataset/KleinImproveNote'
 import { useCapabilities } from '../../context/CapabilitiesContext'
 import { useToast } from '../common/Toast'
 import { HelpBadge } from '../../help/HelpMode'
@@ -50,10 +49,9 @@ export default function BankEditPanel({
   const [busy, setBusy] = useState(false)
 
   const counts = editCounts(payload)
-  // What the pass has left to do in the chosen scope — the figure the engine
-  // buttons need to know whether they can do anything at all. `null` is "the
-  // payload has not answered yet", and is deliberately NOT folded into 0.
-  const todo = passScopeCount(payload, 'improve', scope, false)
+  const todo = selectedIds.length || passScopeCount(payload, 'improve', scope)
+  // The picker must open when any scope can run, even if the saved scope is empty.
+  const eligible = selectedIds.length || passScopeCount(payload, 'improve', 'all')
 
   /* COLLAPSED BY DEFAULT, like the 🚩 panel next to it: editing is an occasional
      errand, not the reason this page is open, and an always-expanded panel
@@ -74,7 +72,7 @@ export default function BankEditPanel({
       setOpen(true)
     }
   }, [counts.total])
-  const engines = bankImproveEngines(caps, { live, todo })
+  const engines = bankImproveEngines(caps, { live, todo: eligible })
   const picked = engines.find((e) => e.id === engine) || engines.find((e) => !e.disabled) || null
   const kleinPicked = (picked?.id || engine) === 'klein'
 
@@ -90,6 +88,10 @@ export default function BankEditPanel({
         ? { image_ids: [...selectedIds] } : {}),
     }
     try {
+      if (kleinPicked) {
+        flushImproveSettings()
+        await whenImproveSettingsSettled()
+      }
       await postJson(`/api/bank/${bankId}/improve`, body)
     } catch (e) {
       return { ok: false, error: e?.message || 'Could not start the run.' }
@@ -100,13 +102,15 @@ export default function BankEditPanel({
 
   const undo = async () => {
     const ids = selectedIds.length ? [...selectedIds] : null
-    if (!window.confirm(`Undo the last edit of ${ids ? `${ids.length} selected image(s)` : 'each edited image in this bank'}? Earlier edits will be kept.`)) return
+    const target = ids ? `${ids.length} selected ${ids.length === 1 ? 'image' : 'images'}` : 'each edited image'
+    if (!window.confirm(`Undo the last edit of ${target}? Earlier edits will be kept.`)) return
     setBusy(true)
     try {
       const d = await postJson(`/api/bank/${bankId}/edits/undo`, ids ? { image_ids: ids } : {})
       const unavailable = d.unavailable?.length || 0
-      toast[d.restored ? 'success' : 'info'](`${d.restored || 0} image(s): last edit undone.`
-        + (unavailable ? ` ${unavailable} previous version(s) unavailable; those images were kept unchanged.` : ''))
+      const restored = d.restored || 0
+      toast[restored ? 'success' : 'info'](`Undid ${restored} ${restored === 1 ? 'edit' : 'edits'}.`
+        + (unavailable ? ` ${unavailable} ${unavailable === 1 ? 'version' : 'versions'} unavailable.` : ''))
       await onChanged?.()
     } catch (e) {
       toast.error(e?.message || 'Could not undo the last edit.')
@@ -136,49 +140,32 @@ export default function BankEditPanel({
     <div id="bank-edits" data-workspace-focus
       className="lds-section">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-        className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 py-3 text-left">
+        className="flex min-h-10 w-full items-center gap-2 py-1 text-left lg:min-h-8">
         <span className="text-sm font-semibold text-content" title="Draw a crop in Review.">✂ Edits</span>
         <span className="text-2xs text-content-subtle">{editSummary(payload)}</span>
         <HelpBadge topic="action-bank-crop" />
         <span aria-hidden className="ml-auto text-xs text-content-subtle">{open ? '▲' : '▼'}</span>
       </button>
       {open && (
-        <div className="space-y-2 pb-3">
-          <div className="lds-section py-2.5 space-y-1.5">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-sm font-semibold text-content">✨ Upscale &amp; improve</span>
-              <span className="text-2xs text-content-subtle">
-                {todo == null
-                  ? 'counting'
-                  : (todo ? `${todo} image(s) in this scope` : 'nothing left in this scope')}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wide text-content-subtle">
-                Engine
-              </span>
-              <div role="group" aria-label="Upscale engine" className={SEGMENT_GROUP_CLASS}>
-                {engines.map((e) => (
-                  <button key={e.id} type="button" aria-pressed={picked?.id === e.id}
-                    onClick={() => setEngine(e.id)} disabled={e.disabled} title={e.title}
-                    className={SEGMENT_CLASS}>
-                    {e.label}
-                  </button>
-                ))}
-              </div>
-              {/* WHICH Klein model is about to re-render these images. A bank has
-                  no dataset to inherit a choice from, so there is nothing to pick
-                  — but "no choice" was never a reason to stay silent about it. */}
-              {kleinPicked && <KleinModelSetting className="w-full" />}
-            </div>
-            <button type="button" onClick={() => setImproveOpen(true)}
-              disabled={!picked || picked.disabled}
-              title={picked?.disabled ? picked.reason : (picked?.title || 'Upscale & improve')}
-              className={btnClass({ variant: 'primary' })}>
-              ✨ Upscale &amp; improve
-            </button>
+        <div className="space-y-1.5 pb-1">
+          <p className="text-xs text-content-subtle">
+            {todo == null ? 'Counting' : `${todo} ${todo === 1 ? 'image' : 'images'}`}
+          </p>
+          <div role="group" aria-label="Upscale engine" className={`${SEGMENT_GROUP_CLASS} w-full`}>
+            {engines.map((e) => (
+              <button key={e.id} type="button" aria-pressed={picked?.id === e.id}
+                onClick={() => setEngine(e.id)} disabled={e.disabled} title={e.title}
+                className={SEGMENT_CLASS}>
+                {e.label}
+              </button>
+            ))}
           </div>
-
+          <button type="button" onClick={() => setImproveOpen(true)}
+            disabled={!picked || picked.disabled}
+            title={picked?.disabled ? picked.reason : (picked?.title || 'Upscale & improve')}
+            className={`${btnClass({ variant: 'primary' })} w-full`}>
+            ✨ Upscale &amp; improve
+          </button>
           {/* ↩ Only when there is something to take back. A revert button on a
               bank that has never been edited is a button that can only say "0". */}
           {counts.total > 0 && (
@@ -190,8 +177,8 @@ export default function BankEditPanel({
               </button>
               <button type="button" onClick={revert} disabled={live || busy}
                 title={selectedIds.length
-                  ? `Throw away the crops and upscales of the ${selectedIds.length} selected image(s) and go back to what this bank started from.`
-                  : 'Throw away every ✂ crop and ✨ upscale made in this bank and go back to what it started from.'}
+                  ? 'Restore the selected originals.'
+                  : 'Restore all edited originals.'}
                 className={btnClass({ size: 'sm' })}>
                 ↩ {selectedIds.length ? `Revert (${selectedIds.length})` : `Revert All (${counts.total})`}
               </button>
@@ -201,21 +188,14 @@ export default function BankEditPanel({
       )}
 
       {improveOpen && (
-        <PassDialog passId="improve" payload={payload} live={live}
+        <PassDialog passId="improve" compact payload={payload} live={live}
           selectionSize={selectedIds.length}
           scope={scope} onScope={setScope}
           onClose={() => setImproveOpen(false)}
           onLaunch={launchImprove}>
-          {/* THE SAME DIALS THE DATASET WINDOW CARRIES — instruction, model,
-              LoRA preset with its strengths, output size. They were named here
-              only as "go and read them in Settings", which is the gap the
-              maintainer signed off on closing: a bank improve is the SAME pass
-              (image_bank_service._improve_job goes through the dataset's own
-              _enqueue_improve / _improve_enqueue_profile), so it reads every one
-              of these values. Naming a dial the run obeys and then sending the
-              reader elsewhere to change it is the complaint that put this panel
-              in the dataset window in the first place.
-              Klein only: SeedVR2 is a restoration — no instruction, no LoRA. */}
+          <p className="flex items-center justify-between gap-2 text-xs text-content-muted">
+            Engine <span className="font-semibold text-content">{picked?.label}</span>
+          </p>
           {kleinPicked && <KleinImproveNote className="w-full" />}
         </PassDialog>
       )}
