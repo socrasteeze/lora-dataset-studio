@@ -3,6 +3,8 @@ import { Target, Trash2 } from 'lucide-react';
 import DatasetGridItem from './DatasetGridItem';
 import IdentityTools from '../shared/IdentityTools.jsx';
 import TileSizeControl from '../shared/TileSizeControl';
+import useMediaQuery from '../../hooks/useMediaQuery.js';
+import { bankTileGridClass, RAIL_SIDE_BY_SIDE_PX } from '../bank/bankLayout.js';
 import { nextSelection } from '../shared/rangeSelect.js';
 import KleinImproveNote from './KleinImproveNote';
 import { isSmallImageRescueRow } from '../../utils/smallImageRescue';
@@ -37,14 +39,9 @@ const AUTO_TRIAGE_HELP = 'Keeps scores at or above the threshold. Manual decisio
 
 // Thumbnail size (S/M/L): three steps avoid a fiddly slider with no useful extra granularity.
 // Persist as a GLOBAL preference, not per dataset, like datasetGenerator: this controls display,
-// not dataset data. M keeps the existing grid-cols-2/3/4 layout. L reduces columns for large tiles
-// to judge portrait/landscape composition before cropping; S adds columns for dense browsing.
+// not dataset data. Columns reuse the bank grid: 5/4/3 on phone widths, the bank's
+// responsive classes on desktop. Default stays Medium.
 const TILE_SIZE_KEY = 'datasetGridTileSize';
-const TILE_SIZE_COLS = {
-  S: 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-6',
-  M: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
-  L: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-};
 const TILE_SIZE_TITLE = {
   S: 'Small tiles',
   M: 'Medium tiles (default)',
@@ -401,6 +398,8 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
   useEffect(() => {
     try { localStorage.setItem(TILE_SIZE_KEY, tileSize); } catch { /* ignore — private mode */ }
   }, [tileSize]);
+  // Same compact breakpoint the bank grid uses: phone/PWA widths get 5/4/3.
+  const compactTiles = useMediaQuery(`(max-width: ${RAIL_SIDE_BY_SIDE_PX - 1}px)`);
 
   const cropSelection = selected.size === 1 && onCrop && !curationWriteBusy
     ? images?.find((img) => selected.has(img.id)) : null;
@@ -637,7 +636,7 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
         <TileSizeControl size={tileSize} onChange={setTileSize} titles={TILE_SIZE_TITLE} className="col-start-2 min-w-0" />
       </div>
       <GridPager view={view} onGo={goToPage} where="top" />
-      <div className={`grid ${TILE_SIZE_COLS[tileSize]} gap-2`}>
+      <div className={`grid ${bankTileGridClass(tileSize, compactTiles)} gap-2`}>
         {view.items.map((img) => (
           <DatasetGridItem key={img.id} img={img} datasetId={datasetId} datasetInstanceId={datasetInstanceId} onStatus={onStatus} onCaption={onCaption}
             improvementState={improvementStates.get(img.id)}

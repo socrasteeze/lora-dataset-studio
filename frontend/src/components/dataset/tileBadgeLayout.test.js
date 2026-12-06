@@ -30,11 +30,11 @@ test('the badge only keeps the top row when the tile can hold it next to the but
   assert.equal(provenanceBadgePlacement(min), 'top-left');
   assert.equal(provenanceBadgePlacement(min + 200), 'top-left');
   assert.equal(provenanceBadgePlacement(min - 1), 'bottom-right');
-  // The three widths that actually occur on a 400-px phone: S and M are two
-  // columns (~188 px), L is one (~384 px). Measured in a browser.
+  // Phone tiles at 5/4/3 are narrower than this threshold; a wide single
+  // column still has room. The numbers below are tile widths, not a column map.
   assert.equal(provenanceBadgePlacement(188), 'bottom-right');
   assert.equal(provenanceBadgePlacement(384), 'top-left');
-  // ...and on a ~820-px tablet: S ~195, M ~263, L ~398.
+  // A mid-width window with fewer columns can still sit on either side of the threshold.
   assert.equal(provenanceBadgePlacement(195), 'bottom-right');
   assert.equal(provenanceBadgePlacement(263), 'bottom-right');
   assert.equal(provenanceBadgePlacement(398), 'top-left');

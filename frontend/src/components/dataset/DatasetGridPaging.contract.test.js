@@ -57,6 +57,15 @@ test('a page change lands at the top of the grid', () => {
   assert.match(source, /document\.getElementById\('ds-images-review'\)\?\.scrollIntoView/);
 });
 
+test('the dataset image grid reuses the bank S/M/L column classes', () => {
+  assert.match(source, /import \{ bankTileGridClass, RAIL_SIDE_BY_SIDE_PX \} from '\.\.\/bank\/bankLayout\.js'/);
+  assert.match(source, /useMediaQuery\(`\(max-width: \$\{RAIL_SIDE_BY_SIDE_PX - 1\}px\)`\)/);
+  assert.match(source, /bankTileGridClass\(tileSize, compactTiles\)/);
+  assert.doesNotMatch(source, /TILE_SIZE_COLS/);
+  // Default stays Medium.
+  assert.match(source, /return v === 'S' \|\| v === 'M' \|\| v === 'L' \? v : 'M'/);
+});
+
 test('the pager is drawn above AND below the wall of tiles', () => {
   assert.match(source, /<GridPager view=\{view\} onGo=\{goToPage\} where="top" \/>/);
   assert.match(source, /<GridPager view=\{view\} onGo=\{goToPage\} where="bottom" \/>/);

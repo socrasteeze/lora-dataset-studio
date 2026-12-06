@@ -18,10 +18,10 @@
 
    WHY A CONTAINER QUERY AND NOT A VIEWPORT MEDIA QUERY
    ----------------------------------------------------
-   Tile width is a product of BOTH the S/M/L setting (2/2/1 columns on a phone,
-   6/4/3 on a desktop) AND the window width. A viewport media query gets it
-   backwards at both ends: size L on a 400-px phone is a 384-px tile with room
-   to spare, size S on a 1400-px desktop is a 228-px tile with none. Only the
+   Tile width is a product of BOTH the S/M/L setting (5/4/3 columns on a phone,
+   the bank desktop steps on a wide window) AND the window width. A viewport media query gets it
+   backwards at both ends: a large tile on a narrower window can still be wide
+   enough, and a small tile on a wide window can be too tight. Only the
    tile's own inline size answers the question, so `.dataset-grid-item` is a
    size-query container (the repo already does this in WatermarkReviewLightbox)
    and the badge reads that container, not the window. The alternative — keying
