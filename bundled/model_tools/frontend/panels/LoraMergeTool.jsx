@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiFetch } from '@lds/plugin-sdk';
 import { postJsonResult as postJson } from '@lds/plugin-sdk';
 import {
@@ -164,6 +164,10 @@ export default function LoraMergeTool({
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState(null);
   const [known, setKnown] = useState([]);
+  // The suggestion list is a library-sized fetch (thousands of LoRAs), so it is
+  // only loaded once a LoRA field is touched, and only a handful are rendered.
+  const [wantKnown, setWantKnown] = useState(false);
+  const [knownQuery, setKnownQuery] = useState('');
   const pollRef = useRef(null);
 
   // Follow the card's model when it hands a new one in. Guarded on a non-empty
@@ -212,12 +216,18 @@ export default function LoraMergeTool({
   // closed list: the Turbo re-distillation LoRA is a fresh download that may sit
   // anywhere, so a dropdown alone would lock out the main reason to be here.
   useEffect(() => {
+    if (!wantKnown) return undefined;
     let alive = true;
     apiFetch(`/api/loras/list?family=${encodeURIComponent(family || 'krea')}`)
       .then((data) => { if (alive) setKnown(data?.loras || []); })
       .catch(() => {});
     return () => { alive = false; };
-  }, [family]);
+  }, [family, wantKnown]);
+  const knownOptions = useMemo(() => {
+    const q = knownQuery.trim().toLowerCase();
+    const hits = q ? known.filter((lora) => lora.name.toLowerCase().includes(q)) : known;
+    return hits.slice(0, 50);
+  }, [known, knownQuery]);
 
   const setRow = (id, patch) => setRows((current) => current.map(
     (row) => (row.id === id ? { ...row, ...patch } : row)));
@@ -291,13 +301,14 @@ export default function LoraMergeTool({
         LoRAs to fold in
       </p>
       <datalist id="lora-merge-known">
-        {known.map((lora) => <option key={lora.name} value={lora.name} />)}
+        {knownOptions.map((lora) => <option key={lora.name} value={lora.name} />)}
       </datalist>
       {rows.map((row) => (
         <div key={row.id}
           className="mb-1 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center">
           <input type="text" value={row.path} list="lora-merge-known"
-            onChange={(event) => setRow(row.id, { path: event.target.value })}
+            onFocus={() => { setWantKnown(true); setKnownQuery(row.path); }}
+            onChange={(event) => { setKnownQuery(event.target.value); setRow(row.id, { path: event.target.value }); }}
             disabled={running || disabled}
             placeholder="LoRA name or full path"
             aria-label="LoRA file to merge"
