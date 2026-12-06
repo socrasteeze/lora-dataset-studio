@@ -9,7 +9,8 @@ test('library preview visibility is persistent and suppresses image mounts', () 
   assert.match(panel, /localStorage\.getItem\(PREVIEWS_VISIBLE_KEY\) !== '0'/);
   assert.match(panel, /localStorage\.setItem\(PREVIEWS_VISIBLE_KEY, showPreviews \? '1' : '0'\)/);
   assert.match(panel, /pressed=\{showPreviews\}/);
-  assert.match(panel, /title=\{showPreviews \? 'Hide image previews' : 'Show image previews'\}/);
+  assert.match(panel, />\s*Previews\s*</);
+  assert.doesNotMatch(panel, /Show Previews|Hide Previews|Hide image previews|Show image previews/);
 
   const tile = panel.slice(panel.indexOf('function DatasetTile'), panel.indexOf('/** The creation form'));
   const imageGuard = /showPreviews && previewName \?\s*\(\s*<img/s;

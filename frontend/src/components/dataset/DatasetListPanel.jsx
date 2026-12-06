@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { familyBadge } from '../../utils/familyBadges';
-import { AlertTriangle, Download, Image as ImageIcon, LayoutGrid, Lightbulb, Palette, PenLine, PersonStanding, Plus, Save, Smile, Tags, Trash2, User, X } from 'lucide-react';
+import { AlertTriangle, Download, Image as ImageIcon, Lightbulb, Palette, PenLine, PersonStanding, Plus, Save, Smile, Tags, Trash2, User, X } from 'lucide-react';
 import { datasetThumbUrl } from '../../utils/datasetThumbUrl';
 import ShotIllustration from './ShotIllustration';
 import FullBackupControls from './FullBackupControls';
@@ -8,6 +8,7 @@ import ExternalRecaptionDialog from './ExternalRecaptionDialog.jsx';
 import QuickSetDialog from './QuickSetDialog.jsx';
 import { Button, Chip, Input, btnClass, btnShape, fieldClass } from '../common/Controls.jsx';
 import Pagination from '../common/Pagination.jsx';
+import TileSizeControl from '../shared/TileSizeControl';
 import { HelpBadge } from '../../help/HelpMode';
 import { DEFAULT_TRAIN_TYPE, TRAIN_TYPE_OPTIONS, canCreateDataset } from './newDataset';
 import FolderCategoryFields from './FolderCategoryFields.jsx';
@@ -72,8 +73,7 @@ const TILE_SIZE_KEY = 'datasetLibraryTileSize';
 const PAGE_SIZE_KEY = 'datasetLibraryPageSize';
 const COLLAPSED_KEY = 'datasetLibraryCollapsed_v1';
 const PREVIEWS_VISIBLE_KEY = 'datasetLibraryPreviewsVisible';
-const TILE_SIZE_LABELS = { S: 'Small', M: 'Medium', L: 'Large' };
-const TILE_SIZES = Object.keys(TILE_SIZE_LABELS);
+const TILE_SIZE_TITLES = { S: 'Small tiles', M: 'Medium tiles', L: 'Large tiles' };
 // Phone (below sm): 5 / 4 / 3 tiles per row, S and M as compact tiles.
 const GRID_COLS = {
   S: 'grid grid-cols-5 gap-1 sm:gap-1.5 sm:grid-cols-3 lg:grid-cols-8',
@@ -478,7 +478,6 @@ export default function DatasetListPanel({
   const activeKind = kinds.includes(kindFilter) ? kindFilter : 'all';
   const nextKind = kinds[(kinds.indexOf(activeKind) + 1) % kinds.length];
   const KindIcon = KIND_ICONS[activeKind];
-  const nextTileSize = TILE_SIZES[(TILE_SIZES.indexOf(tileSize) + 1) % TILE_SIZES.length];
   const filtered = datasets.filter((d) => datasetMatches(d, query, activeKind));
   const paged = paginate(filtered, viewPage, pageSize);
   const groups = groupDatasets(paged.items);
@@ -489,8 +488,8 @@ export default function DatasetListPanel({
     <div className="flex flex-col gap-3">
       <div>
         <h1 className="sr-only">Datasets</h1>
-        <div className="relative z-30 grid items-center gap-2 lg:grid-cols-[8rem_8.5rem_8.5rem_minmax(0,1fr)_6.5rem_8rem_5.5rem]">
-          <div className="grid grid-cols-3 gap-2 lg:contents">
+        <div className="relative z-30 grid items-center gap-2 xl:grid-cols-[repeat(3,8.5rem)_minmax(0,1fr)_repeat(2,8.5rem)_auto]">
+          <div className="grid grid-cols-3 gap-2 xl:contents">
             <Button variant="primary" className="min-w-0 !px-1 !text-xs sm:!px-3 sm:!text-sm"
               onClick={() => {
                 if (soleForm) document.getElementById('new-dataset-name')?.focus();
@@ -503,13 +502,12 @@ export default function DatasetListPanel({
                 : <><Plus aria-hidden="true" className="hidden h-4 w-4 sm:block" /> New Dataset</>}
             </Button>
             <FullBackupControls backup={backup} onRestore={onRestore} />
-            <Button onClick={() => setRecaptioning(true)} className="min-w-0 !px-1 !text-xs sm:!px-3 sm:!text-sm"
-              title="Write Anima booru tag captions for a folder LDS did not build, into a separate output folder">
+            <Button onClick={() => setRecaptioning(true)} className="min-w-0 !px-1 !text-xs sm:!px-3 sm:!text-sm">
               <Tags aria-hidden="true" className="hidden h-4 w-4 sm:block" /> Caption Folder
             </Button>
           </div>
           {!empty && (
-            <div className="grid grid-cols-[minmax(0,1fr)_5rem_2.5rem_4.25rem] items-center gap-2 min-[390px]:grid-cols-[minmax(0,1fr)_5rem_6rem_4.25rem] lg:contents">
+            <div className="grid grid-cols-[repeat(2,minmax(0,1fr))_auto] items-center gap-2 xl:contents">
               <Input
                 type="search"
                 size="md"
@@ -517,28 +515,20 @@ export default function DatasetListPanel({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search"
                 aria-label="Find a dataset"
-                className="min-w-0 w-full"
+                className="col-span-full min-w-0 w-full xl:col-span-1"
               />
               <Button className="min-w-0 !px-1" onClick={() => setKindFilter(nextKind)}
-                title={`Dataset filter: ${KIND_LABELS[activeKind]}. Next: ${KIND_LABELS[nextKind]}`}
+                title={`Next: ${KIND_LABELS[nextKind]}`}
                 aria-label={`Dataset filter: ${KIND_LABELS[activeKind]}. Switch to ${KIND_LABELS[nextKind]}`}>
                 {KindIcon && <KindIcon aria-hidden="true" className="hidden h-3 w-3 lg:block" />}
                 {KIND_LABELS[activeKind]}
               </Button>
               <Chip size="md" className="min-w-0 !px-1" pressed={showPreviews}
-                onClick={() => setShowPreviews((visible) => !visible)}
-                title={showPreviews ? 'Hide image previews' : 'Show image previews'}>
-                {showPreviews
-                  ? <ImageIcon aria-hidden="true" className="h-3.5 w-3.5 min-[390px]:hidden lg:!block" />
-                  : <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5 min-[390px]:hidden lg:!block" />}
-                <span className="sr-only min-[390px]:not-sr-only">{showPreviews ? 'Hide Previews' : 'Show Previews'}</span>
+                onClick={() => setShowPreviews((visible) => !visible)}>
+                <ImageIcon aria-hidden="true" className="hidden h-3.5 w-3.5 lg:block" />
+                Previews
               </Chip>
-              <Button className="min-w-0 !px-1" onClick={() => setTileSize(nextTileSize)}
-                title={`Tile size: ${TILE_SIZE_LABELS[tileSize]}. Next: ${TILE_SIZE_LABELS[nextTileSize]}`}
-                aria-label={`Tile size: ${TILE_SIZE_LABELS[tileSize]}. Switch to ${TILE_SIZE_LABELS[nextTileSize]}`}>
-                <LayoutGrid aria-hidden="true" className="hidden h-3.5 w-3.5 lg:block" />
-                {TILE_SIZE_LABELS[tileSize]}
-              </Button>
+              <TileSizeControl size={tileSize} onChange={setTileSize} titles={TILE_SIZE_TITLES} />
             </div>
           )}
         </div>
