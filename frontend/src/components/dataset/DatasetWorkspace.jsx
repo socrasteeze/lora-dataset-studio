@@ -915,7 +915,9 @@ export default function DatasetWorkspace({ ds, onBack }) {
   // a 503 "GPU busy" at the crop. `holdsLocalGpu` now answers for every
   // queue-lane kind, and fails safe as local on an unknown engine.
   const visionImportBusy = holdsLocalGpu(act);
-  const activityBanner = ds.captioning
+  const activityBanner = act?.detail?.startsWith('Queued')
+    ? act.detail
+    : ds.captioning
     ? `${activityDetail || `Captioning: ${keptCaptioned}/${kept}`} ComfyUI is paused.`
     : (() => {
         if (act) {

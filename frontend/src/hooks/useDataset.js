@@ -744,8 +744,8 @@ export function useDataset() {
   // Targeted re-caption rewrites selected kept images (one leaking caption, or
   // all leaking captions) with the SAME engine/mode/context as the batch.
   // Deliberately outside wrap: only affected rows show a spinner (recaptioningIds),
-  // leaving the panel usable. The backend vision GPU window serializes requests
-  // (503 if another pass is running). Return the parsed result.
+  // leaving the panel usable. The backend queues requests behind other vision passes.
+  // Return the parsed result.
   const recaptionImages = useCallback(async (ids, mode) => {
     const list = (ids || []).map((v) => Number(v)).filter((v) => Number.isInteger(v));
     const fresh = list.filter((id) => !recaptioningRef.current.has(id));

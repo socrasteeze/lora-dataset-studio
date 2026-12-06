@@ -633,14 +633,14 @@ def test_caption_route_rejects_non_list_image_ids(client, app):
     assert resp.status_code == 400 and 'image_ids' in resp.get_json()['error']
 
 
-def test_caption_route_subset_503_while_vision_running(client, app):
-    """A targeted re-caption is serialized against any other vision/training pass by the
-    same GPU window as the batch — it returns 503 GPU busy rather than running concurrently."""
+def test_caption_route_subset_503_while_training_running(client, app):
+    """A targeted re-caption is refused with 503 GPU busy while training holds the GPU (a running vision pass queues
+    it instead; see test_caption_queue)."""
     from app.job_queue import queue_manager
     ds_id = client.post('/api/dataset/create',
                         json={'name': 'R', 'trigger_word': 'r'}).get_json()['id']
     with app.app_context():
-        queue_manager._set_system_state('vision_in_progress', True, ttl_seconds=300)
+        queue_manager._set_system_state('training_in_progress', True, ttl_seconds=300)
     resp = client.post(f'/api/dataset/{ds_id}/caption', json={'image_ids': [1]})
     assert resp.status_code == 503 and 'GPU busy' in resp.get_json()['error']
 

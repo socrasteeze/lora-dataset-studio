@@ -244,9 +244,9 @@ def gpu_exclusive_vision_window(flag_ttl=300):
         with GPU_ARBITER_LOCK:
             try:
                 if vision_gpu_window_blocks_gpu():
-                    raise GpuBusyError('a vision task is already running')
+                    raise GpuBusyError('a vision task is already running', hold=HOLD_VISION)
                 if queue_manager._get_system_state('vision_in_progress'):
-                    raise GpuBusyError('a vision task is already running')
+                    raise GpuBusyError('a vision task is already running', hold=HOLD_VISION)
                 if queue_manager._get_system_state('training_in_progress'):
                     raise GpuBusyError('training is running')
                 if queue_manager.has_comfyui_stalled_barrier():
