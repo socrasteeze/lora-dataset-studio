@@ -81,6 +81,8 @@ test('a chip you are filtering on never disappears under the cursor', () => {
     ['photo', 'unsure'])
   assert.deepEqual(shownBuckets(MEDIUM_BUCKETS, counts, 'anime').map((b) => b.id),
     ['photo', 'anime', 'unsure'])
+  assert.deepEqual(shownBuckets(MEDIUM_BUCKETS, counts, ['anime', 'illustration']).map((b) => b.id),
+    ['photo', 'anime', 'illustration', 'unsure'])
   assert.deepEqual(shownBuckets(MEDIUM_BUCKETS, {}, null), [])
 })
 
@@ -166,13 +168,16 @@ test('the two facets travel under their OWN payload keys', () => {
   // The regression this guards: a facet folded into `q`/`exclude`/`flag` silently
   // narrows the other thing that key already meant.
   const src = read('../frontend/src/components/bank/BankWorkspace.jsx')
-  assert.match(src, /if \(f\.medium\) params\.medium = f\.medium/)
-  assert.match(src, /if \(f\.angle\) params\.angle = f\.angle/)
+  assert.match(src, /const params = multiFacetParams\(f\)/)
+  const values = read('../frontend/src/components/bank/bankFilterValues.js')
+  assert.match(values, /medium: 'medium'/)
+  assert.match(values, /angle: 'angle'/)
+  const svc = read('../backend/app/services/image_bank_service.py')
+  assert.match(svc, /'medium': MEDIUM_KEYS/)
+  assert.match(svc, /'angle': ANGLES/)
   const routes = read('../backend/app/routes/bank.py')
-  assert.match(routes, /medium=args\.get\('medium'\) or None/)
-  assert.match(routes, /angle=args\.get\('angle'\) or None/)
-  // …and the curation selectors read the SAME two keys, so a pick matches the
+  assert.match(routes, /args\.getlist\(key\) for key in banks\.MULTI_FACET_VALUES/)
+  // …and the curation selectors read the SAME keys, so a pick matches the
   // grid it was made from.
-  assert.match(routes, /'medium': data\.get\('medium'\) or None/)
-  assert.match(routes, /'angle': data\.get\('angle'\) or None/)
+  assert.match(routes, /key: data\.get\(key\) for key in banks\.MULTI_FACET_VALUES/)
 })

@@ -14,7 +14,7 @@
  * field outside this map is one the server should never have sent (it validates
  * against the same vocabulary) and is reported rather than applied. */
 const KEY = {
-  status: 'status', flag: 'flag', medium: 'medium', framing: 'framing',
+  status: 'status', reason: 'reason', flag: 'flag', medium: 'medium', framing: 'framing',
   angle: 'angle', origin: 'origin', res_bucket: 'resBucket',
   search: 'search', exclude: 'exclude',
 }

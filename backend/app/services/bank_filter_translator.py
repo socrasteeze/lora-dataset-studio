@@ -45,15 +45,9 @@ def _vocab():
     docstring: imported, never retyped). Imported inside the function so this
     module stays importable by a test that never touches the database."""
     from . import image_bank_service as svc
-    from .image_provenance import ORIGINS
     return {
-        'status': ('keep', 'pending', 'reject'),
+        **svc.MULTI_FACET_VALUES,
         'flag': tuple(svc._QUALITY_FLAGS) + tuple(svc._SCORE_FLAGS),
-        'medium': tuple(svc.MEDIUM_KEYS),
-        'framing': tuple(svc._FRAMING_KEYS),
-        'angle': tuple(svc.ANGLES) + ('unknown',),
-        'origin': tuple(ORIGINS),
-        'res_bucket': tuple(b[0] for b in svc._RES_BUCKETS),
     }
 
 
@@ -139,7 +133,7 @@ def build_prompt(sentence: str, stats: dict, coverage: list) -> str:
     lines = ['You translate a request about a photo collection into a FILTER.',
              'You never choose images. You only set filter fields.', '',
              'Allowed fields and their ONLY allowed values:']
-    for key in ('status', 'flag'):
+    for key in ('status', 'reason', 'flag'):
         lines.append(f'  {key}: {", ".join(vocab[key])}')
     for key in ('medium', 'framing', 'angle', 'origin', 'res_bucket'):
         counts = stats.get(key) or {}
@@ -150,6 +144,10 @@ def build_prompt(sentence: str, stats: dict, coverage: list) -> str:
         '  sort: one of ' + ', '.join(_sorts()[:12]) + ', …', '',
         'Rules:',
         '- Use ONLY the values listed. Never invent a field or a value.',
+        '- Use an array for several values in a field. Values within a field are '
+        'alternatives. Fields combine as requirements. In flag, quality and score '
+        'are separate requirements, with alternatives within each group.',
+        '- The reason field only matches rejected images.',
         '- NEVER phrase `search` as an exclusion ("without X", "no X"). The ranker '
         'returns MORE of a negated thing, not less.',
         '- A value with 0 images is worth nothing — do not pick it.',
@@ -186,6 +184,8 @@ def parse_reply(raw, stats: dict) -> dict:
     discarded. A summary that lists a field the grid ignores is the failure mode
     this function exists to prevent: the user would read a confident sentence over
     an unchanged grid."""
+    from .image_bank_service import facet_tokens
+
     vocab = _vocab()
     data = _json_block(raw)
     if not isinstance(data, dict):
@@ -199,16 +199,20 @@ def parse_reply(raw, stats: dict) -> dict:
     for key, value in raw_filter.items():
         if key in vocab:
             allowed = vocab[key]
-            if value in allowed:
-                counts = stats.get(key)
+            counts = stats.get(key)
+            values = []
+            for token in facet_tokens(value):
+                if token not in allowed:
+                    dropped.append(f'{key}={token!r} is not a value this bank uses')
+                    continue
                 # Kept even at zero: the grid's own counter is the honest place to
                 # learn a bucket is empty, and dropping it here would hide that the
                 # model DID understand the request.
-                if counts is not None and not counts.get(value):
-                    dropped.append(f'{key}={value} exists in this bank but holds 0 images')
-                out[key] = value
-            else:
-                dropped.append(f'{key}={value!r} is not a value this bank uses')
+                if counts is not None and not counts.get(token):
+                    dropped.append(f'{key}={token} exists in this bank but holds 0 images')
+                values.append(token)
+            if values:
+                out[key] = values[0] if len(values) == 1 else values
         elif key in _TEXT_FACETS:
             cleaned, why = _clean_text(value)
             if cleaned:

@@ -2334,7 +2334,6 @@ _RES_BUCKETS = (
     ('res_2_4', 2_000_000, 4_000_000),
     ('res_gt_4', 4_000_000, None),
 )
-_RES_BOUNDS = {bid: (lo, hi) for bid, lo, hi in _RES_BUCKETS}
 
 # Framing buckets — the SAME four shot types the datasets classify (face close-up,
 # bust, full body, back view). 'unknown' is a parseable-but-not-one-of-four answer;
@@ -3026,10 +3025,10 @@ def unresolved_dup_group_ids(bank_id, col=BankImage.dup_group) -> list:
 
 
 def _res_bucket_case():
-    """A single SQL CASE mapping each scanned row to its resolution-tier id, used
-    both to COUNT per tier (one GROUP BY) and — via _RES_BOUNDS — to FILTER a page
-    to one tier. Rows with a NULL dimension never reach this (callers pre-filter
-    width/height NOT NULL), so no NULL-misfile into the top tier."""
+    """Use the same resolution tiers for filtering and counts.
+
+    Callers exclude rows with a NULL dimension before applying the CASE.
+    """
     area = BankImage.width * BankImage.height
     whens = [(area < hi, bid) for bid, _lo, hi in _RES_BUCKETS if hi is not None]
     return case(*whens, else_=_RES_BUCKETS[-1][0])
@@ -4175,14 +4174,40 @@ def _apply_text_filters(q, search=None, exclude=None, tags=None):
 # its own left out. Stored query keys — never rename one without an alias.
 FACETS = ('status', 'reason', 'flag', 'cluster', 'group', 'semantic_group',
           'style', 'framing', 'origin', 'medium', 'angle', 'subfolder', 'search',
-          'exclude', 'tags', 'res_bucket')
+          'exclude', 'tags', 'res_bucket', 'wd14_tags')
+
+_QUALITY_FILTER_FLAGS = _QUALITY_FLAGS + ('clean', 'flagged')
+_GROUP_FILTER_FLAGS = ('dups', 'semantic_dups', 'no_face')
+MULTI_FACET_VALUES = {
+    'status': ('pending', 'keep', 'reject'),
+    'reason': REASON_KEYS,
+    'flag': _QUALITY_FILTER_FLAGS + _SCORE_FLAGS + _GROUP_FILTER_FLAGS,
+    'framing': _FRAMING_KEYS,
+    'origin': ORIGINS,
+    'medium': MEDIUM_KEYS,
+    'angle': ANGLES,
+    'res_bucket': tuple(bid for bid, _lo, _hi in _RES_BUCKETS),
+}
+
+
+def facet_tokens(value):
+    """Read a scalar, a comma list, or a list of either, in input order."""
+    chunks = value if isinstance(value, (tuple, list)) else (value,)
+    return list(dict.fromkeys(
+        token.strip() for chunk in chunks if isinstance(chunk, str)
+        for token in chunk.split(',') if token.strip()))
+
+
+def _facet_values(key, value):
+    return [v for v in facet_tokens(value) if v in MULTI_FACET_VALUES[key]]
 
 
 def _apply_facets(q, th, skip=None, *, bank_id=None, status=None, reason=None,
                   flag=None, cluster=None, group=None, semantic_group=None,
                   style=None, subfolder=None, search=None, exclude=None,
                   tags=None, res_bucket=None, framing=None, origin=None,
-                  medium=None, angle=None, collection_id=None, identity_id=None):
+                  medium=None, angle=None, collection_id=None, identity_id=None,
+                  wd14_tags=None):
     """Narrow ``q`` by the composing facets and return ``(q, order)``.
 
     ONE place, because the grid and the chip counters ask the same question and
@@ -4191,10 +4216,8 @@ def _apply_facets(q, th, skip=None, *, bank_id=None, status=None, reason=None,
     error. ``order`` is the flag's worst-first ordering (the caller may override
     it with an explicit sort); counters ignore it.
 
-    ``skip`` names ONE facet (a FACETS id) to leave OUT. That is the whole
-    counting rule: a facet's own value must never narrow its own counts, or
-    picking "blur" would show its neighbours at 0 and the user could no longer
-    change their mind without clearing everything first."""
+    ``skip`` leaves out the whole facet being counted, including every selected
+    value in that row. Quality and Score can be lifted independently."""
     if identity_id:
         from .identity_learning import filter_clause
         q = q.filter(filter_clause('bank', bank_id, identity_id))
@@ -4207,11 +4230,13 @@ def _apply_facets(q, th, skip=None, *, bank_id=None, status=None, reason=None,
         hidden = _excluded_relpath_clause(bank_id)
         if hidden is not None:
             q = q.filter(~hidden)
-    if status in ('pending', 'keep', 'reject') and skip != 'status':
-        q = q.filter(BankImage.status == status)
-    if reason in REASON_KEYS and skip != 'reason':
+    statuses = _facet_values('status', status)
+    if statuses and skip != 'status':
+        q = q.filter(BankImage.status.in_(statuses))
+    reasons = _facet_values('reason', reason)
+    if reasons and skip != 'reason':
         # WHY a rejected image was rejected — the sub-facet of ✕ Rejected, and
-        # the answer to the note in the `flag == 'dups'` branch below. That one
+        # the answer to the note in the 'dups' branch below. That one
         # keeps a still-OPEN group's already-rejected member; this one keeps
         # everything rejected AS a duplicate, open group or long since resolved.
         # Two questions, two predicates; neither is the other's fallback.
@@ -4222,17 +4247,28 @@ def _apply_facets(q, th, skip=None, *, bank_id=None, status=None, reason=None,
         # does NOT write the `status` facet either — a chip toggles its own facet
         # and nothing else, so facet_counts can still lift status with
         # skip='status' and the Status chips stay switchable.
-        q = q.filter(BankImage.status == 'reject', _reason_case() == reason)
+        q = q.filter(BankImage.status == 'reject', _reason_case().in_(reasons))
     order = BankImage.id.asc()
-    if skip == 'flag':
-        flag = None
-    if flag == 'flagged':
-        crits = [c for c in (_flag_filter(f, th) for f in _QUALITY_FLAGS)
-                 if c is not None]
-        q = q.filter(or_(*crits))
-    elif flag == 'clean':
-        q = q.filter(_clean_criterion(th))
-    elif flag == 'dups':
+    flags = _facet_values('flag', flag)
+    single_flag = flags[0] if len(flags) == 1 and skip not in (
+        'flag', 'quality_flags', 'score_flags') else None
+
+    # Quality and Score are separate facets on the wire's legacy flag key.
+    # Group modes only apply alone. Either chip row can replace a group mode.
+    if skip not in ('flag', 'quality_flags'):
+        quality = [f for f in flags if f in _QUALITY_FILTER_FLAGS]
+        if 'clean' in quality:
+            q = q.filter(_clean_criterion(th))
+        elif quality:
+            if 'flagged' in quality:
+                quality = _QUALITY_FLAGS
+            q = q.filter(or_(*(_flag_filter(f, th) for f in quality)))
+    if skip not in ('flag', 'score_flags'):
+        scores = [f for f in flags if f in _SCORE_FLAGS]
+        if scores:
+            q = q.filter(or_(*(_flag_filter(f, th) for f in scores)))
+
+    if single_flag == 'dups':
         # The SAME predicate as the ≈ chip and the resolution panel: a member of
         # a group that STILL has >=2 non-rejected members. `dup_group IS NOT
         # NULL` alone means "was once grouped", and nothing ever clears it — so
@@ -4247,37 +4283,29 @@ def _apply_facets(q, th, skip=None, *, bank_id=None, status=None, reason=None,
                      BankImage.dup_group.in_(
                          _unresolved_dup_groups_q(bank_id).scalar_subquery()))
         order = (BankImage.dup_group.asc(), BankImage.id.asc())
-    elif flag == 'semantic_dups':
+    elif single_flag == 'semantic_dups':
         q = q.filter(BankImage.semantic_dup_group.isnot(None),
                      BankImage.semantic_dup_group.in_(
                          _unresolved_dup_groups_q(
                              bank_id, BankImage.semantic_dup_group).scalar_subquery()))
         order = (BankImage.semantic_dup_group.asc(), BankImage.id.asc())
-    elif flag == 'no_face':
+    elif single_flag == 'no_face':
         # Literally "no face was found" — ONLY face_state == 'no_face'. The other
         # non-scorable states (low_det / too_small / extreme_pose) DID detect a
         # face; lumping them in here surfaced photos with visible faces under a
         # "No face" chip. 'unreadable'/'error' are read failures, not "no face".
         q = q.filter(BankImage.face_state == 'no_face')
-    elif flag in _QUALITY_FLAGS:
-        crit = _flag_filter(flag, th)
-        if crit is not None:
-            q = q.filter(crit)
-        order = {'blur': BankImage.blur_score.asc(),
-                 'noise': BankImage.noise_score.desc(),
-                 'uniform': BankImage.uniformity_score.asc(),
-                 'small': BankImage.width.asc(),
-                 'soft_detail': BankImage.detail_ratio.asc(),
-                 'bars': BankImage.bars_ratio.desc(),
-                 'unreadable': BankImage.id.asc()}[flag]
-    elif flag in _SCORE_FLAGS:
-        crit = _flag_filter(flag, th)
-        if crit is not None:
-            q = q.filter(crit)
-        # Worst first: least aesthetic / most-confident NSFW at the top.
-        order = {'low_aesthetic': BankImage.aesthetic_score.asc(),
-                 'nsfw': BankImage.nsfw_score.desc(),
-                 'watermark': BankImage.id.asc()}[flag]
+    elif single_flag is not None:
+        order = {
+            'blur': BankImage.blur_score.asc(),
+            'noise': BankImage.noise_score.desc(),
+            'uniform': BankImage.uniformity_score.asc(),
+            'small': BankImage.width.asc(),
+            'soft_detail': BankImage.detail_ratio.asc(),
+            'bars': BankImage.bars_ratio.desc(),
+            'low_aesthetic': BankImage.aesthetic_score.asc(),
+            'nsfw': BankImage.nsfw_score.desc(),
+        }.get(single_flag, order)
     if cluster is not None and skip != 'cluster':
         q = q.filter(BankImage.face_cluster == int(cluster))
     if group is not None and skip != 'group':
@@ -4286,25 +4314,17 @@ def _apply_facets(q, th, skip=None, *, bank_id=None, status=None, reason=None,
         q = q.filter(BankImage.semantic_dup_group == int(semantic_group))
     if style is not None and skip != 'style':
         q = q.filter(BankImage.style_cluster == int(style))
-    if framing in _FRAMING_KEYS and skip != 'framing':
-        # One framing bucket (face/bust/body/back/unknown) — composes with every
-        # other facet. An unknown/absent value simply doesn't filter.
-        q = q.filter(BankImage.framing == framing)
-    if origin in ORIGINS and skip != 'origin':
-        # One provenance state. 'unknown' is a real, selectable answer — it is
-        # what a stripped file honestly is, and the user must be able to see that
-        # pile rather than have it silently merged into "not AI".
-        q = q.filter(BankImage.origin == origin)
-    if medium in MEDIUM_KEYS and skip != 'medium':
-        # One medium bucket. 'unsure' is selectable on purpose — it is the pile
-        # the classifier honestly could not call, and the only way to work
-        # through it is to be able to look at it.
-        q = q.filter(BankImage.medium == medium)
-    if angle in ANGLES and skip != 'angle':
-        # One head-angle bucket, recomputed from the stored yaw at read time (so
-        # re-tuning the two cuts re-slices the bank with no rescan) — see
-        # _angle_case for what 'behind' costs and requires.
-        q = q.filter(_angle_case() == angle)
+    for key, value, column in (
+        ('framing', framing, BankImage.framing),
+        ('origin', origin, BankImage.origin),
+        ('medium', medium, BankImage.medium),
+    ):
+        values = _facet_values(key, value)
+        if values and skip != key:
+            q = q.filter(column.in_(values))
+    angles = _facet_values('angle', angle)
+    if angles and skip != 'angle':
+        q = q.filter(_angle_case().in_(angles))
     if subfolder is not None and skip != 'subfolder':
         # '' scopes to root-level files; any other value to that top-level folder
         # and everything nested under it. startswith() escapes LIKE metachars.
@@ -4316,17 +4336,13 @@ def _apply_facets(q, th, skip=None, *, bank_id=None, status=None, reason=None,
     q = _apply_text_filters(q, None if skip == 'search' else search,
                             None if skip == 'exclude' else exclude,
                             None if skip == 'tags' else tags)
-    if res_bucket in _RES_BOUNDS and skip != 'res_bucket':
-        # One resolution tier: [lo, hi) on megapixels (width×height). The NOT-NULL
-        # guards drop unscanned rows (a NULL product would satisfy neither bound
-        # cleanly), so a tier never leaks unscanned images. Composes with the sort.
-        lo, hi = _RES_BOUNDS[res_bucket]
-        area = BankImage.width * BankImage.height
-        q = q.filter(BankImage.width.isnot(None), BankImage.height.isnot(None))
-        if lo:
-            q = q.filter(area >= lo)
-        if hi is not None:
-            q = q.filter(area < hi)
+    buckets = _facet_values('res_bucket', res_bucket)
+    if buckets and skip != 'res_bucket':
+        q = q.filter(BankImage.width.isnot(None), BankImage.height.isnot(None),
+                     _res_bucket_case().in_(buckets))
+    if skip != 'wd14_tags':
+        for tag_group in _clean_tag_groups(wd14_tags):
+            q = q.filter(_wd14_group_clause(tag_group))
     return q, order
 
 
@@ -4339,7 +4355,9 @@ def list_images(user_id, bank_id, status=None, reason=None, flag=None,
                 ids_only=False, offset=0, limit=200, collection_id=None,
                 identity_id=None) -> dict | None:
     """One PAGE of the bank grid (a 9 000-image bank must never ship whole).
-    Filters compose: status ∩ flag ∩ cluster ∩ dup-group ∩ style ∩ subfolder ∩ tags ∩ search.
+    Multi-value facets accept scalar strings, comma lists, or lists of strings.
+    Values OR within each facet. Facets AND, including Quality and Score, which
+    share the legacy ``flag`` parameter. Unknown tokens are ignored.
     ``search`` is a plain full-text term matched (case-insensitive LIKE) against the
     caption, the relpath AND the 🔖 WD14 tags — so a big dump is searchable
     ("red dress") whether it was captioned, tagged, or both; a two-word term is
@@ -4359,8 +4377,9 @@ def list_images(user_id, bank_id, status=None, reason=None, flag=None,
     folding them into one key would make each one silently answer the other's
     question. Facet matching is whole-tag only — `blonde_hair` never matches
     `blonde_hair_ribbon`.
-    Flag filters sort by the relevant score (worst first) so the review reads
-    top-down. ``sort`` (a GRID_SORTS id) overrides that order and covers EVERY
+    A single measured flag sorts by the relevant score (worst first).
+    Multiple flags use id order by default. ``sort`` (a GRID_SORTS id)
+    overrides that order and covers EVERY
     quantity the passes persist — resolution (megapixels, so 900×900 outranks
     1200×300), file size, aesthetic rating, NSFW probability, sharpness, noise,
     flatness, detail ratio, letterbox bars, JPEG quality, face confidence — each
@@ -4368,17 +4387,10 @@ def list_images(user_id, bank_id, status=None, reason=None, flag=None,
     BOTH directions (see _sort_order). It composes with every filter,
     and — since "Select all in filter" / ▶ Review page this SAME endpoint — the
     selection walks the order the user is looking at.
-    ``res_bucket`` (a _RES_BUCKETS id) narrows to one resolution tier — a
-    half-open [lo, hi) megapixel band — and composes with every filter AND the
-    sort (the tier + Resolution↑/↓ combo is the mixed-dump cleanup flow).
-    ``medium`` (a MEDIUM_KEYS id) narrows to one medium — what the picture is
-    MADE of, from the 🎨 Medium pass — including 'unsure', which is a real
-    verdict and has to be reachable. ``angle`` (an ANGLES id) narrows to one head
-    angle, recomputed from the stored yaw at read time. Both compose with
-    everything, like every other facet.
-    ``reason`` (a REASON_KEYS id) narrows to the images rejected FOR that reason
-    — the ✕ Rejected sub-facet, including 'unrecorded' for rows rejected before
-    the column meant anything. It carries `status == 'reject'` inside its own
+    ``res_bucket`` selects half-open [lo, hi) megapixel bands. ``medium``
+    includes the measured 'unsure' bucket. ``angle`` uses the stored yaw.
+    ``reason`` selects images rejected for any selected reason, including
+    'unrecorded' for legacy rows. It carries `status == 'reject'` inside its own
     predicate, so it composes with everything and never rewrites the status
     facet. This is the way back to a pile a bulk action has already closed: 🧹
     Auto-reject and "Resolve ALL duplicates" both end with nothing left to
@@ -4427,12 +4439,7 @@ def list_images(user_id, bank_id, status=None, reason=None, flag=None,
         status=status, reason=reason, flag=flag, cluster=cluster, group=group,
         semantic_group=semantic_group, style=style, subfolder=subfolder,
         search=search, exclude=exclude, tags=tags, res_bucket=res_bucket,
-        framing=framing, origin=origin, medium=medium, angle=angle)
-    for group in _clean_tag_groups(wd14_tags):
-        # Groups AND, names inside a group OR. A second hair colour widens
-        # that question; a shirt on top of it still narrows. Whole-tag match
-        # only — see _wd14_tag_clause.
-        q = q.filter(_wd14_group_clause(group))
+        framing=framing, origin=origin, medium=medium, angle=angle, wd14_tags=wd14_tags)
     explicit = _sort_order(sort)
     if explicit is not None:
         # An explicit sort (resolution / aesthetic / sharpness) wins over the flag
@@ -4482,10 +4489,8 @@ def facet_counts(user_id, bank_id, **f) -> dict | None:
     about without clearing everything first, which is a worse bug than the one
     being fixed.
 
-    Cost: EIGHT queries whatever the bank's size — one per facet family, each a
-    GROUP BY or a row of conditional SUMs. The bank-wide flag map it replaces
-    spends one query PER FLAG (ten), so the filtered answer is cheaper than the
-    unfiltered one. Nothing here writes."""
+    Each row uses one GROUP BY or one set of conditional sums. Nothing here writes.
+    """
     bank = get_bank(user_id, bank_id)
     if not bank:
         return None
@@ -4521,14 +4526,10 @@ def facet_counts(user_id, bank_id, **f) -> dict | None:
         func.count(BankImage.id),
         *[func.coalesce(func.sum(case((BankImage.status == s, 1), else_=0)), 0)
           for s in ('pending', 'keep', 'reject')]).one()
-    names = _QUALITY_FLAGS + _SCORE_FLAGS
-    crits = {n: _flag_filter(n, th) for n in names}
-    live = [n for n in names if crits[n] is not None]
-    flags = dict.fromkeys(names, 0)
-    flags.update(zip(live, summed(pool('flag'), [crits[n] for n in live])))
-    # Same key as _flag_counts adds bank-wide, measured under the filters in
-    # force here — the ✨ Clean chip prints this one like its six neighbours.
-    flags['clean'] = summed(pool('flag'), [_clean_criterion(th)])[0]
+    quality = [*(_flag_filter(f, th) for f in _QUALITY_FLAGS), _clean_criterion(th)]
+    flags = dict(zip((*_QUALITY_FLAGS, 'clean'), summed(pool('quality_flags'), quality)))
+    flags.update(zip(_SCORE_FLAGS, summed(pool('score_flags'),
+                                         [_flag_filter(f, th) for f in _SCORE_FLAGS])))
     return {
         # 'total' is the filtered pool itself — what "All" would show. The other
         # three are its status split, each counted with the status facet lifted.
@@ -7211,16 +7212,14 @@ def _pool_query(bank_id, th, *, status=None, flag=None, cluster=None,
     composition as list_images, without ordering/pagination. With no explicit
     status or rejection reason, rejected images remain outside the pool."""
     q = BankImage.query.filter_by(bank_id=bank_id)
-    if status not in ('pending', 'keep', 'reject') and reason not in REASON_KEYS:
+    if not (_facet_values('status', status) or _facet_values('reason', reason)):
         q = q.filter(BankImage.status != 'reject')
     q, _ = _apply_facets(
         q, th, bank_id=bank_id, collection_id=collection_id, identity_id=identity_id,
         status=status, reason=reason, flag=flag, cluster=cluster, style=style,
         subfolder=subfolder, search=search, exclude=exclude, tags=tags,
         res_bucket=res_bucket, framing=framing, origin=origin,
-        medium=medium, angle=angle)
-    for group in _clean_tag_groups(wd14_tags):
-        q = q.filter(_wd14_group_clause(group))
+        medium=medium, angle=angle, wd14_tags=wd14_tags)
     return q
 
 

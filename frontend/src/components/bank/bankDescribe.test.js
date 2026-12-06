@@ -22,6 +22,12 @@ test('a new reading CLEARS what the previous one set', () => {
   assert.equal(patch.medium, 'anime')
 })
 
+test('a multi-value translation keeps all values for the workspace to apply', () => {
+  const patch = toFilterPatch({ filter: { reason: 'manual,duplicate', medium: ['photo', 'anime'] } })
+  assert.equal(patch.reason, 'manual,duplicate')
+  assert.deepEqual(patch.medium, ['photo', 'anime'])
+})
+
 test('a field outside the map is not applied', () => {
   // The server validates against the same vocabulary, so this should be
   // unreachable — which is exactly why it must not be silently trusted here.

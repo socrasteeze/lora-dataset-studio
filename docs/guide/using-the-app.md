@@ -868,12 +868,9 @@ The funnel itself:
    still-undecided images only, which is why it is usually smaller than the
    count on the matching filter chip: the chip shows every image carrying the
    flag, including the ones a previous auto-reject already threw away — and it
-   counts them **inside whatever else you have filtered**, so it always states
-   the size of the page it opens. (Each chip is measured with your other filters
-   applied and its own value lifted, so picking one never blanks its
-   neighbours, and a chip stays on offer even when it holds nothing under the
-   current filter. The auto-reject number stays whole-bank on purpose: that pass
-   runs over the bank, not over the view.) Run it
+   counts them **inside your other filters**. Each chip counts its own matches
+   with all selections in its row lifted. Selected chips stay visible at zero.
+   The auto-reject count covers the whole bank. Run it
    twice and the second run legitimately says **0 to reject**: there is nothing
    left it is allowed to touch. A flag also warns when its pass never ran, and
    the panel says how many images have **never been scanned** — those are
@@ -2359,6 +2356,12 @@ The bank's filters — the search boxes, every chip row, the 🔖 tag facets and
 the 🎚 thresholds — sit in a rail beside the grid on a desktop. On a phone or a
 narrow window there is no room beside the grid, so the rail becomes a drawer:
 **☰ Filters** opens it, ✕ closes it.
+
+Select more than one chip in Status, Why, Quality, Score, Framing, Medium,
+Angle, Resolution or Origin. Images can match any selected value in a row and
+must match every active row. Tap a selected chip again to clear it. **Clean**
+replaces the other Quality choices. **Duplicates** and **Same Shot** each
+replace the active flags and open their own comparison view.
 
 The rail never hides *what* it is doing. Its first line names every filter
 currently narrowing the grid, e.g. *"✓ Kept · 🌫 Blurry · 1–2 MP +2 more"*, with

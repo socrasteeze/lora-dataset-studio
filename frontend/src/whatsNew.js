@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-06-multi-select-bank-filters', date: '2026-12-06',
+    title: 'Combine Bank Filters',
+    blurb: 'Match several statuses, quality flags or resolution tiers in one view. Combine rows to narrow the results.',
+    to: '/bank',
+  },
+  {
     id: '2026-12-06-move-dataset-folder', date: '2026-12-06',
     title: 'Move a Dataset Folder',
     blurb: 'Preview a move to another folder or drive from Edit Settings. You can also rename the folder to match the saved dataset name.',

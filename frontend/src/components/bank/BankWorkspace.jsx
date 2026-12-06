@@ -21,6 +21,7 @@ import BankStatsStrip from './BankStatsStrip.jsx'
 // move into upstream's new components, so its imports belong here still.
 import { idsFromResponse } from './bankIds.js'
 import { bankFilterSummary, bankFilterCount } from './bankFilterSummary.js'
+import { EMPTY_MULTI_FILTERS, flagGroups, multiFacetParams, normalizeBankFacets } from './bankFilterValues.js'
 import { showTagFilters, tagsButtonLabel, tagsButtonState } from './wd14Gate.js'
 import { groupTags, selectWd14Tags, toggleWd14Tag, wd14TagsParam } from './bankTagFacets.js'
 import DupGroupsPanel from './DupGroupsPanel'
@@ -226,25 +227,15 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   // `sort` opens on whatever order this bank was last reviewed in (per bank, not
   // global — see gridSort.bankSortStorageKey). Every other facet starts empty on
   // purpose: an order is a habit, a filter is a question you asked once.
-  const [filter, setFilter] = useState(() => ({ status: null, flag: null, cluster: null,
+  const [filter, setFilter] = useState(() => ({ ...EMPTY_MULTI_FILTERS, cluster: null,
     style: null, collectionId: null, subfolder: null, search: null, exclude: null, tags: null,
-    sort: loadBankSort(bankId), resBucket: null,
-    origin: null,
+    sort: loadBankSort(bankId),
     // 🔖 WD14 facet filter: whole tag names. Several in one facet match any of
     // them; tags from different facets all have to match. Own key beside the
     // 🏷️ `tags` chips — same reasoning as the route's two parameters.
     wd14Tags: [],
     // 'all' asks for every ticked tag on the image. Anything else is 'any'.
-    wd14Match: 'any',
-    framing: null,
-    // Dedicated keys, never folded into `flag` or the text lane.
-    medium: null,
-    angle: null,
-    // WHY a rejected image was rejected — the sub-facet of ✕ Rejected. Its own
-    // key rather than a `flag` value: the two ask different questions, and
-    // `flag=dups` (members of a still-OPEN group) must keep meaning what it
-    // means while `reason=duplicate` reaches everything already resolved.
-    reason: null }))
+    wd14Match: 'any' }))
   const [searchText, setSearchText] = useState('')
   // 🚫 The inverse of the search box: hide what already carries a word. Session
   // state, deliberately NOT remembered like the sort — an order you can see in a
@@ -575,11 +566,9 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   useEffect(() => () => refreshPayloadSoon.cancel(), [refreshPayloadSoon])
 
   const filterParams = useCallback((f) => {
-    const params = {}
+    const params = multiFacetParams(f)
     if (f.identityId) params.identity_id = f.identityId
     if (f.collectionId != null) params.collection_id = String(f.collectionId)
-    if (f.status) params.status = f.status
-    if (f.flag) params.flag = f.flag
     if (f.cluster != null) params.cluster = String(f.cluster)
     if (f.style != null) params.style = String(f.style)
     // subfolder is a string facet where '' is meaningful (bank root) — send it
@@ -595,13 +584,6 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
     // AND to fetchAllIds so "Select all in filter" and > Review walk the SAME
     // order the user is looking at. 'default' keeps the server's flag order.
     if (f.sort && f.sort !== 'default') params.sort = f.sort
-    // Resolution tier — a facet like the flags; also flows to fetchAllIds so
-    // "Select all in filter" stays scoped to the active tier.
-    if (f.resBucket) params.res_bucket = f.resBucket
-    // Framing bucket (face/bust/body/back/unknown) — a facet like the flags.
-    if (f.framing) params.framing = f.framing
-    // Origin state (ai/camera/unknown) — a facet like the flags.
-    if (f.origin) params.origin = f.origin
     // 🔖 WD14 facet filter. A comma separates facets (AND). A pipe inside one
     // facet is OR, so several hair colours match images with any of them.
     // Its OWN key (`wd14_tags`), separate from the 🏷️ chip `tags` above — same
@@ -612,14 +594,6 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
       const packed = wd14TagsParam(f.wd14Tags, f.wd14Match)
       if (packed) params.wd14_tags = packed
     }
-    // 🎨 what the picture is made of, and ⤢ where the head points. Their OWN
-    // query keys, so they compose with search/exclude/sort instead of fighting
-    // them for one.
-    if (f.medium) params.medium = f.medium
-    if (f.angle) params.angle = f.angle
-    // ✕ Why. Carries its own `status = reject` scope server-side, so it is sent
-    // on its own and never rewrites the status facet — see _apply_facets.
-    if (f.reason) params.reason = f.reason
     return params
   }, [])
 
@@ -864,7 +838,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   }
 
   const setF = (patch) => {
-    const f = { ...filter, ...patch }
+    const f = normalizeBankFacets({ ...filter, ...patch })
     setFilter(f); setOffset(0); setSelected(new Set()); exitSelectionView()
     refreshImages(f, 0, { on: false })
   }
@@ -887,14 +861,9 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   const clearAllFilters = () => {
     setSearchText(''); setExcludeText('')
     setTagSource(null); setTagPicked(new Set())
-    setF({ status: null, flag: null, cluster: null, style: null, subfolder: null,
-      search: null, exclude: null, tags: null, resBucket: null, origin: null,
-      wd14Tags: [], framing: null, identityId: null,
-      // medium/angle were missing here until the ✕ Why row was added: "Clear
-      // all" left them narrowing a grid the header then called unfiltered,
-      // which is the exact failure bankFilterSummary.js exists to prevent.
-      // Every facet, or the button is lying.
-      medium: null, angle: null, reason: null, collectionId: null })
+    setF({ ...EMPTY_MULTI_FILTERS, cluster: null, style: null, subfolder: null,
+      search: null, exclude: null, tags: null, wd14Tags: [], identityId: null,
+      collectionId: null })
   }
 
   // Sort only reorders — the same rows match, so the selection (a set of ids)
@@ -1190,9 +1159,6 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   // No on(): the tag pass is local-only (the server refuses it for a peer), so
   // sending a device would be asking for a 400 rather than offering a choice.
   const startTags = () => act(() => postJson(`/api/bank/${bankId}/tags`, {}), null)
-  const startPixaiTags = () => act(() => postJson(`/api/bank/${bankId}/pixai-tags`, {
-    ...(selected.size ? { image_ids: [...selected], statuses: ['keep', 'pending', 'reject'] } : {}),
-  }), null)
   // ✨ Score always covers the WHOLE bank and skips what is already computed —
   // `rescore` is the explicit "recompute it all" lane (new model, scores you no
   // longer trust), exactly like the quality pass's "Rescan all".
@@ -1524,9 +1490,9 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   const openCollectionGrid = (collection) => {
     setSearchText(''); setExcludeText('')
     setTagSource(null); setTagPicked(new Set())
-    const f = { ...filter, status: null, flag: null, cluster: null, style: null,
+    const f = { ...EMPTY_MULTI_FILTERS, cluster: null, style: null,
       collectionId: collection.id, subfolder: null, search: null, exclude: null, tags: null,
-      wd14Tags: [], resBucket: null, framing: null, origin: null, medium: null, angle: null, reason: null }
+      wd14Tags: [] }
     setCollectionViewName(collection.name); setF(f); setCollectionsOpen(false)
   }
   const collectionsChanged = (result) => {
@@ -1949,7 +1915,8 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   // Score flags only make sense once their pass ran; watermark is its own pass.
   const availableScoreFlags = SCORE_REJECT_FLAGS.filter(
     (f) => (f === 'watermark' ? watermarkScanned : scored) > 0)
-  const shownScoreFlags = SCORE_REJECT_FLAGS.filter((f) => flags[f] > 0 || filter.flag === f)
+  const { group: groupFlag, score: selectedScoreFlags } = flagGroups(filter.flag)
+  const shownScoreFlags = SCORE_REJECT_FLAGS.filter((f) => flags[f] > 0 || selectedScoreFlags.includes(f))
   // 🧹 Auto-reject readiness. The never-scanned pile is unreachable by EVERY
   // quality flag (they are all gated on quality_state=='ok'), so the popover
   // says so and names the gesture; the per-flag numbers below come from
@@ -2221,7 +2188,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
             passGate={passGate} passDevice={passDevice}
             tagsState={tagsState} tagsLabel={tagsButtonLabel(counts)}
             onPassDevice={setPassDevice} onPassDeviceObj={setPassDeviceObj}
-            onStartTags={startTags} onStartPixaiTags={startPixaiTags}
+            onStartTags={startTags}
             onImportCaptions={importCaptionSidecars} />
         </div>
       )}
@@ -2296,7 +2263,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
             onCompare={(id) => openComparison({ params: { style: String(id) }, kind: 'style', title: `Style Group ${id}` }).catch(() => {})}
             onSaveCollection={(id) => openGroupCollection({ style: String(id) })}
             onPick={(id) => {
-              setF({ style: id, flag: null, cluster: null })
+              setF({ style: id, flag: [], cluster: null })
               // On a phone the rail is a drawer over the grid: close it so the
               // picked group is what the user sees.
               if (!railIsColumnNow) closeRail()
@@ -2879,13 +2846,13 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                 saveDismissedReport(bankId, payload.pipeline_report.finished_at))} />
           )}
 
-          {!showSelected && filter.flag === 'dups' ? (
+          {!showSelected && groupFlag === 'dups' ? (
             <DupGroupsPanel bankId={bankId} live={live} kind="exact"
               onCompareGroup={(groupId) => openComparison({ params: { group: String(groupId) }, kind: 'exact', groupId, title: `Duplicate Group ${groupId}` }).catch(() => {})}
               onSaveCollection={(groupId) => openGroupCollection({ group: String(groupId) })}
               notDuplicates={payload?.dup?.not_duplicates ?? 0}
               onChanged={async () => { await Promise.all([refreshPayload(), refreshImages()]) }} />
-          ) : !showSelected && filter.flag === 'semantic_dups' ? (
+          ) : !showSelected && groupFlag === 'semantic_dups' ? (
             <DupGroupsPanel bankId={bankId} live={live} kind="semantic"
               onCompareGroup={(groupId) => openComparison({ params: { semantic_group: String(groupId) }, kind: 'semantic', groupId, title: `Same Shot ${groupId}` }).catch(() => {})}
               onSaveCollection={(groupId) => openGroupCollection({ semantic_group: String(groupId) })}

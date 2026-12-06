@@ -189,6 +189,8 @@ def test_diverse_composes_with_filter_and_excludes_rejects(client, tmp_path, app
      {'status': 'reject', 'reject_reason': 'manual'}),
     ({'reason': 'unrecorded'}, {'status': 'reject', 'reject_reason': None},
      {'status': 'pending', 'reject_reason': None}),
+    ({'reason': ['manual', 'unrecorded']}, {'status': 'reject', 'reject_reason': None},
+     {'status': 'reject', 'reject_reason': 'duplicate'}),
 ])
 def test_curation_matches_grid_facets(client, tmp_path, app, selector,
                                      filters, matching, outside):
@@ -242,16 +244,21 @@ def test_curation_composes_facets_across_pages(client, tmp_path, app, selector):
             row.tags_text = ',blonde_hair,shirt,'
             row.caption = 'red dress'
             row.status = 'keep'
+        rows[1].width = 2000
+        rows[1].framing = 'bust'
+        rows[1].origin = 'unknown'
+        rows[1].status = 'pending'
         rows[2].width = 500
         rows[3].framing = 'body'
         rows[4].origin = 'ai'
         rows[5].tags_text = ',blonde_hair,'
         rows[6].caption = 'blue dress'
-        rows[7].status = 'pending'
+        rows[7].status = 'reject'
         db.session.commit()
-    filters = {'res_bucket': 'res_1_2', 'framing': 'face', 'origin': 'camera',
+    filters = {'res_bucket': ['res_1_2', 'res_2_4'], 'framing': 'face,bust',
+               'origin': ['camera', 'unknown'],
                'wd14_tags': 'blonde_hair|brown_hair,shirt', 'search': 'red',
-               'status': 'keep'}
+               'status': 'keep,pending'}
     first = client.get(f'/api/bank/{bank_id}/images',
                        query_string={**filters, 'limit': 1}).get_json()
     second = client.get(f'/api/bank/{bank_id}/images',

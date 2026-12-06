@@ -68,8 +68,10 @@ test('each measured facet uses its displayed counts, including Origin', () => {
     assert.ok(workspace.includes(`const shown${shown} = shownBuckets(${buckets}, ${counts}, filter.${key})`))
     assert.ok(rail.includes(`shown${shown}.map`))
     assert.ok(rail.includes(`${counts}[b.id] ?? 0`))
+    assert.ok(rail.includes(`active={filter.${key}.includes(b.id)}`))
+    assert.ok(rail.includes(`toggleFacet('${key}', b.id)`))
   }
-  assert.match(workspace, /SCORE_REJECT_FLAGS\.filter\(\(f\) => flags\[f\] > 0 \|\| filter\.flag === f\)/)
+  assert.match(workspace, /SCORE_REJECT_FLAGS\.filter\(\(f\) => flags\[f\] > 0 \|\| selectedScoreFlags\.includes\(f\)\)/)
   assert.match(rail, /shownScoreFlags\.map/)
 })
 
@@ -84,6 +86,7 @@ test('an empty inactive bucket stays hidden while an active zero stays visible',
     assert.deepEqual(shownBuckets(buckets, counts, null).map((b) => b.id), [matching])
     assert.deepEqual(shownBuckets(buckets, counts, empty).map((b) => b.id), [matching, empty])
     assert.deepEqual(shownBuckets(buckets, {}, empty).map((b) => b.id), [empty])
+    assert.deepEqual(shownBuckets(buckets, {}, [matching, empty]).map((b) => b.id), [matching, empty])
   }
 })
 

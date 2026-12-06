@@ -32,9 +32,9 @@ test('the semantic near-duplicate badge is distinct from the exact-duplicate one
 });
 
 test('the workspace renders both stages through the shared panel with distinct kinds', () => {
-  assert.match(ws, /filter\.flag === 'dups'/);
+  assert.match(ws, /groupFlag === 'dups'/);
   assert.match(ws, /kind="exact"/);
-  assert.match(ws, /filter\.flag === 'semantic_dups'/);
+  assert.match(ws, /groupFlag === 'semantic_dups'/);
   assert.match(ws, /kind="semantic"/);
 });
 

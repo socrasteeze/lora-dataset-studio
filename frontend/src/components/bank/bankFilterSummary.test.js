@@ -23,6 +23,20 @@ test('a sort alone is not a filter', () => {
   assert.equal(bankFilterCount({ sort: 'aesthetic_desc' }, { labels: LABELS }), 0)
 })
 
+test('every selection is named with OR within each facet and a separate part per facet', () => {
+  const filter = {
+    status: ['keep', 'pending'], reason: 'duplicate,unrecorded',
+    flag: ['blur', 'noise', 'low_aesthetic', 'nsfw'], resBucket: ['res_1_2', 'res_2_4'],
+  }
+  const summary = bankFilterSummary(filter, { labels: LABELS })
+  assert.equal(summary.count, 5)
+  assert.deepEqual(summary.parts, [
+    '✓ Kept or Undecided', 'Rejected as: ≈ Duplicate or ❔ Not recorded',
+    'Blurry or noise', 'Low aesthetic or nsfw', '1–2 MP or 2–4 MP',
+  ])
+  assert.equal(summary.title, summary.parts.join(' · '))
+})
+
 test('status, flag, cluster, style read as words', () => {
   assert.deepEqual(bankFilterParts({ status: 'pending' }, { labels: LABELS }), ['Undecided'])
   assert.deepEqual(bankFilterParts({ status: 'keep' }, { labels: LABELS }), ['✓ Kept'])

@@ -11,12 +11,14 @@
 //     filter in force and the facet's own value lifted) — what the chip PRINTS;
 //   * the bank-wide count (the payload) — coverage for whole-bank actions.
 
-// Every facet key of the workspace's filter state. `cluster`, `style` and
+import { EMPTY_MULTI_FILTERS, facetValues } from './bankFilterValues.js'
+
+// `cluster`, `style` and
 // `subfolder` are meaningful at 0 / '' (cluster 0 is a cluster, '' is the bank
 // root), so they are tested against null, not for truthiness.
 const NULLABLE = ['cluster', 'style', 'subfolder', 'collectionId']
-const TRUTHY = ['status', 'reason', 'flag', 'search', 'exclude', 'tags',
-  'resBucket', 'framing', 'origin', 'medium', 'angle']
+const TRUTHY = ['search', 'exclude', 'tags', 'identityId']
+const MULTI = Object.keys(EMPTY_MULTI_FILTERS)
 
 /** Is anything narrowing the grid right now? `sort` is NOT a filter — it
  *  reorders the same rows, so it never changes a count. */
@@ -24,6 +26,8 @@ export function isFacetFiltered(filter) {
   if (!filter) return false
   return TRUTHY.some((k) => !!filter[k])
     || NULLABLE.some((k) => filter[k] != null)
+    || MULTI.some((k) => facetValues(filter[k]).length > 0)
+    || (filter.wd14Tags?.length || 0) > 0
 }
 
 /** A short string that changes exactly when the DATA behind the chips moved —

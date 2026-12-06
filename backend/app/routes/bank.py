@@ -674,11 +674,6 @@ def bank_images(bank_id):
     payload = banks.list_images(
         LOCAL_USER, bank_id,
         identity_id=args.get('identity_id') or None,
-        status=args.get('status') or None,
-        # WHY a rejected image was rejected — the ✕ Rejected sub-facet. Carries
-        # its own status scope service-side, so it never rewrites `status`.
-        reason=args.get('reason') or None,
-        flag=args.get('flag') or None,
         cluster=_int('cluster'), group=_int('group'), style=_int('style'),
         semantic_group=_int('semantic_group'),
         subfolder=subfolder if subfolder is not None else None,
@@ -689,20 +684,12 @@ def bank_images(bank_id):
         # filter silently ate a sibling's field once already.
         tags=args.get('tags') or None,
         sort=args.get('sort') or None,
-        res_bucket=args.get('res_bucket') or None,
-        framing=args.get('framing') or None,
-        origin=args.get('origin') or None,
         # WHOLE WD14 tag names. Commas AND groups; a pipe inside a group is OR.
         # Sanitised service-side (_clean_tag_groups).
         # A SEPARATE key from `tags` above for the reason that comment gives:
         # the 🏷️ chips read a caption's words, the 🔖 facets read the tagger's
         # vocabulary, and one key answering both questions is a filter that lies.
         wd14_tags=args.get('wd14_tags') or None,
-        # DEDICATED keys. Neither reuses `q`/`exclude`/`push_down` (the text
-        # lane) nor `flag` (the quality lane): a facet that shares a query key
-        # with another facet silently narrows the other one.
-        medium=args.get('medium') or None,
-        angle=args.get('angle') or None,
         ids=ids,
         collection_id=collection_id,
         # ids_only=1 answers {'ids': [...]} for the WHOLE filter in one request —
@@ -710,7 +697,8 @@ def bank_images(bank_id):
         # same sort, same route, so the two answers can never disagree about what
         # the current filter contains.
         ids_only=args.get('ids_only') == '1',
-        offset=_int('offset') or 0, limit=_int('limit') or 200)
+        offset=_int('offset') or 0, limit=_int('limit') or 200,
+        **{key: args.getlist(key) for key in banks.MULTI_FACET_VALUES})
     if payload is None:
         return jsonify({'error': 'not found'}), 404
     return jsonify(payload)
@@ -723,7 +711,7 @@ def bank_facets(bank_id):
     Its own route rather than a slice of the workspace payload: that payload is
     also the 2 s job poll, and hanging the filter state off it would re-measure
     every facet twice a second for a question only a filter change can change
-    the answer to. Read-only, and each facet is counted with its OWN value
+    the answer to. Read-only, and each facet is counted with its OWN values
     lifted (see facet_counts)."""
     args = request.args
 
@@ -744,21 +732,15 @@ def bank_facets(bank_id):
     out = banks.facet_counts(
         LOCAL_USER, bank_id,
         identity_id=args.get('identity_id') or None,
-        status=args.get('status') or None,
-        reason=args.get('reason') or None,
-        flag=args.get('flag') or None,
         cluster=_int('cluster'), group=_int('group'), style=_int('style'),
         semantic_group=_int('semantic_group'),
         subfolder=subfolder if subfolder is not None else None,
         search=args.get('search') or None,
         exclude=args.get('exclude') or None,
         tags=args.get('tags') or None,
-        res_bucket=args.get('res_bucket') or None,
-        framing=args.get('framing') or None,
-        origin=args.get('origin') or None,
-        medium=args.get('medium') or None,
-        angle=args.get('angle') or None,
-        collection_id=collection_id)
+        wd14_tags=args.get('wd14_tags') or None,
+        collection_id=collection_id,
+        **{key: args.getlist(key) for key in banks.MULTI_FACET_VALUES})
     if out is None:
         return jsonify({'error': 'not found'}), 404
     return jsonify(out)
@@ -1908,8 +1890,8 @@ def bank_apply_flags(bank_id):
 
 def _curation_filters(data):
     """The shared candidate-pool filters for the curation selectors — the same
-    facets as the grid, read out of a JSON body. Unknown keys (e.g. the grid's ``sort``,
-    which only orders) are ignored."""
+    facets as the grid, read out of a JSON body. Multi facets accept strings or
+    lists. Unknown keys (e.g. the grid's ``sort``, which only orders) are ignored."""
     def _int(name):
         v = data.get(name)
         try:
@@ -1921,8 +1903,6 @@ def _curation_filters(data):
     return {
         'collection_id': (_int('collection_id') or 0) if data.get('collection_id') is not None else None,
         'identity_id': data.get('identity_id') or None,
-        'status': data.get('status') or None,
-        'flag': data.get('flag') or None,
         'cluster': _int('cluster'),
         'style': _int('style'),
         # '' is a meaningful subfolder (bank root); '__all__'/None mean "no scope".
@@ -1935,15 +1915,8 @@ def _curation_filters(data):
         # Same reason as exclude: a curation pick must not hand back images the
         # grid is currently hiding.
         'tags': data.get('tags') or None,
-        'res_bucket': data.get('res_bucket') or None,
-        'framing': data.get('framing') or None,
-        'origin': data.get('origin') or None,
         'wd14_tags': data.get('wd14_tags') or None,
-        'reason': data.get('reason') or None,
-        # 🎨 medium and ⤢ angle scope a curation pick exactly as they scope the
-        # grid, under their OWN keys.
-        'medium': data.get('medium') or None,
-        'angle': data.get('angle') or None,
+        **{key: data.get(key) for key in banks.MULTI_FACET_VALUES},
     }
 
 

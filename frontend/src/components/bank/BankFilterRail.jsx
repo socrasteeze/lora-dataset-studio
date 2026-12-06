@@ -35,7 +35,8 @@ import SubfolderPersonPanel from './SubfolderPersonPanel'
 import { Button, Input, Select, controlHeight, fieldClass } from '../common/Controls.jsx'
 import { Chip, FILTER_ACTIVE, FILTER_HOVER, FILTER_IDLE, FilterGroup, GroupLabel } from './BankAtoms.jsx'
 import { MATCH_ALL_MAX_TAGS, facetMenuState, matchingTagOptions } from './bankTagFacets.js'
-import { FLAG_HINT, FLAG_LABEL } from './bankFacets.js'
+import { FLAG_HINT, FLAG_LABEL, QUALITY_REJECT_FLAGS } from './bankFacets.js'
+import { flagGroups, toggleBankFacet } from './bankFilterValues.js'
 import { TILE_SHAPES, TILE_SIZE_LABELS, TILE_SIZES, foldedCount } from './bankLayout.js'
 import { angleTitle, mediumTitle } from './bankMedium.js'
 import { assertionFor, folderMarker, scanOffer, suggestionFor } from './folderPerson.js'
@@ -176,6 +177,8 @@ export default function BankFilterRail({
     origin: shownOrigins.length > 0,
   }
   const hiddenAxes = foldedCount(available)
+  const toggleFacet = (key, id) => setF(toggleBankFacet(filter, key, id))
+  const { quality: selectedQualityFlags, score: selectedScoreFlags, group: groupFlag } = flagGroups(filter.flag)
 
   return (
     <aside aria-label="Bank filters"
@@ -224,16 +227,15 @@ export default function BankFilterRail({
       <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Filter by status">
         {[
           { id: null, label: 'All', n: statusCounts?.total,
-            active: !filter.status && !filter.flag && filter.cluster == null && filter.style == null,
-            set: () => setF({ status: null, flag: null, cluster: null, style: null }) },
+            active: !filter.status.length && !filter.flag.length && filter.cluster == null && filter.style == null },
           { id: 'pending', label: 'Undecided', n: statusCounts?.pending },
           { id: 'keep', label: 'Kept', n: statusCounts?.keep },
           { id: 'reject', label: 'Rejected', n: statusCounts?.reject },
         ].map((s) => {
-          const active = s.active ?? filter.status === s.id
+          const active = s.active ?? filter.status.includes(s.id)
           return (
             <button key={s.label} type="button"
-              onClick={s.set || (() => setF({ status: filter.status === s.id ? null : s.id }))}
+              onClick={() => toggleFacet('status', s.id)}
               aria-pressed={active}
               /* One line, one height: label left, count right. Allowed to wrap,
                  "✕ Rejected 116" broke onto two lines beside a one-line
@@ -257,11 +259,11 @@ export default function BankFilterRail({
           un-rejects. Shown while ✕ Rejected is on AND whenever a reason is
           still set, so switching status never leaves a filter narrowing the
           grid with no chip left to clear it. */}
-      {(filter.status === 'reject' || filter.reason) && shownReasons.length > 0 && (
+      {(filter.status.includes('reject') || filter.reason.length > 0) && shownReasons.length > 0 && (
         <FilterGroup label="Why">
           {shownReasons.map((b) => (
-            <Chip key={b.id} active={filter.reason === b.id}
-              onClick={() => setF({ reason: filter.reason === b.id ? null : b.id })}
+            <Chip key={b.id} active={filter.reason.includes(b.id)}
+              onClick={() => toggleFacet('reason', b.id)}
               title={reasonHint(b.id, FLAG_HINT)}>
               {b.label.replace(/^[≈✂✋❔] /u, '')} {reasonCounts[b.id] ?? 0}
             </Chip>
@@ -356,7 +358,7 @@ export default function BankFilterRail({
           <ul className="relative flex gap-2 overflow-x-auto pb-1">
             {clusters.map((c) => (
               <li key={c.id} className="shrink-0">
-                <button type="button" onClick={() => setF({ cluster: filter.cluster === c.id ? null : c.id, flag: null })}
+                <button type="button" onClick={() => setF({ cluster: filter.cluster === c.id ? null : c.id, flag: [] })}
                   title={`Show person #${c.id} (${c.size} image(s))`}
                   className={`relative block overflow-hidden rounded-lg border ${filter.cluster === c.id
                     ? 'border-indigo-400 ring-2 ring-indigo-400' : 'border-border'}`}>
@@ -394,7 +396,7 @@ export default function BankFilterRail({
           <ul className="relative flex gap-2 overflow-x-auto pb-1">
             {styleClusters.map((c) => (
               <li key={c.id} className="shrink-0">
-                <button type="button" onClick={() => setF({ style: filter.style === c.id ? null : c.id, flag: null, cluster: null })}
+                <button type="button" onClick={() => setF({ style: filter.style === c.id ? null : c.id, flag: [], cluster: null })}
                   title={`Show style group #${c.id} (${c.size} image(s))`}
                   className={`relative block overflow-hidden rounded-lg border ${filter.style === c.id
                     ? 'border-fuchsia-400 ring-2 ring-fuchsia-400' : 'border-border'}`}>
@@ -418,17 +420,17 @@ export default function BankFilterRail({
       <div className="flex flex-col gap-3 pt-2">
         <div className="flex flex-col gap-1.5">
           <FilterGroup label="Quality">
-            {['blur', 'noise', 'uniform', 'small', 'soft_detail', 'bars', 'unreadable'].map((f) => (
-              <Chip key={f} active={filter.flag === f}
-                onClick={() => setF({ flag: filter.flag === f ? null : f })}
-                title={FLAG_HINT[f] || 'Sorted worst-first'}>
+            {[...QUALITY_REJECT_FLAGS, 'unreadable'].map((f) => (
+              <Chip key={f} active={selectedQualityFlags.includes(f)}
+                onClick={() => toggleFacet('flag', f)}
+                title={FLAG_HINT[f]}>
                 {FLAG_LABEL[f]} {payload?.counts ? (flags[f] ?? 0) : null}
               </Chip>
             ))}
             {/* Counted like its six neighbours (the backend shares the chip's
                 own criterion): a chip with no number read as "not a filter". */}
-            <Chip active={filter.flag === 'clean'}
-              onClick={() => setF({ flag: filter.flag === 'clean' ? null : 'clean' })}
+            <Chip active={selectedQualityFlags.includes('clean')}
+              onClick={() => toggleFacet('flag', 'clean')}
               title="Scanned and carrying none of the quality flags">
               Clean {payload?.counts ? (flags.clean ?? 0) : null}
             </Chip>
@@ -455,19 +457,19 @@ export default function BankFilterRail({
         </div>
 
         <FilterGroup label="Groups">
-          <Chip active={filter.flag === 'dups'} onClick={() => setF({ flag: filter.flag === 'dups' ? null : 'dups' })}
+          <Chip active={groupFlag === 'dups'} onClick={() => toggleFacet('flag', 'dups')}
             title="Exact / resized duplicate groups (perceptual hash) with their resolution panel">
             Duplicates {payload?.counts ? (payload?.dup?.unresolved ?? 0) : null}
           </Chip>
-          {(payload?.semantic_dup?.groups ?? 0) > 0 && (
-            <Chip active={filter.flag === 'semantic_dups'}
-              onClick={() => setF({ flag: filter.flag === 'semantic_dups' ? null : 'semantic_dups' })}
+          {((payload?.semantic_dup?.groups ?? 0) > 0 || groupFlag === 'semantic_dups') && (
+            <Chip active={groupFlag === 'semantic_dups'}
+              onClick={() => toggleFacet('flag', 'semantic_dups')}
               title="Find the same shot with a different crop or compression">
               Same Shot {payload?.semantic_dup?.unresolved ?? 0}
             </Chip>
           )}
-          {payload?.faces_scanned > 0 && (
-            <Chip active={filter.flag === 'no_face'} onClick={() => setF({ flag: filter.flag === 'no_face' ? null : 'no_face' })}>
+          {(payload?.faces_scanned > 0 || groupFlag === 'no_face') && (
+            <Chip active={groupFlag === 'no_face'} onClick={() => toggleFacet('flag', 'no_face')}>
               No Face
             </Chip>
           )}
@@ -532,22 +534,21 @@ export default function BankFilterRail({
               {available.score && (
                 <FilterGroup label="Score">
                   {shownScoreFlags.map((f) => (
-                    <Chip key={f} active={filter.flag === f}
-                      onClick={() => setF({ flag: filter.flag === f ? null : f })}
-                      title={f === 'watermark' ? 'Overlaid watermark detected' : 'Sorted worst-first'}>
+                    <Chip key={f} active={selectedScoreFlags.includes(f)}
+                      onClick={() => toggleFacet('flag', f)}
+                      title={f === 'watermark' ? 'Overlaid watermark detected' : undefined}>
                       {FLAG_LABEL[f]} {flags[f] ?? 0}
                     </Chip>
                   ))}
                 </FilterGroup>
               )}
 
-              {/* Framing tiers — face/bust/body/back (+ unknown), from the 📐 Framing
-                  pass. One active at a time; re-click clears. Composes with everything. */}
+              {/* Framing buckets come from the Framing pass. */}
               {available.framing && (
                 <FilterGroup label="Framing">
                   {shownFramings.map((b) => (
-                    <Chip key={b.id} active={filter.framing === b.id}
-                      onClick={() => setF({ framing: filter.framing === b.id ? null : b.id })}
+                    <Chip key={b.id} active={filter.framing.includes(b.id)}
+                      onClick={() => toggleFacet('framing', b.id)}
                       title="Filter the grid to this shot type (from the Framing pass)">
                       {b.label} {framingCounts[b.id] ?? 0}
                     </Chip>
@@ -558,8 +559,8 @@ export default function BankFilterRail({
               {available.medium && (
                 <FilterGroup label="Medium">
                   {shownMediums.map((b) => (
-                    <Chip key={b.id} active={filter.medium === b.id}
-                      onClick={() => setF({ medium: filter.medium === b.id ? null : b.id })}
+                    <Chip key={b.id} active={filter.medium.includes(b.id)}
+                      onClick={() => toggleFacet('medium', b.id)}
                       title={mediumTitle(b.id)}>
                       {b.label} {mediumCounts[b.id] ?? 0}
                     </Chip>
@@ -575,8 +576,8 @@ export default function BankFilterRail({
                 <div className="flex flex-col gap-1">
                   <FilterGroup label="Angle">
                     {shownAngles.map((b) => (
-                      <Chip key={b.id} active={filter.angle === b.id}
-                        onClick={() => setF({ angle: filter.angle === b.id ? null : b.id })}
+                      <Chip key={b.id} active={filter.angle.includes(b.id)}
+                        onClick={() => toggleFacet('angle', b.id)}
                         title={angleTitle(b.id)}>
                         {b.label} {angleCounts[b.id] ?? 0}
                       </Chip>
@@ -591,13 +592,11 @@ export default function BankFilterRail({
                 </div>
               )}
 
-              {/* Resolution tiers — one active at a time; re-click clears.
-                  Composes with every filter and with the Sort menu below. */}
               {available.resolution && (
                 <FilterGroup label="Resolution">
                   {shownResBuckets.map((b) => (
-                    <Chip key={b.id} active={filter.resBucket === b.id}
-                      onClick={() => setF({ resBucket: filter.resBucket === b.id ? null : b.id })}
+                    <Chip key={b.id} active={filter.resBucket.includes(b.id)}
+                      onClick={() => toggleFacet('resBucket', b.id)}
                       title="Filter the grid to this resolution tier (megapixels = width×height)">
                       {b.label} {resBuckets[b.id] ?? 0}
                     </Chip>
@@ -608,8 +607,8 @@ export default function BankFilterRail({
               {available.origin && (
                 <FilterGroup label="Origin">
                   {shownOrigins.map((b) => (
-                    <Chip key={b.id} active={filter.origin === b.id}
-                      onClick={() => setF({ origin: filter.origin === b.id ? null : b.id })}
+                    <Chip key={b.id} active={filter.origin.includes(b.id)}
+                      onClick={() => toggleFacet('origin', b.id)}
                       title={b.id === 'unknown'
                         ? 'The file has no generation or camera metadata.'
                         : (b.id === 'ai'

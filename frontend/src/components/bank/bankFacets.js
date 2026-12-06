@@ -58,7 +58,7 @@ export const SCORE_REJECT_FLAGS = ['low_aesthetic', 'nsfw', 'watermark']
 
 // Resolution tiers: ids MUST mirror backend _RES_BUCKETS (order and
 // megapixel bands). Rendered as a dedicated chip row so a mixed dump can be
-// sliced by resolution and mass-acted one tier at a time.
+// sliced by one or more resolution tiers.
 export const RES_BUCKETS = [
   { id: 'res_lt_025', label: '< 0.25 MP' },
   { id: 'res_025_1', label: '0.25-1 MP' },

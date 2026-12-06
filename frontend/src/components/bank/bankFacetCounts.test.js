@@ -28,6 +28,7 @@ const FILTERED = {
 test('nothing filtered is not a filter', () => {
   assert.equal(isFacetFiltered(null), false);
   assert.equal(isFacetFiltered({}), false);
+  assert.equal(isFacetFiltered({ status: [], flag: [], medium: [] }), false);
   // A sort reorders the same rows — it can never change a count.
   assert.equal(isFacetFiltered({ sort: 'noise_desc' }), false);
 });
@@ -53,6 +54,8 @@ test('a reason set on its own still fetches the filtered counts', () => {
   // and print bank-wide numbers over a narrowed grid — the defect this whole
   // module exists to prevent, reintroduced by one missing key.
   assert.equal(isFacetFiltered({ reason: 'duplicate' }), true);
+  assert.equal(isFacetFiltered({ reason: ['duplicate', 'manual'] }), true);
+  assert.equal(isFacetFiltered({ wd14Tags: ['blonde_hair', 'brown_hair'] }), true);
 });
 
 test('with no filtered answer the chips keep the bank-wide numbers', () => {

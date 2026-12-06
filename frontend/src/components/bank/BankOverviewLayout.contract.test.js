@@ -35,6 +35,12 @@ test('the four-megapixel resolution bucket is inclusive in the workspace too', (
   assert.doesNotMatch(facets, /id: 'res_gt_4', label: '> 4 MP'/)
 })
 
+test('the filter rail opens the duplicate panels only for their exclusive mode', () => {
+  assert.match(workspace, /group: groupFlag, score: selectedScoreFlags \} = flagGroups\(filter\.flag\)/)
+  assert.match(workspace, /!showSelected && groupFlag === 'dups' \?/)
+  assert.match(workspace, /!showSelected && groupFlag === 'semantic_dups' \?/)
+})
+
 test('the rail sits beside the grid, and folds instead of squeezing it', () => {
   /* This used to assert the FOUR-ZONE STACK: two twelve-column xl grids pairing
      Analyze with the overview and Curate with Promote. The Encre redesign

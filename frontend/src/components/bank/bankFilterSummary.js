@@ -24,6 +24,7 @@
  */
 
 import { TAG_FACETS } from './bankTagFacets.js'
+import { facetValues, flagGroups } from './bankFilterValues.js'
 
 /** Facet parts shown before the header falls back to "+N more". */
 export const SUMMARY_MAX_PARTS = 4
@@ -92,21 +93,27 @@ export function bankFilterParts(filter, { labels = {} } = {}) {
   const { FLAG_LABEL = {}, RES_BUCKETS = [], FRAMING_BUCKETS = [], ORIGIN_BUCKETS = [],
     MEDIUM_BUCKETS = [], ANGLE_BUCKETS = [], REASON_BUCKETS = [] } = labels
   const out = []
-  if (f.status) out.push(STATUS_LABEL[f.status] || f.status)
+  const add = (value, label, prefix = '') => {
+    const selected = facetValues(value)
+    if (selected.length) out.push(prefix + selected.map(label).join(' or '))
+  }
+  add(f.status, (id) => STATUS_LABEL[id] || id)
   if (f.collectionId != null) out.push(`Collection #${f.collectionId}`)
   if (f.identityId) out.push('Identity')
-  // ✕ Why narrows to ONE reason inside the rejected pile. It carries its own
-  // status scope server-side, so it can be active with no status chip lit — all
-  // the more reason for the folded header to keep naming it.
-  if (f.reason) out.push(`Rejected as: ${bucketLabel(REASON_BUCKETS, f.reason)}`)
-  if (f.flag) out.push(FLAG_LABEL[f.flag] || GROUP_FLAG_LABEL[f.flag] || f.flag)
+  // Why can narrow to rejected images even with no status chip selected.
+  add(f.reason, (id) => bucketLabel(REASON_BUCKETS, id), 'Rejected as: ')
+  const { quality, score, group } = flagGroups(f.flag)
+  const flagLabel = (id) => FLAG_LABEL[id] || GROUP_FLAG_LABEL[id] || id
+  add(quality, flagLabel)
+  add(score, flagLabel)
+  if (group) out.push(flagLabel(group))
   if (f.cluster != null) out.push(`👥 Person #${f.cluster}`)
   if (f.style != null) out.push(`🎨 Style #${f.style}`)
-  if (f.resBucket) out.push(bucketLabel(RES_BUCKETS, f.resBucket))
-  if (f.origin) out.push(`Origin: ${bucketLabel(ORIGIN_BUCKETS, f.origin)}`)
-  if (f.medium) out.push(bucketLabel(MEDIUM_BUCKETS, f.medium))
-  if (f.angle) out.push(bucketLabel(ANGLE_BUCKETS, f.angle))
-  if (f.framing) out.push(bucketLabel(FRAMING_BUCKETS, f.framing))
+  add(f.resBucket, (id) => bucketLabel(RES_BUCKETS, id))
+  add(f.origin, (id) => bucketLabel(ORIGIN_BUCKETS, id), 'Origin: ')
+  add(f.medium, (id) => bucketLabel(MEDIUM_BUCKETS, id))
+  add(f.angle, (id) => bucketLabel(ANGLE_BUCKETS, id))
+  add(f.framing, (id) => bucketLabel(FRAMING_BUCKETS, id))
   // Subfolder: '' is a MEANINGFUL value (the bank root itself), so this must
   // stay a `!= null` test — a truthiness check would silently stop naming it.
   if (f.subfolder != null) out.push(`📁 ${f.subfolder === '' ? '(bank root)' : f.subfolder}`)

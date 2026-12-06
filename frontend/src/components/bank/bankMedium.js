@@ -25,6 +25,8 @@
  * without an alias, per the repo rule on stored identifiers.
  */
 
+import { facetValues } from './bankFilterValues.js';
+
 /** Medium buckets, in chip order. 'unsure' is LAST and deliberately present: it
  *  is a real, measured verdict and the only way to work through that pile is to
  *  be able to select it. */
@@ -83,11 +85,11 @@ export function angleTitle(id) {
   return ANGLE_TITLE[id] || null;
 }
 
-/** Hide empty buckets using the counts printed on the chips. Keep an active
- *  bucket visible so the user can always clear it. */
+/** Hide empty buckets unless the user has selected them. */
 export function shownBuckets(buckets, counts, active) {
   const c = counts || {};
-  return buckets.filter((b) => (c[b.id] || 0) > 0 || active === b.id);
+  const selected = facetValues(active);
+  return buckets.filter((b) => (c[b.id] || 0) > 0 || selected.includes(b.id));
 }
 
 /** The MEDIUM row's honest footnote, or null when there is nothing to warn

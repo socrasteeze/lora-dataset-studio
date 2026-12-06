@@ -53,6 +53,25 @@ def test_a_plain_request_becomes_a_filter_the_grid_accepts():
     assert out['dropped'] == []
 
 
+def test_reply_accepts_multi_values_and_reports_invalid_tokens():
+    out = tr.parse_reply(_reply(filter={
+        'status': 'keep, reject, keep',
+        'reason': ['duplicate', 'manual'],
+        'flag': ['blur,noise', 'nsfw'],
+        'medium': ['photo', 'bogus', '', 'anime', 'render3d'],
+        'angle': ['frontal', 'unknown'],
+    }), _stats())
+    assert out['filter'] == {
+        'status': ['keep', 'reject'], 'reason': ['duplicate', 'manual'],
+        'flag': ['blur', 'noise', 'nsfw'],
+        'medium': ['photo', 'anime', 'render3d'], 'angle': 'frontal',
+    }
+    assert any('bogus' in item for item in out['dropped'])
+    assert any('unknown' in item for item in out['dropped'])
+    assert any('render3d' in item and '0 images' in item for item in out['dropped'])
+    assert out['refused'] is False
+
+
 def test_a_negated_search_is_refused_and_says_why():
     """MEASURED on this app's encoder: a negated phrase ranks the named thing
     HIGHER ("a woman without a bikini" -> 60% bikinis against a 10.1% baseline).
