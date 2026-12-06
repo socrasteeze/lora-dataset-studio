@@ -37,6 +37,9 @@ test('PixAI captions have a known origin with the tagger label', () => {
   assert.equal(info.known, true);
   assert.equal(info.chip, 'PixAI Tagger');
   assert.match(info.title, /local weights/);
+  const hybrid = captionOriginInfo('pixai_hybrid');
+  assert.equal(hybrid.known, true);
+  assert.equal(hybrid.chip, 'PixAI + VLM');
 });
 
 test('WD14 captions have a known origin with the tagger label', () => {

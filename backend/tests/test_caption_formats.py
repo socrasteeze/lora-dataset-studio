@@ -6,7 +6,6 @@ import pytest
 
 from app.services import face_dataset_service as svc, face_variations as fv
 from app.services.caption_formats import resolve_format
-from app.services.pixai_tagger import resolved_mode
 
 
 @pytest.mark.parametrize(('family', 'expected'), [
@@ -16,7 +15,6 @@ from app.services.pixai_tagger import resolved_mode
 ])
 def test_family_defaults(family, expected):
     assert resolve_format(family) == expected
-    assert resolved_mode(family) == expected
 
 
 def test_dataset_override_and_explicit_mode():

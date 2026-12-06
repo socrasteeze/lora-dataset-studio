@@ -36,9 +36,7 @@ const INPUT_MAX_SIDE_OPTIONS = [
 const captioningOptions = (llm) => [
   { id: 'auto', label: 'Auto (best available)' },
   { id: 'joycaption', label: 'JoyCaption' },
-  { id: 'pixai', label: 'PixAI Tagger' },
   { id: 'wd14', label: 'WD14 Tagger' },
-  { id: 'pixai_hybrid', label: 'PixAI tags + VLM' },
   { id: 'ollama', label: `${llm} vision` },
   { id: 'none', label: 'None' },
 ]
@@ -219,7 +217,7 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
       <SettingsGroup {...groupProps(captionGroup)}>
       <Card
         title="Captioning"
-        help={`Auto prefers JoyCaption, then the ${llmName} vision model. Anima booru captions use installed PixAI, otherwise the configured vision model.`}
+        help={`Auto prefers JoyCaption, then the ${llmName} vision model. Anima uses the configured vision model.`}
       >
         <div>
           <label htmlFor="captioning-backend" className="block text-sm font-medium text-content">Captioning Backend</label>
@@ -229,6 +227,9 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
             onChange={(e) => setField('captioning', 'backend', e.target.value)}
             className={INPUT_CLASS}
           >
+            {!CAPTIONING_OPTIONS.some((o) => o.id === config.captioning.backend) && (
+              <option value={config.captioning.backend} disabled>Engine Unavailable</option>
+            )}
             {CAPTIONING_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select>
           <ResetToDefault label="Captioning backend" section="captioning" field="backend"
@@ -252,22 +253,6 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
         </label>
         <ResetToDefault label="Write Bank caption files" section="captioning" field="bank_sidecar_sync"
           config={config} configDefaults={configDefaults} setField={setField} />
-      </Card>
-      <Card
-        title="PixAI Tagger"
-        help="Anima Auto uses installed PixAI for booru tags. Prose and Concept captions require a vision model. Prepare the local model in Setup."
-      >
-        <div>
-          <label htmlFor="pixai-device" className="block text-sm font-medium text-content">Device</label>
-          <select id="pixai-device" value={config.pixai?.device || defaultValueAt(configDefaults, 'pixai', 'device')}
-            onChange={(e) => setField('pixai', 'device', e.target.value)} className={INPUT_CLASS}>
-            <option value="auto">Auto (GPU when the PixAI Python has CUDA, otherwise CPU)</option>
-            <option value="cuda">GPU only (CUDA required; never the CPU)</option>
-            <option value="cpu">CPU (keeps the GPU free)</option>
-          </select>
-          <ResetToDefault label="PixAI Tagger Device" section="pixai" field="device"
-            config={config} configDefaults={configDefaults} setField={setField} />
-        </div>
       </Card>
       <Card
         title="Tagging (WD14)"

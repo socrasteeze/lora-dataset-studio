@@ -227,9 +227,7 @@ def test_cancel_before_inference_never_starts_tagger(monkeypatch):
 
 def test_auto_never_calls_wd14(app, monkeypatch):
     from app.services import joycaption
-    from app.services import pixai_tagger
 
-    monkeypatch.setattr(pixai_tagger, 'is_installed', lambda: False)
     monkeypatch.setattr(joycaption, 'is_available', lambda: True)
     monkeypatch.setattr(joycaption, 'caption_images_joycaption',
                         lambda paths, **kw: {path: 'smile' for path in paths})

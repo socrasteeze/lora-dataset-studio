@@ -59,7 +59,7 @@ def main():
             'vector': vector(1, 0, dimension=512 if kind == 'person' else 768)}]} for item in items]
     patch.setattr(identity_inference, 'extract', extract)
     patch.setattr(identity_inference, 'character_tags',
-                  lambda paths, engine: {path: {'aster_demo': 0.92} for path in paths})
+                  lambda paths: {path: {'aster_demo': 0.92} for path in paths})
 
     @app.get('/test/ready')
     def ready():

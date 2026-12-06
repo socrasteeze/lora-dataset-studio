@@ -624,7 +624,7 @@ export const WHATS_NEW = [
     id: '2026-10-31-profiles-share-models',
     date: '2026-10-31',
     title: 'Profiles share installed tools and models',
-    blurb: 'A new profile no longer downloads WD14, PixAI, scoring or watermark tools again: every profile uses the ones the Default profile installed.',
+    blurb: 'A new profile no longer downloads WD14, scoring or watermark tools again: every profile uses the ones the Default profile installed.',
   },
   {
     id: '2026-10-31-restart-studio-menu',
@@ -699,7 +699,7 @@ export const WHATS_NEW = [
     id: '2026-10-30-wd14-dataset-captions',
     date: '2026-10-30',
     title: 'Caption with WD14',
-    blurb: 'Choose WD14 Tagger beside PixAI Tagger for local booru captions. Preview one image in Caption Lab before you apply it.',
+    blurb: 'Choose WD14 Tagger for local booru captions. Preview one image in Caption Lab before you apply it.',
     to: '/datasets?section=captions&panel=generate',
   },
   {
@@ -731,12 +731,6 @@ export const WHATS_NEW = [
     to: '/settings/server',
   },
   {
-    id: '2026-10-27-pixai-bank-coverage', date: '2026-10-27',
-    title: 'Separate Tag Coverage',
-    blurb: 'Bank cards show cached PixAI pre-tags separately from WD14 filter tags and written captions. Coverage counts now respect each Bank\'s excluded folders.',
-    to: '/bank',
-  },
-  {
     id: '2026-10-26-zzzzzzz-shared-pass-reuse', date: '2026-10-26',
     title: 'Reuse More Models',
     blurb: 'Queued SigLIP2 indexing and watermark detection reuse loaded models. Face and Video grouping use less temporary memory while keeping the same thresholds and groups.',
@@ -744,26 +738,14 @@ export const WHATS_NEW = [
   },
   {
     id: '2026-10-26-zzzzzz-score-style-memory', date: '2026-10-26',
-    title: 'Score Without Retagging',
-    blurb: 'Score preserves PixAI receipts that prove the same image bytes. Style grouping uses less working memory and keeps the same groups and thresholds.',
-    to: '/bank',
-  },
-  {
-    id: '2026-10-26-zzzzz-pixai-resident', date: '2026-10-26',
-    title: 'Keep PixAI Ready',
-    blurb: 'Queued PixAI passes keep one model loaded across Banks. Bounded CPU preparation feeds the GPU batches while existing captions and tag-cache identities stay unchanged.',
-    to: '/bank',
-  },
-  {
-    id: '2026-10-26-zzzz-bank-pixai-cache', date: '2026-10-26',
-    title: 'Tag Once, Reuse',
-    blurb: 'Bank can cache PixAI tags for later dataset captioning. Matching images reuse raw scores, then apply the dataset omission rules. Existing captions and WD14 tags stay unchanged.',
+    title: 'Score Uses Less Memory',
+    blurb: 'Style grouping uses less working memory and keeps the same groups and thresholds.',
     to: '/bank',
   },
   {
     id: '2026-10-26-zzz-anima-content-tags', date: '2026-10-26',
     title: 'Cleaner Anima Captions',
-    blurb: 'Anima captions keep content tags, apply the displayed omission defaults and preserve subject counts in short captions. PixAI uses bounded GPU batches, checks source transparency and respects Stop between batches.',
+    blurb: 'Anima captions keep content tags, apply the displayed omission defaults and preserve subject counts in short captions.',
     to: '/settings/engines',
   },
   {
@@ -898,12 +880,6 @@ export const WHATS_NEW = [
     id: '2026-10-22-zz1-profile-switch-unblocked', date: '2026-10-22',
     title: 'Switching profiles works while the app is busy',
     blurb: 'Switch Profile used to answer "Another request is still running" on almost every click, because any background check the app happened to be making counted as work to wait for. It now waits for those to finish instead of refusing, and the slow machine scan behind the setup badges no longer holds the switch at all.',
-  },
-  {
-    id: '2026-10-21-zz3-anima-hybrid-captions', date: '2026-10-21',
-    title: 'Caption Anima with tags and a sentence',
-    blurb: 'PixAI tags + VLM writes normalized booru tags, then a short description on the same line. The trigger stays out. If PixAI Tagger v1.0 is not installed, the pass stops and tells you to install it.',
-    to: '/settings/captioning',
   },
   {
     id: '2026-10-21-zz2-anima-qwen-auto', date: '2026-10-21',
@@ -1397,13 +1373,6 @@ export const WHATS_NEW = [
     title: 'Only the plugins that ship with the app',
     blurb: 'Plugins adds nothing from a ZIP. The ten plugins installed with this app are the ones that can run. A downloaded archive cannot add a scraper, a publisher, or another tool.',
     to: '/plugins',
-  },
-  {
-    id: '2026-10-04-local-pixai-captions',
-    date: '2026-10-04',
-    title: 'Local Booru Captions',
-    blurb: 'Choose PixAI Tagger for booru dataset captions from local weights. Prepare it in Setup, then select it in Caption Options. Auto keeps its current engines. Concept datasets, prose and Bank captioning require JoyCaption or the local LLM.',
-    to: '/settings/captioning',
   },
   {
     id: '2026-10-04-bank-launch-reject-opt-in',

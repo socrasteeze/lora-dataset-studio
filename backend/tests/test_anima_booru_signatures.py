@@ -8,7 +8,7 @@ from PIL import Image
 
 from app.config import LOCAL_USER
 from app.services import face_variations as fv
-from app.services import pixai_tagger
+from app.services.caption_formats import resolve_format
 from app.services.anima_booru import anima_character_tags
 
 
@@ -26,10 +26,10 @@ def _kept(svc, ds, name='k0.png', caption=None):
 
 # --- the default in all three spots -------------------------------------------
 def test_resolved_mode_defaults_anima_to_booru_and_an_explicit_mode_wins():
-    assert pixai_tagger.resolved_mode('anima', None) == 'booru'
-    assert pixai_tagger.resolved_mode('sdxl', None) == 'booru'
-    assert pixai_tagger.resolved_mode('zimage', None) == 'prose'
-    assert pixai_tagger.resolved_mode('anima', 'prose') == 'prose'
+    assert resolve_format('anima', None) == 'booru'
+    assert resolve_format('sdxl', None) == 'booru'
+    assert resolve_format('zimage', None) == 'prose'
+    assert resolve_format('anima', 'prose') == 'prose'
 
 
 def test_caption_recipe_defaults_anima_character_and_style_to_booru(app):
@@ -140,44 +140,6 @@ def test_anima_recipe_keeps_count_tags_and_drops_identity(app):
             '1girl, solo, standing')
 
 
-# --- Auto picks PixAI for Anima booru when it is installed ------------------------
-def test_anima_auto_uses_pixai_when_installed(app, monkeypatch):
-    from app.models import FaceDatasetImage
-    from app.services import face_dataset_service as svc
-
-    def _tags(paths, **_kw):
-        return {'ok': True, 'errors': {}, 'model': pixai_tagger.MODEL_ID, 'results': {
-            paths[0]: {'general': {'1girl': 0.9, 'solo': 0.8, 'black_armor': 0.7,
-                                   'standing': 0.6, 'red_eyes': 0.5},
-                       'rating': {'general': 0.9}}}}
-
-    monkeypatch.setattr(pixai_tagger, 'is_installed', lambda: True)
-    monkeypatch.setattr(pixai_tagger, 'caption_images', _tags)
-    with app.app_context():
-        ds = svc.create_dataset(LOCAL_USER, 'P', 'zchar_p', train_type='anima')
-        svc.set_caption_options(LOCAL_USER, ds.id, {'backend': 'auto',
-                                                    'signature_tags': 'armor'})
-        img = _kept(svc, ds)
-        assert svc.caption_images(LOCAL_USER, ds.id) == 1
-        row = svc.db.session.get(FaceDatasetImage, img.id)
-        assert row.caption_origin == 'pixai'
-        assert row.caption == '1girl, solo, standing'
-
-
-def test_anima_auto_prose_does_not_use_pixai(app, monkeypatch):
-    from app.services import face_dataset_service as svc
-    monkeypatch.setattr(pixai_tagger, 'is_installed', lambda: True)
-    with app.app_context():
-        ds = svc.create_dataset(LOCAL_USER, 'Q', 'zchar_q', train_type='anima')
-        assert svc._anima_auto_pixai(ds, None) is True
-        assert svc._anima_auto_pixai(ds, 'prose') is False
-        concept = svc.create_dataset(LOCAL_USER, 'R', 'zconc_r', kind='concept',
-                                     concept_desc='jumping', train_type='anima')
-        assert svc._anima_auto_pixai(concept, None) is False
-        monkeypatch.setattr(pixai_tagger, 'is_installed', lambda: False)
-        assert svc._anima_auto_pixai(ds, None) is False
-
-
 # --- external folder ------------------------------------------------------------------
 @pytest.fixture
 def folder(tmp_path):
@@ -197,7 +159,6 @@ def _fake_ollama(monkeypatch, lines):
         seen.update(kw)
         return {p: lines[i % len(lines)] for i, p in enumerate(paths)}
 
-    monkeypatch.setattr(pixai_tagger, 'is_installed', lambda: False)
     monkeypatch.setattr(svc, 'caption_paths', _caption_paths)
     return seen
 

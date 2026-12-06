@@ -3,7 +3,7 @@
 The queue runs one bank at a time and every pass used to start a fresh child
 per bank — a torch or onnxruntime import plus a model load, for the same model,
 up to 322 times in a row. While a local queue lane drains (``keep_warm``), the
-prepared model families (WD14 tags, PixAI, Score/CLIP, Faces/InsightFace,
+prepared model families (WD14 tags, Score/CLIP, Faces/InsightFace,
 SigLIP2 and watermark detection) run under ``backend/infer/resident.py``, and the next
 bank's pass reuses the loaded process.
 
@@ -36,7 +36,7 @@ from .. import config as cfg
 logger = logging.getLogger(__name__)
 
 RESIDENT_SCRIPTS = frozenset({'wd14_infer.py', 'bank_score_infer.py',
-                              'face_embed_infer.py', 'pixai_infer.py',
+                              'face_embed_infer.py',
                               'bank_semantic_infer.py', 'watermark_detect_infer.py'})
 _HARNESS = str(cfg.BACKEND_DIR / 'infer' / 'resident.py')
 END_KEY = '__resident__'

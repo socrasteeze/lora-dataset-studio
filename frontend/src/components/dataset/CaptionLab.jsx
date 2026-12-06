@@ -27,7 +27,7 @@ const MAX_CANDIDATES = 4;
 // Short labels for a candidate card header (the long option labels are for the picker).
 const ENGINE_SHORT = {
   '': 'Default engine', auto: 'Auto', joycaption: 'JoyCaption', ollama: 'Ollama',
-  pixai: 'PixAI', pixai_hybrid: 'PixAI + VLM',
+  wd14: 'WD14',
 };
 const VOCAB_SHORT = { '': '', explicit: 'Explicit', clinical: 'Clinical', safe: 'Safe' };
 const LENGTH_SHORT = { '': '', concise: 'Concise', detailed: 'Detailed' };
@@ -40,7 +40,7 @@ const newCandidate = (over = {}) => ({
 });
 
 function configLabel(c) {
-  const parts = [ENGINE_SHORT[c.backend] ?? c.backend];
+  const parts = [ENGINE_SHORT[c.backend] ?? 'Engine Unavailable'];
   if (OLLAMA_RELEVANT.has(c.backend) && c.ollamaModel) parts.push(c.ollamaModel);
   if (c.vocabulary) parts.push(VOCAB_SHORT[c.vocabulary]);
   if (c.length) parts.push(LENGTH_SHORT[c.length]);
@@ -223,6 +223,9 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
               <div className="grid grid-cols-2 gap-1.5">
                 <select aria-label="Caption engine" value={c.backend} disabled={running || configLoading}
                   onChange={(e) => editCandidate(c.id, { backend: e.target.value })} className={selectCls}>
+                  {!CANDIDATE_ENGINES.some((o) => o.id === c.backend) && (
+                    <option value={c.backend} disabled>Engine Unavailable</option>
+                  )}
                   {CANDIDATE_ENGINES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                 </select>
                 <select aria-label="Vocabulary" value={c.vocabulary} disabled={running || configLoading}

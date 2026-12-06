@@ -258,7 +258,7 @@
    ]
   },
   "backend/app/setup_installer.py": {
-   "calls": 9,
+   "calls": 8,
    "hosts": [
     "civitai.com",
     "codeload.github.com",

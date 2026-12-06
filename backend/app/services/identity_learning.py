@@ -921,8 +921,8 @@ def tag_candidates(user, source, scope_id, data):
     from . import identity_inference
     ids = _ids(data.get('image_ids'))
     engine = data.get('engine', 'wd14')
-    if engine not in ('wd14', 'pixai'):
-        raise ValueError('Choose WD14 or PixAI.')
+    if engine != 'wd14':
+        raise ValueError('Use WD14.')
     scope = _scope(user, source, scope_id)
     if data.get('scope_instance') != scope.instance_id:
         raise IdentityConflict('Image surface changed. Reload it.')
@@ -931,7 +931,7 @@ def tag_candidates(user, source, scope_id, data):
         _, image = _image(user, source, scope_id, image_id)
         path = _path(source, scope, image)
         paths.append((image_id, path, fingerprint(path)))
-    outputs = identity_inference.character_tags([path for _, path, _ in paths], engine)
+    outputs = identity_inference.character_tags([path for _, path, _ in paths])
     result = []
     for image_id, path, digest in paths:
         if fingerprint(path) != digest:

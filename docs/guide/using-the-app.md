@@ -23,7 +23,7 @@ Name correction keeps the current subject region. To change that region, remove 
 Before adding another character to an image that teaches a whole-image name, remove that whole-image assignment and name each character crop separately.
 The identity filter changes the actual image pool, including selection and bulk decisions.
 
-**Suggest Names** reads character predictions from prepared WD14 or PixAI models. The tagger can suggest only its supported labels.
+**Suggest Names** reads character predictions from the prepared WD14 model. The tagger can suggest only its supported labels.
 **Import Catalog** accepts a local UTF-8 character masterlist or tagger vocabulary CSV. A catalog is a spelling dictionary.
 An original character does not need a catalog entry. Naming its confirmed examples creates its local reference set.
 
@@ -580,8 +580,7 @@ another computer on your network.
 images, and no image is copied or moved.
 
 The run takes the vision model for the whole folder and the dialog stays busy
-until it finishes. Tags come from PixAI when it is installed, else from your
-configured vision model. The result shows how many captions were written, how
+until it finishes. Tags come from your configured vision model. The result shows how many captions were written, how
 many images were skipped, the suggested traits, the traits that were applied,
 and the summary file with its line.
 
@@ -713,50 +712,6 @@ setup into a single file so you can move to a new machine — or recover from on
   `(restored)` suffix — and you get an honest final report of what was restored,
   renamed or skipped.
 
-## PixAI Pre-Tags
-
-Open a Bank, open **Passes**, then select **PixAI Pre-Tags**. The pass processes
-selected images, or kept and pending images when nothing is selected. Install
-PixAI Tagger in **Setup** if the control is unavailable. The pass uses the local
-queue and supports **Stop**. It prefers a prepared CUDA runtime.
-While the local queue drains, PixAI keeps one model loaded across Banks.
-Up to four CPU preparation workers feed bounded GPU batches. The worker exits
-when the queue drains, is cancelled or must yield the GPU. Model and device
-changes rebuild the resident pipeline. Image transforms and thresholds stay the same.
-
-Queued SigLIP2 indexing and watermark detection also reuse models across Banks
-and chunks. Streaming watermark results still save as they arrive. Queue drain,
-Stop, idle expiry and GPU contention release unused resident workers. Masks,
-OCR and inpainting already load one model per batch; they keep their existing
-batch and CPU fallback behavior. ComfyUI generation keeps its own model lifecycle.
-
-Score preserves a PixAI receipt when its stored digest proves the same image
-bytes. A changed image still invalidates the receipt. Score resumes cached
-embeddings and scores; **Rescore** explicitly recomputes them. Style grouping
-keeps its exact thresholds and partition while bounding temporary edge storage.
-
-Pre-tagging saves raw categories and confidence scores in the active profile.
-It does not replace Bank captions, WD14 filter tags, dataset captions or sidecars.
-The count beside the button records previously cached images; reuse checks the
-current image and model again. WD14 remains the Bank filtering pass.
-Bank cards show **PixAI** cache coverage separately from **WD14** tags and the
-caption badge. A muted PixAI label means every image in that coverage pool has
-a receipt. An amber number is the count still missing. Pre-tagging does not
-clear WD14 or caption counts because it writes neither of those fields.
-Coverage counts omit that Bank's excluded folders. Other optional passes can
-still show pending work; those badges are not a requirement to run every pass.
-
-When you later caption a dataset with PixAI, matching image bytes reuse those
-scores without loading the model. The dataset still applies its own Character
-or Style rules and omission settings. Caption Lab and the PixAI half of hybrid
-captioning share this cache. A hybrid run still needs its vision-model pass.
-Existing dataset captions follow the normal skip/protection rules.
-
-Raw-preserving promotion can reuse the cache. Rotation, crop, re-encoding or
-changed model/preprocessing files require fresh inference. Cache data stays in
-the active profile; another profile computes its own results. Pre-tagging does
-not correct visual classification errors. A cached result retains those errors.
-
 ## The image bank (triage a big folder)
 
 You exported 9 000 unsorted images from Telegram (or a scraper dumped a
@@ -764,6 +719,17 @@ mountain of files) and a dataset only needs the best 30–150 of them. The
 **🗃️ Bank** tab is the triage funnel that gets you there — without moving or
 rewriting the images themselves. Setting a caption also writes a same-stem
 `.txt` sidecar next to the image (Settings ▸ Captioning).
+
+Queued SigLIP2 indexing and watermark detection also reuse models across Banks
+and chunks. Streaming watermark results still save as they arrive. Queue drain,
+Stop, idle expiry and GPU contention release unused resident workers. Masks,
+OCR and inpainting already load one model per batch; they keep their existing
+batch and CPU fallback behavior. ComfyUI generation keeps its own model lifecycle.
+
+Score resumes cached embeddings and scores; **Rescore** explicitly recomputes them. Style grouping
+keeps its exact thresholds and partition while bounding temporary edge storage.
+
+Coverage counts omit that Bank's excluded folders.
 
 **Where things are on that screen.** A bank you open is laid out in three
 parts, and knowing which is which saves reading the rest of this section twice:

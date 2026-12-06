@@ -183,6 +183,32 @@ def test_put_tolerates_unknown_section(client):
     assert r.status_code == 200, r.get_json()
     assert r.get_json()['preserved_unknown_sections'] == ['nope']
 
+
+def test_settings_and_workspace_lists_load(client):
+    for path in ('/api/settings', '/api/banks', '/api/dataset/list'):
+        assert client.get(path).status_code == 200
+
+
+def test_settings_ignore_leftover_pixai_section(client):
+    from app import config
+
+    legacy = {'device': 'cuda', 'python': 'unused'}
+    config_path = config._config_path()
+    config_path.write_text(json.dumps({'pixai': legacy}), encoding='utf-8')
+    assert config.load_config(force=True)['captioning']['backend'] == 'auto'
+
+    r = client.put('/api/settings', json={'config': {
+        'captioning': {'backend': 'ollama'},
+        'pixai': {'device': 'cpu'},
+    }})
+    assert r.status_code == 200
+    body = r.get_json()
+    assert body['config']['captioning']['backend'] == 'ollama'
+    assert 'pixai' not in body['config_defaults']
+    assert body['preserved_unknown_sections'] == ['pixai']
+    assert json.loads(config_path.read_text(encoding='utf-8'))['pixai'] == legacy
+
+
 def test_put_rejects_non_object_section_value(client):
     """{"config": {"ollama": "x"}} would otherwise pass the top-level key-name
     check and let _deep_merge overwrite the whole 'ollama' section with a

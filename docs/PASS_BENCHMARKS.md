@@ -173,7 +173,7 @@ mask, crop, inpaint or Video operations on production data.
 | --- | --- |
 | Quality and exact duplicates | Bounded parallel CPU preparation and cached metrics already present. |
 | Score and Medium | Resident models, adaptive CUDA batches, parallel preparation and cached embeddings already present. Exact style grouping was optimized in the preceding wave. |
-| WD14 and PixAI | Resident queued workers and bounded preparation already present. |
+| WD14 | Resident queued workers already present. |
 | Faces and Angles | Resident detection already present. Face grouping now uses bounded edge storage and exact early completion. |
 | CLIP semantic index | Delegates to Score and its cache. |
 | SigLIP2 semantic index | Added resident model/processor reuse keyed by the validated model contract and device. |

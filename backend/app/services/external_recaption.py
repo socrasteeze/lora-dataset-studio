@@ -2,9 +2,8 @@
 
 Writes one ``<image stem>.txt`` per image into a separate OUTPUT folder. The
 source folder is only read: no caption is written beside the images, and no
-image is copied or moved. Tags come from PixAI when it is installed, else from
-the configured vision model with the Anima booru prompt. Identity tags and the
-signature traits are stripped, so they bind to the trigger.
+image is copied or moved. The configured vision model uses the Anima booru
+prompt. Identity and signature tags are stripped so they bind to the trigger.
 
 One more file, named after the output folder, holds the summary line: the
 trigger, the usual count tags and the signature traits. It is what the trigger
@@ -25,17 +24,6 @@ def _norm(path: str) -> str:
 def _draft_tags(paths, *, signature_tags=(), ollama_model=None, progress=None) -> dict:
     """{path: raw tag line}, before identity and signature stripping. A known
     signature list also rides on the vision prompt as omit rules."""
-    from . import pixai_tagger
-    from .anima_booru import format_anima_caption
-    if pixai_tagger.is_installed():
-        batch = pixai_tagger.caption_images(paths)
-        if not batch.get('ok'):
-            raise RuntimeError(batch.get('error') or 'PixAI Tagger failed')
-        results = batch.get('results') or {}
-        facts = batch.get('image_facts') or {}
-        return {p: format_anima_caption(results.get(p), include_character=False,
-                                        image_facts=facts.get(p))
-                for p in paths if results.get(p)}
     from .face_dataset_service import caption_paths
     from .face_variations import APPEARANCE_DEFAULTS, caption_prompt_for_anima, signature_omit_rule
     from .vision_ollama import anima_auto_vision_model

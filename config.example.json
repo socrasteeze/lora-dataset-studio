@@ -49,11 +49,6 @@
     "backend": "auto",
     "bank_sidecar_sync": true
   },
-  "pixai": {
-    "python": "",
-    "models_root": "",
-    "device": "auto"
-  },
   "dataset_import": {
     "max_side": 1024,
     "encoding": "standard"

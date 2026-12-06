@@ -382,7 +382,7 @@ def test_tag_suggestions_do_not_write_captions_or_confirm_identities(client, lib
     from app.models import BankImage, IdentityAssignment
     from app.services import identity_inference
     monkeypatch.setattr(identity_inference, 'character_tags',
-                        lambda paths, engine: {path: {'aster_demo': 0.9} for path in paths})
+                        lambda paths: {path: {'aster_demo': 0.9} for path in paths})
     base = f"/api/identity/bank/{library['bank']}"
     preview = client.post(base+'/view', json={'image_ids': library['bank_ids'][:1]}).get_json()
     response = client.post(base+'/tags', json={**preview, 'image_ids': library['bank_ids'][:1], 'engine': 'wd14'})

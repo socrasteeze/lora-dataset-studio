@@ -290,7 +290,7 @@ DEFAULTS = {
                 'enabled': ['klein', 'krea'],
                 'known': []},
     'captioning': {
-        'backend': 'auto',  # auto|joycaption|ollama|pixai|wd14|pixai_hybrid|none
+        'backend': 'auto',  # auto|joycaption|ollama|wd14|none
         # Anima Auto skips JoyCaption and calls this Ollama tag. Blank uses
         # ollama.vision_model. Other families keep JoyCaption, then the local LLM.
         'anima_auto_model': 'huihui_ai/qwen3-vl-abliterated:8b-instruct',
@@ -299,10 +299,6 @@ DEFAULTS = {
         # deletes an existing sidecar; tags stay in their own columns.
         'bank_sidecar_sync': True,
     },
-    # PixAI Tagger v1.0. Blank python -> data/envs/pixai. Blank models_root ->
-    # data/models (folder pixai-tagger-v1.0). device: auto|cuda|cpu.
-    # Not part of Auto, and not the WD14 bank-tag column.
-    'pixai': {'python': '', 'models_root': '', 'device': 'auto'},
     # 📥 What happens to a photo the moment it enters a dataset. Until now this
     # was two hardcoded numbers with no sentence anywhere saying they existed
     # (reported by Qeeyana on Reddit: "images added to dataset are automatically
@@ -1582,7 +1578,7 @@ def save_config(partial: dict, *, plugin_id=None) -> dict:
 MANAGED_PYTHON_ENVS = {
     'face_scoring.python': 'quality', 'masks.python': 'quality', 'wd14.python': 'quality',
     'video_text.python': 'quality', 'watermark.python': 'watermark',
-    'bank_scoring.python': 'bank_scoring', 'pixai.python': 'pixai',
+    'bank_scoring.python': 'bank_scoring',
 }
 
 def managed_python(env_name: str):

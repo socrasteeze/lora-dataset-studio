@@ -16,7 +16,7 @@ def profile(tmp_path, monkeypatch):
     shared = tmp_path / 'default-data'
     own = tmp_path / 'profile-data'
     settings = tmp_path / 'profile-config.json'
-    settings.write_text(json.dumps({'wd14': {'python': ''}, 'pixai': {'python': 'C:/custom/python.exe'}}),
+    settings.write_text(json.dumps({'wd14': {'python': ''}, 'bank_scoring': {'python': 'C:/custom/python.exe'}}),
                         encoding='utf-8')
     monkeypatch.setenv('LDS_DATA_DIR', str(own))
     monkeypatch.setenv('LDS_SHARED_DATA_DIR', str(shared))
@@ -49,8 +49,8 @@ def test_a_blank_tool_python_falls_back_to_the_shared_managed_env(profile):
     assert cfg.get('wd14.python') == quality
     assert cfg.get('face_scoring.python') == quality
     # A configured interpreter always wins over the managed one.
-    _fake_env(shared, 'pixai')
-    assert cfg.get('pixai.python') == 'C:/custom/python.exe'
+    _fake_env(shared, 'bank_scoring')
+    assert cfg.get('bank_scoring.python') == 'C:/custom/python.exe'
     # The stored settings are untouched: the fallback is read-time only.
     assert cfg.load_config()['wd14']['python'] == ''
 

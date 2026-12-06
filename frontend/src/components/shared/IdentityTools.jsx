@@ -113,7 +113,6 @@ export default function IdentityTools({ source, scopeId, imageIds, busy = false,
   const [reviewReady, setReviewReady] = useState({});
   const [tagRows, setTagRows] = useState([]);
   const [catalog, setCatalog] = useState([]);
-  const [engine, setEngine] = useState('wd14');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [undoOffer, setUndoOffer] = useState(null);
@@ -347,7 +346,7 @@ export default function IdentityTools({ source, scopeId, imageIds, busy = false,
       for (const batch of batches(ids)) {
         if (stop.current) break;
         const preview = await postJson(base + '/view', { image_ids: batch });
-        const result = await postJson(base + '/tags', { ...preview, image_ids: batch, engine });
+        const result = await postJson(base + '/tags', { ...preview, image_ids: batch });
         found.push(...result.images); setTagRows([...found]);
       }
       setNotice('Character tags are suggestions. They do not teach identity until confirmed.');
@@ -462,9 +461,6 @@ export default function IdentityTools({ source, scopeId, imageIds, busy = false,
         </div>
         <button type="button" className={BUTTON} disabled={working} onClick={findMatches}>Find Matches</button>
         {kind === 'anime' && <div className="grid grid-cols-2 gap-2">
-          <select aria-label="Character Tagger" className={FIELD} disabled={working} value={engine} onChange={(event) => setEngine(event.target.value)}>
-            <option value="wd14">WD14</option><option value="pixai">PixAI</option>
-          </select>
           <button type="button" className={BUTTON} disabled={working} onClick={findTags}>Suggest Names</button>
           <button type="button" className={BUTTON} disabled={working} onClick={() => upload.current.click()}>Import Catalog</button>
           <input ref={upload} className="hidden" type="file" accept=".csv" onChange={(event) => {

@@ -33,7 +33,6 @@ transnetv2-pytorch>=1.0.5,<2
 # venv, not the Flask one (see _BANK_SCORING_PKGS in app/setup_installer.py).
 transformers>=4.57,<6
 
-# PixAI Tagger runs in its own environment. Setup uses these shared bounds.
 timm>=0.9,<2
 huggingface-hub>=0.34,<2
 

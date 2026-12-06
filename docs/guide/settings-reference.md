@@ -114,7 +114,7 @@ datasets, caches and training storage. LAN access defaults to on for new profile
 The access token stays off unless you turn **Require an access token** on for
 that profile. The popup preserves an existing network
 bind address; a local-only bind becomes `0.0.0.0` for the new profile.
-Tool environments and downloaded model weights (Quality tools, WD14, PixAI,
+Tool environments and downloaded model weights (Quality tools, WD14,
 SigLIP 2, the watermark detector) are shared by every profile: they live in
 the Default profile's data folder, and a profile whose interpreter settings
 are blank uses them without running Setup again. A `*.python` or
@@ -833,21 +833,13 @@ fixed sizes on purpose.
 
 | Value | Behaviour |
 |---|---|
-| `auto` *(default)* | Prefer JoyCaption (via ai-toolkit), then the local vision model. An **Anima** dataset skips JoyCaption: in booru mode it uses PixAI Tagger when PixAI is installed, otherwise `captioning.anima_auto_model` with the Anima booru prompt. |
+| `auto` *(default)* | Prefer JoyCaption (via ai-toolkit), then the local vision model. An **Anima** dataset uses `captioning.anima_auto_model` with the selected caption format. |
 | `joycaption` | JoyCaption only. |
 | `ollama` | Local vision model only. |
-| `pixai` | PixAI Tagger from local weights. Booru dataset captions only; refuses prose, Concept datasets and Bank captioning. Auto selects it only for an Anima booru dataset. Anima character captions keep count tags first (a lone `1girl` or `1boy` gains `solo`) and drop quality, score and rating tags. |
 | `wd14` | WD14 Tagger from local weights, using the configured WD14 threshold and device. Booru dataset captions and Caption Lab previews only. Refuses prose, Concept datasets and Bank captioning. Character datasets omit character-name tags; Style datasets may keep them. Install missing tools or weights in Setup > Quality tools. Auto never uses WD14. |
-| `pixai_hybrid` | PixAI tags, then a 1–3 sentence local vision description on one line. Missing PixAI v1.0 weights fail with an install message. Choose a vision engine for Krea format or Concept datasets. Bank captions use a vision engine. |
 | `none` | No auto-captioning — you write them yourself. |
 
 - **Write Bank caption files** → `captioning.bank_sidecar_sync`. Default **on**. When a Bank caption is set or changed (hand edit, Caption Lab keep, the caption pass, or a shared-result fill), LDS writes `<image stem>.txt` next to the source image. The file is UTF-8 without a BOM, one line, caption text only — no trigger word and no WD14 tags. Clearing a caption does not delete the sidecar. A bank protected by **Read-only Source**, a missing image, a read-only folder, two images sharing a stem, or overlapping Bank rows with different captions are skipped and logged; the database write still stands. Off leaves captions in the database only.
-
-Bank **PixAI Pre-Tags** caches raw categories separately from captions and WD14
-tags. Dataset PixAI, Caption Lab and the PixAI part of hybrid captioning reuse
-matching image/model results inside the active profile. Dataset omission rules
-still apply. Changed bytes, weights or preprocessing invalidate reuse. See
-[PixAI Pre-Tags](using-the-app.md#pixai-pre-tags).
 
 `captioning.anima_auto_model` defaults to `huihui_ai/qwen3-vl-abliterated:8b-instruct`.
 A blank value uses `ollama.vision_model`. A per-dataset vision model still wins.
@@ -876,14 +868,18 @@ copies or moves an image. Omitting `signature_tags` applies the suggested list.
 
 `auto` is a **chain**, not a coin toss: JoyCaption captions the images it can in one
 batch, the local vision model covers whatever is left, and on a **Concept** dataset
-the local model rewrites JoyCaption's drafts. Anima does not run that chain:
-Auto uses installed PixAI for booru captions, otherwise the configured vision
-model above. The engines write in different styles, so one
+the local model rewrites JoyCaption's drafts. Anima Auto uses the configured
+vision model above. The engines write in different styles, so one
 batch can come back in two voices. Every caption pass now reports which engine wrote
 what — in the toast, and on a line under the caption buttons (Captions ▸ Generate
 captions), e.g. *“8 by JoyCaption · 4 by Ollama”*. That line describes the last pass
 of the current session only; nothing is stored per image. Pick a single value above
 (or per dataset, in Captions ▸ ⚙️ Options) if you want one voice across a set.
+
+Anima booru short captions retain any subject counts present in the long caption
+instead of replacing them with model-generated counts. They use the same appearance,
+signature and tag-shape rules as long captions. A long caption edited during
+shortening rejects the stale short result.
 
 ### GPU inference
 
@@ -901,45 +897,6 @@ releasing the GPU; CPU text workers retain their configured idle lifetime.
 `video_text.python` selects the OCR interpreter. A CUDA interpreter needs the
 RapidOCR dependencies and `onnxruntime-gpu`, without a second CPU ONNX runtime.
 The same OCR path serves Bank, Dataset and the Video safe-zone pass.
-
-### PixAI device
-
-Anima captions keep only content categories before tag names become a text line.
-Character datasets use general tags. Style datasets may also name the depicted
-characters. Copyright, artist, style, provenance, quality and rating categories
-stay out of both. The low-level Anima tag formatter remains available for uses
-that need those categories; it is not the dataset caption policy.
-
-Batch captioning, Caption Lab, the tag half of PixAI + VLM and external caption
-exports use this same policy. Character appearance and signature omission rules
-still apply. Hair-style aliases and skin-colour tags cannot bypass those rules.
-An empty Anima cleanup result no longer restores the rejected draft.
-
-Anima booru short captions retain any subject counts present in the long caption
-instead of replacing them with model-generated counts. They use the same appearance,
-signature and tag-shape rules as long captions. A long caption edited during
-shortening rejects the stale short result.
-
-PixAI checks transparency from decoded pixels rather than an image mode or a
-predicted label. Opaque sources lose predicted transparency tags. The worker
-reads EXIF orientation and uses the configured image input budget. Dataset
-results are rejected when their source changes during inference.
-
-CUDA uses batches of up to four images, with smaller retries on memory pressure.
-An image-specific failure does not discard the other images. CPU uses one image
-per batch. Model weights, precision and confidence thresholds stay unchanged.
-The app log records the device, batch size, retries and load/tag timing. These
-paths need a measured comparison before any speed or accuracy claim.
-
-Stop asks the worker to finish its current batch and exit. A cancelled dataset
-pass writes no further captions. Existing stored captions are not rewritten by
-this update. Use Re-caption to regenerate machine captions; normal forced batch
-runs still protect captions that were manually reviewed or edited.
-
-- **Device** in the PixAI Tagger section maps to `pixai.device`. `auto` uses CUDA when available, otherwise CPU. `cuda` requires CUDA and refuses CPU fallback. `cpu` leaves the GPU free.
-- Prepare the model with **Setup > PixAI Tagger > Install**. This explicit action installs an isolated interpreter under `data/envs/pixai` and downloads the local snapshot. Captioning does not download files. Install everything does not include PixAI.
-- `pixai.models_root` is the parent folder for `pixai-tagger-v1.0`. When blank, the parent is `models` under the app data directory. Set the parent in the local configuration before Install to use an existing model library.
-- `pixai.python` can select an isolated interpreter. The app, WD14 and ai-toolkit interpreters are refused. The selected interpreter needs the same dependencies as the Setup environment.
 
 ### Tagging (WD14)
 

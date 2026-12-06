@@ -1,14 +1,10 @@
 """Anima booru normalization: spaces, score tags, escaping, order, safety and counts."""
-from app.services.anima_booru import (
-    compose_hybrid_caption, format_anima_booru, normalize_anima_tag,
-)
+from types import SimpleNamespace
 
+import pytest
 
-def test_hybrid_caption_is_one_line():
-    assert compose_hybrid_caption('1girl, solo', 'She sits.\nSoft light.') == (
-        '1girl, solo. She sits. Soft light.')
-    assert compose_hybrid_caption('', 'Only prose.') == 'Only prose.'
-from app.services.face_variations import drop_identity_tags
+from app.services.anima_booru import anima_character_tags, normalize_anima_tag
+from app.services.face_variations import caption_has_identity_leak, drop_identity_tags
 
 
 def test_underscores_become_spaces_except_score_tags():
@@ -20,49 +16,47 @@ def test_underscores_become_spaces_except_score_tags():
 
 
 def test_parentheses_are_escaped_once():
-    assert normalize_anima_tag('gwen_(fortnite)') == r'gwen \(fortnite\)'
-    assert normalize_anima_tag(r'gwen_\(fortnite\)') == r'gwen \(fortnite\)'
+    assert normalize_anima_tag('tag_(variant)') == r'tag \(variant\)'
+    assert normalize_anima_tag(r'tag_\(variant\)') == r'tag \(variant\)'
     assert normalize_anima_tag(r'already \(done\)') == r'already \(done\)'
 
 
-def test_anima_order_keeps_safety_count_character_and_artist():
-    text = format_anima_booru({
-        'general': {
-            'looking_at_viewer': 0.4,
-            '1girl': 0.95,
-            'masterpiece': 0.5,
-            'score_9': 0.99,
-            'blue_eyes': 0.2,
-            'solo': 0.9,
-            'gwen_(fortnite)': 0.1,
-        },
-        'meta': {'highres': 0.8, 'year_2024': 0.7, 'newest': 0.6},
-        'rating': {'rating:s': 0.9, 'explicit': 0.2},
-        'character': {'hatsune_miku': 0.5},
-        'copyright': {'vocaloid': 0.4},
-        'artist': {'wanke': 0.3},
-    }, include_character=True)
-    assert text == (
-        'score_9, masterpiece, highres, year 2024, newest, sensitive, explicit, '
-        '1girl, solo, hatsune miku, vocaloid, @wanke, looking at viewer, '
-        'blue eyes, gwen \\(fortnite\\)'
-    )
+def test_text_only_anima_cleanup_drops_provenance_and_keeps_visible_content():
+    assert anima_character_tags(
+        r'official_art, ai-generated, photoshop \(medium\), solo, 1girl, blue_dress') == (
+            '1girl, solo, blue dress')
 
 
-def test_character_names_drop_when_the_dataset_locks_identity():
-    text = format_anima_booru(
-        {'general': {'smile': 0.4}, 'character': {'hatsune_miku': 0.9}},
-        include_character=False)
-    assert text == 'smile'
+@pytest.mark.parametrize('tag', ['sidelocks', 'forelock', 'ahoge', 'grey_skin',
+                               'blue_skin', 'colored_skin', 'shiny_skin',
+                               'two-tone_skin', 'deep_skin', 'cracked_skin',
+                               'patchwork_skin', 'metal_skin', 'gradient_skin',
+                               'aqua_skin', 'silver_skin', 'darkened_skin',
+                               'lightened_skin', 'striped_skin', 'gold_skin',
+                               'split-color_skin', 'glowing_skin', 'light-skinned_palms'])
+def test_locked_or_omitted_traits_do_not_survive_the_tag_cleaner(tag):
+    assert drop_identity_tags('1girl, solo, ' + tag + ', blue_dress',
+                              keep_count_tags=True) == '1girl, solo, blue_dress'
 
 
-def test_anima_cleaner_keeps_count_and_safety_and_drops_identity():
-    raw = format_anima_booru({
-        'general': {'1girl': 0.9, 'solo': 0.8, 'blue_eyes': 0.7, 'smile': 0.4,
-                    'multiple_girls': 0.3},
-        'rating': {'safe': 0.95},
-    }, include_character=False)
-    cleaned = drop_identity_tags(raw, keep_count_tags=True)
-    assert cleaned == 'safe, 1girl, solo, multiple girls, smile'
-    # The historical filter still removes counts. Anima opts out on purpose.
-    assert drop_identity_tags(raw) == 'safe, smile'
+def test_hair_describe_is_preserved_while_skin_stays_locked():
+    assert drop_identity_tags('sidelocks, blue_skin, hair_bow, looking_at_viewer',
+                              appearance={'hair': 'describe'}) == (
+                                  'sidelocks, hair_bow, looking_at_viewer')
+    assert drop_identity_tags('sidelocks, hair_bow, skintight, looking_at_viewer',
+                              appearance={'hair': 'omit'}) == (
+                                  'hair_bow, skintight, looking_at_viewer')
+
+
+def test_badge_detects_the_same_hair_family_without_a_custom_policy():
+    assert caption_has_identity_leak('1girl, solo, sidelocks, blue dress')
+    assert not caption_has_identity_leak('1girl, solo, sidelocks, blue dress',
+                                         appearance={'hair': 'describe'})
+
+
+def test_anima_empty_cleanup_never_restores_a_rejected_draft():
+    from app.services import face_dataset_service as service
+    assert service._clean_caption_result(SimpleNamespace(train_type='anima'),
+                                         'blue eyes', lambda _text: '') == ''
+    assert service._clean_caption_result(SimpleNamespace(train_type='sdxl'),
+                                         'draft', lambda _text: '') == 'draft'

@@ -19,7 +19,7 @@ Unconfirmed suggestions cannot become examples. An image may hold several names,
 
 1. Add profile-scoped identities, subject evidence, assignments, feedback and safe undo; share services and APIs between Bank and Dataset.
 2. Add photographic extraction and prepared local semantic matching; preserve model spaces and confirmed decisions.
-3. Add offline vocabulary import, custom names, category-aware WD14/PixAI suggestions and shared controls/filters.
+3. Add offline vocabulary import, custom names, category-aware WD14 suggestions and shared controls/filters.
 4. Integrate promotion, import/export/profile metadata, documentation, help, news and a separate generated bundle commit.
 5. Run isolated cloud behavioral/rendered checks on the exact source and bundle. Evaluate recognition separately on labeled unseen artwork.
 

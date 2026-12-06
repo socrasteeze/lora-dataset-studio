@@ -45,7 +45,7 @@ masks, OCR and text embeddings. These paths use the existing exclusive GPU windo
 and fall back to CPU when CUDA is unavailable or the GPU is occupied. Setup still
 installs CPU defaults; GPU availability and throughput depend on the selected runtime.
 
-Queued local analysis reuses prepared models for Score, Faces, WD14, PixAI,
+Queued local analysis reuses prepared models for Score, Faces, WD14,
 SigLIP2 indexing and watermark detection. Image preparation stays bounded, and
 GPU ownership stays exclusive. See [pass measurements](docs/PASS_BENCHMARKS.md)
 for measured gains and unverified paths.
@@ -77,7 +77,7 @@ Four ways to fill a dataset, and one choice at creation that rewires everything 
 | **Curation grid** | Keep/reject, manual crop or confidence-gated Auto-Crop with a local vision model, mirror, rotate, zoom, resize, multi-select and non-destructive upscale candidates from either engine — Klein re-renders detail (sharper, but skin and colour can shift), SeedVR2 resolves detail and leaves the original look alone |
 | **Identity and composition checks** | InsightFace similarity, score-based auto-triage, framing badges and a live Character composition meter |
 | **Model-matched captions** | Auto selects Prose, Booru, or Krea by training family. Krea character captions use one or two sentences. Each dataset can save its own format. |
-| **Local booru tagger** | Optional PixAI Tagger or WD14 Tagger writes booru dataset captions from prepared local weights. WD14 also supports Caption Lab previews and is never selected by Auto. Bank **PixAI Pre-Tags** caches raw scores for reuse by dataset captioning without replacing captions or WD14 filter tags. Queued PixAI passes keep one model loaded across Banks and overlap bounded CPU preparation with GPU batching. Reuse requires identical image bytes, model files and preprocessing in the same profile. **PixAI tags + VLM** adds a short vision sentence on the same line. Missing weights fail with an install message. Anima Auto uses installed PixAI for booru tags, otherwise the configured vision model. Anima captions filter non-content categories before formatting and apply the saved omission rules. Concept and Bank captioning stay on the other engines. See [Captioning settings](docs/guide/settings-reference.md#captioning). |
+| **Local booru tagger** | Optional WD14 Tagger writes booru dataset captions from local weights and supports Caption Lab previews. Auto uses the configured vision model for Anima. See [Captioning settings](docs/guide/settings-reference.md#captioning). |
 | **Caption tools and recovery** | Find/replace, tag frequencies, expanded editing, targeted re-captioning, stoppable batches and reload-proof recovery |
 | **🧪 Caption Lab** | Bench up to four caption configurations — engine, vision model, vocabulary register, length — on **one** image and read them side by side against the caption already stored, before spending a pass on thousands. Nothing is written until you keep a result. On **both surfaces**: a dataset's Captions section (and any image's caption editor), and an image bank's 🏷️ Caption window |
 | **External caption round trip** | Export ordinary image/`.txt` pairs, caption them in any tool, then re-import without duplicating images or overwriting non-empty LDS captions |
@@ -292,7 +292,7 @@ Captions are what training actually reads — written for you in the shape your 
 | Sub-feature | What it gets you |
 | :-- | :-- |
 | **Model-matched form** | Prose for Z-Image / Krea 2 / FLUX.1 / FLUX.2 Klein, booru tags for SDXL, EITHER for Anima (hybrid-prompting — both are native, neither is flagged) — chosen from the target model |
-| **Engines** | JoyCaption (via ai-toolkit), a local vision model, or PixAI Tagger. Anima Auto uses installed PixAI for booru captions, otherwise the configured vision model. PixAI tags + VLM joins tags and a short description |
+| **Engines** | JoyCaption (via ai-toolkit), a local vision model, or WD14 Tagger. Anima Auto uses the configured vision model |
 | **⚙️ Options** | Choose or **pull** the exact Ollama vision model and remember it on the dataset |
 | **Vocabulary preset** | Explicit / Clinical / Safe naming of nudity, plus your own free-text wording instructions |
 | **Kind-aware rules** | Concept captions invert and are leak-checked; Style requires a content-only caption per kept image |
@@ -668,7 +668,7 @@ A big pile of images isn't a dataset. This is where you cut it down to the shots
 Captions are what training actually reads — and the right *form* depends on the base model. LDS writes them for you, in the shape the model wants, and gives you the tools to sweep the whole set.
 
 - **Caption format** in **Captions > Options** follows the training family on **Auto**. SDXL and Anima default to Booru, Krea 2 defaults to Krea, and other families default to Prose. Krea uses one or two sentences for characters and one sentence for styles and concepts. Choose a format to save an override. Anima accepts both tags and prose for training.
-- **Engines** — written by **JoyCaption** (via ai-toolkit), a **local vision model**, or **PixAI Tagger**. The **⚙️ Options** button picks the engine (Auto / JoyCaption / PixAI Tagger / PixAI tags + VLM / local vision), lets you choose or **pull** the vision model, and remembers it on the dataset. **Anima Auto** uses installed PixAI for booru captions, otherwise the configured vision model; it does not try JoyCaption.
+- **Engines.** Captions use **JoyCaption** (via ai-toolkit), a **local vision model**, or **WD14 Tagger**. The **⚙️ Options** button picks the engine (Auto / JoyCaption / WD14 Tagger / local vision), lets you choose or **pull** the vision model, and remembers it on the dataset. **Anima Auto** uses the configured vision model.
 - **Vocabulary preset** — set how nudity is named — **Explicit / Clinical / Safe** — plus your own free-text wording instructions, all layered on top of the built-in guardrails.
 - **Kind-aware rules** — **Concept datasets invert** the caption: it names everything *but* the concept and flags captions that accidentally name the concept itself. **Style datasets** require a distinct content-only caption for every kept image and strip the internal dataset identifier from training ZIPs and sample prompts. **Write TXT** can add a chosen prefix to the caption files on disk.
 - **Sweep the set** — a **find/replace + frequency** panel, tag hide/isolate controls, an expanded editor and bulk caption clearing let you fix the whole set at once.

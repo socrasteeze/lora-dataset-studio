@@ -18,7 +18,6 @@
  * then reads as "no information" rather than a confident all-clear.
  */
 
-/* Pipeline passes and standalone PixAI pre-tags share the card's coverage row. */
 export const COVERAGE_PASSES = [
   { key: 'scan', mark: '🔎', label: 'Scan' },
   { key: 'score', mark: '✨', label: 'Score' },
@@ -26,7 +25,6 @@ export const COVERAGE_PASSES = [
   { key: 'faces', mark: '👥', label: 'Group by person' },
   { key: 'framing', mark: '📐', label: 'Framing' },
   { key: 'tags', mark: '🔖 WD14', label: 'WD14 Tags' },
-  { key: 'pixai_tags', mark: 'PixAI', label: 'PixAI Pre-Tags' },
   { key: 'caption', mark: '🏷️', label: 'Caption' },
 ]
 
@@ -50,9 +48,7 @@ export function coverageBadges(coverage) {
         key: p.key,
         text: p.mark,
         cls: 'text-slate-500',
-        title: p.key === 'pixai_tags'
-          ? 'PixAI Pre-Tags · cached; checked again when reused'
-          : `${p.label} · done`,
+        title: `${p.label} · done`,
       })
     } else {
       out.push({

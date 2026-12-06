@@ -29,15 +29,13 @@ export const ENGINE_OPTIONS = [
   // says so). This is the alias path CLAUDE.md asks for, applied to the label side.
   { id: 'auto', label: 'Auto · JoyCaption, then the local LLM' },
   { id: 'joycaption', label: 'JoyCaption only' },
-  { id: 'pixai', label: 'PixAI Tagger' },
   { id: 'wd14', label: 'WD14 Tagger' },
-  { id: 'pixai_hybrid', label: 'PixAI tags + VLM' },
   { id: 'ollama', label: 'Local LLM only (Ollama / LM Studio)' },
   { id: 'none', label: 'None · captioning disabled' },
 ];
 
 // The Ollama model + pull only bite when the resolved engine can use Ollama.
-export const OLLAMA_RELEVANT = new Set(['', 'auto', 'ollama', 'pixai_hybrid']);
+export const OLLAMA_RELEVANT = new Set(['', 'auto', 'ollama']);
 
 export const CAPTION_FORMAT_LABELS = { prose: 'Prose', booru: 'Booru', krea: 'Krea' };
 
@@ -251,7 +249,8 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
     setSaving(true);
     try {
       const payload = {
-        backend, ollama_model: ollamaModel, vocabulary, length, instructions,
+        ...(ENGINE_OPTIONS.some((o) => o.id === backend) ? { backend } : {}),
+        ollama_model: ollamaModel, vocabulary, length, instructions,
         signature_tags: signatureTags,
         ...(format === null ? {} : { format }),
       };
@@ -341,11 +340,12 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
               <label htmlFor="cap-opt-engine" className="text-sm font-medium text-content">Caption engine</label>
               <select id="cap-opt-engine" value={backend} onChange={(e) => setBackend(e.target.value)}
                 className={inputCls}>
+                {!ENGINE_OPTIONS.some((o) => o.id === backend) && (
+                  <option value={backend} disabled>Engine Unavailable</option>
+                )}
                 {ENGINE_OPTIONS.map((o) => (
                   <option key={o.id} value={o.id}>
-                    {o.id === 'auto' && trainType === 'anima' && effectiveFormat === 'booru'
-                      ? 'Auto · PixAI tags, else Qwen3-VL'
-                      : o.id === 'auto' && trainType === 'anima' ? 'Auto · Qwen3-VL'
+                    {o.id === 'auto' && trainType === 'anima' ? 'Auto · Qwen3-VL'
                       : o.label}
                   </option>
                 ))}

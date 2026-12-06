@@ -81,16 +81,7 @@ def extract(items, kind):
         return results
 
 
-def character_tags(paths, engine):
-    if engine == 'pixai':
-        from . import pixai_tagger
-        with preferred_device(pixai_tagger.pixai_python(), backend='torch',
-                              preference=pixai_tagger.device()) as device:
-            result = pixai_tagger.caption_images(paths, force_cpu=device == 'cpu')
-        if not result.get('ok'):
-            raise RecognitionUnavailable('Prepare PixAI Tagger in Setup > Quality Tools.')
-        return {path: categories.get('character', {})
-                for path, categories in (result.get('results') or {}).items()}
+def character_tags(paths):
     from . import wd14_tagger
     if not wd14_tagger.is_available() or wd14_tagger.missing_model_files():
         raise RecognitionUnavailable('Prepare WD14 in Setup > Quality Tools.')

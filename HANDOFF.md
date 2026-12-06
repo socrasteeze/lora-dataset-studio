@@ -168,7 +168,7 @@ publishes `<stem>.txt` next to the source image when
 `captioning.bank_sidecar_sync` is on (the default). The hook sits after the
 database commit on hand edit (`set_image_caption`), the caption pass
 (`_on_caption`), shared-result fill (caption lane), and the dataset-to-bank
-and bank-to-bank copy constructors. `_pixai_tags_job` and WD14 do not write
+and bank-to-bank copy constructors. WD14 does not write
 captions. Sidecar failures are skipped and logged; they do not roll back the
 row. Clearing a caption does not delete the sidecar.
 
@@ -177,48 +177,14 @@ Bank caption tests were run locally. Full qualification, both linters as a
 gate, and rendered validation were not completed. Delivery uses `[skip ci]`
 on the tip commit.
 
-## Cached Bank caption fill (2026-10-27)
-
-Operator authorized filling missing captions across all Banks from cached PixAI
-results. Checked all 327 Banks and filled 145,581 empty captions in 315 Banks.
-No inference ran. Validation and writes used current source SHA-256, matching
-model/cache identity, normal non-rejected processing scope and folder exclusions.
-Writes rechecked row and Bank state and atomically required an empty caption.
-Captions use the existing Anima category formatter with general visual content
-and subject counts, without character-name or attribution categories. Existing
-visual traits remain because Bank captions have no Dataset-specific identity rules.
-
-The fill finished in 250.17 seconds with zero skipped writes. A database backup
-comparison found zero changes to existing nonempty captions, all other Bank image
-fields, all Dataset image fields, cache records or row membership. The live Bank
-API confirms the 984-image example now has complete caption coverage. There are
-55,007 in-scope images without reusable cache receipts, so those remain uncaptioned.
-Private backup, plan, finite operation script and receipts remain in ignored
-data/cache-caption-fill-20261027-01. No source images or sidecars were written.
-No tests ran. No new application code, build, commit or push was needed.
-
 ## Bank coverage display correction (2026-10-27)
 
-Committed to main and pushed to origin on 2026-10-27, together with the PixAI
-hash-once and CPU-fallback fix (58368e772) and a rebuilt bundle. The operator asked
-why Bank card Tags/Caption counts remained after PixAI pre-tagging. Those badges
-represented WD14 and written captions; PixAI receipts were missing from the row.
-The card now includes an explicit PixAI cache badge, labels WD14 separately and
-provides accessible status labels. Caption and WD14 completion are not inferred
-from PixAI. No caption/tag pass ran as part of this correction.
+WD14 coverage has its own label and accessible status.
 
 Coverage also failed to exclude each Bank's explicit hidden folders. A correlated
 SQLite JSON array filter now respects those prefixes in the existing grouped
 aggregate, without per-Bank count queries or wildcard interpretation of folder
-names. Global excluded-folder-name filtering remains. The 984-image example now
-reports 984 PixAI receipts and scores, zero WD14 results and zero captions.
-Live in-scope Score pending count is eight, rather than counting excluded rows.
-
-Readonly current-data query and post-restart API readback confirm these values.
-Normal activation followed an idle-work check and SQLite backup. Saved Bank
-caption/WD14/PixAI receipt fields and Dataset captions match the pre-activation
-hashes. Served entry matches the rebuilt bundle. Receipts and the prior bundle
-remain under ignored data/coverage-display-20261027-01.
+names. Global excluded-folder-name filtering remains.
 
 Ruff passes; ESLint has zero errors and 32 existing warnings. Staged build passed
 in 8.87s. Frontend/backend regressions were added but not run. No rendered probe
@@ -238,14 +204,13 @@ Tests and rendered probes remain unrun under the operator's repository rules.
 The delivery tip uses [skip ci]; full qualification is incomplete. Both linters,
 the production build and attribution/privacy inspections are required for this
 delivery. Runtime data, image/model files, credentials, private batch plans and
-receipts stay ignored. Preserve the running PixAI and Score queues; do not
-restart the backend or replay jobs as part of Git delivery.
+receipts stay ignored. Do not restart the backend or replay jobs as part of Git delivery.
 
 ## Shared local-pass optimization audit (2026-10-26)
 
 Operator authorized extending the speedups across local passes. The coverage
 inventory and measured limits are in docs/PASS_BENCHMARKS.md, shared-pass extension.
-Quality, Score/Medium, WD14/PixAI, Faces/Angles, semantic indexing, watermark/text,
+Quality, Score/Medium, WD14, Faces/Angles, semantic indexing, watermark/text,
 mask/identity, inpaint/crop, framing/caption, ComfyUI operations and shared Video
 workers were inspected. Existing bounded preparation, GPU preference, caches,
 native exceptions and backend-owned model lifetimes remain in place. No new
@@ -276,14 +241,6 @@ whole-pass GPU rates or localization gains. Receipts are in ignored
 data/pass-optimization-20261026-01. No regression suite or rendered probe ran.
 Three relevant synthetic regressions are written but unrun.
 
-The finite helpers were paused, 324 jobs checkpointed (314 Score and 10 PixAI),
-the active pass stopped cooperatively, and metadata backed up. A normal restart
-activated the new pool; all 324 jobs were restored with normal cache reuse.
-The Score coordinator and PixAI receipt collector were restarted. Score staging remains active. Protected caption/WD14 fingerprints
-still match the original backup. Latest recorded state: one PixAI running, nine
-PixAI pending, 314 Score pending, zero failures; 23,585 cached image receipts.
-These are snapshots. Use the live queue and coordinator plan for current state.
-
 Ruff passed; ESLint has zero errors and 32 existing warnings. Staged build passed
 in 8.42s, previous bundle retained, and served entry matches the build. Privacy
 scan and final review are recorded in the activation receipt. Source and bundle
@@ -291,23 +248,10 @@ remain local and uncommitted. No push or release. Leave LDS running.
 
 ## Score scheduling and exact grouping optimization (2026-10-26)
 
-Operator authorized Score alongside PixAI and optimization of those passes.
 Score already uses resident models, prepared CUDA, parallel preparation and
 adaptive batches. The configured scoring runtime confirms CUDA on the RTX 5090.
 Initial metadata had 31,739 missing score/style rows across 286 Banks. Normal
 resume/cache verification is planned for all 327 Banks; rescore remains false.
-
-LDS permits one queue entry per Bank. A finite coordinator submits Score when
-that Bank is free, preserving pending/running PixAI. At the recorded check,
-three Score passes finished, 288 were queued, and 36 remained staged behind
-PixAI, totaling 327. The existing queue had no failures. The plan is persisted
-under ignored data/score-queue-20261026-01/plan.json. The hidden coordinator was
-started from dispatch.py there; it writes progress and a
-final caption/WD14 preservation receipt, does not force rescore or retry failed
-jobs, and stops after the batch or its 48-hour limit. Restarting Studio alone
-does not destroy the plan; the helper tolerates temporary server outages. After
-a host reboot, inspect for an existing helper before resuming dispatch.py with
-the pinned interpreter. Staged jobs enter LDS only when a Bank slot frees.
 
 Style grouping now visits the original upper-triangle edges row by row instead
 of allocating a dense two-column edge array for a whole similarity block.
@@ -317,14 +261,6 @@ Matched CPU-only ABBA timing on 4,096 existing 768-dimensional cached embeddings
 at threshold 0.7: median 3.316s before and 0.833s after, 3.98x faster, identical
 55 groups. This is the grouping phase, not an end-to-end Score speed claim.
 
-First Score initialization could clear a valid PixAI receipt while rebinding
-the shared analysis fingerprint. The invalidation path now retains only a
-receipt whose independent cached SHA proves the same current bytes. Changed
-images still lose that receipt. Three real authorized pilot Banks (48 images)
-finished with both score heads and style groups, identical PixAI receipt rows,
-and unchanged global caption/WD14 fingerprints. The 52 remaining PixAI jobs at
-activation were checkpointed and restored; completed tags stayed cached.
-
 Ruff passes. ESLint has zero errors and 32 existing warnings. The staged build
 passed in 9.30s, was promoted with the previous bundle retained, and served
 entry bytes match. The privacy scan covered 3,130 files with zero findings.
@@ -332,159 +268,17 @@ The sandbox initially refused esbuild process creation; the authorized build
 succeeded with escalation. Three new regressions are written but unrun; no
 regression suite or rendered probe ran. Work remains local and uncommitted.
 
-## PixAI residency and preparation lanes (2026-10-26)
-
-Implemented, benchmarked and active. A 90-second pre-change sample showed 6.02%
-mean GPU utilization despite 100% bursts. Each small Bank was starting another
-worker and model. The unchanged 15-minute window produced 426 new committed raw
-results: 28.4/minute, 0.473/second. The matched older PixAI benchmark is a different
-workload; do not call its difference a controlled model-speed result.
-
-PixAI now joins the existing resident infer pool. A dedicated resident adapter
-retains one pipeline, invalidates it on model/device changes, and overlaps up to
-four CPU preparation threads with the GPU batches. Prefetch is bounded to eight
-images. One outer Pillow guard protects the process-global threshold while the
-unchanged per-image checks run in parallel. Input order, Stop, native thread caps,
-GPU lease, FP32 and thresholds are preserved. The original PixAI worker file and
-cache identity are unchanged, so completed tag results remain reusable. Resolving
-Transformers.pipeline replaces its lazy module; patch the resolved module. The
-first isolated attempt exposed this, and the repeated comparison verified one
-model load and model_reused true on later requests.
-
-Matched eight-image inference: cold 21.360s, resident repeats 1.196s and 1.192s
-(median 1.194s, 17.89x faster once warm). These runs forced actual inference.
-All 128 full-set raw result maps matched the pre-optimization results exactly;
-warm resident inference for 128 images took 16.124s. The initial resident request
-still pays startup. Private comparison receipts are retained under ignored
-data/pixai-residency-benchmark-20261026-01.
-
-The remaining 271 Bank jobs were checkpointed, stopped cooperatively and restored
-through the normal API after the isolated comparison. No completed tags were
-discarded. The same real resident worker PID served successive Banks after
-activation. A post-change 90-second sample averaged 78.5% GPU, peaking at 100%.
-Its saved cache-count snapshots measured 562 new results over 85 seconds:
-396.71/minute, 6.612/second, about 13.97x the earlier live rate. Bank sizes and
-sample durations differ; this live ratio is not a matched-workload guarantee.
-At the final recorded check, one Bank was running, 216 were pending and none
-were failed. Captions and WD14 fingerprints still match the original backup.
-The read-only completion collector was restarted. Live and final receipts remain
-under ignored data/pixai-bank-run-20261026-01; the original scheduled rate follow-up
-was completed and deleted. Leave LDS running.
-
-Ruff passes. ESLint has zero errors and 32 existing warnings. Build passed in
-7.51s. The privacy scan covered 3,130 text files with zero findings. Four synthetic
-resident regressions are written but unrun. No regression suite or rendered
-probe ran. Work remains local and uncommitted; no push or release.
-
-## All-Bank PixAI run (2026-10-26)
-
-The operator confirmed all 327 Banks are booru and authorized GPU pre-tagging
-without caption replacement. PixAI is set to cuda (GPU-only). All Banks are
-covered: two earlier passes completed, and 325 further passes were accepted by
-the durable local queue without submission errors. Scope is kept/pending images
-with existing folder exclusions preserved, rescan false, and valid cache reuse.
-There are 207,960 candidate rows before exclusions. At the recorded check, three
-Banks had completed, one was running, 323 were pending, and 601 image receipts
-were cached. These counts are a snapshot, not completion evidence.
-
-The complete metadata backup, protected caption/WD14 fingerprints, submission
-manifest and live receipts are in ignored data/pixai-bank-run-20261026-01.
-Both protected-field fingerprints still match after submission. No caption or
-WD14 pass was queued. Leave Studio running. Inspect the existing Bank queue for
-progress, failures, Retry and Stop. Do not automatically retry a failed Bank or
-claim that all images were tagged merely because the queue is empty.
-
-## PixAI Bank pre-tags (2026-10-26)
-
-Implemented and locally activated. Bank > Passes > PixAI Pre-Tags queues a local
-pass for the selection, or kept/pending images by default. Raw category scores
-and source facts live in a profile-local cache. Image SHA-256, weights, model
-configuration, processor code and inference-worker code identify reusable results.
-Dataset PixAI, Caption Lab and hybrid tags reuse them before dataset-specific
-formatting and omission rules. WD14 remains the Bank filtering pass. The pre-tag
-pass never writes captions or caption sidecars. Byte-changing promotion requires
-new inference. The Bank counter is a receipt; reuse validates current bytes again.
-
-The authorized isolated GPU benchmark used 128 byte-identical Bank image copies.
-Pre-tagging took 47.200s, including 7.186s loading and 36.780s tagging on CUDA,
-FP32, batches of four, with no retries or image errors. Three cached dataset
-formatting/output runs took 0.868s, 0.421s and 0.420s, with 128 cache hits and
-zero model invocations each. A fresh process reused all scores in 1.772s. A
-repeat Bank pass reused all scores in 2.075s. These are avoided inference costs,
-not faster GPU computation. Existing benchmark Bank captions and WD14 fields,
-all production table fingerprints, production settings, sources and sidecars
-stayed unchanged. Receipts and separate caption outputs remain under ignored
-data/pixai-bank-benchmark-20261026-01.
-
-The first attempt hit Windows denial while deleting the temporary cancellation
-directory. Cancellation now uses a unique single file in the app data directory,
-with best-effort cleanup. The repeated real GPU run succeeded. Six synthetic
-cache regressions are written but unrun. No regression suite or rendered probe
-was authorized. Ruff passes; ESLint has zero errors and 32 existing warnings.
-The production build passed in 7.27s. The publishable scan covered 3,128 text
-files with zero findings.
-
-Normal launcher activation followed a SQLite backup and empty-queue check.
-Health and Bank statistics return 200. Served entry bytes match the build; the
-cache table, Bank receipt column and new Bank count are present. All preexisting
-fields in the four checked Dataset/Bank metadata tables and three saved-setting
-hashes stayed unchanged. Production cache is empty; no production pre-tagging or
-captioning job ran. Backup and activation receipt remain under ignored
-data/pixai-bank-activation-20261026-01. Refresh the browser to load the control.
-Changes remain local and uncommitted. No push or release.
-
-## Active goal: optimize the Anima booru captioner (2026-10-26)
-
-The goal remains active. Implementation and local activation are complete;
-controlled timing and policy evidence is now recorded below. Three known visual
-tagging errors remain, and full qualification is incomplete. Do not infer
-qualification from lint, a build, capability readiness or unrun regression cases.
-
-Anima caption writers now filter structured PixAI categories before formatting.
-Character keeps general content; Style may also name depicted characters.
-Copyright, artist, style, provenance and rating categories stay out. Visible
-medium tags in general content remain. Batch, Caption Lab, hybrid tags and
-external caption exports share the same policy. The generic tag formatter and
-non-Anima hybrid behavior remain compatible.
+## Anima caption policy (2026-10-26)
 
 Anima Character now resolves the appearance defaults shown in Options without
 saving implicit overrides. Hair and Facial Hair omit; Makeup and Glasses describe.
-Explicit choices win. Batch, preview, hybrid, external exports and leak badges
+Explicit choices win. Batch, preview, external exports and leak badges
 share this effective policy; legacy families keep their prior defaults.
 Skin aliases cover the installed model vocabulary. Body-mark matching preserves
 scarves, scarlet clothing and scared expressions. Anima booru short captions keep
 available long-caption count tags and reject stale results after a long edit.
 
-Empty Anima cleanup cannot restore the rejected draft. Source transparency removes
-false transparency tags, EXIF orientation is retained, and completed Dataset
-captions recheck source SHA-256 before saving. Stored captions remain unchanged.
-
-The worker uses CPU batches of one and CUDA batches of up to four, with memory
-backoff and per-image failure isolation. It keeps the installed model processor,
-weights, FP32 precision and confidence thresholds. Stop is cooperative between
-batches; cancelled Dataset jobs write no further captions. Device, batch size,
-retries and load/tag timing are logged for the next actual run.
-
-Ruff passed. ESLint passed with zero errors and 32 existing warnings. The frontend
-build passed in 7.26 seconds. The publishable scan checked 3,126 text files with
-zero findings. New policy/batching/source-fact regressions are written but unrun.
-No regression suite or training ran. Later operator-authorized local comparisons
-and the Bank cache benchmark are recorded above and under Verify.
-
-A healthy new backend boot serves the rebuilt entry. All eight checked
-Dataset/Bank/identity metadata tables and saved config/environment hashes stayed
-unchanged across the latest restart. The stored caption-options API response is
-also unchanged. Private rollback copies and receipts are retained in ignored
-runtime storage. PixAI readiness is confirmed. Separate optimized-worker and
-cache-reuse receipts now exist; neither proves exhaustive visual accuracy.
-
-Next: address remaining visual classification errors before claiming exhaustive
-accuracy. GPU batching showed no speed gain; cache reuse avoids repeated model
-work. Tests require an
-explicit operator request; local tests also require explicit local permission.
-Current edits remain local and uncommitted on `noble/gpu-preferred-inference`.
-No commit, push, merge or release. Preserve the earlier GPU changes and open
-items below. A later delivery must keep source and the bundle in separate commits.
+Empty Anima cleanup cannot restore the rejected draft.
 
 ## GPU-preferred inference (2026-10-26)
 
@@ -492,7 +286,7 @@ Branch `noble/gpu-preferred-inference` has local source and rebuilt frontend cha
 A healthy controlled restart activated them. No commit, push, merge or release.
 Existing open work below remains in place.
 
-Prepared CUDA runtimes now serve PixAI, LaMa and shot detection. The existing
+Prepared CUDA runtimes now serve LaMa and shot detection. The existing
 CUDA scoring and face/mask runtimes remain selected; OCR uses the prepared
 CUDA face/mask runtime with RapidOCR dependencies. Device preferences remain
 Auto/GPU. Setup keeps CPU defaults and preserves operator-installed CUDA builds.
@@ -546,9 +340,7 @@ are committed locally only. Nothing is pushed, merged to main or activated; the
 running app still serves the previous build. This supersedes the "retain prose as
 default" line in the 2026-10-20 Anima section below.
 
-Anima datasets now default to booru captions (one rule in
-`pixai_tagger.resolved_mode`, used by the recipe, short captions, PixAI and the
-workspace selector). Anima Auto uses PixAI when installed, else the configured
+Anima datasets default to booru captions. Anima Auto uses the configured
 vision model. Character tag lines lead with count tags, add `solo` to a lone
 `1girl`/`1boy` and drop quality/score/meta/rating tags. New
 `caption_options.signature_tags` is stripped from all caption forms and added to
@@ -570,8 +362,6 @@ an 18-image threshold) and never found earrings (3 of 30, close-ups only).
 Unfinished:
 - The external recaption route has no UI button. A separate session holds that
   task and stopped because this branch was uncommitted; restart it from this branch.
-- PixAI installation is resolved by the GPU-preferred inference work above.
-  Real-model inference accuracy remains unmeasured for that wave.
 - Auto-suggest is a starting list. View-dependent traits fall below 60%, so the
   operator must confirm or edit the list before captioning.
 - Suggest on a dataset reads stored captions, which no longer contain applied
@@ -761,8 +551,6 @@ The earlier cloud tests and rendered checks are complete. No production inferenc
 | Identity/masking | Identity retains detection/recognition/3D pose. Face masking skips unused face heads. |
 
 ## Verify
-Local PixAI comparison (2026-10-26): operator authorized separate outputs only. The committed worker and current worker each processed the same 31 byte-identical local image snapshots on CUDA with FP32 and unchanged model thresholds. Four measured passes used before/after/after/before order after warm-up. Median worker wall time was 27.419s before and 27.424s after; no speed gain was demonstrated. Both repetitions returned identical raw maps within each version, with no image errors. All 31 baseline captions matched the stored captions. Category-policy violations affected 25 captions before and zero after; omitted identity tags affected three before and zero after; false transparency tags affected five opaque images before and zero after. These counts overlap. Three previously reviewed visual tagging errors remain, so exhaustive caption accuracy is not established. All production database table fingerprints, settings, source images and caption sidecars stayed unchanged. Each version has 31 separate text outputs under ignored data/pixai-comparison-20261026-01, with metrics in report.json. Studio was offline and its normal profile launch lock was held; the GPU window used an isolated database. Configured-address probes did not reach the local services, so direct loopback checks monitored idle ComfyUI/Ollama during measurement and local ComfyUI acknowledged release. The private harness now pins loopback addresses for future comparisons. No regression suite, cloud tests, commit or push ran. Performance improvement and the remaining visual errors are open.
-
 PWA spacing: privacy inspection covered 3087 text files with zero findings; added attribution and whitespace reviews were clear. The compiled CSS contains the new grid/wrapping rules. HTTP readback matched the delivered HTML, entry JavaScript, CSS and Bank chunk; the backend boot was unchanged. No API writes, model work, tests, responsive probes or screenshots were used for this frontend-only delivery. Publication receipt stays in ignored Git storage, pwa-spacing-delivery-20261020.json.
 Native-default activation: new healthy boot, same profile, served entry and JavaScript identical to the built bundle, all 46 metadata-table fingerprints and four saved-setting hashes unchanged. Work stayed idle. Backup and receipts remain under ignored Git storage, lds-auto-crop-activation-20261019-fec84f07. Source and bundle are separate commits with CI skipped. No model job or test was used for activation readback.
 Native-default correction: Ruff passed; ESLint has zero errors and 32 existing warnings. Five changed Python files parsed without imports or execution. The final production build passed in 7.00s after normalizing the two changed Guide sources to their committed LF form. Source inspection confirmed that only LaMa and localization bypass the default cap, including LaMa's shared streamer. The four Score/resource/Bank source files match the prior revision byte for byte. Privacy inspection covered 3087 text files with zero findings. Tests, new benchmarks, inference and rendered probes were not run; full qualification remains incomplete.
@@ -824,9 +612,9 @@ On 2026-11-02, upstream's default branch was v2 at 6671196e1eaaf3d8221ce596c7726
 | --- | --- |
 | 6671196e1 | REJECT. Divergence 5 (upstream tests the fork deleted stay deleted) and Distribution (packaged images are not part of this fork). It changes one line in `backend/tests/test_docker_gpu_updater.py` (the channel resolver check gets `BAT_TIMEOUT` instead of a 30 s limit). The fork deleted that file in `bc62ffc24` ("Remove the packaged image install path"); neither `BAT_TIMEOUT` nor the resolver test exists in the tree. Nothing to port. |
 
-Decision: nothing ported from upstream, so no FORK_CHANGELOG row. Gates for the deferred 2026-10-31 port ran on main `c41cc3ab7` with explicit permission (frontend lint, build and frontend tests only): Ruff passed; ESLint 0 errors and 32 existing warnings; the production build passed and its output matched the committed `frontend/dist` exactly (no tracked change). Targeted frontend tests (`settings-link-target-contract`, `local-only-engines-contract`, `training-failure-contract`, `trainingFailure.test.js`) passed 40 of 40. `npm test` ran: bundled suite 1073 passed, 0 failed, 4 skipped; core suite 5272 passed, 6 failed. One failure came from the port: `HuggingFaceTokenSetup.jsx` put three U+2026 characters in visible text (no-ellipsis contract). Fixed in `7ab55f090` with bundle `a6c60a66d`, merged as `27add3530` from `upstream-review/2026-11-02`. The other five failures are not from the port and remain open: `bankThresholds.test.js` (occupied-bank refusal wiring), `DatasetGridPaging.contract.test.js` (pager classes), `bank-review-lightbox-contract.test.mjs` (`onReviewDecided`), `whatsNew.test.js` (newest id `2026-11-01-faster-keep-reject` sorts above the top entry `2026-11-01-bank-thumbnail-shapes`), and `plugin-framework-guide.test.mjs` (guide anchor list gained `pixai-pre-tags` and lost `add-a-tag-to-selected-images`). The no-ellipsis test also still fails on U+2026 in `App.jsx` (Restart Studio text), `ExternalRecaptionDialog.jsx`, `whatsNew.js` and the bundled resource monitor readout. Not run: backend pytest (including the privacy, local-only and outbound gate tests), `scripts/gates.ps1`, cloud CI and rendered probes. The running backend was not restarted, so it still runs pre-merge Python; a restart is needed for backend changes. The next review (2026-11-08, below) started after `6671196e1`. Do not merge upstream/v1 or upstream/v2.
+Decision: nothing ported from upstream, so no FORK_CHANGELOG row. Gates for the deferred 2026-10-31 port ran on main `c41cc3ab7` with explicit permission (frontend lint, build and frontend tests only): Ruff passed; ESLint 0 errors and 32 existing warnings; the production build passed and its output matched the committed `frontend/dist` exactly (no tracked change). Targeted frontend tests (`settings-link-target-contract`, `local-only-engines-contract`, `training-failure-contract`, `trainingFailure.test.js`) passed 40 of 40. `npm test` ran: bundled suite 1073 passed, 0 failed, 4 skipped; core suite 5272 passed, 6 failed. One failure came from the port: `HuggingFaceTokenSetup.jsx` put three U+2026 characters in visible text (no-ellipsis contract). Fixed in `7ab55f090` with bundle `a6c60a66d`, merged as `27add3530` from `upstream-review/2026-11-02`. The other five failures are not from the port and remain open: `bankThresholds.test.js` (occupied-bank refusal wiring), `DatasetGridPaging.contract.test.js` (pager classes), `bank-review-lightbox-contract.test.mjs` (`onReviewDecided`), `whatsNew.test.js` (newest id `2026-11-01-faster-keep-reject` sorts above the top entry `2026-11-01-bank-thumbnail-shapes`), and `plugin-framework-guide.test.mjs` (guide anchor list lost `add-a-tag-to-selected-images`). The no-ellipsis test also still fails on U+2026 in `App.jsx` (Restart Studio text), `ExternalRecaptionDialog.jsx`, `whatsNew.js` and the bundled resource monitor readout. Not run: backend pytest (including the privacy, local-only and outbound gate tests), `scripts/gates.ps1`, cloud CI and rendered probes. The running backend was not restarted, so it still runs pre-merge Python; a restart is needed for backend changes. The next review (2026-11-08, below) started after `6671196e1`. Do not merge upstream/v1 or upstream/v2.
 
-Resolved the same day on `fix/frontend-contract-tests`; all six listed failures now pass (`npm test` core 5278 passed, 0 failed; bundled 1073 passed, 0 failed, 4 skipped). Stale contracts updated to the code: `bankThresholds.test.js` allows the `payloadLater` branch and `bank-review-lightbox-contract.test.mjs` expects `refreshPayloadSoon` for `onReviewDecided`. Code changed: `flex-wrap` restored on the dataset grid pager (the row stays full width and only wraps when it cannot fit; layout measured in Chromium at 220, 300, 340 and 400 px), the `2026-11-01-faster-keep-reject` entry moved to the top of `whatsNew.js` so no id changes, `guideHosts.js` follows the guide headings (`add-a-tag-to-selected-images`, `gpu-inference` added, `pixai-pre-tags` moved), and U+2026 removed from visible text. Not run: backend pytest, `scripts/gates.ps1`, cloud CI, rendered probes of the real app.
+Resolved the same day on `fix/frontend-contract-tests`; all six listed failures now pass (`npm test` core 5278 passed, 0 failed; bundled 1073 passed, 0 failed, 4 skipped). Stale contracts updated to the code: `bankThresholds.test.js` allows the `payloadLater` branch and `bank-review-lightbox-contract.test.mjs` expects `refreshPayloadSoon` for `onReviewDecided`. Code changed: `flex-wrap` restored on the dataset grid pager (the row stays full width and only wraps when it cannot fit; layout measured in Chromium at 220, 300, 340 and 400 px), the `2026-11-01-faster-keep-reject` entry moved to the top of `whatsNew.js` so no id changes, `guideHosts.js` follows the guide headings (`add-a-tag-to-selected-images`, `gpu-inference` added), and U+2026 removed from visible text. Not run: backend pytest, `scripts/gates.ps1`, cloud CI, rendered probes of the real app.
 
 On 2026-11-08, upstream's default branch was v2 at e2167790e9b94403a142b3ec1183e9855e2d77ca. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after 6671196e1 (an ancestor of the new head) on fork `main` at 279a3b56b; merge base with upstream/v2 is d13337cc3. The window has 55 commits (public releases 2026.11.03 through 2026.11.11). No new upstream branches.
 

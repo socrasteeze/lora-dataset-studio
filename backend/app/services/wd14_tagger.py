@@ -377,6 +377,24 @@ def tags_blob(tag_scores: dict, model: str = MODEL_ID,
                        'tags': scores})
 
 
+def caption_text(scores) -> str:
+    """One booru caption, ordered by score then tag name."""
+    if not isinstance(scores, dict):
+        return ''
+    ranked = []
+    for key, value in scores.items():
+        name = str(key).strip()
+        if not name:
+            continue
+        try:
+            score = float(value)
+        except (TypeError, ValueError):
+            score = 0.0
+        ranked.append((-score, name))
+    ranked.sort()
+    return ', '.join(dict.fromkeys(name for _score, name in ranked))
+
+
 def tags_text(tag_scores) -> str:
     """The denormalised column the tag FILTER reads, as `,tag_a,tag_b,`.
 
