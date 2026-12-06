@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, postJson } from '../../api/fetchClient'
 import { useToast } from '../common/Toast'
-import { Button } from '../common/Controls.jsx'
+import { Button, fieldClass } from '../common/Controls.jsx'
 
 /** ⬆ Promote a whole NAME GROUP into one dataset.
  *
@@ -65,7 +65,7 @@ export default function BankGroupPromoteDialog({ row, onClose, onStarted }) {
         <label className="block space-y-1">
           <span className="text-xs font-medium text-content">Dataset</span>
           <select value={datasetId} onChange={(e) => setDatasetId(e.target.value)}
-            className="w-full rounded-md border border-border bg-surface px-2 py-1 text-sm text-content">
+            className={`${fieldClass()} !text-base w-full`}>
             <option value="">Choose a dataset</option>
             {(datasets || []).map((d) => (
               <option key={d.id} value={d.id}>{d.name}</option>

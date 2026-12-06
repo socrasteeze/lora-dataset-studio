@@ -9,6 +9,7 @@ import { DEFAULT_TRAIN_TYPE, TRAIN_TYPE_OPTIONS } from '../dataset/newDataset.js
 import FolderCategoryFields from '../dataset/FolderCategoryFields.jsx'
 import { categoryForKind } from '../common/folderNaming.js'
 import { settingsLinkHref } from '../common/settingsLinkHref'
+import { fieldClass } from '../common/controls.js'
 
 /** ⬆ Promote: copy the selection somewhere it can be worked on. THREE
  * destinations.
@@ -186,32 +187,32 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
               <label htmlFor="promote-new-dataset-name" className="block text-sm font-medium text-content">
                 Name
               </label>
-              <input id="promote-new-dataset-name" type="text" value={newDsName} autoFocus
+              <input id="promote-new-dataset-name" type="text" value={newDsName}
                 onChange={(e) => setNewDsName(e.target.value)}
                 placeholder="Emma"
-                className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-base text-content" />
+                className={`${fieldClass()} !text-base mt-1 w-full`} />
             </div>
             <label className="flex flex-col gap-1 text-sm sm:col-start-1">Dataset Type
               <select value={newDsKind} onChange={(event) => setNewDsKind(event.target.value)} disabled={busy}
-                className="min-h-10 rounded border border-border bg-surface-raised px-2 text-content">
+                className={`${fieldClass()} !text-base w-full`}>
                 <option value="character">Character</option><option value="concept">Concept</option><option value="style">Style</option>
               </select>
             </label>
             <label className="flex flex-col gap-1 text-sm">Target Model
               <select value={newDsTrainType} onChange={(event) => setNewDsTrainType(event.target.value)} disabled={busy}
-                className="min-h-10 rounded border border-border bg-surface-raised px-2 text-content">
+                className={`${fieldClass()} !text-base w-full`}>
                 {TRAIN_TYPE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </label>
             {newDsKind === 'character' && <label className="flex flex-col gap-1 text-sm">Fidelity
               <select value={newDsFidelity} onChange={(event) => setNewDsFidelity(event.target.value)} disabled={busy}
-                className="min-h-10 rounded border border-border bg-surface-raised px-2 text-content">
+                className={`${fieldClass()} !text-base w-full`}>
                 <option value="face">Face</option><option value="body">Face + body</option>
               </select>
             </label>}
             {newDsKind === 'concept' && <label className="flex flex-col gap-1 text-sm sm:col-span-2">Concept Description
               <textarea value={conceptDesc} maxLength={500} onChange={(event) => setConceptDesc(event.target.value)}
-                className="min-h-10 rounded border border-border bg-surface-raised p-2 text-content" />
+                className={`${fieldClass()} !text-base h-auto min-h-10 w-full p-2`} />
             </label>}
             <FolderCategoryFields name={newDsName} category={folderCategory || categoryForKind(newDsKind)}
               onChange={setFolderCategory} onReady={setDestinationReady} disabled={busy} />
@@ -222,7 +223,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
               <input id="promote-new-dataset-trigger" type="text" value={newDsTrigger}
                 onChange={(e) => setNewDsTrigger(e.target.value)}
                 placeholder="zchar_emma"
-                className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 font-mono text-base text-content" />
+                className={`${fieldClass()} !text-base mt-1 w-full font-mono`} />
             </div>}
             <p className="text-xs text-content-subtle sm:col-span-2">Dataset type controls captions and import. Target model sets the default caption format. You can change the target model and fidelity later. Folder category labels the folder.</p>
           </div>
@@ -231,10 +232,10 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
             <label htmlFor="promote-bank-name" className="block text-sm font-medium text-content">
               Name of the new bank
             </label>
-            <input id="promote-bank-name" type="text" value={bankName} autoFocus
+            <input id="promote-bank-name" type="text" value={bankName}
               onChange={(e) => setBankName(e.target.value)}
               placeholder="Candidates"
-              className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-sm text-content" />
+              className={`${fieldClass()} !text-base mt-1 w-full`} />
             <p className="mt-1 text-xs text-content-subtle">
               The copies get a folder of their own inside the app's data, so this bank and the
               new one can be curated independently · neither ever touches the other's files, nor
@@ -248,7 +249,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
             </label>
             <select id="promote-dataset" value={datasetId}
               onChange={(e) => setDatasetId(e.target.value)}
-              className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-sm text-content">
+              className={`${fieldClass()} !text-base mt-1 w-full`}>
               <option value="">{datasets == null ? 'Loading' : 'Choose a dataset'}</option>
               {(datasets || []).map((d) => (
                 <option key={d.id} value={d.id}>

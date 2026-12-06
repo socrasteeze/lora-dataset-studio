@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiFetch } from '../../api/fetchClient'
 import { HelpBadge } from '../../help/HelpMode'
 import { FOLDER_CATEGORIES, folderPathPreview } from '../common/folderNaming.js'
+import { fieldClass } from '../common/controls.js'
 
 export default function FolderCategoryFields({ name, category, onChange, onReady, disabled = false }) {
   const [destination, setDestination] = useState({ loading: true, root: null, error: null })
@@ -25,7 +26,7 @@ export default function FolderCategoryFields({ name, category, onChange, onReady
       </div>
       <label className="flex flex-col gap-1 text-sm text-content-muted"><span className="sr-only">Folder Category</span>
         <select value={category} onChange={(event) => onChange(event.target.value)} disabled={disabled}
-          className="min-h-10 w-full rounded border border-border bg-surface-raised px-2 text-sm text-content">
+          className={`${fieldClass()} !text-base w-full`}>
           {FOLDER_CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
