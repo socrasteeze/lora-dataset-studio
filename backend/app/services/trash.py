@@ -172,11 +172,11 @@ def dispose(path, context='') -> str:
     sweep and the checkpoint gallery both owe the same guarantee, and a second
     copy of it would be a second place to forget the fallback."""
     try:
-        from send2trash import send2trash   # optional dependency
+        recycle = _recycle_sender()
     except Exception:
         pass
     else:
-        send2trash(path)
+        recycle(path)
         return 'trash'
     try:
         send_to_trash(path, context=context)
@@ -187,6 +187,16 @@ def dispose(path, context='') -> str:
         # way to honour the request. It raises on its own failure.
         os.remove(path)
         return 'delete'
+
+
+def _recycle_sender():
+    from send2trash import send2trash
+    return send2trash
+
+
+def send_to_recycle_bin(path) -> None:
+    """Use OS trash only. Leave the source in place if OS trash is unavailable."""
+    _recycle_sender()(str(path))
 
 
 def open_trash_folder() -> str:

@@ -29,6 +29,9 @@ Design notes
 import itertools
 import threading
 import time
+from collections import Counter
+from contextlib import contextmanager
+from functools import wraps
 
 # Kinds the UI knows how to restore. Kept as a documented allow-list so a typo in a
 # begin() call is easy to spot (nothing enforces it — it's documentation + a guard
@@ -37,7 +40,8 @@ import time
 # WHOLE batch, not just the launch request.
 KINDS = ('watermark_detect', 'watermark_clean', 'caption', 'recaption',
          'analyze_faces', 'classify', 'generate', 'improve', 'edit_reference',
-         'bank_export', 'bank_import', 'source_import', 'training_export', 'backup')
+         'bank_export', 'bank_import', 'source_import', 'training_export', 'backup',
+         'folder_move')
 
 # Kinds a user can gracefully STOP mid-batch (the ▶ Stop button). Only the
 # per-image captioning passes qualify: the worker checks the cancel flag at each
@@ -78,6 +82,7 @@ _TTL_SECONDS = 30 * 60
 _lock = threading.Lock()
 # dataset_id -> { token -> {kind, done, total, started_at, _touched} }
 _active: dict = {}
+_users = Counter()
 # dataset_id -> set of KINDS for which a graceful stop has been REQUESTED. Armed by
 # request_cancel (only for kinds actually live), read by the worker loop between
 # items, and cleared on the next begin() of that kind so a leaked/stale arm can
@@ -124,7 +129,7 @@ def _purge_stale_locked(dataset_id, now=None):
         return None
     now = time.time() if now is None else now
     stale = [token for token, entry in bucket.items()
-             if now - entry['_touched'] > _TTL_SECONDS]
+             if entry['kind'] != 'folder_move' and now - entry['_touched'] > _TTL_SECONDS]
     for token in stale:
         bucket.pop(token, None)
     if bucket:
@@ -198,7 +203,7 @@ def begin_exclusive(dataset_id, kind, total=0, detail=None, engine=None):
     now = time.time()
     with _lock:
         bucket = _purge_stale_locked(dataset_id, now)
-        if bucket:
+        if bucket or (kind == 'folder_move' and _users[dataset_id]):
             return None
         if kind in STOPPABLE_KINDS:
             _discard_cancel(dataset_id, (kind,))
@@ -213,6 +218,38 @@ def begin_exclusive(dataset_id, kind, total=0, detail=None, engine=None):
             entry['engine'] = str(engine).lower()
         _active[dataset_id] = {token: entry}
         return token
+
+
+def busy_for_move(dataset_id):
+    with _lock:
+        return bool(_purge_stale_locked(dataset_id) or _users[dataset_id])
+
+
+@contextmanager
+def use(*dataset_ids):
+    """Fence work that has no activity entry, without changing batch behavior."""
+    ids = {normalize_dataset_id(value) for value in dataset_ids}
+    with _lock:
+        if any(entry['kind'] == 'folder_move' for dataset_id in ids
+               for entry in _active.get(dataset_id, {}).values()):
+            raise DatasetActivityBusy('The dataset folder is moving. Try again when it finishes.')
+        _users.update(ids)
+    try:
+        yield
+    finally:
+        with _lock:
+            for dataset_id in ids:
+                _users[dataset_id] -= 1
+                if not _users[dataset_id]:
+                    del _users[dataset_id]
+
+
+def protect(fn):
+    @wraps(fn)
+    def wrapped(user_id, dataset_id, *args, **kwargs):
+        with use(dataset_id):
+            return fn(user_id, dataset_id, *args, **kwargs)
+    return wrapped
 
 
 def progress(token, done=None, total=None, detail=None):
@@ -469,3 +506,4 @@ def reset():
     with _lock:
         _active.clear()
         _cancel.clear()
+        _users.clear()

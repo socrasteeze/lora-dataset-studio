@@ -34,7 +34,9 @@ def dataset_path(dataset_id: int) -> str:
     legacy = root / str(dataset_id)
     if legacy.exists():
         return str(legacy)
-    return str(root / f'{int(dataset_id):05d}')
+    padded = root / f'{int(dataset_id):05d}'
+    flat = root / f'LDS{int(dataset_id):04d}'
+    return str(flat if not padded.exists() and flat.exists() else padded)
 
 
 def ensure_dataset_dir(dataset_id: int) -> str:

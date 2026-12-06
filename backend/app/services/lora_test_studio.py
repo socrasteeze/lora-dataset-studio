@@ -18,6 +18,7 @@ from __future__ import annotations
 from ..utils.timestamps import naive_utcnow
 
 from dataclasses import dataclass
+from functools import wraps
 import itertools
 import json
 import logging
@@ -31,7 +32,7 @@ from .. import config as cfg
 from ..extensions import db
 from ..gpu_window import GpuBusyError
 from ..models import FaceDataset, ImageGenerationQueue, LoraTestImage
-from . import face_dataset_service as fds, trash
+from . import dataset_activity, face_dataset_service as fds, trash
 from . import lora_training as lt
 from ..job_queue import GPU_ARBITER_LOCK, queue_manager
 from ..utils.comfyui import (FAMILY_LABELS, KREA_ALLOWED_SAMPLERS, KREA_ALLOWED_SCHEDULERS,
@@ -2935,6 +2936,7 @@ class StudioGenSettings:
             inject_trigger=d.get('inject_trigger'))
 
 
+@dataset_activity.protect
 def create_run(user_id, dataset_id, checkpoints, strengths, settings=None, *,
                family=None, origins=None, prompts=None) -> dict:
     """Validate and materialize the grid, then enqueue every cell.
@@ -3591,6 +3593,15 @@ def _cmp_enqueue_cells(user_id, cell_plan, members, _dataset_and_checkpoints,
 
 def create_comparison_run(user_id, selections, strengths, settings=None, *,
                           combine=None, prompts=None, external_loras=None, base_family=None) -> dict:
+    with dataset_activity.use(*(s['dataset_id'] for s in (selections or ())
+                                if isinstance(s, dict) and s.get('dataset_id') is not None)):
+        return _create_comparison_run(user_id, selections, strengths, settings, combine=combine,
+                                      prompts=prompts, external_loras=external_loras,
+                                      base_family=base_family)
+
+
+def _create_comparison_run(user_id, selections, strengths, settings=None, *,
+                          combine=None, prompts=None, external_loras=None, base_family=None) -> dict:
     """Launch one comparison run across LoRAs. `selections` contains
     [{dataset_id, checkpoint}]. Entries may carry `record_id`/`step`, which the
     LoRA Canvas knows from the selected checkpoint. Stamp these unchanged on
@@ -3697,11 +3708,12 @@ def create_comparison_run(user_id, selections, strengths, settings=None, *,
         valid_models, selections, combos, strengths, aspects, cfgs,
         steps_list, steps2_list, run_type)
 
-    ids = _cmp_enqueue_cells(
-        user_id, cell_plan, members, _dataset_and_checkpoints, knobs,
-        run_type, batch_axis, prompt_axis, seeds, seed, run_id,
-        extra_loras, origin_of, combine, stack_triggers,
-        available_classes, inject_trigger=inject_trigger)
+    with dataset_activity.use(*(s['dataset_id'] for s in selections)):
+        ids = _cmp_enqueue_cells(
+            user_id, cell_plan, members, _dataset_and_checkpoints, knobs,
+            run_type, batch_axis, prompt_axis, seeds, seed, run_id,
+            extra_loras, origin_of, combine, stack_triggers,
+            available_classes, inject_trigger=inject_trigger)
     # Use len(members), not len(stack_extra), which now lives inside the loop
     # and would represent the last combination or be absent for an empty plan.
     # Log the combination count to explain unexpectedly large image totals.
@@ -3879,6 +3891,21 @@ def resume_run(user_id, dataset_id=None, run_id=None) -> dict:
                 .filter(LoraTestImage.status.in_(['cancelled', 'failed'])).all())
     if not rows:
         raise ValueError('no cell to resume')
+    ids = {row.dataset_id for row in rows}
+    for row in rows:
+        try:
+            extras = json.loads(row.extra_loras or '[]')
+        except ValueError:
+            continue
+        if isinstance(extras, list):
+            ids.update(item['dataset_id'] for item in extras if isinstance(item, dict)
+                       and item.get('combined') and item.get('dataset_id'))
+    with dataset_activity.use(*ids):
+        db.session.expire_all()
+        return _resume_cells(user_id, rows)
+
+
+def _resume_cells(user_id, rows):
     # A run_id can span datasets. Resolve and cache each cell's dataset, and
     # derive family from its checkpoint folder rather than dataset train_type,
     # which can differ for a dataset trained with several pipelines. Cache the
@@ -4179,6 +4206,18 @@ REPAIR_FILE_GONE = 'that image file is no longer on disk'
 REPAIR_NEEDS_PROMPT = 'a prompt is required - say what should be painted in that area'
 
 
+def _protect_gallery_image(fn):
+    @wraps(fn)
+    def wrapped(user_id, image_id, *args, **kwargs):
+        row = _owned_test_image(user_id, image_id)
+        if row is None:
+            return None
+        with dataset_activity.use(row.dataset_id):
+            return fn(user_id, image_id, *args, **kwargs)
+    return wrapped
+
+
+@_protect_gallery_image
 def repair_generated_image(user_id, image_id, boxes, prompt, *,
                            seed=None, mask=None) -> dict | None:
     """Repaint a drawn zone of a GENERATED image from a free prompt.
@@ -4265,6 +4304,7 @@ def repair_generated_image(user_id, image_id, boxes, prompt, *,
     return {'ok': True, 'filename': row.filename}
 
 
+@_protect_gallery_image
 def undo_generated_repair(user_id, image_id) -> dict | None:
     """↩ Undo the last ✦ Repair of a GENERATED image.
 
@@ -4289,6 +4329,7 @@ IMPROVE_FILE_GONE = 'that image file is no longer on disk'
 IMPROVE_NOT_DONE = 'this image is still rendering'
 
 
+@_protect_gallery_image
 def improve_canvas_image(user_id, image_id, engine=None):
     """Queue one non-destructive ✨ Upscale & improve of a board image.
 
@@ -4991,6 +5032,7 @@ def clear_best_settings(user_id, dataset_id, family=None) -> bool:
 
 
 # --- Objective facial scoring (automatic best epoch) -----------------------
+@dataset_activity.protect
 def score_faces(user_id, dataset_id, family=None) -> dict:
     """Score each completed family cell against the dataset reference using
     InsightFace (antelopev2 in a CPU subprocess, without touching the GPU).

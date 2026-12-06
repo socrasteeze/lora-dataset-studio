@@ -1596,6 +1596,19 @@ Separate from everything above: these live **per dataset**, in the **⚙ Dataset
 
   You can also edit the very same suffixes **inline in the generation panel** (the collapsible *✨ Prompt suffixes* row under the shot picker), which is handy for tuning them **per batch** without opening this modal — both surfaces read and write the one dataset value, and an edit made there is saved the moment you press **Generate**.
 
+### Move a dataset folder
+
+Open the dataset and select **More → Edit Settings**. Use **Name** and **Save** to
+change the display name. To move the files, enter an absolute **Parent Folder**,
+select **Move Folder**, and check the paths and file count before you select **Move**.
+Select **Rename folder to match name** to use the saved name in the folder name.
+Keep the current parent to rename the folder in place.
+
+Wait for dataset jobs to finish before moving the folder. For a cross-drive move,
+LDS verifies the copy before it updates the dataset. It then sends the original
+folder to the Recycle Bin. If the Recycle Bin refuses it, LDS keeps the original
+and reports that it remains.
+
 ## Quick set
 
 These keys live under `quick_set` in `config.json`. The dialog sets the engine,

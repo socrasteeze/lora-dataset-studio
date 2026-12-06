@@ -11,15 +11,17 @@ import os
 import tempfile
 import uuid
 
-from flask import Blueprint, request, jsonify, send_file, send_from_directory, current_app
+from flask import Blueprint, request, jsonify, send_file, send_from_directory, current_app, g
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import safe_join
 
 from ..config import LOCAL_USER
 from .. import config as cfg
+from ..extensions import db
+from ..models import FaceDatasetImage, LoraTestImage
 from ..gpu_window import gpu_exclusive_vision_window
 from ..services import face_dataset_service as svc
-from ..services import dataset_activity
+from ..services import dataset_activity, dataset_move
 from ..services import dataset_duplicates
 from ..services.dataset_storage import dataset_path, ensure_dataset_dir
 from ..services import dataset_thumbs
@@ -40,6 +42,38 @@ from ._common import (_crop_preview_response, _map_error, _require_comfyui, _req
 logger = logging.getLogger(__name__)
 
 bp = Blueprint('datasets', __name__, url_prefix='/api')
+
+
+@bp.before_request
+def _hold_dataset_for_request():
+    if request.endpoint == 'datasets.dataset_move_folder':
+        return None
+    if request.method in ('GET', 'HEAD', 'OPTIONS') and request.endpoint not in {
+        'datasets.dataset_export', 'datasets.dataset_watermark_preview', 'datasets.dataset_text_preview',
+    }:
+        return None
+    args = request.view_args or {}
+    dataset_id = args.get('dataset_id')
+    if dataset_id is None and 'image_id' in args and request.path.startswith('/api/dataset/'):
+        model = LoraTestImage if request.endpoint == 'datasets.lora_test_rate' else FaceDatasetImage
+        image = db.session.get(model, args['image_id'])
+        dataset_id = image.dataset_id if image else None
+    if dataset_id:
+        lease = dataset_activity.use(dataset_id)
+        try:
+            lease.__enter__()
+        except dataset_activity.DatasetActivityBusy as exc:
+            return jsonify({'error': str(exc)}), 409
+        g.dataset_request_lease = lease
+    return None
+
+
+@bp.teardown_request
+def _release_dataset_for_request(_error):
+    lease = g.pop('dataset_request_lease', None)
+    if lease is not None:
+        lease.__exit__(None, None, None)
+
 
 _PRESET_NAMES = ('balanced_25', 'zimage_12', 'balanced_multiformat',
                  'face_focused', 'fullbody_focused', 'body_emphasis')
@@ -265,6 +299,20 @@ def dataset_list():
 def dataset_get(dataset_id):
     payload = svc.dataset_payload(LOCAL_USER, dataset_id)
     return (jsonify(payload), 200) if payload else (jsonify({'error': 'not found'}), 404)
+
+
+@bp.post('/dataset/<int:dataset_id>/move')
+def dataset_move_folder(dataset_id):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'Send a folder move request.'}), 400
+    try:
+        result = dataset_move.move(LOCAL_USER, dataset_id, data)
+    except (ValueError, dataset_activity.DatasetActivityBusy) as exc:
+        return _map_error(exc)
+    except dataset_move.MoveFailed as exc:
+        return jsonify({'error': str(exc)}), 500
+    return (jsonify(result), 200) if result else (jsonify({'error': 'not found'}), 404)
 
 
 @bp.get('/dataset/<int:dataset_id>/scenes')

@@ -37,6 +37,11 @@ def _host():
     return db, face_dataset_service
 
 
+def hold_dataset(dataset_id):
+    from app.services import dataset_activity
+    return dataset_activity.use(dataset_id)
+
+
 class GalleryImages:
     """Gallery records owned through their parent dataset, for one user."""
 
@@ -186,4 +191,4 @@ def generation_metadata(**facts):
     return datasets._generation_meta_json(**facts)
 
 
-__all__ = ['DatasetImages', 'GalleryImages', 'generation_metadata']
+__all__ = ['DatasetImages', 'GalleryImages', 'generation_metadata', 'hold_dataset']

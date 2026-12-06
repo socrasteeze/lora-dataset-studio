@@ -86,7 +86,9 @@ def dataset_folder_conflict(folder, *, datasets_root=None) -> dict | None:
     (it is the datasets root itself, or a folder containing it)."""
     if datasets_root is None:
         from flask import has_app_context
+        from ..creation_destinations import is_flat_root
         from ..models import FaceDataset, VideoDataset
+        from .dataset_storage import dataset_path
 
         try:
             roots = [cfg.dataset_images_root(create=False)]
@@ -100,8 +102,17 @@ def dataset_folder_conflict(folder, *, datasets_root=None) -> dict | None:
             if root is not None:
                 roots.append(root)
         if has_app_context():
-            roots.extend(row.storage_root for row in FaceDataset.query.filter(
-                FaceDataset.storage_root.isnot(None)).all() if row.storage_root)
+            for row in FaceDataset.query.filter(FaceDataset.storage_root.isnot(None)):
+                if not row.storage_root:
+                    continue
+                if is_flat_root(row.storage_root):
+                    roots.append(row.storage_root)
+                    continue
+                path = dataset_path(row.id)
+                rel = relation(folder, path)
+                if rel:
+                    return {'relation': rel, 'scope': 'dataset', 'dataset_id': row.id,
+                            'path': path, 'message': _message(rel, row.id)}
             # Video rows already own full output paths, not just roots.
             roots.extend(row.output_dir for row in VideoDataset.query.all() if row.output_dir)
         for root in dict.fromkeys(str(root) for root in roots):

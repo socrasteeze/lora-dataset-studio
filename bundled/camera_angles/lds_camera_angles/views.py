@@ -10,7 +10,7 @@ import logging
 import os
 import random
 
-from lds_sdk.images import DatasetImages, GalleryImages, generation_metadata
+from lds_sdk.images import DatasetImages, GalleryImages, generation_metadata, hold_dataset
 
 from . import camera_angles as ca
 from . import qwen_camera_helper as qch
@@ -46,6 +46,11 @@ def camera_views_for_canvas_image(user_id, image_id, poses):
     row = gallery.get(image_id)
     if row is None:
         return None
+    with hold_dataset(row.dataset_id):
+        return _camera_views_for_canvas_image(gallery, user_id, image_id, row, poses)
+
+
+def _camera_views_for_canvas_image(gallery, user_id, image_id, row, poses):
     if row.derivation_kind == CAMERA_ANGLE:
         # A view of a view compounds two invented backdrops: the second pass
         # re-invents what the first pass already invented, and the result is
@@ -143,6 +148,11 @@ def camera_views_for_dataset_image(user_id, image_id, poses):
     img = dataset.get(image_id)
     if img is None:
         return None
+    with hold_dataset(img.dataset_id):
+        return _camera_views_for_dataset_image(dataset, user_id, image_id, img, poses)
+
+
+def _camera_views_for_dataset_image(dataset, user_id, image_id, img, poses):
     dataset.require_editable(img.dataset_id)
     if img.derivation_kind == CAMERA_ANGLE:
         raise ValueError(ca.ALREADY_DERIVED)

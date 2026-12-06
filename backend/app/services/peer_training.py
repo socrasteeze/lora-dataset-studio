@@ -37,6 +37,7 @@ from .. import config as cfg
 from ..extensions import db
 from ..models import FaceDataset, PeerTrainingRun
 from ..utils.dbbusy import write_with_retry
+from . import dataset_activity
 from .lora_training import _serial_local_launch
 
 logger = logging.getLogger(__name__)
@@ -339,6 +340,7 @@ def _assert_reachable_dataset(dataset_folder: str) -> None:
 
 
 @_serial_local_launch
+@dataset_activity.protect
 def launch(user_id, dataset_id, *, gpu_ids: str, steps=None, base_model=None,
            variant=None, train_type=None, masked=None,
            allow_caption_mismatch=False, allow_uncaptioned=False,

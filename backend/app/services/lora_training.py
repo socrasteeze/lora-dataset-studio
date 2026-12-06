@@ -4850,6 +4850,7 @@ def _assert_export_fits(out, srcs) -> None:
         f'copy until you clean it up (🧹 in the cloud run list) · then relaunch.')
 
 
+@dataset_activity.protect
 def export_dataset_to_aitoolkit(user_id, dataset_id, masked: bool = True, dest_dir=None,
                                 masked_faces: bool = True) -> str:
     """Export kept images and caption sidecars to the training dataset folder.
@@ -8697,6 +8698,7 @@ def _lt_spawn_transaction(ds, user_id, dataset_id, steps, masked, launch_fam,
 
 
 @_serial_local_launch
+@dataset_activity.protect
 def launch_training(user_id, dataset_id, steps: int | None = None, check_captions: bool = True,
                     base_model=None, variant: str | None = None, train_type: str | None = None,
                     allow_caption_mismatch: bool = False, masked: bool | None = None,
@@ -9258,6 +9260,7 @@ def _expected_resume_record(chosen, expected_record_id, dataset_id, family, base
         raise ValueError('The selected checkpoint no longer belongs to this run. Refresh its checkpoints before continuing.')
 
 
+@dataset_activity.protect
 def continue_training(user_id, dataset_id, extra_steps: int = 1000,
                       base_model=_PERSISTED, variant=None, train_type=None,
                       masked=None, allow_unverified_weights=False,
@@ -10261,6 +10264,7 @@ def list_training_samples(user_id, dataset_id, base_model=_PERSISTED, family=Non
     return out if limit is None else out[:limit]
 
 
+@dataset_activity.protect
 def score_checkpoint_samples(user_id, dataset_id, base_model=_PERSISTED, family=None,
                              variant=_PERSISTED) -> dict:
     """Best-epoch selection (jandordoe method): every training sample is an output

@@ -430,6 +430,12 @@ export function useDataset() {
     return d;
   }, [currentId, refresh, fetchList, toast]);
 
+  const moveFolder = useCallback(async (request) => {
+    const result = await postJson(`/api/dataset/${currentId}/move`, request);
+    if (result.ok) await Promise.all([refresh(), fetchList()]);
+    return result;
+  }, [currentId, refresh, fetchList]);
+
   const deleteDataset = useCallback(async (id) => {
     const d = await postJson(`/api/dataset/${id}/delete`);
     if (!d.ok) { toast.error(d.error || 'Unexpected error'); return; }
@@ -1848,7 +1854,7 @@ export function useDataset() {
            analyzing: analyzingLive, watermarking: watermarkingLive,
            textScanning: textScanningLive, activity,
            nonces, mirroringIds, refNonce, scoringFaceIds, recaptioningIds, create, open,
-           deleteDataset, renameDataset, updateSettings, setCurrentId, setRef, addExtraRef, removeExtraRef,
+           deleteDataset, renameDataset, updateSettings, moveFolder, setCurrentId, setRef, addExtraRef, removeExtraRef,
            generate, importFiles, scrapeImport, resolveSmallImageRescue, improveImage, reimproveImage, improveBatch, classify, stopClassify, caption, recaption, recaptionImages,
            setStatus, setCaption, mirrorImage, rotateImage, crop, cropRef, cropExtraRef, recropRefAuto, editReference, retryReferenceEdit, canRetryReferenceEdit, keepEditedReference, discardEditedReference, setDatasetTrainType, setDatasetFidelity, deleteImage, batchImages, addTagToImages, replaceCaptions, writeCaptionFiles, openDatasetFolder, cancelPending, cancelCaption, regenerate, analyzeFaces, scoreFace,
            findWatermarks, cancelWatermarkScan, findText, cancelTextScan, cleanWatermarks, cleanWatermarkImages, restoreWatermarkImage, repairImageRegion, undoImageRepair, dismissWatermarks, saveWatermarkRegions,

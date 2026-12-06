@@ -210,6 +210,10 @@ const TOPICS = [
       'convert', 'caption strategy', 'trigger'],
     guide: { chapter: 'settings-reference', anchor: 'per-dataset-settings' },
     app: { route: '/datasets' } },
+  { id: 'dataset-folder-move', kind: 'action', title: 'Move a Dataset Folder',
+    keywords: ['folder', 'move', 'rename', 'storage', 'directory'],
+    guide: { chapter: 'settings-reference', anchor: 'move-a-dataset-folder' },
+    app: { route: '/datasets' } },
   // Same suffixes, second surface: the generation panel exposes them inline so
   // they can be tuned per batch. Listed AFTER dataset-settings-modal so the modal
   // keeps the anchor's "Open this screen →" button.

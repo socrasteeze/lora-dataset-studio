@@ -14,12 +14,13 @@ import time
 from datetime import datetime
 from threading import Lock
 
-from flask import Blueprint, current_app, request, jsonify
+from flask import Blueprint, current_app, request, jsonify, g
 
 from .. import capabilities
 from .. import config as cfg
 from ..config import LOCAL_USER
 from ..services import cloud_training as ct
+from ..services import dataset_activity
 from ..services import peer_training
 from ..services import face_dataset_service as svc
 from ..services import face_mask
@@ -32,6 +33,26 @@ from ._common import _map_error
 
 bp = Blueprint('training', __name__, url_prefix='/api')
 logger = logging.getLogger(__name__)
+
+
+@bp.before_request
+def _hold_dataset_for_training_request():
+    dataset_id = (request.view_args or {}).get('dataset_id')
+    if request.method in ('POST', 'PUT', 'PATCH', 'DELETE') and dataset_id:
+        lease = dataset_activity.use(dataset_id)
+        try:
+            lease.__enter__()
+        except dataset_activity.DatasetActivityBusy as exc:
+            return _map_error(exc)
+        g.dataset_training_lease = lease
+    return None
+
+
+@bp.teardown_request
+def _release_dataset_for_training_request(_error):
+    lease = g.pop('dataset_training_lease', None)
+    if lease is not None:
+        lease.__exit__(None, None, None)
 
 
 class _CloseCallbackFile:

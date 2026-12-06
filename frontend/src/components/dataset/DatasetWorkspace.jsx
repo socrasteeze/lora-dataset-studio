@@ -2333,7 +2333,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
       )}
       {settingsOpen && (
         <DatasetSettingsModal d={d} busy={ds.busy}
-          onSave={ds.updateSettings} onClose={() => setSettingsOpen(false)} />
+          onSave={ds.updateSettings} onMove={ds.moveFolder} onClose={() => setSettingsOpen(false)} />
       )}
       {importToBankOpen && (
         <DatasetToBankDialog datasetName={d.name} keptCount={kept}

@@ -212,11 +212,17 @@ def check_disk_space() -> dict:
     from flask import has_app_context
     from ..models import FaceDataset
 
-    roots = {str(cfg.dataset_images_root(create=False))}
+    default_root = str(cfg.dataset_images_root(create=False))
+    roots = {default_root}
     if has_app_context():
+        from . import path_guard
         from .dataset_storage import dataset_path
-        roots.update(dataset_path(row.id) for row in FaceDataset.query.filter(
-            FaceDataset.storage_root.isnot(None)).all() if row.storage_root)
+        for row in FaceDataset.query.filter(FaceDataset.storage_root.isnot(None)):
+            if not row.storage_root:
+                continue
+            path = dataset_path(row.id)
+            if path_guard.relation(path, default_root) not in ('inside', 'same'):
+                roots.add(path)
     needed = int(sum(_tree_bytes(root) for root in roots) * _DISK_HEADROOM_FACTOR) + _DISK_SAFETY_BYTES
     try:
         free = shutil.disk_usage(str(cfg.backups_dir())).free

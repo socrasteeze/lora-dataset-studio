@@ -7088,7 +7088,7 @@ def import_from_dataset(user_id, dataset_id, source_dataset_id, image_ids,
     # One dedupe snapshot for the whole request, under the stripe the chunked
     # import_images calls re-enter (RLock), so a concurrent import cannot slip
     # a duplicate in between two chunks. Chunks bound the bytes held in memory.
-    with _dataset_ingest_lock(user_id, dataset_id):
+    with dataset_activity.use(source_dataset_id), _dataset_ingest_lock(user_id, dataset_id):
         seen = _existing_dhash_rows(dataset_id)
         for c0 in range(0, len(picked), IMPORT_MAX_FILES):
             blobs, carried = [], []

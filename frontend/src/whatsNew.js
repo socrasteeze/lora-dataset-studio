@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-06-move-dataset-folder', date: '2026-12-06',
+    title: 'Move a Dataset Folder',
+    blurb: 'Preview a move to another folder or drive from Edit Settings. You can also rename the folder to match the saved dataset name.',
+    to: '/datasets',
+  },
+  {
     id: '2026-12-04-compact-bank-progress', date: '2026-12-04',
     title: 'Read Bank Progress at a Glance',
     blurb: 'Launch all shows the current step and image count together. Press Stop to see what the pass is finishing.',

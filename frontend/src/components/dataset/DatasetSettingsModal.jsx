@@ -23,7 +23,8 @@
 import { useState } from 'react';
 import { HelpBadge } from '../../help/HelpMode';
 import { KIND_LABELS, kindSwitchSummary, normalizeKindLabel } from './datasetKindSwitch';
-import { btnClass } from '../common/controls';
+import { btnClass, fieldClass } from '../common/controls';
+import { Button, Input } from '../common/Controls.jsx';
 
 const FIELD =
   'px-3 py-1.5 rounded-lg bg-surface-raised border border-border text-content text-sm ' +
@@ -41,12 +42,24 @@ const KIND_OPTIONS = [
   ['style', KIND_LABELS.style, 'An always-on aesthetic: control its influence with the LoRA weight'],
 ];
 
-export default function DatasetSettingsModal({ d, busy, onSave, onClose }) {
+function parentFolder(path) {
+  if (!path) return '';
+  const cut = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+  return cut === 0 || (cut === 2 && path[1] === ':') ? path.slice(0, cut + 1) : path.slice(0, Math.max(0, cut));
+}
+
+export default function DatasetSettingsModal({ d, busy, onSave, onMove, onClose }) {
   const initialKind = normalizeKindLabel(d.kind);
   const [kind, setKind] = useState(initialKind);
   const concept = kind === 'concept';
   const style = kind === 'style';
   const [name, setName] = useState(d.name || '');
+  const [parent, setParent] = useState(() => parentFolder(d.storage_path));
+  const [renameFolder, setRenameFolder] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [moving, setMoving] = useState(false);
+  const [moveError, setMoveError] = useState('');
+  const [moveStatus, setMoveStatus] = useState('');
   const [trigger, setTrigger] = useState(d.trigger_word || '');
   const [desc, setDesc] = useState(d.concept_desc || '');
   const stored = d.prompt_suffixes || {};
@@ -68,8 +81,9 @@ export default function DatasetSettingsModal({ d, busy, onSave, onClose }) {
     ? kindSwitchSummary(initialKind, kind, { hasCaptions }) : null;
 
   const canSave = name.trim() && (style || trigger.trim()) && (!concept || desc.trim());
+  const close = () => { if (!moving) onClose(); };
   const save = async () => {
-    if (!canSave || busy) return;
+    if (!canSave || busy || moving || preview) return;
     const res = await onSave({
       name: name.trim(),
       // The kind is sent every save; the server only acts on a real change.
@@ -86,18 +100,86 @@ export default function DatasetSettingsModal({ d, busy, onSave, onClose }) {
     if (res?.ok) onClose();
   };
 
+  const move = async (confirm) => {
+    if (busy || moving || !parent.trim()) return;
+    setMoveError('');
+    setMoveStatus('');
+    if (!confirm && renameFolder && name.trim() !== d.name) {
+      setMoveError('Save the name before renaming the folder.');
+      return;
+    }
+    setMoving(true);
+    try {
+      const res = await onMove({ parent: parent.trim(), rename_folder: renameFolder, confirm,
+        ...(confirm ? { from: preview.from, to: preview.to } : {}) });
+      if (res.error) {
+        setPreview(null);
+        setMoveError(res.error);
+      } else if (!confirm) {
+        setPreview(res);
+      } else {
+        setParent(parentFolder(res.to));
+        setRenameFolder(false);
+        setPreview(null);
+        setMoveStatus(res.source_retained ? 'Folder moved. The source remains.' : 'Folder moved.');
+      }
+    } finally {
+      setMoving(false);
+    }
+  };
+
   return (
     <div role="dialog" aria-modal="true" aria-label="Dataset settings"
       className="fixed inset-0 z-[9990] bg-black/80 flex items-center justify-center p-3"
-      onClick={onClose}>
+      onClick={close}>
       <div className="w-full max-w-md rounded-xl border border-border bg-surface-overlay p-4 flex flex-col gap-3 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}>
         <h2 className="text-content font-semibold flex items-center gap-1.5">⚙️ Dataset settings</h2>
 
         <label className="flex flex-col gap-1">
           <span className="text-content-muted text-xs">Name</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} className={FIELD} />
+          <input value={name} onChange={(e) => setName(e.target.value)} className={fieldClass()} />
         </label>
+
+        <section aria-labelledby="dataset-folder-heading" className="min-w-0 flex flex-col gap-2">
+          <h3 id="dataset-folder-heading" className="text-content text-sm font-semibold">Folder</h3>
+          {preview ? (
+            <>
+              <label className="min-w-0 flex flex-col gap-1 text-content-muted text-xs">
+                From
+                <Input className="w-full min-w-0" value={preview.from} readOnly />
+              </label>
+              <label className="min-w-0 flex flex-col gap-1 text-content-muted text-xs">
+                To
+                <Input className="w-full min-w-0" value={preview.to} readOnly />
+              </label>
+              <p className="text-content-muted text-xs">{preview.files} {preview.files === 1 ? 'file' : 'files'}</p>
+              {!preview.same_drive && <p className="text-content-muted text-xs">Cross-drive copy and verification</p>}
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="primary" onClick={() => move(true)} disabled={busy || moving}>Move</Button>
+                <Button onClick={() => setPreview(null)} disabled={moving}>Cancel</Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <label className="min-w-0 flex flex-col gap-1 text-content-muted text-xs">
+                Parent Folder
+                <Input className="w-full min-w-0" value={parent} disabled={moving}
+                  onChange={(e) => setParent(e.target.value)} />
+              </label>
+              <label className="flex min-h-10 items-center gap-2 whitespace-nowrap text-content text-sm">
+                <input type="checkbox" className="h-4 w-4 shrink-0 text-base accent-primary" checked={renameFolder}
+                  disabled={moving} onChange={(e) => setRenameFolder(e.target.checked)} />
+                Rename folder to match name
+              </label>
+              <Button variant="primary" onClick={() => move(false)} disabled={busy || moving || !parent.trim()}>
+                Move Folder
+              </Button>
+            </>
+          )}
+          {moveError && <p role="alert" className="text-red-300 text-xs">{moveError}</p>}
+          {moveStatus && <p role="status" className="text-content-muted text-xs">{moveStatus}</p>}
+        </section>
 
         {/* Kind selector — same three-way pill as the New-dataset form. Changing it
             reveals the confirmation block below (what changes / what is kept). */}
@@ -218,11 +300,11 @@ export default function DatasetSettingsModal({ d, busy, onSave, onClose }) {
         )}
 
         <div className="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onClick={onClose}
+          <button type="button" onClick={close} disabled={moving}
             className={btnClass()}>
             Cancel
           </button>
-          <button type="button" onClick={save} disabled={!canSave || busy}
+          <button type="button" onClick={save} disabled={!canSave || busy || moving || Boolean(preview)}
             className={btnClass({ variant: 'primary' })}>
             {kindChanged ? 'Change Kind & Save' : 'Save'}
           </button>
