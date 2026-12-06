@@ -74,7 +74,7 @@ def test_video_probe_preserves_main_piecewise_readiness_and_python_choices(host,
     assert payload['video_detail'] == ('video extra ready' if all((decode, detect, encode)) else
         'missing: ' + ', '.join(x for present, x in [
             (decode, 'av (video decoding)'), (detect, 'shot detection (transnetv2-pytorch)'),
-            (encode, 'ffmpeg (clip encoding) — fixture unavailable')] if not present))
+            (encode, 'ffmpeg (clip encoding) · fixture unavailable')] if not present))
     assert set(calls) == {
         ('video_decode', 'fixture-decoder', capabilities.CAPABILITY_IMPORTS['video']),
         ('video_detect', 'fixture-detector', capabilities.CAPABILITY_IMPORTS['shot_detect'])}

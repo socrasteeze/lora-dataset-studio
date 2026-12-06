@@ -221,7 +221,7 @@ def test_faces_job_cooperative_stop_reports_and_leaves_db_untouched(
     job = _fresh_job('faces')
     with app.app_context():
         banks._faces_job(bank_id)(job)
-    assert job['detail'] == ('Stopped · 1 face embeddings cached (1 remaining); '
+    assert job['detail'] == ('Stopped · 1 face embedding cached (1 remaining); '
                              'relaunch to finish and cluster')
     # Cancelled → nothing persisted (the cache holds the truth, DB stays clean).
     with app.app_context():
@@ -265,7 +265,7 @@ def test_score_job_cooperative_stop_reports_honestly(client, tmp_path, app, monk
     job = _fresh_job('score')
     with app.app_context():
         banks._score_job(bank_id)(job)
-    assert job['detail'] == ('Stopped · 1 images scored (1 remaining); '
+    assert job['detail'] == ('Stopped · 1 image scored (1 remaining); '
                              'relaunch to finish and cluster')
 
 

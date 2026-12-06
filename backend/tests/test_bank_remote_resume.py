@@ -312,7 +312,7 @@ def test_the_stopped_line_says_what_was_kept(app):
     lost = banks._remote_stopped_detail(
         'face embeddings cached', bank_remote.RemotePassCancelled(), None, 3)
 
-    assert '1 face embeddings cached (2 remaining)' in kept
+    assert '1 face embedding cached (2 remaining)' in kept
     assert 'relaunch to finish' in kept
     assert 'did not hand anything back' in lost
 
