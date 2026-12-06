@@ -5,7 +5,7 @@ import {
   PROMOTE_DESTINATIONS, canStartPromote, promoteButtonLabel, promoteSummary,
   weightNotice,
 } from './bankPromote.js'
-import { DEFAULT_TRAIN_TYPE, TRAIN_TYPE_OPTIONS } from '../dataset/newDataset.js'
+import { TRAIN_TYPE_OPTIONS } from '../dataset/newDataset.js'
 import FolderCategoryFields from '../dataset/FolderCategoryFields.jsx'
 import { categoryForKind } from '../common/folderNaming.js'
 import { settingsLinkHref } from '../common/settingsLinkHref'
@@ -43,9 +43,10 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
   const [newDsName, setNewDsName] = useState(sourceBankName || '')
   const [newDsTrigger, setNewDsTrigger] = useState('')
   const [newDsKind, setNewDsKind] = useState('character')
-  // Same defaults as the Datasets page form: Anima, face fidelity.
-  const [newDsTrainType, setNewDsTrainType] = useState(DEFAULT_TRAIN_TYPE)
-  const [newDsFidelity, setNewDsFidelity] = useState('face')
+  // New-dataset door starts on Krea 2 and face + body. An existing
+  // dataset keeps the values it already has.
+  const [newDsTrainType, setNewDsTrainType] = useState('krea')
+  const [newDsFidelity, setNewDsFidelity] = useState('body')
   const [conceptDesc, setConceptDesc] = useState('')
   const [folderCategory, setFolderCategory] = useState(null)
   const [destinationReady, setDestinationReady] = useState(false)

@@ -25,7 +25,7 @@ import { normalizeKindLabel } from './datasetKindSwitch.js';
 
 /** Target models a new dataset can start on, shared by the Datasets form and
  *  ⬆ Promote → New dataset so the two lists cannot drift. [value, label],
- *  alphabetical by label. DEFAULT_TRAIN_TYPE is what both forms start on. */
+ *  alphabetical by label. DEFAULT_TRAIN_TYPE is what the Datasets page form starts on. */
 export const TRAIN_TYPE_OPTIONS = [
   ['anima', 'Anima (prose or booru tags)'],
   ['flux', 'FLUX.1 (prose captions)'],
