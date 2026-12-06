@@ -303,7 +303,7 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
               <textarea ref={promptRef} value={prompt} onChange={(e) => setPrompt(e.target.value)}
                 rows={3} disabled={busy}
                 placeholder="e.g. plain studio-grey background, add glasses, warmer lighting"
-                className="w-full rounded-lg bg-surface-raised border border-border text-content text-sm p-2 resize-y disabled:opacity-40" />
+                className="w-full rounded-lg bg-surface-raised border border-border text-content text-base/5 p-2 resize-y disabled:opacity-40" />
             </label>
 
             {/* Engine pills. `flex-wrap` + `min-w-0` is what keeps five of them on

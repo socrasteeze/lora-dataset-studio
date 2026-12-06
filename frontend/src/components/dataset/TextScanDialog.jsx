@@ -104,7 +104,7 @@ export default function TextScanDialog({
             <input type="number" min="1" max="10000" value={sampleSize}
               onChange={(e) => setSampleSize(e.target.value)}
               disabled={live || busy || !sampleOn} aria-label="Sample size"
-              title="Number of images in the sample" className="h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
+              title="Number of images in the sample" className="text-base/[inherit] h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
           </div>
           <label className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 text-xs" title="Lower values detect fainter lettering and can add false zones. Shared by Bank and Dataset.">
             <span className="font-medium text-content">Sensitivity</span>

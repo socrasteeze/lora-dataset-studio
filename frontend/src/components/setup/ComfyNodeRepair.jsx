@@ -152,7 +152,7 @@ export default function ComfyNodeRepair({ nodes = [], nodePacks = [], onRefresh 
               <label className="block space-y-1">
                 <span className="text-content">Installation method</span>
                 <select value={method} onChange={(e) => setMethod(e.target.value)}
-                  className="min-h-10 w-full min-w-0 rounded-md border border-border bg-surface px-2 text-content">
+                  className="text-base/[inherit] min-h-10 w-full min-w-0 rounded-md border border-border bg-surface px-2 text-content">
                   <option value="portable">Portable Windows</option>
                   <option value="desktop">Desktop</option>
                   <option value="manual">Manual or server</option>

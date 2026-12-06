@@ -82,7 +82,7 @@ export default function PromptField({ value, placeholder, onChange, onReset, isC
         rows={4}
         placeholder={placeholder}
         aria-label="LoRA test prompt"
-        className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-sm text-content resize-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+        className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-base/5 text-content resize-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
       />
       {isCustom && (
         <button type="button" onClick={onReset}

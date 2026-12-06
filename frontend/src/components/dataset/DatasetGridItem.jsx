@@ -474,7 +474,7 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
                 : datasetKind === 'concept'
                   ? 'caption without naming the concept'
                   : 'caption (without the face)'} aria-label="Image caption"
-              className="h-28 w-full min-w-0 shrink-0 resize-none rounded border border-border bg-app/60 p-2 text-base leading-6 text-content [scrollbar-gutter:stable] lg:text-sm" />
+              className="h-28 w-full min-w-0 shrink-0 resize-none rounded border border-border bg-app/60 p-2 text-base leading-6 text-content [scrollbar-gutter:stable] lg:leading-5" />
           </div>
         )}
         <SourceAttribution metadata={img.source_metadata}

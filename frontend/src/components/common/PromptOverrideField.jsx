@@ -15,7 +15,7 @@ import { btnClass } from './controls.js';
 const RESET_BTN = btnClass({ size: 'sm', noShrink: true });
 
 const BOX_CLASS =
-  'mt-1 w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-sm text-content ' +
+  'mt-1 w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-base/5 text-content ' +
   'placeholder:text-content-subtle focus:border-primary focus:outline-none';
 
 export default function PromptOverrideField({

@@ -1716,7 +1716,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
         <input type="number" min="1" max="10000" value={wmSampleSize}
           onChange={(e) => setWmSampleSize(e.target.value)}
           disabled={live || !wmSampleOn} aria-label="Sample size"
-          title="Number of images in the sample" className="h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
+          title="Number of images in the sample" className="text-base/[inherit] h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
       </div>
       <WatermarkEngineChoice caps={caps} disabled={live}
         onChanged={(engine) => setWmEngine(engine)} />
@@ -1754,7 +1754,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
         <input type="number" min="1" max="10000" value={textSampleSize}
           onChange={(e) => setTextSampleSize(e.target.value)}
           disabled={live || !textSampleOn} aria-label="Sample size"
-          title="Number of images in the sample" className="h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
+          title="Number of images in the sample" className="text-base/[inherit] h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
       </div>
       <label className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 text-xs" title="Lower values detect fainter lettering and can add false zones. Shared by Bank and Dataset.">
         <span className="font-medium text-content">Sensitivity</span>
@@ -2503,7 +2503,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                     Image Count
                     <input type="number" min={1} max={2000} value={diverseN}
                       onChange={(e) => setDiverseN(Math.max(1, Math.min(2000, Number(e.target.value) || 1)))}
-                      className="min-h-10 w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-sm text-content lg:min-h-0 lg:h-8" />
+                      className="min-h-10 w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-base/5 text-content lg:min-h-0 lg:h-8" />
                   </label>
                   {/* Typicality guard — "most diverse" used to mean "most isolated",
                       picks. Zero disables only the isolation penalty. */}
@@ -2559,12 +2559,12 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                     Image Count
                     <input type="number" min={1} max={2000} value={balanceN}
                       onChange={(e) => setBalanceN(Math.max(1, Math.min(2000, Number(e.target.value) || 1)))}
-                      className="min-h-10 w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-sm text-content lg:min-h-0 lg:h-8" />
+                      className="min-h-10 w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-base/5 text-content lg:min-h-0 lg:h-8" />
                   </label>
                   <label className="flex items-center gap-2 text-sm text-content">
                     Multi-Person
                     <select value={multiPerson} onChange={(e) => updateMultiPerson(e.target.value)}
-                      className="min-h-10 rounded-md border border-border bg-surface px-2 py-0.5 text-sm text-content lg:min-h-0 lg:h-8">
+                      className="min-h-10 rounded-md border border-border bg-surface px-2 py-0.5 text-base/5 text-content lg:min-h-0 lg:h-8">
                       {MULTI_PERSON_MODES.map((mode) => <option key={mode} value={mode}>
                         {mode[0].toUpperCase() + mode.slice(1)}
                       </option>)}
@@ -2612,7 +2612,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                         Image Count
                         <input type="number" min={1} max={2000} value={similarN}
                           onChange={(e) => setSimilarN(Math.max(1, Math.min(2000, Number(e.target.value) || 1)))}
-                          className="min-h-10 w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-sm text-content lg:min-h-0 lg:h-8" />
+                          className="min-h-10 w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-base/5 text-content lg:min-h-0 lg:h-8" />
                       </label>
                       <button type="button" onClick={findSimilar} disabled={similarBusy}
                         className="min-h-10 w-full rounded-md bg-gradient-primary px-3 py-1 text-xs font-semibold text-gray-950 disabled:opacity-60">
@@ -2637,7 +2637,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                         Add
                         <input type="number" min={1} max={2000} value={similarAddN}
                           onChange={(e) => setSimilarAddN(Math.max(1, Math.min(2000, Number(e.target.value) || 1)))}
-                          className="min-h-10 w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-sm text-content lg:min-h-0 lg:h-8" />
+                          className="min-h-10 w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-base/5 text-content lg:min-h-0 lg:h-8" />
                         more
                       </label>
                       <button type="button" onClick={addMoreSimilar} disabled={similarBusy}
@@ -2689,7 +2689,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                     placeholder="brunette outdoors, wide shot"
                     onChange={(e) => setTextQuery(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !textPending) runTextSearch() }}
-                    className="w-full rounded-md border border-border bg-surface px-2 py-1 text-sm text-content" />
+                    className="w-full rounded-md border border-border bg-surface px-2 py-1 text-base/5 text-content" />
                   {/* The pedagogy that matters most, because the failure it
                       prevents is INVISIBLE: "without a hat" comes back full of
                       hats, confidently, with no signal. Offered, never applied on
@@ -2715,14 +2715,14 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                     placeholder="hat, sunglasses"
                     onChange={(e) => setTextExclude(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !textPending) runTextSearch() }}
-                    className="w-full rounded-md border border-border bg-surface px-2 py-1 text-sm text-content" />
+                    className="w-full rounded-md border border-border bg-surface px-2 py-1 text-base/5 text-content" />
                   <p className="text-xs text-content-subtle">{pushDownCaveat()}</p>
                   {textExclude.trim() && (
                     <label className="flex flex-wrap items-center gap-2 text-sm text-content">
                       How hard
                       <select value={textExcludeW}
                         onChange={(e) => setTextExcludeW(Number(e.target.value))}
-                        className="rounded-md border border-border bg-surface px-2 py-0.5 text-sm text-content">
+                        className="rounded-md border border-border bg-surface px-2 py-0.5 text-base/5 text-content">
                         {PUSH_DOWN_STRENGTHS.map((s) => (
                           <option key={s.value} value={s.value}>{s.label}</option>
                         ))}
@@ -2736,7 +2736,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                     How many
                     <input type="number" min={1} max={2000} value={textN}
                       onChange={(e) => setTextN(Math.max(1, Math.min(2000, Number(e.target.value) || 1)))}
-                      className="w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-sm text-content" />
+                      className="w-20 rounded-md border border-border bg-surface px-2 py-0.5 text-base/5 text-content" />
                   </label>
                   {/* The cost, BEFORE the click — a cold CLIP load is ~10 s and an
                       unexplained wait is exactly how this reads as a hang. */}

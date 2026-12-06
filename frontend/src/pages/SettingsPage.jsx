@@ -527,7 +527,7 @@ export default function SettingsPage({ plugin = null, groups = [] }) {
               onKeyDown={onSearchKeyDown}
               placeholder="Find a setting"
               aria-label="Find a setting"
-              className="mb-2 min-h-10 w-full rounded-md border border-border bg-surface px-3 py-1.5 text-base text-content placeholder:text-content-subtle focus:border-primary focus:outline-none lg:min-h-0 lg:text-xs"
+              className="mb-2 min-h-10 w-full rounded-md border border-border bg-surface px-3 py-1.5 text-base text-content placeholder:text-content-subtle focus:border-primary focus:outline-none lg:min-h-0 lg:leading-4"
             />
             {q ? (
               <div className="space-y-3">

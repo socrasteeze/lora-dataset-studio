@@ -40,7 +40,7 @@ const FRAMINGS = [
 ]
 
 const SELECT_CLASS =
-  'w-full rounded-md border border-border-strong bg-surface-raised px-2 py-1.5 text-xs text-content ' +
+  'w-full rounded-md border border-border-strong bg-surface-raised px-2 py-1.5 text-base/4 text-content ' +
   'focus:border-primary focus:outline-none'
 
 export default function PromptPreview({ subject, identityPrompts }) {

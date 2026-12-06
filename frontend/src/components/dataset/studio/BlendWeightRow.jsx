@@ -48,7 +48,7 @@ export default function BlendWeightRow({
           }}
           aria-label={`Weight value for ${label} (0 to ${COMBINE_MAX_WEIGHT})`}
           title={`Type a weight between ${COMBINE_MIN_WEIGHT} and ${COMBINE_MAX_WEIGHT}`}
-          className="w-14 shrink-0 rounded border border-border bg-app/60 px-1 py-0.5 text-right text-content tabular-nums focus:border-primary focus:outline-none" />
+          className="text-base/[inherit] w-14 shrink-0 rounded border border-border bg-app/60 px-1 py-0.5 text-right text-content tabular-nums focus:border-primary focus:outline-none" />
       </label>
 
       {/*

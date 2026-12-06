@@ -27,7 +27,7 @@ import { btnClass, fieldClass } from '../common/controls';
 import { Button, Input } from '../common/Controls.jsx';
 
 const FIELD =
-  'px-3 py-1.5 rounded-lg bg-surface-raised border border-border text-content text-sm ' +
+  'px-3 py-1.5 rounded-lg bg-surface-raised border border-border text-content text-base/5 ' +
   'placeholder:text-content-subtle focus:border-indigo-500 outline-none';
 
 const SUFFIX_FRAMINGS = [

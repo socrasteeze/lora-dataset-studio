@@ -1265,7 +1265,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                 <span className="whitespace-nowrap">LoRA preset</span>
                 <select value={loraPresetName} aria-label="Generation LoRA preset"
                   onChange={(e) => setLoraPresetName(e.target.value)}
-                  className="bg-app/60 border border-border rounded px-1 py-0.5 text-content text-2xs">
+                  className="bg-app/60 border border-border rounded px-1 py-0.5 text-content text-base/4">
                   <option value="">None</option>
                   {loraPresets.map((p) => (
                     <option key={p.name} value={p.name}>{p.name} ({p.loras.length})</option>
@@ -1419,7 +1419,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                 <span className="whitespace-nowrap">LoRA preset</span>
                 <select value={kreaLoraPresetName} aria-label="Krea generation LoRA preset"
                   onChange={(e) => setKreaLoraPresetName(e.target.value)}
-                  className="bg-app/60 border border-border rounded px-1 py-0.5 text-content text-2xs">
+                  className="bg-app/60 border border-border rounded px-1 py-0.5 text-content text-base/4">
                   <option value="">None</option>
                   {kreaLoraPresets.map((p) => (
                     <option key={p.name} value={p.name}>{p.name} ({p.loras.length})</option>
@@ -1741,10 +1741,10 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
             <textarea id="custom-shot-prompt" value={customPrompt} rows={2}
               onChange={(e) => setCustomPrompt(e.target.value)}
               placeholder="e.g. full body shot, sitting on a vintage motorbike in a garage, leather jacket, warm light"
-              className="flex-1 bg-app/60 border border-border rounded px-2 py-1 text-2xs text-content resize-y" />
+              className="flex-1 bg-app/60 border border-border rounded px-2 py-1 text-base/4 text-content resize-y" />
             <select value={customFraming} onChange={(e) => setCustomFraming(e.target.value)}
               aria-label="Custom shot framing"
-              className="bg-app/60 border border-border rounded px-1 py-1 text-2xs text-content">
+              className="bg-app/60 border border-border rounded px-1 py-1 text-base/4 text-content">
               {['face', 'bust', 'body', 'back'].map((fr) => (
                 <option key={fr} value={fr}>{FRAMING_LABEL[fr]}</option>
               ))}
@@ -1861,7 +1861,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
             <input value={gSuffix} maxLength={300}
               onChange={(e) => setGSuffix(e.target.value)}
               placeholder="e.g. shot on 35mm film, warm tones"
-              className="bg-app/60 border border-border rounded px-2 py-1 text-2xs text-content" />
+              className="bg-app/60 border border-border rounded px-2 py-1 text-base/4 text-content" />
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {SUFFIX_KEYS.map((k) => (
@@ -1870,7 +1870,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
                 <input value={fSuffix[k]} maxLength={300}
                   onChange={(e) => setFSuffix((s) => ({ ...s, [k]: e.target.value }))}
                   aria-label={`${FRAMING_LABEL[k]} prompt suffix`}
-                  className="bg-app/60 border border-border rounded px-2 py-1 text-2xs text-content" />
+                  className="bg-app/60 border border-border rounded px-2 py-1 text-base/4 text-content" />
               </label>
             ))}
           </div>

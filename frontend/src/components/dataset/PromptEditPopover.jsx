@@ -63,7 +63,7 @@ export default function PromptEditPopover({ initialPrompt = '', onSubmit, onClos
           }}
           rows={4} placeholder="describe the shot (the face is kept automatically)"
           aria-label="Edit the generation prompt"
-          className="text-2xs bg-app/60 border border-border rounded p-1.5 text-content resize-none" />
+          className="text-base/4 bg-app/60 border border-border rounded p-1.5 text-content resize-none" />
         {/* shrink-0: this is a flex column with a max height, so the box would
             otherwise be squashed to a clipped sliver. */}
         {error && (

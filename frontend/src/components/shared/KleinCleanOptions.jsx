@@ -89,7 +89,7 @@ export default function KleinCleanOptions({ caps = {}, disabled = false, classNa
               e.currentTarget.blur();   // onBlur saves — one path, not two
             }
           }}
-          className="mt-1 block w-full min-w-0 resize-y rounded border border-border bg-app
+          className="text-base/[inherit] mt-1 block w-full min-w-0 resize-y rounded border border-border bg-app
                      px-1.5 py-1 text-content disabled:opacity-50"
         />
         </label>

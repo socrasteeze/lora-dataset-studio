@@ -360,7 +360,7 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
           What is the recurring concept? <span className="text-fuchsia-300">(required · it will be omitted from every caption)</span>
           <textarea value={conceptDesc} onChange={(e) => setConceptDesc(e.target.value)} rows={2}
             placeholder="Describe the recurring act/effect itself, not the people · e.g. “a tongue licking an ice-cream cone”"
-            className="bg-app/60 border border-border rounded px-2 py-1.5 text-sm text-content resize-y" />
+            className="bg-app/60 border border-border rounded px-2 py-1.5 text-base/5 text-content resize-y" />
         </label>
       )}
       <div className="flex items-center gap-2 flex-wrap">

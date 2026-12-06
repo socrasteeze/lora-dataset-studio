@@ -61,7 +61,7 @@ export default function HuggingFaceTokenSetup() {
           <input id={inputId} type="password" autoComplete="off" spellCheck={false}
             value={token} disabled={saving} placeholder="hf_"
             onChange={(event) => { setToken(event.target.value); setError('') }}
-            className="min-h-10 w-full rounded border border-border bg-app px-2 py-1.5 text-sm text-content" />
+            className="min-h-10 w-full rounded border border-border bg-app px-2 py-1.5 text-base/5 text-content" />
         </div>
         <button type="submit" disabled={saving || !token.trim()}
           className="min-h-10 rounded border border-amber-400/40 bg-amber-500/10 px-3 py-1.5 font-semibold text-amber-100 hover:bg-amber-500/20 disabled:opacity-50">

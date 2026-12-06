@@ -321,7 +321,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
               <div className="flex gap-2">
                 <input id="server-token" type="text" readOnly
                   value={fieldToken || '(created automatically on the next restart · or click “Generate new token”)'}
-                  className={`${INPUT_CLASS} font-mono text-xs`} />
+                  className={`${INPUT_CLASS} font-mono`} />
                 {fieldToken && (
                   <button type="button" onClick={copyToken}
                     className="shrink-0 rounded-md border border-border-strong px-3 py-1.5 text-xs font-medium text-content hover:bg-surface-raised">

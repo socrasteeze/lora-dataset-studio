@@ -162,7 +162,7 @@ export default function AtkRecipeDialog({ settings, optimizer, instanceId, onSav
           <label className="flex flex-col gap-1 text-xs text-content">
             <span>Layer Exclusions</span>
             <textarea rows={7} value={draft.ignore_if_contains} onChange={(event) => change('ignore_if_contains', event.target.value)}
-              spellCheck={false} className="w-full min-w-0 rounded-md border border-border bg-surface p-2 font-mono text-xs text-content" />
+              spellCheck={false} className="w-full min-w-0 rounded-md border border-border bg-surface p-2 font-mono text-base/4 text-content" />
             <span className="text-content-muted">Enter one layer-name substring per line. These patterns exclude matching layers from LoRA training.</span>
           </label>
           <label className="training-toggle-chip">
@@ -172,7 +172,7 @@ export default function AtkRecipeDialog({ settings, optimizer, instanceId, onSav
           {draft.negativeOverride && <label className="flex flex-col gap-1 text-xs text-content">
             <span>Preview Negative</span>
             <textarea rows={3} maxLength={4000} value={draft.sample_negative_prompt} onChange={(event) => change('sample_negative_prompt', event.target.value)}
-              className="w-full min-w-0 rounded-md border border-border bg-surface p-2 text-content" />
+              className="text-base/[inherit] w-full min-w-0 rounded-md border border-border bg-surface p-2 text-content" />
             <span className="text-content-muted">Leave this empty to use no negative prompt.</span>
           </label>}
         </fieldset>

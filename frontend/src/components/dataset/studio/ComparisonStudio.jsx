@@ -340,7 +340,7 @@ export default function ComparisonStudio({ selection, baseOnly = false, baseMode
               value={selectedBase}
               onChange={(e) => setSelectedBase(e.target.value)}
               aria-label="Base model for this run"
-              className="rounded border border-border bg-app/60 px-1.5 py-1 text-content text-sm"
+              className="rounded border border-border bg-app/60 px-1.5 py-1 text-content text-base/5"
             >
               {baseModels.map((m) => (
                 <option key={m.filename} value={m.filename}>{m.label}</option>

@@ -315,7 +315,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
                     const v = e.target.value.trim()
                     if (v && v !== p.name) rename(p.id, v)
                   }}
-                  className="min-w-[8rem] flex-1 rounded border border-transparent bg-transparent px-1 text-content focus:border-border-strong"
+                  className="text-base/[inherit] min-w-[8rem] flex-1 rounded border border-transparent bg-transparent px-1 text-content focus:border-border-strong"
                   aria-label="Peer name"
                 />
                 <span className="text-xs text-content-subtle">

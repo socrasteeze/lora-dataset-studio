@@ -209,7 +209,7 @@ function FullTransformerAdvancedRecipe({ stepsOverride, setStepsOverride, disabl
           disabled={disabled}
           placeholder="adaptive"
           aria-label="Full-model training steps (leave empty for an adaptive target)"
-          className="w-[6rem] rounded border border-sky-300/40 bg-app/70 px-2 py-1 text-content tabular-nums disabled:opacity-50" />
+          className="text-base/[inherit] w-[6rem] rounded border border-sky-300/40 bg-app/70 px-2 py-1 text-content tabular-nums disabled:opacity-50" />
         <span className="text-sky-100/80">
           {explicitSteps ? `${explicitSteps} target steps` : 'empty = server-calculated adaptive target'}
         </span>
@@ -2621,7 +2621,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   rows={4}
                   placeholder={advSampleDefault.length ? advSampleDefault.join('\n') : 'one prompt per line'}
                   aria-label="Preview sample prompts, one per line"
-                  className="px-2 py-1.5 rounded-lg border border-border bg-surface text-content text-xs font-mono leading-relaxed resize-y placeholder:text-content-subtle" />
+                  className="px-2 py-1.5 rounded-lg border border-border bg-surface text-content text-base font-mono leading-relaxed resize-y placeholder:text-content-subtle" />
               </label>
               <div className="flex items-center gap-1.5 mt-1 xl:col-span-2">
                 <UseDatasetCaptionsButton images={datasetImages} max={advMaxPrompts}
@@ -3029,7 +3029,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 onChange={(e) => setStepsOverride(e.target.value)}
                 placeholder={stepsInfo?.steps != null ? String(stepsInfo.steps) : 'adaptive'}
                 aria-label="Target training steps (leave empty for adaptive)"
-                className="w-[4.5rem] rounded border border-border bg-app/60 px-1.5 py-0.5 text-content tabular-nums text-xs" />
+                className="w-[4.5rem] rounded border border-border bg-app/60 px-1.5 py-0.5 text-content tabular-nums text-base/4" />
               <span>{stepsOverride.trim()
                 ? 'target'
                 : stepsInfo?.steps != null

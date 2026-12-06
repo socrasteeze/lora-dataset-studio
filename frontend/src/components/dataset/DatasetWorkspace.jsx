@@ -1985,7 +1985,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                                   if (e.target.value !== (img.caption || '')) ds.setCaption(img.id, e.target.value);
                                 }}
                                 aria-label={`Caption of image ${img.id}`}
-                                className="w-full bg-app/60 border border-amber-400/30 rounded px-2 py-1 text-2xs text-content resize-y" />
+                                className="w-full bg-app/60 border border-amber-400/30 rounded px-2 py-1 text-base/4 text-content resize-y" />
                               {/* WHO WROTE THE LEAKING SENTENCE. This list is read
                                   caption by caption to decide what to redo, and the
                                   'auto' backend chains two engines inside one run —

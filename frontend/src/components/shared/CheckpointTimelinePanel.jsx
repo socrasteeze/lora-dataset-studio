@@ -598,7 +598,7 @@ export default function CheckpointTimelinePanel({ recordId, onClose }) {
                   Preview series
                   <select value={String(selectedSeries.id)} onChange={chooseSeries}
                     aria-label="Timeline preview series"
-                    className="mt-1 block w-full rounded-md border border-border bg-app px-2 py-2 text-xs text-content">
+                    className="mt-1 block w-full rounded-md border border-border bg-app px-2 py-2 text-base/4 text-content">
                     {state.series.map((series, index) => (
                       <option key={series.id ?? index} value={String(series.id)}>
                         {timelineSeriesLabel(series, index)}

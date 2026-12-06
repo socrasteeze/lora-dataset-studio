@@ -121,7 +121,7 @@ export default function ExportGridModal({ open, onClose, datasetId, family, run,
         {!canvasMode && <label className="flex flex-col gap-1">
           <span className="text-content-muted text-2xs uppercase">Format block</span>
           <select value={aspect} onChange={(e) => setAspect(e.target.value)}
-            className="rounded-lg border border-border bg-app px-2 py-1.5 text-xs text-content">
+            className="rounded-lg border border-border bg-app px-2 py-1.5 text-base/4 text-content">
             <option value="all">All formats (stacked)</option>
             {(aspects || []).map((a) => <option key={a} value={a}>{a}</option>)}
           </select>

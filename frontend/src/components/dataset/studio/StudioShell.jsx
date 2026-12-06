@@ -122,7 +122,7 @@ export default function StudioShell({ preselectDataset = null, preselectFamily =
           Model Family <HelpBadge topic="studio-base-model-only" />
           <select aria-label="Model Family" value={baseFamily}
             onChange={(e) => setBaseFamily(e.target.value)}
-            className="min-h-10 lg:min-h-0 rounded border border-border bg-surface px-2 py-1">
+            className="text-base/[inherit] min-h-10 lg:min-h-0 rounded border border-border bg-surface px-2 py-1">
             {(families.length ? families : [{ id: baseFamily, label: baseFamily }]).map((f) => (
               <option key={f.id} value={f.id}>{f.label}</option>
             ))}

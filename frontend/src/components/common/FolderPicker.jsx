@@ -136,7 +136,7 @@ export function FolderBrowserModal({ initial, onPick, onClose }) {
             onChange={(e) => { typedRevision.current += 1; setTyped(e.target.value) }}
             placeholder={data?.path || 'Paste or type a path'}
             spellCheck={false}
-            className="min-h-11 min-w-0 flex-1 rounded-md border border-border bg-surface-raised px-2 py-1 font-mono text-xs text-content placeholder:text-content-subtle" />
+            className="min-h-11 min-w-0 flex-1 rounded-md border border-border bg-surface-raised px-2 py-1 font-mono text-base/4 text-content placeholder:text-content-subtle" />
           <button type="submit" disabled={busy || loading || !typed.trim()}
             className="min-h-11 w-16 shrink-0 rounded-md border border-border px-2 py-1 text-xs text-content hover:bg-surface-raised disabled:opacity-40">
             Go
@@ -146,7 +146,7 @@ export function FolderBrowserModal({ initial, onPick, onClose }) {
         {browseError && <p role="alert" className="mt-2 text-xs text-amber-300">{browseError}</p>}
         <input aria-label="Filter folders" placeholder="Filter folders" value={query}
           disabled={busy || loading} onChange={(e) => setQuery(e.target.value)}
-          className="mt-2 min-h-11 w-full shrink-0 rounded-md border border-border bg-surface-raised px-3 text-sm text-content" />
+          className="mt-2 min-h-11 w-full shrink-0 rounded-md border border-border bg-surface-raised px-3 text-base/5 text-content" />
 
         <ul aria-busy={loading} className="mt-2 min-h-0 grow overflow-y-auto border-y border-border">
           {loading ? (

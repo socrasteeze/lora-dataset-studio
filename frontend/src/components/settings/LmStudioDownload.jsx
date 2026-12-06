@@ -79,7 +79,7 @@ export default function LmStudioDownload({ refreshCaps, toast }) {
           placeholder="qwen/qwen3-vl-4b · or a huggingface.co model URL"
           aria-label="LM Studio model to download"
           disabled={running}
-          className="w-full min-w-[12rem] flex-1 rounded-md border border-border bg-app/60 px-2 py-1.5 text-xs text-content"
+          className="w-full min-w-[12rem] flex-1 rounded-md border border-border bg-app/60 px-2 py-1.5 text-base/4 text-content"
         />
         <button type="button" onClick={start} disabled={busy || running || !name.trim()}
           className="min-h-10 rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-content-muted hover:bg-surface-raised hover:text-content disabled:opacity-50 lg:min-h-0">

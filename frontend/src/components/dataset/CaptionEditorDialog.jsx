@@ -226,7 +226,7 @@ export default function CaptionEditorDialog({
                  refusal box and the short-caption section are both open at
                  400 px a flex-1 child is free to be squeezed to nothing. The
                  column scrolls instead (overflow-y-auto above). */
-              className="min-h-[6rem] flex-1 resize-none rounded-xl border border-border bg-surface p-4 text-sm leading-6 text-content outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/25" />
+              className="min-h-[6rem] flex-1 resize-none rounded-xl border border-border bg-surface p-4 text-base leading-6 text-content outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/25" />
 
             {showShort && (
               <div className="rounded-xl border border-border bg-surface">
@@ -264,7 +264,7 @@ export default function CaptionEditorDialog({
                         }
                       }}
                       rows={2} placeholder="Short caption (optional)"
-                      className="resize-none rounded-lg border border-border bg-app p-3 text-sm leading-6 text-content outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/25" />
+                      className="resize-none rounded-lg border border-border bg-app p-3 text-base leading-6 text-content outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/25" />
                   </div>
                 )}
               </div>

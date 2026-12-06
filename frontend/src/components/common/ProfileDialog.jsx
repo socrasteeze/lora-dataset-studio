@@ -218,7 +218,7 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
           <label htmlFor="profile-destination" className="mt-4 block text-sm font-medium text-content">Destination</label>
           <select id="profile-destination" value={selected} disabled={!!busy || targetLocked}
             onChange={(event) => { setSelected(event.target.value); setError(''); setDestination('') }}
-            className="mt-1 min-h-10 w-full min-w-0 rounded-md border border-border bg-surface-raised px-3 text-sm text-content">
+            className="mt-1 min-h-10 w-full min-w-0 rounded-md border border-border bg-surface-raised px-3 text-base/5 text-content">
             <option value="">{choices.length ? 'Choose a profile' : 'Create a profile below'}</option>
             {choices.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
           </select>

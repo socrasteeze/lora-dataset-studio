@@ -146,19 +146,19 @@ export default function BankBulkDialog({ banks, onClose, onResults }) {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="text-xs text-content-muted">Find
                 <input value={tools.find} disabled={busy} onChange={(e) => updateTools('find', e.target.value)}
-                  className="mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-content" />
+                  className="text-base/[inherit] mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-content" />
               </label>
               <label className="text-xs text-content-muted">Replace
                 <input value={tools.replace} disabled={busy} onChange={(e) => updateTools('replace', e.target.value)}
-                  className="mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-content" />
+                  className="text-base/[inherit] mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-content" />
               </label>
               <label className="text-xs text-content-muted">Prefix
                 <input value={tools.prefix} disabled={busy} onChange={(e) => updateTools('prefix', e.target.value)}
-                  className="mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-content" />
+                  className="text-base/[inherit] mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-content" />
               </label>
               <label className="text-xs text-content-muted">Suffix
                 <input value={tools.suffix} disabled={busy} onChange={(e) => updateTools('suffix', e.target.value)}
-                  className="mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-content" />
+                  className="text-base/[inherit] mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-content" />
               </label>
             </div>
             <p className="text-xs text-content-subtle">Find uses literal text. Preview: {pending[0]
@@ -169,7 +169,7 @@ export default function BankBulkDialog({ banks, onClose, onResults }) {
 
           <label className="block text-sm font-semibold text-content">Grouping
             <select aria-label="Grouping" value={grouping} disabled={busy} onChange={(e) => { setGrouping(e.target.value); setSubmittedPayload(null); setNetworkUnknown(false) }}
-              className="mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-sm text-content">
+              className="mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-base/5 text-content">
               <option value="unchanged">Unchanged</option>
               <option value="separate">Keep Separate</option>
               <option value="group">Group by Name</option>
@@ -182,7 +182,7 @@ export default function BankBulkDialog({ banks, onClose, onResults }) {
                 <label className="block text-xs text-content-muted">{bank.name}
                   <input value={drafts[bankSelectionKey(bank)] ?? ''} maxLength={100} disabled={busy}
                     onChange={(e) => setDraft(bank, e.target.value)} aria-label={`Name for ${bank.name}`}
-                    className="mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-sm text-content" />
+                    className="mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-base/5 text-content" />
                 </label>
                 <p className="mt-1 break-all font-mono text-2xs text-content-subtle">{bank.source_path}</p>
               </div>

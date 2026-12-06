@@ -47,7 +47,7 @@ export default function RunSelector({
       {runs.length > 1 && (
         <select value={activeRunKey || ''} onChange={(e) => onSelect(e.target.value)}
           aria-label="Choose the test run to display"
-          className="ml-auto rounded-lg border border-border bg-surface px-2 py-1 text-2xs text-content max-w-[280px]">
+          className="ml-auto rounded-lg border border-border bg-surface px-2 py-1 text-base/4 text-content max-w-[280px]">
           {runs.map((r, i) => {
             // Positive-vote rate within the run, likes divided by votes, matching per-cell
             // percentages. Hide with no votes to avoid division by zero.

@@ -140,7 +140,7 @@ export default function StudioRunSetup({
         </div>
         <textarea id="studio-run-prompt" value={prompt} onChange={(e) => onPrompt(e.target.value)} rows={5}
           placeholder={baseOnly ? 'Describe the image to generate' : "Leave empty for the LoRA's default prompt"}
-          className="rounded-lg border border-border bg-app/60 px-2.5 py-1.5 text-content text-sm resize-y min-h-[7rem]" />
+          className="rounded-lg border border-border bg-app/60 px-2.5 py-1.5 text-content text-base/5 resize-y min-h-[7rem]" />
       </div>
       <DescribeImageModal open={describeOpen} onClose={() => setDescribeOpen(false)}
         onResult={applyDescription} />
@@ -179,7 +179,7 @@ export default function StudioRunSetup({
           <span className="uppercase">Images / config</span>
           <select value={count} onChange={(e) => onCount(Number(e.target.value))}
             aria-label="Number of images per configuration"
-            className="rounded border border-border bg-app/60 px-1.5 py-0.5 text-content">
+            className="text-base/[inherit] rounded border border-border bg-app/60 px-1.5 py-0.5 text-content">
             {[1, 2, 3, 4].map((n) => <option key={n} value={n}>×{n}</option>)}
           </select>
         </label>

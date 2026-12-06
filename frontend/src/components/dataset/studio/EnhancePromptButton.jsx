@@ -80,7 +80,7 @@ function EnhanceModelPopover({ model, onPick, onClose }) {
           </label>
           <select id="enhance-model" value={model} disabled={loading}
             onChange={(e) => onPick(e.target.value)}
-            className="w-full rounded-lg border border-border bg-app/60 px-2 py-1.5 text-sm text-content">
+            className="w-full rounded-lg border border-border bg-app/60 px-2 py-1.5 text-base/5 text-content">
             <option value="">Use default · the captioning model (Settings ▸ Captioning)</option>
             {choices.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>

@@ -145,7 +145,7 @@ export default function KleinLoraCombobox({
             onFocus={() => setOpen(true)}
             onKeyDown={onKeyDown}
             placeholder={placeholder}
-            className="mt-0 w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2 pr-16 text-sm text-content placeholder:text-content-subtle focus:border-primary focus:outline-none"
+            className="mt-0 w-full rounded-md border border-border-strong bg-surface-raised px-3 py-2 pr-16 text-base/5 text-content placeholder:text-content-subtle focus:border-primary focus:outline-none"
           />
           <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center gap-1">
             {selected && <ArchBadge compatible={selected.compatible} label={selected.label} engineLabel={engineLabel} />}

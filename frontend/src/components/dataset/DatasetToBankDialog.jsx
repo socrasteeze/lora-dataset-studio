@@ -74,7 +74,7 @@ export default function DatasetToBankDialog({ datasetName, keptCount, onClose, o
           <span className="text-sm font-medium text-content">Name of the new bank</span>
           <input ref={nameRef} value={name} onChange={(event) => setName(event.target.value)}
             disabled={busy} maxLength={120} placeholder="Candidates" autoComplete="off"
-            className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-content outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/25 disabled:opacity-40" />
+            className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-base/5 text-content outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/25 disabled:opacity-40" />
         </label>
 
         <fieldset className="flex flex-col gap-2">

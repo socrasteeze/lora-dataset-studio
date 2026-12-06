@@ -130,7 +130,7 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
           </label>
           <input id="delete-rejected-confirm" type="text" autoComplete="off"
             value={confirm} onChange={(e) => setConfirm(e.target.value)}
-            className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-sm text-content" />
+            className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-base/5 text-content" />
         </div>
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
           <button ref={cancelRef} type="button" onClick={() => { if (!busy) onClose() }} aria-disabled={busy}

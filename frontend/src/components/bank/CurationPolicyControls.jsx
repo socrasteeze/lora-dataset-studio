@@ -1,6 +1,6 @@
 import { targetRows } from './curationPolicy.js'
 
-const inputClass = 'min-h-10 w-full min-w-0 rounded-md border border-border bg-surface px-2 py-1 text-sm text-content lg:min-h-0 lg:h-8'
+const inputClass = 'min-h-10 w-full min-w-0 rounded-md border border-border bg-surface px-2 py-1 text-base/5 text-content lg:min-h-0 lg:h-8'
 const buttonClass = 'min-h-10 rounded-md border border-border px-2 py-1 text-xs text-content hover:bg-surface-raised disabled:opacity-50 lg:min-h-0 lg:h-8'
 
 export default function CurationPolicyControls({ policy, onChange, metadata, selected,

@@ -115,7 +115,7 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
     return next;
   });
 
-  const sel = 'rounded border border-border bg-app/60 px-1.5 py-1 text-content text-2xs';
+  const sel = 'rounded border border-border bg-app/60 px-1.5 py-1 text-content text-base/4';
 
   /*
    * Portal to document.body is required. StudioRunSetup mounts this modal inside

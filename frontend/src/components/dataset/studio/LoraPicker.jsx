@@ -210,7 +210,7 @@ export default function LoraPicker({ preselectDataset, preselectFamily = null, o
                     <select value={picked[k] || ''}
                       onChange={(e) => setCheckpoint(k, e.target.value)}
                       aria-label={`Checkpoint for ${l.lora_label}`}
-                      className="flex-1 min-w-0 rounded border border-border bg-app/60 px-1.5 py-0.5 text-content">
+                      className="text-base/[inherit] flex-1 min-w-0 rounded border border-border bg-app/60 px-1.5 py-0.5 text-content">
                       {l.checkpoints.map((c) => (
                         <option key={c.filename} value={c.filename}>{c.label}</option>
                       ))}

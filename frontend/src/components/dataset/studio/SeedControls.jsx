@@ -31,7 +31,7 @@ export default function SeedControls({ seed, seedLocked, onReroll, onToggleLock,
         title="Number of images generated per config (different seeds) · batch">
         ×
         <select value={genCount} onChange={(e) => onGenCount(Number(e.target.value))}
-          className="px-1 py-0.5 rounded bg-surface border border-border text-content text-2xs">
+          className="px-1 py-0.5 rounded bg-surface border border-border text-content text-base/4">
           {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
         gen/config

@@ -268,7 +268,7 @@ export default function ContinueDialog({
             <span className="text-content text-xs w-28 shrink-0">Resume from</span>
             <select value={String(fromStep)} onChange={(e) => setFromStep(Number(e.target.value))}
               aria-label="Checkpoint to resume from"
-              className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs">
+              className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4">
               {steps.length === 0 && <option value="0">no checkpoint</option>}
               {steps.slice().reverse().map((s) => (
                 <option key={s} value={String(s)}>{stepLabel(s)}</option>
@@ -319,7 +319,7 @@ export default function ContinueDialog({
             <input type="number" min="100" step="100" value={extra}
               onChange={(e) => setExtra(e.target.value)}
               aria-label="Additional steps to train"
-              className="w-28 px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs tabular-nums" />
+              className="w-28 px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4 tabular-nums" />
             <span className="text-content-muted text-2xs tabular-nums">
               → target step {target}
             </span>
@@ -353,7 +353,7 @@ export default function ContinueDialog({
                   title={trajectoryLocked
                     ? 'Full state preserves the checkpoint save cadence'
                     : undefined}
-                  className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs disabled:opacity-40">
+                  className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4 disabled:opacity-40">
                   {SAVE_CHOICES.map((n) => <option key={n} value={String(n)}>every {n} steps</option>)}
                 </select>
                 <span className="text-content-subtle text-2xs">how often a checkpoint is written</span>
@@ -367,7 +367,7 @@ export default function ContinueDialog({
                   title={trajectoryLocked
                     ? 'Full state preserves the checkpoint preview cadence'
                     : undefined}
-                  className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs disabled:opacity-40">
+                  className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4 disabled:opacity-40">
                   {SAMPLE_EVERY_CHOICES.map((n) => <option key={n} value={String(n)}>every {n} steps</option>)}
                 </select>
                 <span className="text-content-subtle text-2xs">preview images cadence</span>
@@ -377,7 +377,7 @@ export default function ContinueDialog({
                 <textarea value={prompts} onChange={(e) => setPrompts(e.target.value)} rows={3}
                   placeholder={inheritedPrompts || 'one prompt per line · blank keeps the run’s prompts'}
                   aria-label="Preview sample prompts, one per line"
-                  className="px-2 py-1.5 rounded-lg border border-border bg-surface text-content text-2xs font-mono leading-relaxed resize-y placeholder:text-content-subtle" />
+                  className="px-2 py-1.5 rounded-lg border border-border bg-surface text-content text-base font-mono leading-relaxed resize-y placeholder:text-content-subtle" />
                 <span className="text-content-subtle text-2xs">test images only · never affects the weights</span>
               </label>
               <div className="flex items-center gap-2 flex-wrap">
@@ -387,7 +387,7 @@ export default function ContinueDialog({
                     onChange={(e) => setSampleSteps(e.target.value)}
                     placeholder="keep"
                     aria-label="Preview steps"
-                    className="w-16 px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs" />
+                    className="w-16 px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4" />
                   <span className="text-content-muted text-2xs">steps</span>
                 </label>
                 <label className="flex items-center gap-1.5">
@@ -395,7 +395,7 @@ export default function ContinueDialog({
                     onChange={(e) => setSampleGuidance(e.target.value)}
                     placeholder="keep"
                     aria-label="Preview guidance scale"
-                    className="w-16 px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs" />
+                    className="w-16 px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4" />
                   <span className="text-content-muted text-2xs">CFG</span>
                 </label>
                 <span className="text-content-subtle text-2xs">preview rendering only · allowed even on full state</span>
@@ -408,7 +408,7 @@ export default function ContinueDialog({
                   title={trajectoryLocked
                     ? 'Full state preserves the checkpoint training trajectory'
                     : undefined}
-                  className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs disabled:opacity-40">
+                  className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4 disabled:opacity-40">
                   <option value="">keep current</option>
                   {TIMESTEP_CHOICES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -429,7 +429,7 @@ export default function ContinueDialog({
                     : (isAdaptiveLR
                       ? 'Prodigy adapts the learning rate itself (lr=1) · there is no base rate to scale'
                       : undefined)}
-                  className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-xs disabled:opacity-40">
+                  className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4 disabled:opacity-40">
                   {LR_FACTOR_CHOICES.map((c) => <option key={c.value} value={String(c.value)}>{c.label}</option>)}
                 </select>
                 <span className="text-content-muted text-2xs tabular-nums">

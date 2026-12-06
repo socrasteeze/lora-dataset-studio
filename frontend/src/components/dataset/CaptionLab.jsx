@@ -158,7 +158,7 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
     }
   };
 
-  const selectCls = 'w-full px-2 py-1 rounded-lg bg-app/60 border border-border text-content text-xs';
+  const selectCls = 'w-full px-2 py-1 rounded-lg bg-app/60 border border-border text-content text-base/4';
 
   /* TOUCH FLOOR. Every control below carries `min-h-10 lg:min-h-0` (with
      inline-flex, since an inline box ignores min-height): the bench was built

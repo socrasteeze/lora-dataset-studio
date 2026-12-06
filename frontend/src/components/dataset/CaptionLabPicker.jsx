@@ -83,7 +83,7 @@ export default function CaptionLabPicker({ images, thumbUrl, onPick, onClose,
             <input type="search" ref={searchRef} value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Filter by caption or filename"
-              className="min-h-10 w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-content outline-none focus:border-indigo-400" />
+              className="min-h-10 w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-base/5 text-content outline-none focus:border-indigo-400" />
           </label>
         </div>
 

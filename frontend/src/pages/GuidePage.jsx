@@ -164,7 +164,7 @@ export default function GuidePage({ helpOnly = false }) {
             if (event.key === 'ArrowDown') { event.preventDefault(); resultsRef.current?.querySelector('a')?.focus() }
             if (event.key === 'Enter' && results.length) { event.preventDefault(); resultsRef.current?.querySelector('a')?.click() }
           }} placeholder="Find a topic"
-          className="min-h-10 w-full rounded-md border border-border bg-surface px-3 text-base text-content lg:text-sm" />
+          className="min-h-10 w-full rounded-md border border-border bg-surface px-3 text-base text-content lg:leading-5" />
         <div id="guide-search-results" ref={resultsRef}>
           {words.length > 0 && <>
             <p role="status" className="my-2 text-sm text-content-muted">{results.length ? `${results.length} results` : 'No matches. Try another term.'}</p>
