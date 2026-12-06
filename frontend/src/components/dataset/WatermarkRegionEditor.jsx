@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   MAX_WATERMARK_REGIONS,
   moveRegion,
@@ -31,6 +31,49 @@ function regionChanged(before, after) {
   return before.some((value, index) => value !== after[index]);
 }
 
+function readImageRect(image) {
+  const rect = image?.getBoundingClientRect();
+  if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+}
+
+function applyRegionBox(node, region) {
+  if (!node || !region) return;
+  const [left, top, right, bottom] = region;
+  node.style.left = `${left * 100}%`;
+  node.style.top = `${top * 100}%`;
+  node.style.width = `${(right - left) * 100}%`;
+  node.style.height = `${(bottom - top) * 100}%`;
+}
+
+function regionsFromDrag(drag, point) {
+  if (drag.kind === 'add') {
+    drag.changed = true;
+    return [...cloneRegions(drag.startRegions), regionFromPoints(drag.startPoint, point)];
+  }
+  const dx = point[0] - drag.startPoint[0];
+  const dy = point[1] - drag.startPoint[1];
+  const startRegion = drag.startRegions[drag.index];
+  const nextRegion = drag.kind === 'move'
+    ? moveRegion(startRegion, dx, dy)
+    : resizeRegion(startRegion, drag.corner, dx, dy);
+  drag.changed = regionChanged(startRegion, nextRegion);
+  return replaceRegion(drag.startRegions, drag.index, nextRegion);
+}
+
+const WatermarkEditorImage = memo(function WatermarkEditorImage({ src, alt, imageRef }) {
+  return (
+    <img
+      ref={imageRef}
+      src={src}
+      alt={alt}
+      draggable={false}
+      onDragStart={(event) => event.preventDefault()}
+      className="block max-h-[min(70vh,calc(100cqh_-_1.5rem))] max-w-[min(92vw,100cqw)] select-none"
+    />
+  );
+});
+
 export default function WatermarkRegionEditor({
   src,
   alt,
@@ -55,6 +98,7 @@ export default function WatermarkRegionEditor({
   const selectionControlled = controlledSelectedIndex !== undefined;
   const selectedIndex = selectionControlled ? controlledSelectedIndex : internalSelectedIndex;
   const imageRef = useRef(null);
+  const regionNodeRefs = useRef([]);
   const draftRegionsRef = useRef(draftRegions);
   const selectedIndexRef = useRef(selectedIndex);
   const dragRef = useRef(null);
@@ -85,14 +129,27 @@ export default function WatermarkRegionEditor({
     onSelectedIndexChangeRef.current?.(next);
   }, [selectionControlled]);
 
+  const cancelDragFrame = useCallback((drag) => {
+    if (!drag?.raf) return;
+    cancelAnimationFrame(drag.raf);
+    drag.raf = 0;
+  }, []);
+
+  const paintDragRegions = useCallback((nextRegions, drag) => {
+    draftRegionsRef.current = nextRegions;
+    const index = drag.kind === 'add' ? nextRegions.length - 1 : drag.index;
+    applyRegionBox(regionNodeRefs.current[index], nextRegions[index]);
+  }, []);
+
   const abortInteraction = useCallback(() => {
     const drag = dragRef.current;
     if (!drag) return;
+    cancelDragFrame(drag);
     dragRef.current = null;
     releasePointer(drag);
     updateDraft(cloneRegions(drag.startRegions));
     updateSelectedIndex(drag.startSelectedIndex);
-  }, [updateDraft, updateSelectedIndex]);
+  }, [cancelDragFrame, updateDraft, updateSelectedIndex]);
 
   // Dataset refreshes replace the region arrays. Keep a live drag isolated from
   // stale renders, but cancel it if genuinely new image/region props arrive.
@@ -116,10 +173,20 @@ export default function WatermarkRegionEditor({
     if (disabled) abortInteraction();
   }, [abortInteraction, disabled]);
 
-  const normalizedPoint = useCallback((event) => {
-    const rect = imageRef.current?.getBoundingClientRect();
-    if (!rect || rect.width <= 0 || rect.height <= 0) return null;
-    return pointToNormalized(event, rect);
+  // A parent re-render mid-drag would reset box styles from stale React state.
+  // Re-apply the live draft so the box stays under the pointer.
+  useLayoutEffect(() => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    draftRegionsRef.current.forEach((region, index) => {
+      applyRegionBox(regionNodeRefs.current[index], region);
+    });
+  });
+
+  const normalizedPoint = useCallback((event, rect) => {
+    const box = rect || readImageRect(imageRef.current);
+    if (!box) return null;
+    return pointToNormalized(event, box);
   }, []);
 
   const emitCommit = useCallback((nextRegions) => {
@@ -131,7 +198,8 @@ export default function WatermarkRegionEditor({
   const beginInteraction = useCallback((event, kind, index = null, corner = null) => {
     if (disabled || dragRef.current) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    const point = normalizedPoint(event);
+    const rect = readImageRect(imageRef.current);
+    const point = normalizedPoint(event, rect);
     if (!point) return;
 
     event.preventDefault();
@@ -160,40 +228,40 @@ export default function WatermarkRegionEditor({
       startRegions,
       startSelectedIndex,
       changed: kind === 'add',
+      rect,
+      raf: 0,
+      pendingPoint: null,
     };
   }, [disabled, normalizedPoint, selectedIndex, updateDraft, updateSelectedIndex]);
+
+  const flushDragFrame = useCallback(() => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    drag.raf = 0;
+    const point = drag.pendingPoint;
+    if (!point) return;
+    paintDragRegions(regionsFromDrag(drag, point), drag);
+  }, [paintDragRegions]);
 
   const moveInteraction = useCallback((event) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    const point = normalizedPoint(event);
+    const point = normalizedPoint(event, drag.rect);
     if (!point) return;
     event.preventDefault();
     event.stopPropagation();
-
-    if (drag.kind === 'add') {
-      const nextRegion = regionFromPoints(drag.startPoint, point);
-      drag.changed = true;
-      updateDraft([...cloneRegions(drag.startRegions), nextRegion]);
-      return;
-    }
-
-    const dx = point[0] - drag.startPoint[0];
-    const dy = point[1] - drag.startPoint[1];
-    const startRegion = drag.startRegions[drag.index];
-    const nextRegion = drag.kind === 'move'
-      ? moveRegion(startRegion, dx, dy)
-      : resizeRegion(startRegion, drag.corner, dx, dy);
-    drag.changed = regionChanged(startRegion, nextRegion);
-    updateDraft(replaceRegion(drag.startRegions, drag.index, nextRegion));
-  }, [normalizedPoint, updateDraft]);
+    drag.pendingPoint = point;
+    if (!drag.raf) drag.raf = requestAnimationFrame(flushDragFrame);
+  }, [flushDragFrame, normalizedPoint]);
 
   const finishInteraction = useCallback((event) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     // Pointer-up carries the authoritative final coordinates even when the
     // browser did not dispatch a last pointermove (common with quick pen taps).
-    moveInteraction(event);
+    cancelDragFrame(drag);
+    const point = normalizedPoint(event, drag.rect) || drag.pendingPoint;
+    if (point) paintDragRegions(regionsFromDrag(drag, point), drag);
     event.preventDefault();
     event.stopPropagation();
     dragRef.current = null;
@@ -202,7 +270,7 @@ export default function WatermarkRegionEditor({
     if (drag.changed) emitCommit(draftRegionsRef.current);
     else updateDraft(cloneRegions(drag.startRegions));
     if (drag.kind === 'add' && drag.changed) onAddModeChangeRef.current?.(false);
-  }, [emitCommit, moveInteraction, updateDraft]);
+  }, [cancelDragFrame, emitCommit, normalizedPoint, paintDragRegions, updateDraft]);
 
   const cancelInteraction = useCallback((event) => {
     const drag = dragRef.current;
@@ -242,16 +310,9 @@ export default function WatermarkRegionEditor({
       onPointerUp={finishInteraction}
       onPointerCancel={cancelInteraction}
       onLostPointerCapture={cancelInteraction}
-      style={{ touchAction: addMode && !disabled && !limitReached ? 'none' : undefined }}
+      style={{ touchAction: disabled ? undefined : 'none' }}
     >
-      <img
-        ref={imageRef}
-        src={src}
-        alt={alt}
-        draggable={false}
-        onDragStart={(event) => event.preventDefault()}
-        className="block max-h-[min(70vh,calc(100cqh_-_1.5rem))] max-w-[min(92vw,100cqw)] select-none"
-      />
+      <WatermarkEditorImage src={src} alt={alt} imageRef={imageRef} />
 
       <span id={countId} className="sr-only" aria-live="polite">
         {draftRegions.length} watermark {draftRegions.length === 1 ? 'zone' : 'zones'}.{' '}
@@ -265,6 +326,7 @@ export default function WatermarkRegionEditor({
         return (
           <div
             key={index}
+            ref={(node) => { regionNodeRefs.current[index] = node; }}
             role="group"
             aria-label={`Watermark zone ${index + 1}`}
             className={`absolute rounded-sm border-2 ${selected
