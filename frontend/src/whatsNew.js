@@ -85,6 +85,11 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-07-bank-thumbnail-fit', date: '2026-12-07',
+    title: 'Fill Bank thumbnails with Crop',
+    blurb: 'Tap the active Shape chip to switch between a full-image Fit and a center Crop. Bank remembers the mode when you change shapes or open another Bank.',
+  },
+  {
     id: '2026-12-06-multi-select-bank-filters', date: '2026-12-06',
     title: 'Combine Bank Filters',
     blurb: 'Match several statuses, quality flags or resolution tiers in one view. Combine rows to narrow the results.',

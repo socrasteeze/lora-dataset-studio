@@ -59,9 +59,9 @@ import {
 } from './bankFacets.js'
 // Structure B's own logic — rail folding, facet groups, the passes panel.
 import {
-  FOLD_KEYS, bankPaneHeight, bankTileGridClass, loadDismissedReport, loadFold, loadRailOpen,
-  loadTileShape, loadTileSize,
-  passesButtonLabel, railIsColumn, saveDismissedReport, saveFold, saveTileShape, saveTileSize,
+  FOLD_KEYS, bankPaneHeight, bankTileGridClass, clickTileShape, loadDismissedReport, loadFold, loadRailOpen,
+  loadTileFit, loadTileShape, loadTileSize,
+  passesButtonLabel, railIsColumn, saveDismissedReport, saveFold, saveTileFit, saveTileShape, saveTileSize,
 } from './bankLayout.js'
 import { coalescedRun } from './bankCoalescedRun.js'
 import { mergeWorkspacePayload } from './bankWorkspaceLoading.js'
@@ -370,7 +370,12 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   const [tileSize, setTileSizeState] = useState(() => loadTileSize())
   const setTileSize = (id) => setTileSizeState(saveTileSize(id))
   const [tileShape, setTileShapeState] = useState(() => loadTileShape())
-  const setTileShape = (id) => setTileShapeState(saveTileShape(id))
+  const [tileFit, setTileFitState] = useState(() => loadTileFit())
+  const onTileShapeClick = (clickedId) => {
+    const { shape, fit } = clickTileShape({ currentShape: tileShape, currentFit: tileFit, clickedId })
+    if (shape !== tileShape) setTileShapeState(saveTileShape(shape))
+    if (fit !== tileFit) setTileFitState(saveTileFit(fit))
+  }
   const mainRef = useRef(null)
   // Which machine runs a pass clicked on its own. Its own remembered value, not
   // the inpaint picker's — both render on this screen and one key for both let
@@ -2244,7 +2249,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                 null)}
               sortGroups={sortGroups} setSort={setSort}
               tileSize={tileSize} setTileSize={setTileSize}
-              tileShape={tileShape} setTileShape={setTileShape}
+              tileShape={tileShape} tileFit={tileFit} onTileShapeClick={onTileShapeClick}
               moreOpen={moreOpen} setMoreOpen={setMoreOpen}
               isDrawer={!railIsColumnNow} onClose={closeRail}
               onBrowseStyles={() => setStyleBrowserOpen(true)}
@@ -2865,7 +2870,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                 monitor than it could when it shared the row with three zones. */}
             <ul className={`grid gap-2 ${bankTileGridClass(tileSize, !railIsColumnNow)}`}>
               {page.images.map((img) => (
-                <Tile key={img.id} img={img} bankId={bankId} shape={tileShape}
+                <Tile key={img.id} img={img} bankId={bankId} shape={tileShape} fit={tileFit}
                   selected={selected.has(img.id)}
                   onReview={() => openReview(img.id)}
                   onTags={() => openTagPicker(img)}

@@ -53,7 +53,11 @@ test('both rail modes share one View row and one Shape row with equal segments',
   assert.match(view, /aria-label="Tile size" className=\{SEGMENTS\}/)
   assert.match(view, /TILE_SIZES\.map[\s\S]*setTileSize\(s\)[\s\S]*TILE_SIZE_LABELS\[s\]/)
   assert.match(view, /<GroupLabel>Shape<\/GroupLabel>[\s\S]*aria-label="Thumbnail shape" className=\{SEGMENTS\}/)
-  assert.match(view, /TILE_SHAPES\.map[\s\S]*setTileShape\(s\.id\)/)
+  assert.match(view, /TILE_SHAPES\.map[\s\S]*active=\{tileShape === s\.id\} onClick=\{\(\) => onTileShapeClick\(s\.id\)\}/)
+  assert.match(view, /tileShapeChipLabel\(s\.id, tileShape, tileFit\)/)
+  assert.match(workspace, /clickTileShape\(\{ currentShape: tileShape, currentFit: tileFit, clickedId \}\)/)
+  assert.match(workspace, /tileShape=\{tileShape\} tileFit=\{tileFit\} onTileShapeClick=\{onTileShapeClick\}/)
+  assert.match(workspace, /<Tile\b[^>]*shape=\{tileShape\} fit=\{tileFit\}/)
   assert.doesNotMatch(view, /isDrawer|Medium Tiles|Small Tiles/)
 })
 

@@ -90,9 +90,8 @@ export function saveRailOpen(open, store = defaultStore()) {
 }
 
 /* ── Thumbnail shape ────────────────────────────────────────────────────────
-   Every shape letterboxes (object-contain), so the whole image stays visible.
-   A screen preference like the rail, not stored per bank. `id` is persisted:
-   never rename one. */
+   Every shape supports Fit (letterbox) and Crop (center crop).
+   Both are screen preferences. The shape `id` is persisted: never rename one. */
 export const TILE_SHAPES = [
   { id: '3:4', frame: 'aspect-[3/4]' },
   { id: '4:3', frame: 'aspect-[4/3]' },
@@ -117,6 +116,39 @@ export function saveTileShape(id, store = defaultStore()) {
     store?.setItem(TILE_SHAPE_STORAGE_KEY, id);
   } catch { /* private mode / quota — the session still has the right state */ }
   return id;
+}
+
+export const TILE_FIT_STORAGE_KEY = 'lds.bank.tileFit';
+
+function normalizeTileFit(fit) {
+  return fit === 'crop' ? 'crop' : 'fit';
+}
+
+export function loadTileFit(store = defaultStore()) {
+  try {
+    return normalizeTileFit(store?.getItem(TILE_FIT_STORAGE_KEY));
+  } catch { return 'fit'; }
+}
+
+export function saveTileFit(value, store = defaultStore()) {
+  const fit = normalizeTileFit(value);
+  try { store?.setItem(TILE_FIT_STORAGE_KEY, fit); } catch { /* private mode / quota */ }
+  return fit;
+}
+
+export function clickTileShape({ currentShape, currentFit, clickedId }) {
+  const fit = normalizeTileFit(currentFit);
+  if (clickedId !== currentShape) return { shape: clickedId, fit };
+  return { shape: currentShape, fit: fit === 'crop' ? 'fit' : 'crop' };
+}
+
+export function tileFitClass(fit) {
+  return normalizeTileFit(fit) === 'crop' ? 'object-cover' : 'object-contain';
+}
+
+export function tileShapeChipLabel(shapeId, currentShape, fit) {
+  if (shapeId !== currentShape) return shapeId;
+  return `${shapeId} ${normalizeTileFit(fit) === 'crop' ? 'Crop' : 'Fit'}`;
 }
 
 /* ── Thumbnail size ────────────────────────────────────────────────────────

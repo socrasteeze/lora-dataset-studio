@@ -17,10 +17,10 @@ import { editBadge, imageVersionQuery } from './bankEdits.js'
 import { detailSummary } from './bankProvenance.js'
 import { captionChips } from './bankTags.js'
 import { capTileBadges, tileBadges } from './bankTileBadges.js'
-import { tileShapeFrame } from './bankLayout.js'
+import { tileFitClass, tileShapeFrame } from './bankLayout.js'
 import { captionIsAsserted, captionOriginInfo, captionOriginTooltipLine } from '../../utils/captionOrigin.js'
 
-export default function Tile({ img, bankId, selected, shape, onToggle, onReview, onTags }) {
+export default function Tile({ img, bankId, selected, shape, fit = 'fit', onToggle, onReview, onTags }) {
   // The chips this image would actually offer. Computed HERE rather than asked of
   // the caption's mere existence: a caption of nothing but stop words ("a photo of
   // her") yields zero chips, and `img.caption && …` would have offered the button
@@ -72,12 +72,12 @@ export default function Tile({ img, bankId, selected, shape, onToggle, onReview,
             ?e= carries the edit GENERATION, so a second crop of the same image
             moves the URL too — see bankEdits.imageVersionQuery.
             The frame is the chosen shape (3:4 by default). Width comes from the
-            grid; S vs M is column count, not a second height. The whole image
-            always shows (object-contain), neither cropped nor squashed. */}
+            grid; S vs M is column count, not a second height. Fit shows the
+            whole image. Crop fills the frame. */}
         <img key={thumbUrl} src={thumbUrl}
           alt={[img.name, img.rotation ? `rotated ${img.rotation}°` : null,
             edited ? edited.label : null].filter(Boolean).join(' · ')} loading="lazy"
-          className="h-full w-full object-contain" />
+          className={`h-full w-full ${tileFitClass(fit)}`} />
       </button>
       {selected && (
         <>

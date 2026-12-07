@@ -37,7 +37,7 @@ import { Chip, FILTER_ACTIVE, FILTER_HOVER, FILTER_IDLE, FilterGroup, GroupLabel
 import { MATCH_ALL_MAX_TAGS, facetMenuState, matchingTagOptions } from './bankTagFacets.js'
 import { FLAG_HINT, FLAG_LABEL, QUALITY_REJECT_FLAGS } from './bankFacets.js'
 import { flagGroups, toggleBankFacet } from './bankFilterValues.js'
-import { TILE_SHAPES, TILE_SIZE_LABELS, TILE_SIZES, foldedCount } from './bankLayout.js'
+import { TILE_SHAPES, TILE_SIZE_LABELS, TILE_SIZES, foldedCount, tileShapeChipLabel } from './bankLayout.js'
 import { angleTitle, mediumTitle } from './bankMedium.js'
 import { assertionFor, folderMarker, scanOffer, suggestionFor } from './folderPerson.js'
 
@@ -162,7 +162,7 @@ export default function BankFilterRail({
   shownAngles, angleCounts, angleState,
   live, setPassOpen,
   thresholdsOpen, setThresholdsOpen, connection, refreshPayload, refreshImages, onRunPass,
-  sortGroups, setSort, tileSize, setTileSize, tileShape, setTileShape,
+  sortGroups, setSort, tileSize, setTileSize, tileShape, tileFit, onTileShapeClick,
   moreOpen, setMoreOpen, isDrawer, onClose, onBrowseStyles,
   tagFiltersShown, tagGroups, wd14Tags, wd14Match, setWd14Match, toggleFacetTag, selectFacetTags, clearWd14Tags,
   tagFacetError, retryTagFacets,
@@ -691,8 +691,8 @@ export default function BankFilterRail({
         <GroupLabel>Shape</GroupLabel>
         <div role="group" aria-label="Thumbnail shape" className={SEGMENTS}>
           {TILE_SHAPES.map((s) => (
-            <Chip key={s.id} active={tileShape === s.id} onClick={() => setTileShape(s.id)}>
-              {s.id}
+            <Chip key={s.id} active={tileShape === s.id} onClick={() => onTileShapeClick(s.id)}>
+              {tileShapeChipLabel(s.id, tileShape, tileFit)}
             </Chip>
           ))}
         </div>
