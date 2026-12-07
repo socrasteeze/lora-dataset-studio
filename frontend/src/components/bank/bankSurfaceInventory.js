@@ -508,10 +508,6 @@ export const BANK_SURFACES = [
     2
   ],
   [
-    "Open this image full size, as the Bank shows it · your own file on disk is never modified",
-    1
-  ],
-  [
     "Open this Bank's source folder in the system file explorer.",
     1
   ],
@@ -577,6 +573,10 @@ export const BANK_SURFACES = [
   ],
   [
     "Retry save",
+    1
+  ],
+  [
+    "Review",
     1
   ],
   [

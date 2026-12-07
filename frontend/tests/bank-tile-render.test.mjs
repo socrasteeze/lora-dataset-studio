@@ -4,20 +4,22 @@
  *
  * Pinned: the reject reason in words, distinct flag badges with full names,
  * the three-badge cap with "+n", the caption-author chip the Dataset tile
- * already shows, and the finger-sized action hooks. */
+ * already shows, and the Review bar below the image. */
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
 import test from 'node:test'
+import { parseFragment, serialize } from 'parse5'
 
 import { render } from './support/mountJsx.mjs'
 
 const { default: BankTile } = await import('../src/components/bank/BankTile.jsx')
 
 const noop = () => {}
-const tile = (over = {}) => render(BankTile, {
-  bankId: 7, selected: false, onToggle: noop, onReview: noop,
+const tile = (over = {}, shape) => render(BankTile, {
+  bankId: 7, selected: false, shape, onToggle: noop, onReview: noop,
   img: { id: 11, name: 'shot.jpg', status: 'pending', flags: [], ...over },
 })
+const tileElement = (html) => parseFragment(html).childNodes.find(node => node.tagName === 'li')
+const attribute = (node, key) => node.attrs.find(attr => attr.name === key)?.value
 
 test('a rejected tile names the reason, not the raw id', () => {
   const html = tile({ status: 'reject', reject_reason: 'low_aesthetic' })
@@ -54,28 +56,36 @@ test('the caption author shows on the tile, the way the Dataset tile shows it', 
   assert.doesNotMatch(tile({ caption_origin: 'joycaption' }), /bank-tile__origin/)
 })
 
-test('Review and Open are the only actions in the Bank tile strip', () => {
-  for (const html of [tile(), tile({ caption: 'red dress, standing outdoors' })]) {
-    assert.match(html, /<div class="bank-tile__actions">/)
-    const actions = html.match(/class="bank-tile__action[ "]/g) || []
-    assert.equal(actions.length, 2)
-    assert.match(html, /aria-label="Review from shot\.jpg" class="bank-tile__action group\/act"/)
-    assert.match(html, /aria-label="Open shot\.jpg full size" class="bank-tile__action group\/act no-underline"/)
+test('every Bank tile has one full-width 18px Review bar after its image frame', () => {
+  const captioned = { caption: 'example caption', caption_origin: 'joycaption' }
+  for (const [html, ratioClass] of [
+    [tile(), 'aspect-[3/4]'],
+    [tile(captioned, '1:1'), 'aspect-square'],
+    [tile(captioned, '4:3'), 'aspect-[4/3]'],
+  ]) {
+    const children = tileElement(html).childNodes
+    assert.deepEqual(children.map(node => node.tagName), ['div', 'button'])
+    const [frame, review] = children
+    assert.ok(attribute(frame.childNodes[0], 'class').split(' ').includes(ratioClass))
+    assert.match(serialize(frame.childNodes[0]), /<img\b/)
+    assert.equal(html.match(/<button\b/g)?.length, 2)
+    assert.equal(attribute(review, 'aria-label'), 'Review from shot.jpg')
+    assert.equal(attribute(review, 'title'), 'Review from this image · full size, one at a time, with Keep/Reject/Skip')
+    const classes = attribute(review, 'class').split(' ')
+    for (const cls of ['block', 'w-full', 'h-[18px]', 'whitespace-nowrap', 'bg-teal-700', 'text-white']) {
+      assert.ok(classes.includes(cls), 'Review bar lacks ' + cls)
+    }
+    assert.match(serialize(review), /<span aria-hidden="true">▶<\/span> Review$/)
+    assert.doesNotMatch(html, /<a\b|⛶/)
     assert.doesNotMatch(html, /Use the tags of|Tags unavailable|lucide-tag/)
   }
 })
 
-test('the Bank tile overlay stays out of the image frame flow', () => {
+test('the Bank tile overlay keeps badges and the caption author inside the image frame', () => {
   const html = tile({ flags: ['blur', 'bars'], caption: 'example caption', caption_origin: 'joycaption' })
-  assert.match(html, /<li class="relative /)
-  assert.doesNotMatch(html, /<li class="[^"]*\bgrid\b|\b(?:col|row)-start-1\b/)
-  assert.match(html, /<div class="[^"]*\babsolute inset-0\b[^>]*>[\s\S]*aria-label="Blurry"[\s\S]*bank-tile__origin[\s\S]*bank-tile__actions/)
-})
-
-test('Bank actions share the available width and keep 40px hit height on every pointer', () => {
-  const css = fs.readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
-  assert.match(css, /\.bank-tile__actions \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/)
-  assert.match(css, /\.bank-tile__actions \{[^}]*width: min\(100%, 80px\)/)
-  assert.match(css, /\.bank-tile__action \{[^}]*min-height: 40px/)
-  assert.doesNotMatch(css, /\.bank-tile__actions \{[^}]*\bleft:\s*2\.5rem/)
+  const frame = tileElement(html).childNodes[0]
+  assert.ok(attribute(frame, 'class').split(' ').includes('relative'))
+  const overlay = frame.childNodes.find(node => node.tagName === 'div')
+  assert.match(attribute(overlay, 'class'), /\babsolute inset-0\b/)
+  assert.match(serialize(overlay), /aria-label="Blurry"[\s\S]*bank-tile__origin/)
 })
