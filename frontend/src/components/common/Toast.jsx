@@ -94,7 +94,7 @@ function ToastContainer({ toasts, onRemove }) {
        typed into it. A notification that cannot be seen is worse than none —
        keep this the highest layer, and let TOAST_Z in Toast.contract.test.js
        fail the build if a new overlay ever climbs past it. */
-    <div className="fixed top-4 right-4 left-4 sm:left-auto z-[10000] flex flex-col gap-2 sm:max-w-sm">
+    <div className="fixed top-[calc(env(safe-area-inset-top,0px)+4rem)] right-4 left-4 sm:left-auto z-[10000] flex flex-col gap-2 sm:max-w-sm">
       {toasts.map((t) => (
         <div
           key={t.id}

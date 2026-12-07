@@ -85,6 +85,16 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-07-review-toast-clearance', date: '2026-12-07',
+    title: 'Close Review While Notices Show',
+    blurb: 'Notifications leave the Bank Review and Dataset Cull close buttons clear.',
+  },
+  {
+    id: '2026-12-07-crop-ratio-flip', date: '2026-12-07',
+    title: 'Fit Crop Controls on One Row',
+    blurb: 'Bank Review and Dataset Cull share a compact crop row on wide screens. Flip switches the selected ratio between portrait and landscape.',
+  },
+  {
     id: '2026-12-07-bank-thumbnail-fit', date: '2026-12-07',
     title: 'Fill Bank thumbnails with Crop',
     blurb: 'Tap the active Shape chip to switch between a full-image Fit and a center Crop. Bank remembers the mode when you change shapes or open another Bank.',

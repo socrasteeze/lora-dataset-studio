@@ -11,19 +11,12 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { fetchWithCsrfRetry, postForm } from '../../api/fetchClient';
 import { autoCenterCrop, cropPreviewBlob } from './autoCenterCrop.js';
+import { ASPECTS, aspectChipState, canFlip, flipAspect } from './cropAspects.js';
 import { clampBox, cropDisplayBox, dragCropBox, drawCropBox, readCropSourceSize, roundCropBox } from './cropGeometry.js';
 import AutoCropOptions, { DEFAULT_CROP_CONFIDENCE_PERCENT, validCropConfidence } from './AutoCropOptions.jsx';
 
-const ASPECTS = [
-  ['Free', null],
-  ['1:1', 1],
-  ['3:4', 3 / 4],
-  ['2:3', 2 / 3],
-  ['9:16', 9 / 16],
-  ['4:3', 4 / 3],
-  ['3:2', 3 / 2],
-  ['16:9', 16 / 9],
-];
+const ASPECT_CHIP = 'min-h-11 min-w-0 whitespace-nowrap rounded px-1 py-0.5 text-xs font-semibold';
+const ASPECT_CHIP_IDLE = 'bg-white/10 text-white/80 enabled:hover:bg-white/20';
 // Handles: name -> which box edges the drag moves.
 const HANDLES = [
   ['nw', { left: true, top: true }], ['n', { top: true }], ['ne', { right: true, top: true }],
@@ -364,6 +357,26 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
     if (value && selection && nat) setBox(ratioBox(selection, value, nat.W, nat.H));
   };
 
+  const aspectChips = !lockSquare && (
+    <div className="grid w-full max-w-[21rem] grid-cols-6 gap-1.5" role="group" aria-label="Crop aspect ratio">
+      {ASPECTS.map((preset) => {
+        const [baseLabel, value] = preset;
+        const { label, pressed } = aspectChipState(preset, aspect);
+        return (
+          <button key={baseLabel} type="button" onClick={() => pickAspect(pressed ? aspect : value)}
+            disabled={busy} aria-pressed={pressed}
+            className={`${ASPECT_CHIP} ${pressed ? 'bg-indigo-500 text-gray-950' : ASPECT_CHIP_IDLE}`}>
+            {label}
+          </button>
+        );
+      })}
+      <button type="button" onClick={() => pickAspect(flipAspect(aspect))} disabled={busy || !canFlip(aspect)}
+        className={`${ASPECT_CHIP} ${ASPECT_CHIP_IDLE} disabled:opacity-40`}>
+        Flip
+      </button>
+    </div>
+  );
+
   const fit = nat && viewport.width && viewport.height
     ? Math.min(1, viewport.width / nat.W, viewport.height / nat.H) : null;
   return (
@@ -405,7 +418,7 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
         className={inline ? 'bank-review-controls min-h-0 min-w-0 space-y-1 overflow-y-auto overscroll-contain bg-black/60 px-3 pt-1'
         : 'max-h-[55dvh] shrink-0 w-full max-w-4xl mx-auto mt-3 flex flex-col gap-2 overflow-y-auto overscroll-contain'}>
         {!comparison && <>
-        <div className={inline ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}>
+        <div className={inline ? 'flex flex-wrap items-center justify-center gap-2' : 'grid grid-cols-2 gap-2'}>
           <label htmlFor={framingId} className="sr-only">Auto-Crop Framing</label>
           <select id={framingId} value={framing} disabled={busy}
             onChange={(event) => { setFraming(event.target.value); setError(''); }}
@@ -420,26 +433,14 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
           </button>
           {inline && <AutoCropOptions compact enabled confidence={cropConfidence}
             onConfidenceChange={setCropConfidence} disabled={busy} />}
+          {inline && aspectChips}
         </div>
         {!inline && <AutoCropOptions enabled confidence={cropConfidence} onConfidenceChange={setCropConfidence}
           disabled={busy} note="Auto-Crop saves immediately if confidence meets the minimum." />}
         {error && <p role="alert" className="break-words text-sm text-rose-200">{error}</p>}
         {setupRequired && <a href="/#/setup" target="_blank" rel="noopener noreferrer"
           className="flex min-h-10 items-center text-sm text-white underline">Open Setup</a>}
-        {!lockSquare && (
-          <div className="flex items-center gap-1.5 overflow-x-auto py-1" role="group" aria-label="Crop aspect ratio">
-            <span className="text-white/60 text-xs">Ratio</span>
-            {ASPECTS.map(([label, value]) => (
-              <button key={label} type="button" onClick={() => pickAspect(value)} disabled={busy}
-                aria-pressed={aspect === value}
-                className={`min-h-11 w-12 min-w-12 shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-xs font-semibold ${aspect === value
-                  ? 'bg-indigo-500 text-gray-950'
-                  : 'bg-white/10 text-white/80 hover:bg-white/20'}`}>
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
+        {!inline && aspectChips}
         </>}
         {inline ? renderActions?.({ hasSelection, busy, cancel, confirm }) :
         <div className="ml-auto grid w-full max-w-sm grid-flow-col auto-cols-fr gap-2">

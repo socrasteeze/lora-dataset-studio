@@ -429,7 +429,7 @@ export default function BankReviewLightbox({
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Review the bank image by image"
       data-probe-chrome="review" data-probe-layer
       className="bank-review-shell fixed inset-x-0 top-0 z-[9996] flex flex-col overscroll-x-none bg-black/95">
-      <div className="flex shrink-0 flex-wrap items-center gap-3 px-4 py-2 text-sm">
+      <div className="relative flex min-h-14 shrink-0 flex-wrap items-center gap-3 py-2 pl-4 pr-[4.25rem] text-sm lg:min-h-[3.25rem] lg:pr-16">
         <span className="font-semibold text-white">▶ Review</span>
         <span className="tabular-nums text-white/80">
           {done ? `${p.total} / ${p.total}` : `${p.position} / ${p.total}`}
@@ -440,7 +440,7 @@ export default function BankReviewLightbox({
           <Shuffle aria-hidden="true" className="h-3.5 w-3.5" /> Random order
         </label>
         <button type="button" onClick={onClose} disabled={busy} title="Close (Esc)" aria-label="Close review"
-          className="ml-auto h-10 w-10 lg:h-9 lg:w-9 rounded-full bg-white/10 text-xl leading-none text-white hover:bg-white/20">✕</button>
+          className="absolute right-4 top-2 h-10 w-10 lg:h-9 lg:w-9 rounded-full bg-white/10 text-xl leading-none text-white hover:bg-white/20">✕</button>
       </div>
 
       {done ? (

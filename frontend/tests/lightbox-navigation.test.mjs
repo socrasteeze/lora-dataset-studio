@@ -295,6 +295,8 @@ test('Dataset cull starts with normal decisions and compact crop tools', () => {
   assert.match(html, /<input[^>]*type="number"[^>]*text-base/)
   assert.match(html, /Minimum Confidence/)
   assert.match(html, />Auto-Crop<\/button>/)
+  assert.match(html, /<button[^>]*disabled=""[^>]*>Flip<\/button>/)
+  assert.doesNotMatch(html, />Ratio</)
   assert.doesNotMatch(html, />Cancel<\/button>|>Crop<\/button>|Confidence is uncalibrated|saves immediately|tap Crop first/i)
   assert.doesNotMatch(lightbox({ onStatus: () => {} }), /Auto-Crop|Crop aspect ratio|touch-none/)
 })

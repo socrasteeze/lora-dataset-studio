@@ -4,6 +4,12 @@ import { render } from './support/mountJsx.mjs'
 import { readSource } from './support/readSource.mjs'
 
 const { default: BankReviewLightbox } = await import('../src/components/bank/BankReviewLightbox.jsx')
+const { default: CropModal } = await import('../src/components/dataset/CropModal.jsx')
+
+function ratioLabels(markup) {
+  const group = markup.match(/aria-label="Crop aspect ratio"[^>]*>(.*?)<\/div>/s)[1]
+  return [...group.matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map((match) => match[1])
+}
 
 function review(watermarkState) {
   return render(BankReviewLightbox, {
@@ -21,7 +27,18 @@ test('Review starts with the normal controls and compact crop tools', () => {
   assert.match(markup, />Auto-Crop<\/button>/)
   assert.match(markup, /<select[^>]*text-base/)
   assert.match(markup, /type="number"[^>]*text-base/)
+  assert.deepEqual(ratioLabels(markup), ['Free', '1:1', '3:4', '2:3', '9:16', 'Flip'])
+  assert.match(markup, /<button[^>]*disabled=""[^>]*>Flip<\/button>/)
+  assert.doesNotMatch(markup, />Ratio</)
   assert.doesNotMatch(markup, /Crop \(C\)|>Cancel<\/button>|aria-label="Crop image"|Confidence is uncalibrated|Auto-Crop saves immediately/)
+})
+
+test('standalone crop shows the active landscape label and hides presets when locked', () => {
+  const markup = render(CropModal, { defaultAspect: 4 / 3 })
+  assert.deepEqual(ratioLabels(markup), ['Free', '1:1', '4:3', '2:3', '9:16', 'Flip'])
+  assert.match(markup, /<button[^>]*aria-pressed="true"[^>]*>4:3<\/button>/)
+  assert.doesNotMatch(markup, />Ratio</)
+  assert.doesNotMatch(render(CropModal, { lockSquare: true }), /Crop aspect ratio|>Flip</)
 })
 
 test('drawing switches to exactly four equal action buttons and Cancel restores review', () => {
