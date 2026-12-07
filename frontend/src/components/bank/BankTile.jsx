@@ -12,20 +12,13 @@
  */
 import { STATUS_RING } from './bankFacets.js'
 import SelectionMark from '../shared/SelectionMark';
-import { Tag } from 'lucide-react';
 import { editBadge, imageVersionQuery } from './bankEdits.js'
 import { detailSummary } from './bankProvenance.js'
-import { captionChips } from './bankTags.js'
 import { capTileBadges, tileBadges } from './bankTileBadges.js'
 import { tileFitClass, tileShapeFrame } from './bankLayout.js'
 import { captionIsAsserted, captionOriginInfo, captionOriginTooltipLine } from '../../utils/captionOrigin.js'
 
-export default function Tile({ img, bankId, selected, shape, fit = 'fit', onToggle, onReview, onTags }) {
-  // The chips this image would actually offer. Computed HERE rather than asked of
-  // the caption's mere existence: a caption of nothing but stop words ("a photo of
-  // her") yields zero chips, and `img.caption && …` would have offered the button
-  // anyway. The test for "can this button do its job" is the job's own output.
-  const tagChips = captionChips(img.caption)
+export default function Tile({ img, bankId, selected, shape, fit = 'fit', onToggle, onReview }) {
   // ✂/✨ made in the Bank itself. A state, like ✓ ✕ ⬆ and the flags — it belongs
   // in the readout cluster, not among the actions.
   const edited = editBadge(img)
@@ -86,84 +79,39 @@ export default function Tile({ img, bankId, selected, shape, fit = 'fit', onTogg
           <SelectionMark />
         </>
       )}
-      {/* Selected: the badges step right of the mark, which shares this corner
-          and was painted over by them. */}
-      <span className={`absolute top-1 flex flex-wrap gap-0.5 ${selected
-        ? 'left-8 max-w-[calc(85%_-_1.75rem)]' : 'left-1 max-w-[85%]'}`}>
-        {shown.map(badge)}
-        {more && badge(more)}
-      </span>
-      {origin?.known && (
-        <span title={origin.title} aria-label={origin.short}
-          className={`bank-tile__origin truncate rounded bg-black/60 px-1 py-px text-2xs leading-none ${
-            captionIsAsserted(img.caption_origin) ? 'text-emerald-300' : 'text-white/80'}`}>
-          {origin.chip}
-        </span>
-      )}
-      {/* ▶ starts the fast-triage lightbox AT this image. It's a separate hit
-          target on purpose: the tile's own click still (de)selects for the bulk
-          ✓/✕/⬆ bar, so neither use loses its gesture. */}
-      {/* 🏷️ MOVED HERE, out of the badge cluster in the top-left corner.
-          Everything up there is a STATE READOUT — ✓, ✕, ⬆, the flags, the person
-          and framing chips — and none of it is clickable. A button dropped in the
-          middle of that row does not read as an action; in the maintainer's own
-          words, "otherwise it gets drowned at the top with the icons that aren't
-          clickable". The tile's two real actions live in this bottom-right group,
-          so the third one joins them, in the same clothes.
-
-          AND IT ONLY APPEARS WHEN IT CAN DELIVER. The chips ARE the words of the
-          caption, so on an image whose caption yields none the picker could only
-          say "This caption has no word worth filtering on." — a button promising
-          something it cannot do. That silence has already cost once, the other way
-          round: the feature had shipped for two days and was read as absent,
-          because the bank simply had no captions. So the button says WHY it is
-          not there, exactly the way a semantic action names its missing index
-          on the pass row — a shipped feature that says nothing is indistinguishable
-          from one that does not exist. */}
-      {/* FINGER-SIZED, SAME AS THE DATASET TILE. Each action is a transparent
-          hit area around the small pill a desktop shows. Below lg or on a
-          coarse pointer the three share one 40 px strip across the tile foot
-          (index.css, .bank-tile__actions); a desktop mouse keeps the corner
-          cluster. */}
-      <div className="bank-tile__actions">
-        {tagChips.length > 0 ? (
-          <button type="button" onClick={onTags}
-            title={`Filter the bank by this image's tags · ${img.caption}`}
-            aria-label={`Use the tags of ${img.name} as a filter`}
-            className="bank-tile__action group/act">
-            <span className="inline-flex rounded bg-black/60 px-1 py-px text-2xs text-emerald-200 group-hover/act:bg-black/80"><Tag aria-hidden="true" className="h-3 w-3" /></span>
-          </button>
-        ) : (
-          <span
-            title={img.caption
-              ? 'Tags · this caption has no word worth filtering on (the chips are the caption\'s own words)'
-              : 'Tags (needs a caption) · run Caption on this bank and the chips appear here'}
-            aria-label={img.caption
-              ? 'Tags unavailable: this caption has no word worth filtering on'
-              : 'Tags unavailable: this image has no caption yet'}
-            className="bank-tile__action">
-            <span className="inline-flex rounded bg-black/40 px-1 py-px text-2xs text-white/35"><Tag aria-hidden="true" className="h-3 w-3" /></span>
+      {/* On short frames, clip badge and chip overflow before it reaches the actions. */}
+      <div className="pointer-events-none absolute inset-0 flex flex-col">
+        <div className="min-h-0 overflow-hidden">
+          <span className={`pointer-events-auto relative mt-1 flex w-fit flex-wrap content-start gap-0.5 ${selected
+            ? 'left-8 max-w-[calc(85%_-_1.75rem)]' : 'left-1 max-w-[85%]'}`}>
+            {shown.map(badge)}
+            {more && badge(more)}
           </span>
-        )}
-        <button type="button" onClick={onReview}
-          title="Review from this image · full size, one at a time, with Keep/Reject/Skip"
-          aria-label={`Review from ${img.name}`}
-          className="bank-tile__action group/act">
-          <span className="rounded bg-black/60 px-1 text-2xs text-white group-hover/act:bg-black/80">▶</span>
-        </button>
-        {/* ⛶ serves what the bank RESOLVES for this image, and on an edited row that
-            is the crop/upscale — so the tooltip stops calling it "the original file",
-            which a ✂ crop makes visibly false, and the version key travels with it
-            (this route is cached too). Renamed rather than made conditional: a
-            computed title is invisible to the surface-inventory guard, and this
-            button is worth keeping under it. */}
-        <a href={`/api/bank/${bankId}/file/${img.id}${imageVersionQuery(img)}`}
-          target="_blank" rel="noreferrer"
-          title="Open this image full size, as the Bank shows it · your own file on disk is never modified"
-          aria-label={`Open ${img.name} full size`}
-          className="bank-tile__action group/act no-underline">
-          <span className="rounded bg-black/60 px-1 text-2xs text-white group-hover/act:bg-black/80">⛶</span>
-        </a>
+        </div>
+        <div className="mt-auto flex max-h-full shrink-0 flex-wrap content-end items-end gap-x-1 overflow-hidden">
+          {origin?.known && (
+            <span title={origin.title} aria-label={origin.short}
+              className={`bank-tile__origin truncate rounded bg-black/60 px-1 py-px text-2xs leading-none ${
+                captionIsAsserted(img.caption_origin) ? 'text-emerald-300' : 'text-white/80'}`}>
+              {origin.chip}
+            </span>
+          )}
+          <div className="bank-tile__actions">
+            <button type="button" onClick={onReview}
+              title="Review from this image · full size, one at a time, with Keep/Reject/Skip"
+              aria-label={`Review from ${img.name}`}
+              className="bank-tile__action group/act">
+              <span className="grid w-6 place-items-center rounded bg-black/60 text-2xs text-white group-hover/act:bg-black/80">▶</span>
+            </button>
+            <a href={`/api/bank/${bankId}/file/${img.id}${imageVersionQuery(img)}`}
+              target="_blank" rel="noreferrer"
+              title="Open this image full size, as the Bank shows it · your own file on disk is never modified"
+              aria-label={`Open ${img.name} full size`}
+              className="bank-tile__action group/act no-underline">
+              <span className="grid w-6 place-items-center rounded bg-black/60 text-2xs text-white group-hover/act:bg-black/80">⛶</span>
+            </a>
+          </div>
+        </div>
       </div>
     </li>
   )

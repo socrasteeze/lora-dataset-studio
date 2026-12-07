@@ -96,11 +96,6 @@ test('the 🏷️ tag chips are wired to the gallery filters', () => {
   // extraction logic is unit-tested there and only the WIRING is greppable).
   // The whole tag lane comes from that one module — including the selection
   // aggregation, so there is never a second copy of "what is a tag" in the JSX.
-  assert.match(BANK_TILE, /captionChips/)
-  /* The tag lane is spread over three files since the Encre redesign, and the
-     property that matters is unchanged: every piece of "what is a tag" is
-     IMPORTED from bankTags.js, never re-implemented in the JSX. So each file is
-     checked against the module it must borrow from. */
   assert.match(BANK, /import \{ tagsParam, selectionTagCounts \} from '\.\/bankTags\.js'/)
   assert.match(BANK_PANEL, /selectionTagsNotes, tagCountLabel, tagFilterSummary \} from '\.\/bankTags\.js'/)
   // …and nowhere does a component roll its own counting or wording.
@@ -112,8 +107,7 @@ test('the 🏷️ tag chips are wired to the gallery filters', () => {
   // Its OWN payload key — never folded into search/exclude/push_down.
   assert.match(BANK, /if \(f\.tags\) params\.tags = f\.tags/)
   assert.match(BANK, /setF\(\{ tags: tagsParam\(next\) \}\)/)
-  // The badge is a real button, so the gesture is reachable without a mouse.
-  assert.match(BANK_TILE, /aria-label=\{`Use the tags of \$\{img\.name\} as a filter`\}/)
+  assert.match(BANK_RAIL, /<SelectionTagsPanel\b/)
   // AND is written out for the user, not left to be inferred from the chips.
   assert.match(read('src/components/bank/SelectionTagsPanel.jsx'),
     /\{tagFilterSummary\(tagPicked\)\}/)

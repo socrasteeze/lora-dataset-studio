@@ -15,7 +15,7 @@ const { default: BankTile } = await import('../src/components/bank/BankTile.jsx'
 
 const noop = () => {}
 const tile = (over = {}) => render(BankTile, {
-  bankId: 7, selected: false, onToggle: noop, onReview: noop, onTags: noop,
+  bankId: 7, selected: false, onToggle: noop, onReview: noop,
   img: { id: 11, name: 'shot.jpg', status: 'pending', flags: [], ...over },
 })
 
@@ -54,19 +54,28 @@ test('the caption author shows on the tile, the way the Dataset tile shows it', 
   assert.doesNotMatch(tile({ caption_origin: 'joycaption' }), /bank-tile__origin/)
 })
 
-test('Tags, Review and Open sit in the finger-sized action strip', () => {
-  const html = tile({ caption: 'red dress, standing outdoors' })
-  assert.match(html, /<div class="bank-tile__actions">/)
-  const actions = html.match(/class="bank-tile__action[ "]/g) || []
-  assert.equal(actions.length, 3)
-  assert.match(html, /aria-label="Review from shot\.jpg" class="bank-tile__action group\/act"/)
-  assert.match(html, /aria-label="Open shot\.jpg full size" class="bank-tile__action group\/act no-underline"/)
+test('Review and Open are the only actions in the Bank tile strip', () => {
+  for (const html of [tile(), tile({ caption: 'red dress, standing outdoors' })]) {
+    assert.match(html, /<div class="bank-tile__actions">/)
+    const actions = html.match(/class="bank-tile__action[ "]/g) || []
+    assert.equal(actions.length, 2)
+    assert.match(html, /aria-label="Review from shot\.jpg" class="bank-tile__action group\/act"/)
+    assert.match(html, /aria-label="Open shot\.jpg full size" class="bank-tile__action group\/act no-underline"/)
+    assert.doesNotMatch(html, /Use the tags of|Tags unavailable|lucide-tag/)
+  }
 })
 
-test('index.css gives Bank tile actions the Dataset tile\'s coarse-pointer rule', () => {
+test('the Bank tile overlay stays out of the image frame flow', () => {
+  const html = tile({ flags: ['blur', 'bars'], caption: 'example caption', caption_origin: 'joycaption' })
+  assert.match(html, /<li class="relative /)
+  assert.doesNotMatch(html, /<li class="[^"]*\bgrid\b|\b(?:col|row)-start-1\b/)
+  assert.match(html, /<div class="[^"]*\babsolute inset-0\b[^>]*>[\s\S]*aria-label="Blurry"[\s\S]*bank-tile__origin[\s\S]*bank-tile__actions/)
+})
+
+test('Bank actions share the available width and keep 40px hit height on every pointer', () => {
   const css = fs.readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
-  const block = css.match(/@media \(max-width: 1023px\), \(pointer: coarse\) \{\s*\.bank-tile__actions[\s\S]*?\n\}/)
-  assert.ok(block, 'the coarse-pointer block for .bank-tile__actions is missing')
-  assert.match(block[0], /\.bank-tile__action \{[^}]*min-height: 40px/)
-  assert.match(block[0], /\.bank-tile__actions \{[^}]*left:\s*2\.5rem/)
+  assert.match(css, /\.bank-tile__actions \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/)
+  assert.match(css, /\.bank-tile__actions \{[^}]*width: min\(100%, 80px\)/)
+  assert.match(css, /\.bank-tile__action \{[^}]*min-height: 40px/)
+  assert.doesNotMatch(css, /\.bank-tile__actions \{[^}]*\bleft:\s*2\.5rem/)
 })

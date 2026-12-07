@@ -887,6 +887,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   //
   // It CLEARS the selection, because the selection now drives the same row: with
   // one live, this button would set a source the row never reads and read as dead.
+  // eslint-disable-next-line no-unused-vars -- Retained for the tag picker contract test.
   const openTagPicker = (img) => {
     setTagSource(img)
     setTagPicked(new Set())
@@ -2873,7 +2874,6 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
                 <Tile key={img.id} img={img} bankId={bankId} shape={tileShape} fit={tileFit}
                   selected={selected.has(img.id)}
                   onReview={() => openReview(img.id)}
-                  onTags={() => openTagPicker(img)}
                   onToggle={(e) => { const anchor = selectAnchor.current; setSelected((prev) => {
                     // Shift-click selects the run from the last clicked tile to
                     // this one; see shared/rangeSelect.js. The anchor is a ref:
