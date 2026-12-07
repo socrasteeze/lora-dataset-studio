@@ -602,7 +602,8 @@ export function useDataset() {
     const d = await postJson(`/api/dataset/image/${imageId}/improve`,
       engine ? { engine } : {});
     if (!d.ok) {
-      if (!silent) toast.error(d.error || 'Could not start image improvement');
+      if (!silent) toast.error(d.error || 'Could not start image improvement',
+        d.klein_missing_files?.length ? 20000 : undefined, d.klein_missing_files);
       return d;
     }
     if (!silent) toast.success('Improvement started · the original stays intact while a separate 2 MP candidate is generated for validation.');
@@ -618,7 +619,8 @@ export function useDataset() {
   const reimproveImage = useCallback(async (imageId) => {
     const d = await postJson(`/api/dataset/image/${imageId}/reimprove`, {});
     if (!d.ok) {
-      toast.error(d.error || 'Could not re-run the improvement');
+      toast.error(d.error || 'Could not re-run the improvement',
+        d.klein_missing_files?.length ? 20000 : undefined, d.klein_missing_files);
       return d;
     }
     toast.success('Re-improving from the source image with your current improve settings');
@@ -637,7 +639,8 @@ export function useDataset() {
     // improve.engine setting, which is what the single-tile ✨ and re-improve use.
     const d = await postJson(`/api/dataset/${currentId}/improve/batch`,
       engine ? { image_ids: ids, engine } : { image_ids: ids });
-    if (!d.ok) toast.error(d.error || 'Could not start the improvement batch');
+    if (!d.ok) toast.error(d.error || 'Could not start the improvement batch',
+      d.klein_missing_files?.length ? 20000 : undefined, d.klein_missing_files);
     await refresh();
     return d;
   }, [currentId, refresh, toast]);

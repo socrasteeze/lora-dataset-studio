@@ -11767,6 +11767,13 @@ def _improve_candidate_label(source, engine='klein') -> str:
     return (f'{base_label} · {source_label}' if source_label else base_label)[:120]
 
 
+def _improve_lora_strengths() -> dict:
+    return {
+        'lora_strength': _improve_float('improve_consistency_strength', 1.0, 1.5),
+        'base_lora_strength': _improve_float('improve_base_lora_strength', 0.0),
+    }
+
+
 def _improve_enqueue_profile(ds=None) -> dict:
     """Profile reproduced from the user-provided ComfyUI PNG metadata: the
     dataset's Klein model plus the sampling/LoRA/resolution overrides.
@@ -11785,9 +11792,8 @@ def _improve_enqueue_profile(ds=None) -> dict:
     under the old key name speak for it."""
     return {
         'klein_model': dataset_klein_model(ds),
-        'lora_strength': _improve_float('improve_consistency_strength', 1.0, 1.5),
+        **_improve_lora_strengths(),
         'sampler_steps': _improve_int('improve_steps', 4),
-        'base_lora_strength': _improve_float('improve_base_lora_strength', 0.0),
         'output_megapixels': _improve_float('improve_megapixels', 2.0, 8.0),
         # The generation-LoRA preset the user picked FOR THIS PASS
         # (klein.improve_lora_preset), resolved to its ordered rows here so the
@@ -11875,18 +11881,31 @@ def _improve_preflight(engine):
     provider = _registered_restore_provider(engine)
     if provider is not None:
         provider['preflight']()
-        return
-    if engine == 'seedvr2':
+        if engine != 'klein':
+            return
+    elif engine == 'seedvr2':
         from . import seedvr2_helper
         seedvr2_helper.preflight()
         return
     from . import klein_edit_helper as keh
     missing = keh.klein_missing_assets()
-    missing_nodes = keh.klein_missing_nodes()
-    if missing_nodes:
-        raise KleinNodesMissing(missing, missing_nodes)
-    if any(asset in missing for asset in keh.KLEIN_REQUIRED):
-        raise keh.KleinModelsMissing(missing)
+    if provider is None:
+        missing_nodes = keh.klein_missing_nodes()
+        if missing_nodes:
+            raise KleinNodesMissing(missing, missing_nodes)
+        if any(asset in missing for asset in keh.KLEIN_REQUIRED):
+            raise keh.KleinModelsMissing(missing)
+    strengths = _improve_lora_strengths()
+    pins = {gap['slot'] for gap in keh.klein_pin_gaps()}
+    missing_loras = [
+        asset for asset, slot, strength in (
+            ('klein_lora', 'consistency_lora', 'lora_strength'),
+            ('klein_enhancement_lora', 'enhancement_lora', 'base_lora_strength'),
+        )
+        if slot in pins or (asset in missing and strengths[strength] > 0)
+    ]
+    if missing_loras:
+        raise keh.KleinModelsMissing(missing_loras)
 
 
 def _enqueue_improve(engine, *, user_id, source, source_path, prompt, label,

@@ -55,6 +55,14 @@ def test_each_slot_lists_its_own_folder_and_says_where_that_is(app, comfy):
             'qwen_3_8b_fp8mixed.safetensors']
         assert picker.list_slot_files('klein_consistency_lora')[0] == [
             os.path.join('klein', 'consistency.safetensors')]
+        assert picker.list_slot_files('klein_enhancement_lora') == picker.list_slot_files('klein_consistency_lora')
+
+
+def test_settings_accepts_enhancement_lora_path(client):
+    path = 'example.safetensors'
+    response = client.put('/api/settings', json={'config': {'klein': {'enhancement_lora': path}}})
+    assert response.status_code == 200
+    assert client.get('/api/settings').get_json()['config']['klein']['enhancement_lora'] == path
 
 
 def test_the_krea_base_list_is_the_RESOLVER_s_candidates_not_the_whole_folder(app, comfy):

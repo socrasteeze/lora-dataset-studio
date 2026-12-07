@@ -4,6 +4,7 @@ import { attemptModalSubmit } from '../../utils/submitOutcome.js'
 import { lastPassNote, lastPassSentence } from './lastPassNote.js'
 import AutoCropOptions, { DEFAULT_CROP_CONFIDENCE_PERCENT, validCropConfidence } from '../dataset/AutoCropOptions.jsx'
 import PassScopeChoices from '../shared/PassScopeChoices.jsx'
+import { ImprovePathLinks } from '../common/ImprovePreparationLinks.jsx'
 import {
   bankPass, passScopeRows, passSelectionAvailability, watermarkSettings,
 } from './bankPasses.js'
@@ -72,6 +73,7 @@ export default function PassDialog({
   const setRedo = (v) => onRedo?.(v)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [missingFiles, setMissingFiles] = useState(null)
   const [autoCrop, setAutoCrop] = useState(false)
   const [cropConfidence, setCropConfidence] = useState(DEFAULT_CROP_CONFIDENCE_PERCENT)
   const cropActive = passId === 'framing' && autoCrop
@@ -123,15 +125,20 @@ export default function PassDialog({
     if (busy) return
     setBusy(true)
     setError(null)
+    setMissingFiles(null)
     let outcome
     try {
-      outcome = await attemptModalSubmit(() => onLaunch({
-        scope,
-        statuses: effectiveSelection ? null : passScopeStatuses(scope),
-        imageIds: effectiveSelection ? 'selection' : null,
-        redo: effectiveRedo,
-        ...(cropActive ? { autoCrop: true, minCropConfidence: Number(cropConfidence) / 100 } : {}),
-      }), { fallback: `Could not start ${spec.label}` })
+      outcome = await attemptModalSubmit(async () => {
+        const response = await onLaunch({
+          scope,
+          statuses: effectiveSelection ? null : passScopeStatuses(scope),
+          imageIds: effectiveSelection ? 'selection' : null,
+          redo: effectiveRedo,
+          ...(cropActive ? { autoCrop: true, minCropConfidence: Number(cropConfidence) / 100 } : {}),
+        })
+        setMissingFiles(response?.klein_missing_files)
+        return response
+      }, { fallback: `Could not start ${spec.label}` })
     } finally { setBusy(false) }
     if (outcome.close) {
       if (stayOpenOnLaunch) setLaunched(true)
@@ -222,6 +229,7 @@ export default function PassDialog({
               <span className="block whitespace-pre-wrap break-words text-xs leading-relaxed text-red-200">
                 {error}
               </span>
+              <ImprovePathLinks files={missingFiles} />
               <span className="mt-1 block text-2xs text-content-subtle">
                 Your choices are kept. Adjust and retry.
               </span>

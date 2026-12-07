@@ -71,19 +71,17 @@ _REQUIRED_NODES = ('52', '6', '77', '9', '114', '10', '90', '91', '119', '120', 
 # auto-download); RECOMMENDED = quality only (the consistency LoRA — degrade).
 KLEIN_REQUIRED = ('klein_model', 'klein_text_encoder', 'klein_vae')
 KLEIN_RECOMMENDED = ('klein_lora', 'klein_enhancement_lora')
-# The detail LoRA node 139 of the improve workflow loads. Kept as a constant
-# because the node is BYPASSED when the file is absent, so its presence is what
-# decides whether the "Upscale & improve" enhancement strength does anything.
+# Default enhancement LoRA for node 139 when the user leaves the path empty.
 ENHANCEMENT_LORA_NAME = os.path.join('klein', 'realistic.safetensors')
 
 _MODEL_SUFFIXES = ('.safetensors', '.gguf', '.sft')
 
 
 class KleinModelsMissing(Exception):
-    """A graph-critical Klein asset (UNET / text-encoder / VAE) is not on disk, so
-    a valid job can't be built. `.missing` lists ALL absent assets (incl. the
-    optional consistency LoRA) as setup_installer action names, so the caller can
-    auto-download them instead of firing a doomed ComfyUI job."""
+    """A Klein job needs a file that is not on disk.
+
+    `.missing` lists Setup action names so the route can offer the downloads.
+    """
     def __init__(self, missing):
         self.missing = list(missing)
         super().__init__('Klein models missing: ' + ', '.join(self.missing))
@@ -112,6 +110,7 @@ KLEIN_OVERRIDE_KEYS = {
     'text_encoder': ('klein.text_encoder', 'text_encoders'),
     'vae': ('klein.vae', 'vae'),
     'consistency_lora': ('klein.consistency_lora', 'loras'),
+    'enhancement_lora': ('klein.enhancement_lora', 'loras'),
 }
 
 
@@ -258,7 +257,7 @@ def klein_pin_gaps():
     WHAT IS NOT A PIN: `klein.consistency_lora` ships a non-empty DEFAULT, so its
     value being set is not evidence anybody chose it — an install that never
     downloaded that optional LoRA would be bricked by treating it as a pin. Only
-    a value the user actually moved off the shipped one counts. The other three
+    a value the user actually moved off the shipped one counts. The other
     slots default to '' , so for them set == pinned."""
     defaults = (cfg.DEFAULTS.get('klein') or {})
     gaps = []
@@ -544,6 +543,13 @@ def _consistency_lora():
     return _configured_lora('klein.consistency_lora')
 
 
+def _enhancement_lora():
+    name, path = _configured_lora('klein.enhancement_lora')
+    if name:
+        return name, path if path and os.path.isfile(path) else None
+    return ENHANCEMENT_LORA_NAME, _lora_abs(ENHANCEMENT_LORA_NAME)
+
+
 # Bound the active LoRA chain. Saved presets are choices, not simultaneous
 # model loads, so their count does not consume GPU memory (Idea by @waltm).
 MAX_GENERATION_LORAS = 8          # LoRAs chained per preset
@@ -615,7 +621,7 @@ def klein_missing_assets():
     _, lora_path = _consistency_lora()
     if not (lora_path and os.path.exists(lora_path)):
         missing.append('klein_lora')
-    if not _lora_abs(ENHANCEMENT_LORA_NAME):
+    if not _enhancement_lora()[1]:
         missing.append('klein_enhancement_lora')
     return missing
 
@@ -674,7 +680,7 @@ def _klein_asset_paths():
     _, lora_path = _consistency_lora()
     if lora_path and os.path.exists(lora_path):
         paths['klein_lora'] = lora_path
-    enhancement = _lora_abs(ENHANCEMENT_LORA_NAME)
+    _, enhancement = _enhancement_lora()
     if enhancement:
         paths['klein_enhancement_lora'] = enhancement
     return paths
@@ -1184,13 +1190,7 @@ def enqueue_klein_edit(user_id, source_filename, edit_prompt, klein_model=None,
     if "139" in workflow and model_ref != ["114", 0]:
         workflow["139"]["inputs"]["model"] = model_ref
 
-    # The base style LoRA in node 139 (klein\realistic.safetensors) belongs to the
-    # source app's ComfyUI and is NOT part of the Klein install — bypass it when
-    # its file is absent so ComfyUI doesn't fail validation on a missing LoRA. The
-    # consistency LoRA injected above (if any) stays in the chain.
-    base_lora = normalize_rel_model_name(
-        workflow.get("139", {}).get("inputs", {}).get("lora_name") or '')
-    base_lora_path = _lora_abs(base_lora)   # base + extra_model_paths loras roots
+    base_lora, base_lora_path = _enhancement_lora()
     if "139" in workflow and base_lora_path:
         # Hand ComfyUI the host spelling too, not just the one the template was
         # exported with: a LoraLoader validates its value against folder_paths,

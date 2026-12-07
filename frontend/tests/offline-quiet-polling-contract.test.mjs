@@ -67,7 +67,7 @@ test('an unhappy ANSWER to a background poll is as quiet as no answer at all', (
 test('the toast provider merges through the queue instead of appending blindly', () => {
   const s = read('components/common/Toast.jsx');
   assert.match(s, /from '\.\.\/\.\.\/utils\/toastQueue'/);
-  assert.match(s, /pushToast\(prev, \{ id, message, type, expiresAt \}\)/);
+  assert.match(s, /pushToast\(prev, \{ id, message, type, expiresAt(, missingFiles)? \}\)/);
   assert.doesNotMatch(s, /setToasts\(\(prev\) => \[\.\.\.prev,/,
     'the naive append is what stacked ten identical banners');
 });

@@ -853,6 +853,7 @@ DEFAULTS = {
     # 0.8-1.0 "can prevent edits from applying". 0.9 made every variation a
     # near-copy of the reference. 0 disables the LoRA entirely.
     'klein': {'consistency_lora': 'klein/Flux2-Klein-9B-consistency-V2.safetensors',
+              'enhancement_lora': '',
               # Optional user-pinned model files for the three required Klein
               # slots. Each accepts a ComfyUI-relative loader name (e.g.
               # 'klein/flux-2-klein-9b-fp8.safetensors' under models/unet or

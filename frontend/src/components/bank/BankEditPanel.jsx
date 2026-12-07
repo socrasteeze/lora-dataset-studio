@@ -94,7 +94,7 @@ export default function BankEditPanel({
       }
       await postJson(`/api/bank/${bankId}/improve`, body)
     } catch (e) {
-      return { ok: false, error: e?.message || 'Could not start the run.' }
+      return { ...e?.body, ok: false, error: e?.message || 'Could not start the run.' }
     }
     await onChanged?.()
     return { ok: true }

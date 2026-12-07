@@ -1957,6 +1957,8 @@ const TOPICS = [
     'Klein consistency LoRA file',
     ['klein', 'consistency', 'lora', 'model file', 'path', 'override', 'pin', 'structure',
      'anchor', 'composition']),
+  setting('klein.enhancement_lora', 'engines', 'klein-model-enhancement_lora', 'Klein enhancement LoRA file',
+    ['klein', 'enhancement', 'lora', 'model file', 'path', 'improve']),
   setting('klein.generation_lora_presets', 'engines', 'klein-generation-lora-presets', 'Klein generation LoRA presets',
     ['lora', 'preset', 'presets', 'klein', 'generation', 'texture', 'anatomy', 'style', 'chain', 'nsfw',
      // The silently-dropped row: it names the consistency LoRA the graph already

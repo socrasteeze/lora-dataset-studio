@@ -167,3 +167,18 @@ def test_strength_zero_with_no_lora_file_stays_a_quiet_skip(captured):
     w = captured(enhancement_lora_installed=False, improve_base_lora_strength=0)
     assert '139' not in w
     assert w['174']['inputs']['megapixels'] == 2.0     # the pass still runs
+
+
+@pytest.mark.parametrize('absolute', [False, True])
+def test_picked_enhancement_lora_wins_over_the_default(captured, tmp_path, absolute):
+    from app.services import klein_edit_helper as keh
+
+    picked = tmp_path / 'comfy' / 'models' / 'loras' / 'klein' / 'custom.safetensors'
+    picked.parent.mkdir(parents=True)
+    picked.write_bytes(b'0')
+    relative = os.path.join('klein', picked.name)
+    workflow = captured(enhancement_lora=str(picked) if absolute else relative)
+    assert workflow['139']['inputs']['lora_name'] == relative
+    assert keh._klein_asset_paths()['klein_enhancement_lora'] == str(picked)
+    assert 'klein_enhancement_lora' not in keh.klein_missing_assets()
+    assert keh.klein_override_status()['enhancement_lora']['found'] is True

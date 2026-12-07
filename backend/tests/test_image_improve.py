@@ -622,6 +622,62 @@ def test_improve_route_maps_not_found_and_klein_missing(client, monkeypatch):
     assert response.get_json()['ok'] is False
 
 
+@pytest.mark.parametrize(('asset', 'strength'), [
+    ('klein_lora', 'improve_consistency_strength'),
+    ('klein_enhancement_lora', 'improve_base_lora_strength'),
+])
+@pytest.mark.parametrize('provider_enabled', [False, True])
+def test_improve_preflight_requires_lora_at_positive_strength(
+        app, monkeypatch, asset, strength, provider_enabled):
+    from app import config as cfg
+    from app.services import face_dataset_service as svc, klein_edit_helper as keh
+
+    provider = {'preflight': lambda: None} if provider_enabled else None
+    monkeypatch.setattr(svc, '_registered_restore_provider', lambda _: provider)
+    monkeypatch.setattr(keh, 'klein_missing_assets', lambda: [asset])
+    monkeypatch.setattr(keh, 'klein_missing_nodes', lambda: [])
+    with app.app_context():
+        cfg.save_config({'klein': {strength: 0.5}})
+        with pytest.raises(keh.KleinModelsMissing) as exc:
+            svc._improve_preflight('klein')
+        assert exc.value.missing == [asset]
+
+        cfg.save_config({'klein': {strength: 0}})
+        svc._improve_preflight('klein')
+
+        slot = 'consistency_lora' if asset == 'klein_lora' else 'enhancement_lora'
+        cfg.save_config({'klein': {slot: 'missing.safetensors'}})
+        with pytest.raises(keh.KleinModelsMissing) as exc:
+            svc._improve_preflight('klein')
+        assert exc.value.missing == [asset]
+
+
+def test_improve_missing_loras_name_each_file_and_its_settings_target(client, monkeypatch):
+    from app import capabilities
+    from app.routes import datasets
+    from app.services import face_dataset_service as svc, klein_edit_helper as keh
+
+    assets = ['klein_lora', 'klein_enhancement_lora']
+
+    def refuse(*args, **kwargs):
+        raise keh.KleinModelsMissing(assets)
+
+    monkeypatch.setattr(svc, 'improve_existing_image', refuse)
+    monkeypatch.setattr(capabilities, 'resolve_comfyui_base', lambda _: {'valid': True})
+    monkeypatch.setattr(datasets, '_autostart_klein_downloads', lambda missing: (missing, False))
+    response = client.post('/api/dataset/image/8/improve', json={})
+    assert response.status_code == 409
+    body = response.get_json()
+    assert 'Consistency LoRA missing.' in body['error']
+    assert 'Enhancement LoRA missing.' in body['error']
+    assert body['downloading'] == assets
+    assert body['settings_focus'] == 'klein-model-consistency_lora'
+    assert body['klein_missing_files'] == [
+        {'label': 'Consistency LoRA', 'settings_focus': 'klein-model-consistency_lora'},
+        {'label': 'Enhancement LoRA', 'settings_focus': 'klein-model-enhancement_lora'},
+    ]
+
+
 def test_improve_route_preflights_missing_nodes(client, monkeypatch):
     from app.services import face_dataset_service as svc
 

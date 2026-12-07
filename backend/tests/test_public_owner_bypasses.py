@@ -7,13 +7,14 @@ from app import config as cfg
 
 
 @pytest.mark.parametrize('engine,pid', [('klein', 'image_upscale'), ('seedvr2', 'seedvr2')])
-def test_on_restoration_calls_registered_provider_and_closes_pending_disable(factory, engine, pid):
-    from app.services import face_dataset_service as fds
+def test_on_restoration_calls_registered_provider_and_closes_pending_disable(factory, engine, pid, monkeypatch):
+    from app.services import face_dataset_service as fds, klein_edit_helper as keh
     from app.plugins.restoration import RestoreUnavailable
     app = factory({pid})
     calls = []
     spec = app.extensions['lds_plugins'].restore_engines[engine]
     spec['preflight'] = lambda: calls.append('preflight')
+    monkeypatch.setattr(keh, 'klein_missing_assets', lambda: [])
     spec['enqueue'] = lambda **kwargs: calls.append(kwargs) or 'fake-job'
     if spec['profile']:
         spec['profile'] = lambda model: {'klein_model': model, 'sampler_steps': 4}

@@ -51,6 +51,7 @@ SLOTS = {
     'klein_text_encoder': ('text_encoders', 'ComfyUI’s models/text_encoders'),
     'klein_vae': ('vae', 'ComfyUI’s models/vae'),
     'klein_consistency_lora': ('loras', 'ComfyUI’s models/loras'),
+    'klein_enhancement_lora': ('loras', 'ComfyUI’s models/loras'),
     'krea_identity_lora': ('loras', 'ComfyUI’s models/loras'),
     # Special-cased below — the folder type is right, the LIST is the resolver's.
     'krea_base_model': ('diffusion_models', 'a krea-named folder under ComfyUI’s models/unet'),

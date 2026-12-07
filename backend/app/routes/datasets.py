@@ -601,8 +601,11 @@ def dataset_ref_edit_discard(dataset_id):
 
 
 _KLEIN_ASSET_LABELS = {
-    'klein_model': 'Klein model', 'klein_text_encoder': 'text encoder',
-    'klein_vae': 'VAE', 'klein_lora': 'consistency LoRA',
+    'klein_model': ('Klein model', 'klein-model-unet'),
+    'klein_text_encoder': ('Text encoder', 'klein-model-text_encoder'),
+    'klein_vae': ('VAE', 'klein-model-vae'),
+    'klein_lora': ('Consistency LoRA', 'klein-model-consistency_lora'),
+    'klein_enhancement_lora': ('Enhancement LoRA', 'klein-model-enhancement_lora'),
 }
 
 
@@ -644,21 +647,20 @@ def _klein_missing_response(missing, missing_nodes=None):
     from ..services import klein_edit_helper as keh
     missing = missing or []
     missing_nodes = missing_nodes or []
-    # The invalid-base short-circuit only applies when model files need a home to
-    # download into; a node-only miss just needs a "install pack, restart" message.
-    if missing and not capabilities.resolve_comfyui_base(cfg.get('comfyui.base_dir') or '')['valid']:
-        return jsonify({'ok': False,
-                        'error': 'Point the app at your ComfyUI install folder in '
-                                 'Setup ▸ ComfyUI first, so the Klein models can be '
-                                 'downloaded into it.'}), 409
-    parts, started, needs_token = [], [], False
+    files = []
+    parts = []
+    for asset in missing:
+        label, focus = _KLEIN_ASSET_LABELS.get(asset, (asset, 'klein-model-files'))
+        files.append({'label': label, 'settings_focus': focus})
+        parts.append(f'{label} missing.')
+    started, needs_token = [], False
     if missing:
-        started, needs_token = _autostart_klein_downloads(missing)
-        names = ', '.join(_KLEIN_ASSET_LABELS.get(m, m) for m in missing)
-        it = 'them' if len(missing) > 1 else 'it'
-        parts.append(f"Klein needs {names}. I've started downloading {it} into your "
-                     "ComfyUI folder · watch progress in Setup ▸ ComfyUI, then retry "
-                     "generation.")
+        if capabilities.resolve_comfyui_base(cfg.get('comfyui.base_dir') or '')['valid']:
+            started, needs_token = _autostart_klein_downloads(missing)
+            if started:
+                parts.append('Check download progress in Setup ▸ ComfyUI. Then try again.')
+        else:
+            parts.append('Set your ComfyUI install folder in Setup ▸ ComfyUI to enable downloads.')
         if needs_token:
             parts.append("⚠ The Klein model is license-gated: accept the licence on its "
                          "Hugging Face page and paste an HF_TOKEN in Settings ▸ API keys, "
@@ -667,6 +669,8 @@ def _klein_missing_response(missing, missing_nodes=None):
         parts.append(keh.format_missing_nodes_message(missing_nodes))
     return jsonify({'ok': False, 'error': ' '.join(parts),
                     'klein_missing': missing, 'downloading': started,
+                    'klein_missing_files': files,
+                    'settings_focus': files[0]['settings_focus'] if files else None,
                     'needs_token': needs_token,
                     'klein_nodes_missing': missing_nodes}), 409
 

@@ -5,6 +5,16 @@ import test from 'node:test';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 
+test('Settings offers the enhancement LoRA picker and its focus target', () => {
+  const engines = read('../settings/EnginesSection.jsx');
+  const row = engines.match(/\{ key: 'klein-model-enhancement_lora'[^}]+\}/)?.[0] || '';
+  assert.match(row, /cfg: 'enhancement_lora', slot: 'enhancement_lora', pick: 'klein_enhancement_lora'/);
+  assert.doesNotMatch(row, /hint:/);
+  assert.match(engines, /const scan = useModelFiles\(pick\)/);
+  assert.match(read('../../help/helpRegistry.js'),
+    /setting\('klein\.enhancement_lora', 'engines', 'klein-model-enhancement_lora'/);
+});
+
 // file → whether that surface also lets the model be CHOSEN (it has a dataset).
 const SURFACES = {
   '../dataset/VariationCatalog.jsx': true,      // Klein generation

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, createContext, useContext } from 'react'
 import { pushToast, dropToast, sweepToasts, toastLabel } from '../../utils/toastQueue'
+import { ImprovePathLinks } from './ImprovePreparationLinks.jsx'
 
 // ── Context ──
 
@@ -15,10 +16,10 @@ const SWEEP_MS = 250
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
 
-  const addToast = useCallback((message, type = 'info', duration = 4000) => {
+  const addToast = useCallback((message, type = 'info', duration = 4000, missingFiles) => {
     const id = ++_nextId
     const expiresAt = duration > 0 ? Date.now() + duration : null
-    setToasts((prev) => pushToast(prev, { id, message, type, expiresAt }))
+    setToasts((prev) => pushToast(prev, { id, message, type, expiresAt, missingFiles }))
     return id
   }, [])
 
@@ -39,7 +40,7 @@ export function ToastProvider({ children }) {
   const toast = useMemo(() => ({
     info: (msg, d) => addToast(msg, 'info', d),
     success: (msg, d) => addToast(msg, 'success', d),
-    error: (msg, d) => addToast(msg, 'error', d ?? 6000),
+    error: (msg, d, missingFiles) => addToast(msg, 'error', d ?? 6000, missingFiles),
     warning: (msg, d) => addToast(msg, 'warning', d),
   }), [addToast])
 
@@ -113,7 +114,10 @@ function ToastContainer({ toasts, onRemove }) {
               merged twelve times would otherwise be twelve announcements,
               exactly the noise the merging was meant to remove. Sighted users
               see "(12×)", assistive tech hears the sentence once. */}
-          <span className="text-sm flex-1 break-words">{t.message}</span>
+          <div className="text-sm flex-1 break-words">
+            {t.message}
+            <ImprovePathLinks files={t.missingFiles} />
+          </div>
           {(t.count || 1) > 1 && (
             <span aria-hidden="true"
               className="flex-shrink-0 self-start rounded-full bg-black/25 px-1.5 py-px text-2xs font-semibold tabular-nums">

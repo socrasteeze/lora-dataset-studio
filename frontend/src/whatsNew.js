@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-07-set-klein-enhancement-path', date: '2026-12-07',
+    title: 'Choose the Klein enhancement LoRA',
+    blurb: 'Pick the enhancement file in Settings. Upscale & Improve now flags missing files before it queues and links to each path.',
+    to: '/settings/engines?focus=klein-model-enhancement_lora',
+  },
+  {
     id: '2026-12-07-review-toast-clearance', date: '2026-12-07',
     title: 'Close Review While Notices Show',
     blurb: 'Notifications leave the Bank Review and Dataset Cull close buttons clear.',

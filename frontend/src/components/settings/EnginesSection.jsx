@@ -270,6 +270,8 @@ const KLEIN_MODEL_SLOTS = [
     placeholder: 'Empty = no consistency LoRA',
     missText: 'Not found · at the shipped name the LoRA is simply skipped (Setup can download it); a name you chose yourself stops the engine instead',
     hint: 'Full path, or relative to models/loras · the structure-anchoring LoRA chained onto the Klein edit graph. Unlike the three above, this one has a shipped default and clearing it disables the LoRA rather than turning on auto-detection.' },
+  { key: 'klein-model-enhancement_lora', cfg: 'enhancement_lora', slot: 'enhancement_lora', pick: 'klein_enhancement_lora',
+    label: 'Enhancement LoRA', placeholder: 'klein/realistic.safetensors' },
 ]
 
 /* One badge per resolve status from caps.comfyui.klein_overrides. Two wordings
@@ -315,7 +317,7 @@ function KleinModelSlotRow({ spec, config, setField, override }) {
         placeholder={placeholder || 'Empty = auto-detect'}
         {...scan}
       />
-      <p className="mt-1 text-2xs text-content-subtle">{hint}</p>
+      {hint && <p className="mt-1 text-2xs text-content-subtle">{hint}</p>}
     </div>
   )
 }

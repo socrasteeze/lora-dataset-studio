@@ -6,6 +6,7 @@ import KleinImproveNote, {
 } from '../dataset/KleinImproveNote';
 import ImproveResultView from './ImproveResultView';
 import { btnClass } from '../common/controls.js';
+import { ImprovePathLinks } from '../common/ImprovePreparationLinks.jsx';
 
 /* ✨ The improve MODAL — settings on demand, result in place.
 
@@ -49,6 +50,7 @@ export default function ImproveModal({ img, host = 'library', datasetId = null,
   const [candidateId, setCandidateId] = useState(null);
   const [result, setResult] = useState(null);       // {id, url}
   const [error, setError] = useState(null);
+  const [missingFiles, setMissingFiles] = useState(null);
   const closeRef = useRef(null);
   const routes = ROUTES[host] || ROUTES.library;
 
@@ -83,6 +85,7 @@ export default function ImproveModal({ img, host = 'library', datasetId = null,
   const generate = async (e) => {
     e.stopPropagation();
     setError(null);
+    setMissingFiles(null);
     /* A candidate from a FAILED attempt must not survive into the next one: the
        poll effect restarts on 'settings' → 'generating' and ticks immediately,
        so a stale id answers 'failed' (it always will) and wins the race against
@@ -106,6 +109,7 @@ export default function ImproveModal({ img, host = 'library', datasetId = null,
     } catch (err) {
       setPhase('failed');
       setError(err?.message || 'Could not queue the improve');
+      setMissingFiles(err?.body?.klein_missing_files);
     }
   };
 
@@ -161,9 +165,10 @@ export default function ImproveModal({ img, host = 'library', datasetId = null,
             <ImproveResultView url={result.url} />
           )}
           {phase === 'failed' && (
-            <p role="alert" className="m-0 rounded-md border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
+            <div role="alert" className="m-0 rounded-md border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
               {error}
-            </p>
+              <ImprovePathLinks files={missingFiles} />
+            </div>
           )}
         </div>
 
