@@ -751,6 +751,15 @@ On 2026-12-02, upstream's default branch was v2 at 6a3211e745e004d5e05557927c831
 
 Decision: no ports; record only. Do not merge upstream/v1 or upstream/v2. A later review starts after `6a3211e74`.
 
+On 2026-12-08, upstream's default branch was v2 at 61a3ef12c45e59b1f72af5583395d59710d21f7c. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after 6a3211e74. The window has 2 commits. Review first, port only what the owner picks.
+
+| Upstream commits | Class and evidence |
+|---|---|
+| 57e202c73 | SKIP, owner's decision. Removes the separate plugin administrator gate (`plugins/admin.py` `is_admin` returns True, `routes.py` drops the mutation `before_request`), so plugin install, update and removal need only the app access token and CSRF, also over LAN, Docker bridges and reverse proxies. It exists to let the Patreon store and members release work through relays; the fork has no store or Patreon code (12 of the 26 changed files do not exist here). The fork keeps the stricter local-only gate or `LDS_PLUGIN_ADMIN_TOKEN` for installing plugin code. |
+| 61a3ef12c | SKIP-BUILD. Only `frontend/dist` for the commit above. |
+
+Decision: no ports; record only. Do not merge upstream/v1 or upstream/v2. A later review starts after `61a3ef12c`.
+
 ## Performance: bank navigation speed (added 2026-11-18)
 
 ### Problem
