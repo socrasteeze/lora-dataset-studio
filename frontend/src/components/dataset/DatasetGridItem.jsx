@@ -1,7 +1,7 @@
 /** One curation tile: image + keep/reject + source/framing badges + caption + crop. */
 import { improvementBadge } from './improveCandidates.js';
 import SelectionMark from '../shared/SelectionMark';
-import { btnShape, controlHeight } from '../common/controls';
+import { btnClass, controlHeight } from '../common/controls';
 import { Drama, Eye, Flag, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { displayLabel } from '../../utils/labels';
@@ -40,6 +40,8 @@ const STATUS_CLS = {
   pending: 'border-amber-400/40',
   failed: 'border-red-600',
 };
+
+const CAPTION_ACTION_CLASS = `${btnClass({ size: 'sm' })} disabled:cursor-not-allowed`;
 
 // Calibrated antelopev2 thresholds (test3). Raw face_score is persisted, so
 // Settings can adjust face_scoring.green/orange; these are fallback values only.
@@ -303,6 +305,14 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
               {typeof wb.icon === 'string' ? wb.icon : <wb.icon aria-hidden="true" className="mr-0.5 inline h-3 w-3 align-[-1px]" />}{wb.text}
             </span>
           )}
+          {img.status === 'keep' && (cap || '').trim() && captionOriginInfo(img.caption_origin).known && (
+            <span title={captionOriginInfo(img.caption_origin).title}
+              aria-label={captionOriginInfo(img.caption_origin).short}
+              className={`dataset-tile-badge max-w-[calc(100%_-_2rem)] truncate bg-black/70 ${
+                captionIsAsserted(img.caption_origin) ? 'text-emerald-300' : 'text-white/80'}`}>
+              {captionOriginInfo(img.caption_origin).chip}
+            </span>
+          )}
           {/* Last child = closest to the bottom edge, and the engine pill names
               which engine made it — the only way a multi-engine batch is
               comparable ("this one came out of Krea, that one out of
@@ -399,83 +409,77 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-2">
-        {isRescueDerived ? (
+        {isRescueDerived && (
           <p className={`dataset-grid-item__status ${controlHeight()} flex items-center justify-center rounded border border-indigo-400/30 bg-indigo-500/10 px-2 text-center text-xs text-indigo-200`}
             title="Chosen in Klein rescue review with its provenance pair. Caption and crop remain available.">
             ✓ Rescue Winner
           </p>
-        ) : (
-          <div className="dataset-grid-item__actions dataset-grid-item__status grid grid-cols-2 gap-2">
-            <button type="button"
-              onClick={() => {
-                // Rejecting a GENERATED image offers an immediate retry of the same
-                // variation (in place, new seed) so the composition stays on target.
-                if (canRegenerate && img.status !== 'reject' && img.filename && onRegenerate
-                    && window.confirm('Photo rejected · regenerate a new attempt of this variation?\n(OK = replace with a new attempt · Cancel = reject only)')) {
-                  onRegenerate(img.id);
-                  return;
-                }
-                onStatus(img.id, img.status === 'reject' ? 'pending' : 'reject');
-              }}
-              disabled={curationRefused}
-              title={curationRefusedReason || 'Reject (offers a regeneration)'} aria-label={curationRefusedReason || 'Reject'}
-              aria-pressed={img.status === 'reject'}
-              className={`${btnShape()} min-w-0 disabled:cursor-not-allowed ${img.status === 'reject' ? 'bg-red-600 text-white' : 'bg-surface text-content-muted hover:bg-surface-raised'}`}>✕</button>
-            <button type="button" onClick={() => onStatus(img.id, img.status === 'keep' ? 'pending' : 'keep')}
-              disabled={curationRefused}
-              title={curationRefusedReason || 'Keep'} aria-label={curationRefusedReason || 'Keep'}
-              aria-pressed={img.status === 'keep'}
-              className={`${btnShape()} min-w-0 disabled:cursor-not-allowed ${img.status === 'keep' ? 'bg-green-600 text-white' : 'bg-surface text-content-muted hover:bg-surface-raised'}`}>✓</button>
+        )}
+        {(!isRescueDerived || img.status === 'keep') && (
+          <div className={`dataset-grid-item__actions dataset-grid-item__caption-actions grid gap-1 ${
+            !isRescueDerived && img.status === 'keep' ? 'grid-cols-4' : 'grid-cols-2'}`}>
+            {!isRescueDerived && (
+              <>
+                <button type="button"
+                  onClick={() => {
+                    // Rejecting a GENERATED image offers an immediate retry of the same
+                    // variation (in place, new seed) so the composition stays on target.
+                    if (canRegenerate && img.status !== 'reject' && img.filename && onRegenerate
+                        && window.confirm('Photo rejected · regenerate a new attempt of this variation?\n(OK = replace with a new attempt · Cancel = reject only)')) {
+                      onRegenerate(img.id);
+                      return;
+                    }
+                    onStatus(img.id, img.status === 'reject' ? 'pending' : 'reject');
+                  }}
+                  disabled={curationRefused}
+                  title={curationRefusedReason || 'Reject (offers a regeneration)'} aria-label={curationRefusedReason || 'Reject'}
+                  aria-pressed={img.status === 'reject'}
+                  className={`${CAPTION_ACTION_CLASS} aria-pressed:bg-red-500/20 aria-pressed:text-red-200`}>✕</button>
+                <button type="button" onClick={() => onStatus(img.id, img.status === 'keep' ? 'pending' : 'keep')}
+                  disabled={curationRefused}
+                  title={curationRefusedReason || 'Keep'} aria-label={curationRefusedReason || 'Keep'}
+                  aria-pressed={img.status === 'keep'}
+                  className={`${CAPTION_ACTION_CLASS} aria-pressed:bg-green-500/20 aria-pressed:text-green-200`}>✓</button>
+              </>
+            )}
+            {img.status === 'keep' && (
+              <>
+                <button type="button" onClick={() => setCaptionEditorOpen(true)}
+                  disabled={curationRefused}
+                  title={curationRefusedReason || 'Open a larger caption editor'}
+                  aria-label={curationRefusedReason || 'Expand caption editor'}
+                  className={CAPTION_ACTION_CLASS}>
+                  <span aria-hidden="true">⛶</span>
+                </button>
+                <button type="button"
+                  onClick={() => { editingRef.current = false; setCap(''); onCaption(img.id, ''); }}
+                  disabled={curationRefused || !cap}
+                  title={curationRefusedReason || (cap
+                    ? 'Delete this image’s caption (then “Caption” regenerates it via JoyCaption)'
+                    : 'No caption to delete')}
+                  aria-label={curationRefusedReason || 'Delete this image’s caption'}
+                  className={CAPTION_ACTION_CLASS}>
+                  <Trash2 aria-hidden="true" className="h-3.5 w-3.5 max-w-full" />
+                </button>
+              </>
+            )}
           </div>
         )}
         {img.status === 'keep' && (
-          <div className="flex min-w-0 flex-col gap-2">
-            <div className="dataset-grid-item__actions dataset-grid-item__caption-actions grid gap-2">
-              <button type="button" onClick={() => setCaptionEditorOpen(true)}
-                disabled={curationRefused}
-                title={curationRefusedReason || 'Open a larger caption editor'}
-                aria-label={curationRefusedReason || 'Expand caption editor'}
-                className={`${btnShape()} min-w-0 border border-border bg-surface text-content hover:bg-surface-raised disabled:cursor-not-allowed`}>
-                <span aria-hidden="true">⛶</span> Expand
-              </button>
-              <button type="button"
-                onClick={() => { editingRef.current = false; setCap(''); onCaption(img.id, ''); }}
-                disabled={curationRefused || !cap}
-                title={curationRefusedReason || (cap
-                  ? 'Delete this image’s caption (then “Caption” regenerates it via JoyCaption)'
-                  : 'No caption to delete')}
-                aria-label={curationRefusedReason || 'Delete this image’s caption'}
-                className={`${btnShape()} min-w-0 border border-red-500/40 bg-red-500/15 text-red-300 hover:bg-red-500/25 disabled:cursor-not-allowed`}>
-                <Trash2 aria-hidden="true" className="h-4 w-4 shrink-0" />Caption
-              </button>
-            </div>
-            {/* Reserve the origin line even when the caption has no recorded author. */}
-            <div className="h-5 min-w-0">
-              {(cap || '').trim() && captionOriginInfo(img.caption_origin).known && (
-                <span title={captionOriginInfo(img.caption_origin).title}
-                  aria-label={captionOriginInfo(img.caption_origin).short}
-                  className={`block truncate text-xs leading-5 ${
-                    captionIsAsserted(img.caption_origin)
-                      ? 'text-emerald-300' : 'text-content-muted'}`}>
-                  {captionOriginInfo(img.caption_origin).chip}
-                </span>
-              )}
-            </div>
-            <textarea value={cap} onChange={(e) => setCap(e.target.value)}
-              disabled={curationRefused} title={curationRefusedReason || undefined}
-              onFocus={() => { editingRef.current = true; }}
-              onBlur={() => {
-                editingRef.current = false;
-                if (!busy && cap !== (img.caption || '')) onCaption(img.id, cap);
-              }}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }}
-              rows={4} placeholder={datasetKind === 'style'
-                ? 'required: content only, no aesthetic or trigger'
-                : datasetKind === 'concept'
-                  ? 'caption without naming the concept'
-                  : 'caption (without the face)'} aria-label="Image caption"
-              className="h-28 w-full min-w-0 shrink-0 resize-none rounded border border-border bg-app/60 p-2 text-base leading-6 text-content [scrollbar-gutter:stable] lg:leading-5" />
-          </div>
+          <textarea value={cap} onChange={(e) => setCap(e.target.value)}
+            disabled={curationRefused} title={curationRefusedReason || undefined}
+            onFocus={() => { editingRef.current = true; }}
+            onBlur={() => {
+              editingRef.current = false;
+              if (!busy && cap !== (img.caption || '')) onCaption(img.id, cap);
+            }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.blur(); } }}
+            rows={4} placeholder={datasetKind === 'style'
+              ? 'required: content only, no aesthetic or trigger'
+              : datasetKind === 'concept'
+                ? 'caption without naming the concept'
+                : 'caption (without the face)'} aria-label="Image caption"
+            className="h-28 w-full min-w-0 shrink-0 resize-none rounded border border-border bg-app/60 p-2 text-base leading-6 text-content [scrollbar-gutter:stable] lg:leading-5" />
         )}
         <SourceAttribution metadata={img.source_metadata}
           className="block truncate text-xs leading-5 text-content-muted" />

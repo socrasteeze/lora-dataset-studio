@@ -332,8 +332,8 @@ export default function DatasetWorkspace({ ds, onBack }) {
     if (gridBulkBusy) setViewImg(null);
   }, [gridBulkBusy]);
   useEffect(() => { setGridBulkBusy(false); }, [d?.id]);
-  const [showLeaks, setShowLeaks] = useState(false);       // Expanded list of captions with leaks.
-  const [captionToolsOpen, setCaptionToolsOpen] = useState(false);
+  const [showLeaks, setShowLeaks] = useState(true);       // Expanded list of captions with leaks.
+  const [captionToolsOpen, setCaptionToolsOpen] = useState(true);
   /* 🧪 Caption Lab, opened from the Captions section: which image to bench
      (picker), then the image it named. The bench itself is the existing caption
      editor on its Lab tab — this adds an ENTRY POINT, not a second bench. */

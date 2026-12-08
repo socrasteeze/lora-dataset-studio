@@ -11,7 +11,9 @@ const css = fs.readFileSync(path.join(frontend, 'src/index.css'), 'utf8')
 
 test('all image-card control groups share the hover-action contract', () => {
   assert.match(item, /dataset-grid-item rounded-lg/)
-  assert.ok((item.match(/dataset-grid-item__actions/g) || []).length >= 4)
+  assert.match(item, /dataset-grid-item__actions dataset-grid-item__select/)
+  assert.match(item, /dataset-grid-item__actions absolute top-1 right-1/)
+  assert.match(item, /dataset-grid-item__actions dataset-grid-item__caption-actions/)
 })
 
 test('fine pointers hide controls without reflow and hover or focus reveals them', () => {
