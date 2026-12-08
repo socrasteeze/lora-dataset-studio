@@ -7,7 +7,12 @@ import pytest
 from app.config import LOCAL_USER, save_config
 from app.models import FaceDatasetImage
 from app.services import face_dataset_service as svc
+from app.services import joycaption, vision_llm
 from app.services import wd14_tagger as w
+
+
+def _unexpected(*args, **kwargs):
+    pytest.fail('Unexpected caption engine call')
 
 
 @pytest.fixture(autouse=True)
@@ -15,8 +20,11 @@ def ready(monkeypatch):
     monkeypatch.setattr(w, 'missing_model_files', lambda: [])
     monkeypatch.setattr(w, 'is_available', lambda: True)
     monkeypatch.setattr(w, 'gpu_refusal', lambda: None)
-    monkeypatch.setattr(w, 'tag_images',
-                        lambda *a, **kw: pytest.fail('Unexpected tagger call'))
+    monkeypatch.setattr(w, 'tag_images', _unexpected)
+    monkeypatch.setattr(joycaption, 'qwen3vl_availability', _unexpected)
+    monkeypatch.setattr(joycaption, 'caption_images_joycaption', _unexpected)
+    monkeypatch.setattr(vision_llm, 'describe_image', _unexpected)
+    monkeypatch.setattr(vision_llm, 'unload_vision_model', lambda **kw: None)
 
 
 def _kept(ds):
@@ -32,9 +40,12 @@ def _kept(ds):
 
 
 @pytest.mark.parametrize('kind,include_character', [('character', False), ('style', True)])
+@pytest.mark.parametrize('backend,train_type', [('wd14', 'sdxl'), ('auto', 'anima')])
 def test_caption_dispatch_uses_threshold_kind_rules_and_origin(app, monkeypatch, kind,
-                                                             include_character):
+                                                             include_character, backend,
+                                                             train_type):
     seen = {}
+    model = 'wd-swinv2-tagger-v3'
 
     def tags(paths, **kw):
         seen.update(kw)
@@ -42,15 +53,15 @@ def test_caption_dispatch_uses_threshold_kind_rules_and_origin(app, monkeypatch,
         scores = {'smile': 0.9, 'outdoors': 0.8, 'blue_eyes': 0.7}
         if kw['include_character']:
             scores['invented_character'] = 0.6
-        return {'ok': True, 'results': {paths[0]: scores}}
+        return {'ok': True, 'results': {paths[0]: scores}, 'model': model}
 
     monkeypatch.setattr(w, 'tag_images', tags)
     with app.app_context():
         save_config({'wd14': {'threshold': 0.42}})
         ds = svc.create_dataset(LOCAL_USER, 'Sample', 'sample_token',
-                                kind=kind, train_type='sdxl')
+                                kind=kind, train_type=train_type)
         img = _kept(ds)
-        svc.set_caption_options(LOCAL_USER, ds.id, {'backend': 'wd14'})
+        svc.set_caption_options(LOCAL_USER, ds.id, {'backend': backend})
         report = {}
         assert svc.caption_images(LOCAL_USER, ds.id, report=report) == 1
         row = svc.db.session.get(FaceDatasetImage, img.id)
@@ -59,7 +70,7 @@ def test_caption_dispatch_uses_threshold_kind_rules_and_origin(app, monkeypatch,
         if kind == 'character':
             assert 'blue_eyes' not in row.caption
         assert ('invented_character' in row.caption) is include_character
-        assert report == {'wd14': 1, 'model': w.MODEL_ID}
+        assert report == {'wd14': 1, 'model': model}
     assert seen['threshold_value'] == 0.42
     assert seen['include_character'] is include_character
 
@@ -143,24 +154,26 @@ def test_empty_preview_stays_empty_after_omission(monkeypatch):
     assert result['caption'] == '' and result['chars'] == 0
 
 
-def test_preview_dispatch_is_one_image_and_does_not_write(app, monkeypatch):
+@pytest.mark.parametrize('backend,train_type', [('wd14', 'sdxl'), ('auto', 'anima')])
+def test_preview_dispatch_is_one_image_and_does_not_write(app, monkeypatch, backend, train_type):
     seen = []
+    model = 'wd-swinv2-tagger-v3'
 
     def tags(paths, **kw):
         seen.append((paths, kw))
-        return {'ok': True, 'results': {paths[0]: {'smile': 0.8}}}
+        return {'ok': True, 'results': {paths[0]: {'smile': 0.8}}, 'model': model}
 
     monkeypatch.setattr(w, 'tag_images', tags)
     with app.app_context():
-        ds = svc.create_dataset(LOCAL_USER, 'Sample', 'sample_token', train_type='sdxl')
+        ds = svc.create_dataset(LOCAL_USER, 'Sample', 'sample_token', train_type=train_type)
         img = _kept(ds)
         img.caption = 'original caption'
         img.caption_origin = 'asserted'
         svc.db.session.commit()
-        result = svc.preview_caption(LOCAL_USER, ds.id, img.id, backend='wd14')
+        result = svc.preview_caption(LOCAL_USER, ds.id, img.id, backend=backend)
         assert result['caption'] == 'smile'
         assert result['chars'] == 5
-        assert result['model'] == w.MODEL_ID
+        assert result['model'] == model
         assert result['duration_ms'] >= 0
         assert result['cancelled'] is False
         svc.db.session.expire_all()
@@ -225,17 +238,68 @@ def test_cancel_before_inference_never_starts_tagger(monkeypatch):
         force=False, spare_asserted=False, cleaner=str, report={}, outcome={}) == 0
 
 
-def test_auto_never_calls_wd14(app, monkeypatch):
-    from app.services import joycaption
+@pytest.mark.parametrize('train_type,kind,backend,wd_status,engine', [
+    ('krea2', 'character', 'auto', 'ready', 'qwen3vl'),
+    ('zimage', 'character', 'auto', 'ready', 'qwen3vl'),
+    ('anima', 'concept', 'auto', 'ready', 'ollama'),
+    ('anima', 'character', 'auto', 'missing', 'ollama'),
+    ('anima', 'character', 'auto', 'unavailable', 'ollama'),
+    ('anima', 'character', 'auto', 'gpu_refusal', 'ollama'),
+    ('anima', 'character', 'auto', 'probe_error', 'ollama'),
+    ('anima', 'character', 'auto', 'failed', 'ollama'),
+    ('anima', 'character', 'ollama', 'ready', 'ollama'),
+    ('anima', 'character', 'qwen3vl', 'ready', 'qwen3vl'),
+])
+def test_batch_and_preview_keep_the_vision_chain(
+        app, monkeypatch, train_type, kind, backend, wd_status, engine):
+    calls = []
+    draft = 'A person smiles in a blue jacket.'
 
-    monkeypatch.setattr(joycaption, 'is_available', lambda: True)
-    monkeypatch.setattr(joycaption, 'caption_images_joycaption',
-                        lambda paths, **kw: {path: 'smile' for path in paths})
+    def probe_error():
+        raise OSError('synthetic probe failure')
+
+    def tag_failure(*args, **kwargs):
+        calls.append('wd14')
+        return {'ok': False, 'error': 'synthetic inference failure'}
+
+    if wd_status == 'missing':
+        monkeypatch.setattr(w, 'missing_model_files', lambda: ['model.onnx'])
+    elif wd_status == 'unavailable':
+        monkeypatch.setattr(w, 'is_available', lambda: False)
+    elif wd_status == 'gpu_refusal':
+        monkeypatch.setattr(w, 'gpu_refusal', lambda: 'GPU unavailable')
+    elif wd_status == 'probe_error':
+        monkeypatch.setattr(w, 'is_available', probe_error)
+    elif wd_status == 'failed':
+        monkeypatch.setattr(w, 'tag_images', tag_failure)
+
+    def qwen(paths, *, engine, **kw):
+        assert engine == 'qwen3vl'
+        calls.append(engine)
+        return {path: draft for path in paths}
+
+    def describe(*args, model=None, **kwargs):
+        assert model == ('anima-test-model' if backend == 'auto' else None)
+        calls.append('ollama')
+        return draft
+
+    monkeypatch.setattr(joycaption, 'qwen3vl_availability', lambda: {'ok': engine == 'qwen3vl'})
+    monkeypatch.setattr(joycaption, 'caption_images_joycaption', qwen)
+    monkeypatch.setattr(vision_llm, 'describe_image', describe)
+    monkeypatch.setattr(svc, '_get_concept_terms', lambda *a, **kw: ['running'])
     with app.app_context():
-        ds = svc.create_dataset(LOCAL_USER, 'Sample', 'sample_token', train_type='sdxl')
-        _kept(ds)
-        svc.set_caption_options(LOCAL_USER, ds.id, {'backend': 'auto'})
+        save_config({'captioning': {'anima_auto_model': 'anima-test-model'}})
+        ds = svc.create_dataset(LOCAL_USER, 'Sample', 'sample_token', train_type=train_type,
+                                kind=kind, concept_desc='running')
+        img = _kept(ds)
+        svc.set_caption_options(LOCAL_USER, ds.id, {'backend': backend})
+        preview = svc.preview_caption(LOCAL_USER, ds.id, img.id)
+        assert preview['caption']
+        assert not img.caption
         report = {}
         assert svc.caption_images(LOCAL_USER, ds.id, report=report) == 1
-        assert report['joycaption'] == 1
-        assert 'wd14' not in report
+        assert img.caption_origin == engine
+        assert report == {engine: 1}
+
+    expected = ['wd14', engine] if wd_status == 'failed' else [engine]
+    assert calls == expected * 2

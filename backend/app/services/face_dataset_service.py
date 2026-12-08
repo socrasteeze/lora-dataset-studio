@@ -8336,6 +8336,13 @@ def _wd14_caption_refusal(ds, mode=None):
     return wd14_tagger.gpu_refusal()
 
 
+def _auto_uses_wd14(backend, ds, mode=None):
+    try:
+        return backend == 'auto' and _wd14_caption_refusal(ds, mode) is None
+    except Exception:
+        return False
+
+
 def _preview_wd14_caption(ds, img, path, cleaner):
     """One-image Caption Lab result. Writes nothing. Refuses prose and concepts."""
     from . import wd14_tagger
@@ -8356,13 +8363,12 @@ def _preview_wd14_caption(ds, img, path, cleaner):
     duration_ms = int((time.perf_counter() - started) * 1000)
     return {'caption': cap or '', 'chars': len(cap or ''),
             'duration_ms': duration_ms, 'cancelled': False,
-            'model': wd14_tagger.MODEL_ID}
+            'model': batch.get('model') or wd14_tagger.model_id()}
 
 
 def _store_wd14_dataset_captions(ds, todo, *, token, dataset_id, force,
                                  spare_asserted, cleaner, report, outcome):
-    """Write WD14 booru tags as dataset captions. The caller already refused
-    concept datasets and prose mode. Auto never reaches this function."""
+    """Write WD14 booru tags as dataset captions after the caller checks eligibility."""
     from . import wd14_tagger
     if dataset_activity.cancel_requested(dataset_id):
         return 0
@@ -8417,7 +8423,7 @@ def _store_wd14_dataset_captions(ds, todo, *, token, dataset_id, force,
         n += 1
         _writer(report, CAPTION_WRITER_WD14)
     if report is not None:
-        report['model'] = wd14_tagger.MODEL_ID
+        report['model'] = batch.get('model') or wd14_tagger.model_id()
     if still:
         dataset_activity.bump(token, len(still))
         _record_caption_skips(outcome, still, errors)
@@ -8440,9 +8446,8 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
     for targeted identity-leak recaptioning, with the same engine/mode/kind
     context and cleanup rules as the full batch. None means the whole dataset.
 
-    captioning.backend selects none (RuntimeError mapped to 409), joycaption or qwen3vl
-    (one worker only), ollama (local LLM only), or auto (Qwen3-VL or JoyCaption
-    first, then Ollama for remaining images).
+    Auto tries WD14 first for booru datasets when the tagger is ready. Otherwise
+    it uses the existing Qwen3-VL, JoyCaption and local vision model chain.
 
     Optional report records per-engine written counts: joycaption, ollama,
     joycaption_refined, omitting inactive keys. Return value remains total
@@ -8549,14 +8554,21 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
         # LATER Ollama failure reports BOTH reasons instead of only the Ollama one —
         # otherwise a user whose JoyCaption is silently unavailable debugs blind (issue #6).
         joycaption_note = ''
-        if backend == 'wd14':
-            n = _store_wd14_dataset_captions(
-                ds, todo, token=token, dataset_id=dataset_id, force=force,
-                spare_asserted=spare_asserted, cleaner=cleaner, report=report,
-                outcome=outcome)
-            logger.info('captioning finished: dataset=%s backend=wd14 captioned=%s '
-                        'elapsed=%.1fs', dataset_id, n, time.monotonic() - started)
-            return n
+        if backend == 'wd14' or _auto_uses_wd14(backend, ds, mode):
+            try:
+                n = _store_wd14_dataset_captions(
+                    ds, todo, token=token, dataset_id=dataset_id, force=force,
+                    spare_asserted=spare_asserted, cleaner=cleaner, report=report,
+                    outcome=outcome)
+            except RuntimeError:
+                if backend == 'wd14':
+                    raise
+                logger.warning('WD14 captioning failed for dataset %s. Using Auto fallback.',
+                               dataset_id)
+            else:
+                logger.info('captioning finished: dataset=%s backend=wd14 captioned=%s '
+                            'elapsed=%.1fs', dataset_id, n, time.monotonic() - started)
+                return n
         # Anima Auto uses its own configured local LLM model for fallback.
         anima_auto = backend == 'auto' and _is_anima_dataset(ds)
         if anima_auto and not ollama_model:
@@ -9040,8 +9052,14 @@ def preview_caption(user_id, dataset_id, image_id, *, backend=None,
     base_prompt, cleaner = _dataset_caption_recipe(ds, opts, mode=mode)
     resolved_backend = (opts.get('backend') if backend is None else backend)
     resolved_backend = _resolve_caption_backend(resolved_backend)
-    if resolved_backend == 'wd14':
-        return _preview_wd14_caption(ds, img, path, cleaner)
+    if resolved_backend == 'wd14' or _auto_uses_wd14(resolved_backend, ds, mode):
+        try:
+            return _preview_wd14_caption(ds, img, path, cleaner)
+        except RuntimeError:
+            if resolved_backend == 'wd14':
+                raise
+            logger.warning('WD14 preview failed for dataset %s. Using Auto fallback.',
+                           dataset_id)
     preview_backend = resolved_backend
     preview_model = opts['ollama_model'] if ollama_model is _PREVIEW_UNSET else ollama_model
     anima_auto = preview_backend == 'auto' and _is_anima_dataset(ds)

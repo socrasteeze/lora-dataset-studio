@@ -834,11 +834,11 @@ fixed sizes on purpose.
 
 | Value | Behaviour |
 |---|---|
-| `auto` *(default)* | Start with cached Qwen3-VL, or JoyCaption when Qwen3-VL is unavailable. The local LLM covers remaining images. Anima skips JoyCaption and uses `captioning.anima_auto_model` for fallback. |
+| `auto` *(default)* | Booru datasets try WD14 first when it is ready. Otherwise, start with cached Qwen3-VL or JoyCaption. The local LLM covers remaining images. Anima skips JoyCaption and uses `captioning.anima_auto_model` for fallback. |
 | `qwen3vl` | Qwen3-VL only. Requires the ai-toolkit runtime and a complete local snapshot of `huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated` in the configured or default Hugging Face cache. |
 | `joycaption` | JoyCaption only. |
 | `ollama` | Local vision model only. |
-| `wd14` | WD14 Tagger from local weights, using the configured WD14 threshold and device. Booru dataset captions and Caption Lab previews only. Refuses prose, Concept datasets and Bank captioning. Character datasets omit character-name tags; Style datasets may keep them. Install missing tools or weights in Setup > Quality tools. Auto never uses WD14. |
+| `wd14` | WD14 Tagger from local weights, using the configured WD14 threshold and device. Booru dataset captions and Caption Lab previews only. Refuses prose, Concept datasets and Bank captioning. Character datasets omit character-name tags. Style datasets may keep them. Install missing tools or weights in Setup > Quality tools. |
 | `none` | No auto-captioning — you write them yourself. |
 
 - **Write Bank caption files** → `captioning.bank_sidecar_sync`. Default **on**. When a Bank caption is set or changed (hand edit, Caption Lab keep, the caption pass, or a shared-result fill), LDS writes `<image stem>.txt` next to the source image. The file is UTF-8 without a BOM, one line, caption text only — no trigger word and no WD14 tags. Clearing a caption does not delete the sidecar. A bank protected by **Read-only Source**, a missing image, a read-only folder, two images sharing a stem, or overlapping Bank rows with different captions are skipped and logged; the database write still stands. Off leaves captions in the database only.

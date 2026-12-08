@@ -2150,10 +2150,10 @@ def _run_wd14(action) -> int:
 
     It is the only capability here whose install has two halves, and they must be
     ONE action. Every other ML extra is pip-only, so `pip succeeded` == `the
-    capability works`. This one needs ~400 MB of weights as well, and splitting
+    capability works`. This one needs model weights as well, and splitting
     that into "install now, download on first use" is precisely the shape that
     produced issue #24's complaint: the tile would say ✓ Installed the moment pip
-    finished, then the first real run would sit on a silent 400 MB transfer with
+    finished, then the first real run would sit on a silent weight transfer with
     a progress bar reading 0/9000. probe_wd14 therefore requires BOTH halves, and
     so does this worker — the tile flips to ✓ when the pass can actually run.
 
@@ -2165,8 +2165,9 @@ def _run_wd14(action) -> int:
     if rc != 0:
         return rc
     from .services import wd14_tagger
-    dest_dir = wd14_tagger.models_dir()
-    missing = wd14_tagger.missing_model_files()
+    model = wd14_tagger.selected_model()
+    dest_dir = model.directory
+    missing = model.missing_files(dest_dir)
     if not missing:
         _append(action, f'model already present: {dest_dir}')
         return 0
@@ -2178,11 +2179,11 @@ def _run_wd14(action) -> int:
     _append(action, f'model folder: {dest_dir}')
     # Total across the files still needed, so one bar covers the whole download
     # instead of snapping back to 0% between the .onnx and its tag CSV.
-    grand_total = sum(wd14_tagger.MODEL_FILES[n][1] for n in missing)
+    grand_total = sum(model.files[n][1] for n in missing)
     grand_done = 0
     for name in missing:
-        url, min_bytes = wd14_tagger.MODEL_FILES[name]
-        dest = wd14_tagger.model_path(name)
+        url, min_bytes = model.files[name]
+        dest = os.path.join(dest_dir, name)
         part = dest + '.part'
         _append(action, f'downloading {url}')
         try:

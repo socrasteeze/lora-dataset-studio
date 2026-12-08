@@ -1256,14 +1256,14 @@ def probe_wd14() -> dict:
 
       • onnxruntime imports in the tagger's interpreter (the pip half — the same
         cached subprocess probe every other ML extra uses), and
-      • the two model files are actually on disk (the ~400 MB download half).
+      • both files for either supported model are on disk.
 
     Every other capability here is pip-only, so its import probe IS the whole
     answer. This one is not: pip can be perfectly satisfied while the classifier
     weights are missing, and a probe that said ✓ there would light up the Tags
     button for a pass that can only fail on image 1. The child downloads the
     files on first run, so a missing model is recoverable rather than fatal —
-    but it is a ~400 MB wait the user must be told about UP FRONT, which is
+    but it is a large download the user must be told about UP FRONT, which is
     exactly what the Setup tile and the button's install hint are for.
 
     The interpreter falls back the way watermark_inpaint's does: this capability

@@ -137,17 +137,49 @@ def test_threshold_is_clamped_server_side(stored, expected):
     assert w.threshold() == pytest.approx(expected)
 
 
-def test_missing_model_files_lists_both_when_nothing_is_downloaded(tmp_path):
-    """A truncated or absent file counts as MISSING: reporting ✓ for half a
-    400 MB download would light up the Tags button for a pass that can only die
-    on image 1."""
+@pytest.mark.parametrize('eva_ready,swin_ready,expected,subfolder,missing', [
+    (True, True, w.MODEL_ID, 'eva02-large-v3', []),
+    (False, True, 'wd-swinv2-tagger-v3', '', []),
+    (False, False, w.MODEL_ID, 'eva02-large-v3', ['model.onnx', 'selected_tags.csv']),
+])
+def test_selects_complete_model_and_passes_its_spec(
+        monkeypatch, tmp_path, eva_ready, swin_ready, expected, subfolder, missing):
     save_config({'wd14': {'models_root': str(tmp_path)}})
-    assert sorted(w.missing_model_files()) == ['model.onnx', 'selected_tags.csv']
-    # A file that exists but is far too small is still missing, not present.
-    d = tmp_path / 'wd14'
-    d.mkdir()
-    (d / 'model.onnx').write_bytes(b'<html>404</html>')
-    assert 'model.onnx' in w.missing_model_files()
+    root = tmp_path / 'wd14'
+    for model, ready in zip(w.MODEL_SPECS, (eva_ready, swin_ready)):
+        directory = root / model.subfolder
+        directory.mkdir(parents=True, exist_ok=True)
+        for name, (url, _minimum) in model.files.items():
+            monkeypatch.setitem(model.files, name, (url, 2))
+            if ready or name == 'model.onnx':
+                (directory / name).write_bytes(b'ok' if ready else b'x')
+
+    directory = root / subfolder
+    assert w.selected_model().id == w.model_id() == expected
+    assert w.model_path('selected_tags.csv') == str(directory / 'selected_tags.csv')
+    assert w.missing_model_files() == missing
+    assert json.loads(w.tags_blob({'smile': 0.9}))['model'] == expected
+
+    image = tmp_path / 'sample.webp'
+    image.write_bytes(b'fixture')
+
+    def run(_python, _script, payload, _budget, _progress):
+        request = json.loads(payload)
+        assert request['model'] == expected
+        assert request['models_dir'] == str(directory)
+        assert request['model_files'] == {
+            name: {
+                'url': f'https://huggingface.co/SmilingWolf/{expected}/resolve/main/{name}',
+                'min_bytes': 2,
+            }
+            for name in ('model.onnx', 'selected_tags.csv')
+        }
+        return '{"ok": true, "results": {}}', [], 0, False
+
+    monkeypatch.setattr(w, 'run_python', lambda: 'synthetic-python')
+    monkeypatch.setattr(w, 'run_infer_script', run)
+    assert w.tag_images([str(image)])['model'] == expected
+    assert w.tag_images([])['model'] == expected
 
 
 def test_tagging_nothing_is_a_success_not_a_subprocess(tmp_path):

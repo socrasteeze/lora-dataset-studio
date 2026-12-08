@@ -2,8 +2,8 @@
 
 WHAT IT IS, AND WHAT IT DELIBERATELY IS NOT.
 
-This is a CLASSIFIER, not a captioner. It runs SmilingWolf's WD14 ONNX model
-(~400 MB) and answers one question per image: which of ~10 000 booru tags apply,
+This is a CLASSIFIER, not a captioner. It runs a SmilingWolf WD14 ONNX model
+and answers one question per image: which of ~10 000 booru tags apply,
 each with a confidence. `blonde_hair 0.98, shirt 0.91, outdoors 0.72`. It does
 not write a sentence, it has no opinion about a trigger word, and it never
 touches a caption directly. The Bank stores its output in BankImage.tags;
@@ -27,6 +27,7 @@ import logging
 import os
 import re
 import sys
+from dataclasses import dataclass
 
 from .. import config as cfg
 from .infer_stream import run_infer_script, stderr_tail
@@ -36,15 +37,7 @@ logger = logging.getLogger(__name__)
 _SCRIPT = str(cfg.BACKEND_DIR / 'infer' / 'wd14_infer.py')
 
 # --- The model ------------------------------------------------------------------
-# SmilingWolf's WD SwinV2 Tagger v3 — the ONE the community standardised on for
-# booru tagging, published as a plain ONNX file plus the CSV that names its output
-# columns. Both are needed: the .onnx alone emits 10 861 anonymous floats.
-#
-# MODEL_ID is stored in every tagged row (see the `tags` JSON), so a later model
-# swap can be told apart from a re-run of this one. Treat it the way catalog
-# labels are treated in CLAUDE.md rule 7: it lands in user databases, so it gets
-# an alias path rather than a rename.
-MODEL_ID = 'wd-swinv2-tagger-v3'
+MODEL_ID = 'wd-eva02-large-tagger-v3'
 CONCEPT_REFUSAL = 'WD14 Tagger does not caption concept datasets.'
 PROSE_REFUSAL = (
     'WD14 Tagger only writes booru tag captions. '
@@ -54,16 +47,43 @@ NOT_INSTALLED = 'WD14 Tagger is not ready. Install it in Setup > Quality tools, 
 BANK_REFUSAL = (
     'WD14 Tagger writes booru dataset captions only. Use the Bank Tags pass for bank images.'
 )
-_HF_REPO = 'SmilingWolf/wd-swinv2-tagger-v3'
-_HF_BASE = f'https://huggingface.co/{_HF_REPO}/resolve/main'
 
-# filename -> (url, minimum plausible size in bytes). The size floor is what makes
-# an HTML error page or a truncated transfer fail HERE, loudly, instead of at
-# `onnxruntime.InferenceSession` with an unreadable protobuf error.
-MODEL_FILES = {
-    'model.onnx': (f'{_HF_BASE}/model.onnx', 300 * 1024 * 1024),
-    'selected_tags.csv': (f'{_HF_BASE}/selected_tags.csv', 100 * 1024),
-}
+
+@dataclass(frozen=True)
+class ModelSpec:
+    id: str
+    subfolder: str
+    files: dict[str, tuple[str, int]]
+
+    @property
+    def directory(self) -> str:
+        root = models_dir()
+        return os.path.join(root, self.subfolder) if self.subfolder else root
+
+    def missing_files(self, directory: str) -> list[str]:
+        missing = []
+        for name, (_url, min_bytes) in self.files.items():
+            path = os.path.join(directory, name)
+            try:
+                if not os.path.isfile(path) or os.path.getsize(path) < min_bytes:
+                    missing.append(name)
+            except OSError:
+                missing.append(name)
+        return missing
+
+
+def _model_spec(model_id, subfolder, min_onnx_mb):
+    base = f'https://huggingface.co/SmilingWolf/{model_id}/resolve/main'
+    return ModelSpec(model_id, subfolder, {
+        'model.onnx': (f'{base}/model.onnx', min_onnx_mb * 1024 * 1024),
+        'selected_tags.csv': (f'{base}/selected_tags.csv', 100 * 1024),
+    })
+
+
+MODEL_SPECS = (
+    _model_spec(MODEL_ID, 'eva02-large-v3', 1000),
+    _model_spec('wd-swinv2-tagger-v3', '', 300),
+)
 
 # Confidence bounds. Clamped SERVER-side for the same reason face_mask clamps its
 # knobs: a hand-edited config.json or a stale UI must degrade to a usable value,
@@ -188,7 +208,7 @@ def run_python() -> str:
 
 
 def models_dir() -> str:
-    """Where the two model files live. `wd14.models_root` overrides it; the
+    """Root of the tagger's model folders. `wd14.models_root` overrides it; the
     default sits under the app's data dir next to the other cached weights."""
     root = (cfg.get('wd14.models_root') or '').strip()
     if root:
@@ -196,25 +216,26 @@ def models_dir() -> str:
     return str(cfg.models_dir() / 'wd14')
 
 
+def selected_model() -> ModelSpec:
+    """Prefer the first complete model. Default to EVA02 for a fresh download."""
+    for model in MODEL_SPECS:
+        if not model.missing_files(model.directory):
+            return model
+    return MODEL_SPECS[0]
+
+
+def model_id() -> str:
+    return selected_model().id
+
+
 def model_path(name: str) -> str:
-    return os.path.join(models_dir(), name)
+    return os.path.join(selected_model().directory, name)
 
 
 def missing_model_files() -> list[str]:
-    """Names of the model files that are absent or implausibly small. Empty means
-    the tagger can run offline right now. Read by capabilities.probe_wd14 — which
-    is why a truncated download counts as MISSING rather than present: reporting
-    ✓ for a half-downloaded 400 MB file would light up the Tags button for a pass
-    that can only die on image 1."""
-    out = []
-    for name, (_url, min_bytes) in MODEL_FILES.items():
-        path = model_path(name)
-        try:
-            if os.path.getsize(path) < min_bytes:
-                out.append(name)
-        except OSError:
-            out.append(name)
-    return out
+    """Missing or undersized files. Empty means a model is ready to run offline."""
+    model = selected_model()
+    return model.missing_files(model.directory)
 
 
 def is_available() -> bool:
@@ -300,20 +321,22 @@ def tag_images(image_paths, threshold_value=None, timeout=None,
     The FULL selected-category model output above the threshold is returned — the caller stores all
     of it so re-thresholding later costs no inference at all.
     """
+    model = selected_model()
     images = [p for p in (image_paths or []) if p and os.path.isfile(p)]
     if not images:
-        return {'ok': True, 'results': {}, 'model': MODEL_ID}
+        return {'ok': True, 'results': {}, 'model': model.id}
     thr = _clamp(threshold_value, THRESHOLD_MIN, THRESHOLD_MAX, threshold())
     payload = json.dumps({
         'images': images,
         'threshold': thr,
         'include_character': include_character,
-        'models_dir': models_dir(),
+        'model': model.id,
+        'models_dir': model.directory,
         'device': 'cpu' if force_cpu else device(),
         # The child does the fetching, so it is handed the whole spec rather than
         # a hardcoded copy of it: one place defines which model this is.
         'model_files': {name: {'url': url, 'min_bytes': min_bytes}
-                        for name, (url, min_bytes) in MODEL_FILES.items()},
+                        for name, (url, min_bytes) in model.files.items()},
     })
     budget = int(timeout) if timeout else default_timeout(len(images))
 
@@ -354,7 +377,7 @@ def tag_images(image_paths, threshold_value=None, timeout=None,
         logger.warning('wd14: failed: %s', data.get('error'))
         return {'ok': False, 'error_kind': 'failed',
                 'error': str(data.get('error') or 'tagging failed')}
-    data.setdefault('model', MODEL_ID)
+    data.setdefault('model', model.id)
     data.setdefault('threshold', thr)
     return data
 
@@ -363,7 +386,7 @@ def tag_images(image_paths, threshold_value=None, timeout=None,
 # Pure string/JSON math, no session and no ORM import: the bank pass calls these
 # from its worker loop, and the tests exercise them without a database.
 
-def tags_blob(tag_scores: dict, model: str = MODEL_ID,
+def tags_blob(tag_scores: dict, model: str | None = None,
               threshold_value: float | None = None) -> str:
     """The JSON stored in BankImage.tags. Keeps the FULL scored output, so moving
     the threshold re-filters an already-tagged bank with zero new inference —
@@ -371,7 +394,7 @@ def tags_blob(tag_scores: dict, model: str = MODEL_ID,
     scores = {str(k): round(float(v), 4)
               for k, v in sorted((tag_scores or {}).items(),
                                  key=lambda kv: -float(kv[1]))}
-    return json.dumps({'model': model,
+    return json.dumps({'model': model or model_id(),
                        'threshold': float(threshold_value if threshold_value
                                           is not None else threshold()),
                        'tags': scores})
