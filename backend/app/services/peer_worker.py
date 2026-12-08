@@ -44,6 +44,7 @@ _SCRIPT_ENV_NAMES = {
     'bank_score_infer.py': 'bank-scoring',
     'face_embed_infer.py': 'face-scoring',
     'joycaption_infer.py': 'ai-toolkit',
+    'qwen3vl_infer.py': 'ai-toolkit',
 }
 # Scripts whose interpreter is NOT a plain config key. JoyCaption runs in the
 # ai-toolkit venv, and `aitoolkit.python` is only ONE way that is configured —
@@ -54,6 +55,7 @@ _SCRIPT_ENV_NAMES = {
 # ModuleNotFoundError on a fully configured faces pass.
 _SCRIPT_ENV_RESOLVERS = {
     'joycaption_infer.py': lambda: cfg.aitoolkit_path('venv_python'),
+    'qwen3vl_infer.py': lambda: cfg.aitoolkit_path('venv_python'),
 }
 # …and the environment those scripts need. HF_HOME is not optional for
 # JoyCaption: without it the 8B model resolves to the default HF cache and is
@@ -62,6 +64,8 @@ _SCRIPT_ENV_VARS = {
     'bank_score_infer.py': infer_env.score_hf_home_env,
     'joycaption_infer.py': lambda: {'HF_HOME': str(cfg.aitoolkit_path('hf_home')),
                                     'PYTHONIOENCODING': 'utf-8'},
+    'qwen3vl_infer.py': lambda: {'HF_HOME': str(cfg.aitoolkit_path('hf_home') or ''),
+                                'PYTHONIOENCODING': 'utf-8'},
 }
 # Where THIS machine keeps the weights for each script. The hub cannot send this
 # — its path describes its own disk — but omitting it entirely is worse than

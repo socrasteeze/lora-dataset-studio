@@ -6,6 +6,7 @@ import { useCapabilities } from '../../context/CapabilitiesContext'
 import { defaultValueAt } from './settingDefaults.js'
 import { folderNamesValue, splitFolderNames } from './bankFolderNames.js'
 import { localLlmLabel } from '../../utils/localLlm.js'
+import { AUTO_CAPTION_LABEL, AUTO_CAPTION_HELP } from '../../utils/captionEngines.js'
 import { importInputLimitLine, IMPORT_INPUT_UNLIMITED_NOTE } from '../dataset/importPolicy.js'
 
 // Decoded RGB costs 3 bytes per pixel, and an edit or analysis pass can hold a
@@ -34,8 +35,9 @@ const INPUT_MAX_SIDE_OPTIONS = [
 // provider" now, so it never moves -- only the word beside it follows the choice made
 // two panels up, in Local tools.
 const captioningOptions = (llm) => [
-  { id: 'auto', label: 'Auto (best available)' },
-  { id: 'joycaption', label: 'JoyCaption' },
+  { id: 'auto', label: AUTO_CAPTION_LABEL },
+  { id: 'qwen3vl', label: 'Qwen3-VL only' },
+  { id: 'joycaption', label: 'JoyCaption only' },
   { id: 'wd14', label: 'WD14 Tagger' },
   { id: 'ollama', label: `${llm} vision` },
   { id: 'none', label: 'None' },
@@ -217,7 +219,7 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
       <SettingsGroup {...groupProps(captionGroup)}>
       <Card
         title="Captioning"
-        help={`Auto prefers JoyCaption, then the ${llmName} vision model. Anima uses the configured vision model.`}
+        help={`${AUTO_CAPTION_HELP} Anima goes straight to the local LLM in that case.`}
       >
         <div>
           <label htmlFor="captioning-backend" className="block text-sm font-medium text-content">Captioning Backend</label>

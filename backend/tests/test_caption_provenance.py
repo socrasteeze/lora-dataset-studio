@@ -416,7 +416,7 @@ def test_the_vocabulary_is_frozen_and_borrowed_from_columns_that_exist(app):
     from app.services import caption_origin
 
     assert caption_origin.ASSERTED == 'asserted'
-    assert caption_origin.ENGINES == ('joycaption', 'ollama', 'wd14')
+    assert caption_origin.ENGINES == ('joycaption', 'ollama', 'wd14', 'qwen3vl')
     assert caption_origin.engine_origin('wd14') == 'wd14'
     for historical_origin in ('pixai', 'pixai_hybrid'):
         assert historical_origin in caption_origin.VALUES

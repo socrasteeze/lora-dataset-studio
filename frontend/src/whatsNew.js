@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-08-caption-with-qwen3-vl', date: '2026-12-08',
+    title: 'Caption With Cached Qwen3-VL',
+    blurb: 'Auto uses Qwen3-VL first when its weights are cached. You can also select Qwen3-VL for the whole pass.',
+    to: '/settings/captioning?focus=captioning-backend',
+  },
+  {
     id: '2026-12-07-set-klein-enhancement-path', date: '2026-12-07',
     title: 'Choose the Klein enhancement LoRA',
     blurb: 'Pick the enhancement file in Settings. Upscale & Improve now flags missing files before it queues and links to each path.',

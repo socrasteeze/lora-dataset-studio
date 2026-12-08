@@ -3,10 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { captionEngineBreakdown, captionEnginesSummary, captionResultSuffix,
-  captionSkippedSuffix, CAPTION_WRITERS, CAPTION_ENGINE_WHY } from './captionEngines.js';
+  captionSkippedSuffix, AUTO_CAPTION_LABEL, CAPTION_WRITERS, CAPTION_ENGINE_WHY } from './captionEngines.js';
 
 test('one engine wrote everything -> a sentence naming it', () => {
   assert.equal(captionEnginesSummary({ joycaption: 12 }), 'Written by JoyCaption.');
+  assert.equal(captionEnginesSummary({ qwen3vl: 12 }), 'Written by Qwen3-VL.');
   // The KEY stays 'ollama' -- it is the backend's, and it is in every user's
   // database. The WORDS say "local LLM", because that key has meant "the configured
   // local provider" since LM Studio joined: an install captioning through LM Studio
@@ -59,7 +60,7 @@ test('the toast suffix concatenates cleanly, or vanishes', () => {
 test('the writer keys are the backend contract, and the copy is complete', () => {
   assert.equal(captionEnginesSummary({ wd14: 2 }), 'Written by WD14 Tagger.');
   assert.deepEqual(CAPTION_WRITERS.map((w) => w.key),
-    ['joycaption', 'joycaption_refined', 'ollama', 'wd14']);
+    ['qwen3vl', 'qwen3vl_refined', 'joycaption', 'joycaption_refined', 'ollama', 'wd14']);
   for (const w of CAPTION_WRITERS) {
     assert.ok(w.short && w.solo, `${w.key} needs both wordings`);
     assert.ok(w.solo.endsWith('.'), `${w.key} solo copy is a sentence`);
@@ -75,6 +76,7 @@ test('the writer keys are the backend contract, and the copy is complete', () =>
       `${w.key} names one provider, on copy both providers read`);
   }
   assert.match(CAPTION_ENGINE_WHY, /Options/);
+  assert.equal(AUTO_CAPTION_LABEL, 'Auto · Qwen3-VL, then the local LLM');
 });
 
 /* A pass can FINISH having refused images — the engine says so per image and the

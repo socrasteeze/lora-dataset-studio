@@ -66,7 +66,7 @@ test('the default chained run warns, and names the lever it is about', () => {
   const n = notice(HOT, HOT_MEASURED);
   assert.equal(n.tone, 'warn');
   assert.match(n.paragraphs[0], /80% of the 500 scored images/);
-  assert.ok(n.paragraphs.some((p) => /JoyCaption first, then the Ollama/.test(p)));
+  assert.ok(n.paragraphs.some((p) => /cached Qwen3-VL or JoyCaption first/.test(p)));
   assert.ok(n.paragraphs.some((p) => /pick JoyCaption above/i.test(p)));
 });
 
@@ -94,6 +94,12 @@ test('picking Ollama says the whole run is that engine, not half of it', () => {
   assert.equal(n.tone, 'warn');
   assert.ok(n.paragraphs.some((p) => /every caption in this run/i.test(p)));
   assert.ok(!n.paragraphs.some((p) => /JoyCaption first, then/.test(p)));
+});
+
+test('picking Qwen3-VL names it as the sole engine', () => {
+  const n = notice(HOT, HOT_MEASURED, { engineId: 'qwen3vl' });
+  assert.ok(n.paragraphs.includes('Qwen3-VL writes the whole pass.'));
+  assert.doesNotMatch(n.paragraphs.join(' '), /Ollama/);
 });
 
 test("an explicit 'auto' reads exactly like the Settings default", () => {

@@ -1,10 +1,10 @@
-"""JoyCaption Beta One LoRA dataset captioning through a subprocess.
+"""Local transformer captioning through the ai-toolkit interpreter.
 
 Run Llava 8B (NF4, or bf16 from a complete local snapshot) in ai-toolkit's
 torch/transformers/bitsandbytes venv,
 not Flask's Python. Load once for the entire batch rather than per
 image. Missing/failed inference is nonfatal and returns {}; the caller
-falls back to Qwen3-VL or honors the explicitly selected backend."""
+falls back to the local LLM or honors the explicitly selected backend."""
 from __future__ import annotations
 from ..timeout_settings import processing_timeout
 
@@ -25,6 +25,8 @@ logger = logging.getLogger(__name__)
 
 # joycaption_infer.py lives in backend/infer, not app/services.
 _SCRIPT = cfg.BACKEND_DIR / 'infer' / 'joycaption_infer.py'
+_QWEN3VL_SCRIPT = _SCRIPT.with_name('qwen3vl_infer.py')
+ENGINE_NAMES = {'joycaption': 'JoyCaption', 'qwen3vl': 'Qwen3-VL'}
 
 # Default budget: a fixed allowance for the first-run ~7 GB download and the model
 # load, plus a per-image allowance. A flat 1800 s cut large banks off after about
@@ -53,6 +55,28 @@ def is_available() -> bool:
     return availability()['ok']
 
 
+def qwen3vl_availability() -> dict:
+    from ..capabilities import probe_qwen3vl
+    return probe_qwen3vl()
+
+
+def first_engine(backend: str) -> str:
+    if backend in ('auto', 'qwen3vl') and qwen3vl_availability()['ok']:
+        return 'qwen3vl'
+    return 'joycaption'
+
+
+def select_engine(backend: str, *, anima_auto: bool = False) -> str:
+    if backend not in ('auto', 'joycaption', 'qwen3vl'):
+        return backend
+    engine = first_engine(backend)
+    if backend == 'qwen3vl' and engine != 'qwen3vl':
+        raise RuntimeError('Qwen3-VL backend is not available · ' + qwen3vl_availability()['detail'])
+    if anima_auto and engine == 'joycaption':
+        return 'ollama'
+    return engine
+
+
 def _reflect_stage(line: str, activity_token) -> None:
     """Mirror one of the infer script's own ``[joycaption] …`` markers into the dataset
     activity indicator so the UI shows a live stage ("first run: downloading …",
@@ -73,7 +97,7 @@ def caption_images_joycaption(paths, prompt: str | None = None,
                               activity_token=None, should_cancel=None,
                               on_caption=None, progress=None,
                               errors_out=None, diagnostics_out=None,
-                              on_progress=None) -> dict:
+                              on_progress=None, *, engine='joycaption') -> dict:
     """Caption an image list with one model load. Return {path: caption},
     or {} for nonfatal unavailability/failure.
 
@@ -102,11 +126,18 @@ def caption_images_joycaption(paths, prompt: str | None = None,
     if diagnostics_out is not None:
         diagnostics_out.update(returncode=None, timed_out=False, stderr_tail=[])
     paths = [p for p in (paths or []) if p and os.path.isfile(p)]
-    if not paths or not is_available():
+    if not paths:
         return {}
+    if engine == 'qwen3vl':
+        script = str(_QWEN3VL_SCRIPT)
+    elif engine == 'joycaption':
+        if not is_available():
+            return {}
+        script = str(_SCRIPT)
+    else:
+        raise ValueError(f'invalid local caption engine: {engine}')
     payload = json.dumps({'images': paths, 'prompt': prompt, 'max_tokens': max_tokens})
     venv_python = str(cfg.aitoolkit_path('venv_python'))
-    script = str(_SCRIPT)
     # HF_HOME shares the training cache. Also pass the image input budget
     # to the separate worker interpreter: otherwise its old 16 Mi-pixel/8192
     # limits reject DSLR/phone originals accepted under the configured
@@ -114,10 +145,10 @@ def caption_images_joycaption(paths, prompt: str | None = None,
     # anyway, so full-size images are held only briefly.
     from .input_budget import infer_worker_env
     env = infer_env.worker_env(venv_python,
-                               HF_HOME=str(cfg.aitoolkit_path('hf_home')),
+                               HF_HOME=str(cfg.aitoolkit_path('hf_home') or ''),
                                PYTHONIOENCODING='utf-8', **infer_worker_env())
     started = time.monotonic()
-    logger.info('joycaption: starting batch (%d image(s), timeout=%ss)', len(paths), timeout)
+    logger.info('%s: starting batch (%d image(s), timeout=%ss)', engine, len(paths), timeout)
     try:
         proc = subprocess.Popen(
             infer_env.worker_argv(venv_python, script),
@@ -128,8 +159,8 @@ def caption_images_joycaption(paths, prompt: str | None = None,
     except OSError as e:
         if diagnostics_out is not None:
             diagnostics_out['stderr_tail'] = [redact_user_paths(redact_tokens(str(e)))]
-        logger.error('joycaption: could not start subprocess after %.1fs: %s',
-                     time.monotonic() - started, e)
+        logger.error('%s: could not start subprocess after %.1fs: %s',
+                     engine, time.monotonic() - started, e)
         return {}
 
     # Drain both pipes in threads: stderr is logged live (first-run download visibility),
@@ -180,7 +211,7 @@ def caption_images_joycaption(paths, prompt: str | None = None,
                 try:
                     on_progress(ready, len(paths))
                 except Exception:  # noqa: BLE001 — UI updates must not stop pipe draining
-                    logger.warning('joycaption: progress callback failed', exc_info=True)
+                    logger.warning('%s: progress callback failed', engine, exc_info=True)
 
     def _drain_stdout():
         try:
@@ -194,8 +225,8 @@ def caption_images_joycaption(paths, prompt: str | None = None,
                     # long) never starts.
                     if should_cancel and not cancelled['flag'] and should_cancel():
                         cancelled['flag'] = True
-                        logger.info('joycaption: stop requested — killing batch after '
-                                    '%d caption(s)', len(captions))
+                        logger.info('%s: stop requested after %d caption(s)',
+                                    engine, len(captions))
                         try:
                             proc.kill()
                         except Exception:  # noqa: BLE001
@@ -212,7 +243,7 @@ def caption_images_joycaption(paths, prompt: str | None = None,
                 if not line:
                     continue
                 stderr_tail.append(line)
-                logger.info('joycaption[sub]: %s', line)
+                logger.info('%s[sub]: %s', engine, line)
                 _reflect_stage(line, activity_token)
         except Exception:  # noqa: BLE001
             pass
@@ -243,12 +274,12 @@ def caption_images_joycaption(paths, prompt: str | None = None,
                 try:
                     on_caption(path, caption)
                 except Exception:      # noqa: BLE001
-                    logger.exception('joycaption: on_caption failed for %s', path)
+                    logger.exception('%s: on_caption callback failed', engine)
             if progress:
                 try:
                     progress(seen['n'], total)
                 except Exception:      # noqa: BLE001
-                    logger.exception('joycaption: progress callback failed')
+                    logger.exception('%s: progress callback failed', engine)
 
     # Wait in SHORT slices instead of one long wait(), so the queue above is
     # drained WHILE the child works — a single wait() would deliver every
@@ -285,20 +316,16 @@ def caption_images_joycaption(paths, prompt: str | None = None,
         t_out.join(timeout=5)
         t_err.join(timeout=5)
         if stalled:
-            logger.error('joycaption: worker printed nothing for %.0fs and was stopped '
+            logger.error('%s: worker printed nothing for %.0fs and was stopped '
                          'after %d/%d caption(s). Last subprocess output: %s',
-                         stall, len(captions), len(paths),
+                         engine, stall, len(captions), len(paths),
                          ' | '.join(list(stderr_tail)[-5:]) or '(none)')
         else:
-            # The dominant cause of a first-run timeout is the ~7 GB model download, not
-            # a hang — say so, and note the download is cached so a re-run resumes
-            # instead of restarting from zero. Anything already streamed is still
-            # returned below.
-            logger.error('joycaption: timed out after %.1fs while processing %d image(s) — '
-                         'if this was the FIRST run the ~7 GB model was still downloading; '
-                         'the partial download is cached, so just run captioning again to '
-                         'resume. Last subprocess output: %s',
-                         time.monotonic() - started, len(paths),
+            download_hint = (' If this was the first run, retry to resume the cached download.'
+                             if engine == 'joycaption' else '')
+            logger.error('%s: timed out after %.1fs while processing %d image(s).%s '
+                         'Last subprocess output: %s',
+                         engine, time.monotonic() - started, len(paths), download_hint,
                          ' | '.join(list(stderr_tail)[-5:]) or '(none)')
     t_out.join(timeout=5)
     t_err.join(timeout=5)
@@ -317,12 +344,12 @@ def caption_images_joycaption(paths, prompt: str | None = None,
     if errors_out is not None:
         errors_out.update(errors)
     if errors:
-        logger.info('joycaption: %d image error(s): %s',
-                    len(errors), list(errors.values())[:3])
+        logger.info('%s: %d image error(s): %s',
+                    engine, len(errors), list(errors.values())[:3])
     if not result and not cancelled['flag'] and not errors:
-        logger.warning('joycaption: no captions (rc=%s) stderr=%s',
-                       proc.returncode, ' | '.join(list(stderr_tail)[-6:]))
-    logger.info('joycaption: batch %s (%d/%d captioned, elapsed=%.1fs)',
-                'stopped' if cancelled['flag'] else 'finished',
+        logger.warning('%s: no captions (rc=%s) stderr=%s',
+                       engine, proc.returncode, ' | '.join(list(stderr_tail)[-6:]))
+    logger.info('%s: batch %s (%d/%d captioned, elapsed=%.1fs)',
+                engine, 'stopped' if cancelled['flag'] else 'finished',
                 len(result), len(paths), time.monotonic() - started)
     return result

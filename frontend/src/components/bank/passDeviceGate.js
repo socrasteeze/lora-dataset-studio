@@ -61,8 +61,9 @@ function localReady(key, caps, visionReady) {
       return !!caps?.face_scoring
     case 'watermark':
     case 'framing':
-    case 'caption':
       return !!visionReady
+    case 'caption':
+      return !!(visionReady || caps?.captioners?.qwen3vl)
     case 'tags':
       return !!caps?.wd14
     default:

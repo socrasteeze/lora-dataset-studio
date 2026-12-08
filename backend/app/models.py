@@ -299,7 +299,7 @@ class FaceDatasetImage(db.Model):
     # WHO wrote each of the two captions above. NULL = never recorded (what every
     # row that predates these columns carries, and what a caption-free row keeps) |
     # 'asserted' = a human typed, corrected or imported the text | 'joycaption' /
-    # 'ollama' = the engine that produced it. Same two vocabularies, same reasons,
+    # 'ollama' / 'wd14' / 'qwen3vl' = the engine that produced it. Same reasons
     # as face_cluster_origin and watermark_source on BankImage — and the same
     # consequence for the first: a FORCED caption pass SKIPS 'asserted' rows so it
     # never silently overwrites the user's own words. NULL is re-captionable on
@@ -645,7 +645,7 @@ class BankImage(db.Model):
     # WHO wrote that caption. NULL = never recorded (every row that predates this
     # column, and every uncaptioned row) | 'asserted' = a human wrote or corrected
     # it — usually in a Dataset, the only place this app offers a caption editor,
-    # and carried here by the Dataset -> Bank import | 'joycaption' / 'ollama' =
+    # and carried here by the Dataset -> Bank import | 'joycaption' / 'ollama' / 'qwen3vl' =
     # the engine that produced it. Exactly the two vocabularies already on this
     # table (face_cluster_origin's 'asserted', watermark_source's engine name),
     # and 'asserted' keeps its meaning: 🔄 Re-caption SKIPS those rows rather than

@@ -261,6 +261,7 @@ def local_capabilities() -> dict:
                            and (caps.get('ollama') or {}).get('vision_model_ready')),
             'aitoolkit': bool((caps.get('aitoolkit') or {}).get('valid')),
             'joycaption': bool((caps.get('captioners') or {}).get('joycaption')),
+            'qwen3vl': bool((caps.get('captioners') or {}).get('qwen3vl')),
             'face_scoring': bool(caps.get('face_scoring')),
             'masks': bool(caps.get('masks')),
             'bank_scoring': bool(caps.get('bank_scoring')),

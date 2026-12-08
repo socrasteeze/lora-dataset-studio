@@ -186,8 +186,9 @@ def _peer_row(caps):
     db.session.commit()
 
 
-def test_a_peer_with_joycaption_gets_an_infer_job_not_a_vision_one(
-        app, tmp_path, monkeypatch):
+@pytest.mark.parametrize('engine', ['joycaption', 'qwen3vl'])
+def test_a_peer_with_a_transformer_captioner_gets_an_infer_job(
+        app, tmp_path, monkeypatch, engine):
     """The hub routes by what the peer HAS, never by re-deciding the engine.
 
     JoyCaption is a local subprocess, so it rides the infer kind: the peer runs
@@ -210,13 +211,16 @@ def test_a_peer_with_joycaption_gets_an_infer_job_not_a_vision_one(
                         lambda *a, **k: pytest.fail('used the vision kind'))
 
     with app.app_context():
-        _peer_row({'joycaption': True, 'ollama': True})
+        _peer_row({'joycaption': True, 'ollama': True, 'qwen3vl': engine == 'qwen3vl'})
         bank, _ = banks.create_bank('local', 'Cap', str(_two_same_named(tmp_path)))
         job = banks.start_caption(app, 'local', bank.id, device_id=PEER)
         assert job['error'] is None, job['error']
-        caps = [r.caption for r in BankImage.query.filter_by(bank_id=bank.id)]
+        rows = BankImage.query.filter_by(bank_id=bank.id).all()
+        caps = [r.caption for r in rows]
+        if engine == 'qwen3vl':
+            assert all(r.caption_origin == engine for r in rows)
 
-    assert sent['script'] == 'joycaption_infer.py'
+    assert sent['script'] == f'{engine}_infer.py'
     assert sent['cache_path'] is None, 'the caption script writes no .npz'
     assert sent['n'] == 2
     assert caps == ['a red dress', 'a red dress'], caps

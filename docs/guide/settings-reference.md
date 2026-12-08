@@ -834,7 +834,8 @@ fixed sizes on purpose.
 
 | Value | Behaviour |
 |---|---|
-| `auto` *(default)* | Prefer JoyCaption (via ai-toolkit), then the local vision model. An **Anima** dataset uses `captioning.anima_auto_model` with the selected caption format. |
+| `auto` *(default)* | Start with cached Qwen3-VL, or JoyCaption when Qwen3-VL is unavailable. The local LLM covers remaining images. Anima skips JoyCaption and uses `captioning.anima_auto_model` for fallback. |
+| `qwen3vl` | Qwen3-VL only. Requires the ai-toolkit runtime and a complete local snapshot of `huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated` in the configured or default Hugging Face cache. |
 | `joycaption` | JoyCaption only. |
 | `ollama` | Local vision model only. |
 | `wd14` | WD14 Tagger from local weights, using the configured WD14 threshold and device. Booru dataset captions and Caption Lab previews only. Refuses prose, Concept datasets and Bank captioning. Character datasets omit character-name tags; Style datasets may keep them. Install missing tools or weights in Setup > Quality tools. Auto never uses WD14. |
@@ -1813,7 +1814,7 @@ A flat cheat-sheet of the main `config.json` keys, for quick lookup or hand-edit
 | `krea.steps` | Krea 2 Edit sampler steps (default `8`). |
 | `krea.base_model` | Krea 2 Edit base model file. Blank = auto-resolve a Turbo then Raw build. |
 | `krea.identity_lora` | Krea 2 Edit identity LoRA, relative to `models/loras`. |
-| `captioning.backend` | Caption backend: `auto` (prefer JoyCaption, fall back to Ollama), `joycaption`, `ollama`, or `none`. |
+| `captioning.backend` | Caption backend: `auto`, `qwen3vl`, `joycaption`, `ollama`, `wd14`, or `none`. |
 | `captioning.bank_sidecar_sync` | Write a same-stem `.txt` next to a Bank image when its caption is set or changed. Default on. Skipped when Read-only Source protects the folder. A cleared caption does not delete the sidecar. |
 | `training.starting_presets` | Preset id a new dataset starts on, per family and dataset type: `{family: {character|concept|style: preset id}}`. Empty means app defaults. |
 | `training.default_family` | Default model family preselected for new training runs (`zimage`, `sdxl`, `krea`, `flux`, `flux2klein`, or `anima`). |

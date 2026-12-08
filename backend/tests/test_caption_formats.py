@@ -188,7 +188,7 @@ def test_krea_character_uses_default_appearance(saved):
     assert 'Describe any visible makeup' in prompt
     assert 'Only name clearly visible products.' in prompt
     assert 'Omit facial hair' in prompt
-    assert 'wearing glasses or not wearing glasses' in prompt
+    assert 'wearing glasses, wearing sunglasses, or not wearing glasses' in prompt
     assert 'a woman or a person' in prompt
     assert clean('A woman with long dark brown hair tied up and glasses sits in a blue jacket.') == (
         'A woman with glasses sits in a blue jacket.')
@@ -210,7 +210,7 @@ def test_krea_character_uses_saved_appearance_in_prompt_and_cleaner():
     assert 'Omit glasses and sunglasses' in prompt
     assert 'Omit makeup and nails.' in prompt
     assert 'beard, stubble, or a clean-shaven face' in prompt
-    assert 'wearing glasses or not wearing glasses' not in prompt
+    assert 'wearing glasses, wearing sunglasses, or not wearing glasses' not in prompt
     assert 'Describe any visible makeup' not in prompt
     assert clean(
         'A person with long dark brown hair tied up, wearing lipstick and glasses, sits in a coat.'

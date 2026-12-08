@@ -55,6 +55,12 @@ export const CAPTION_ORIGINS = [
       + 'unless you tick the box that says otherwise.',
   },
   {
+    key: 'qwen3vl',
+    chip: 'Qwen3-VL',
+    short: 'Written by Qwen3-VL',
+    title: 'Written by Qwen3-VL from local weights.',
+  },
+  {
     key: 'joycaption',
     chip: 'JoyCaption',
     short: 'Written by JoyCaption',
@@ -65,8 +71,7 @@ export const CAPTION_ORIGINS = [
     chip: 'Local LLM',
     short: 'Written by the local LLM vision model',
     title: 'Written by the local LLM vision model (Ollama or LM Studio, whichever is '
-      + 'configured). With the Auto backend this is the '
-      + 'second half of the run · the images JoyCaption did not caption.',
+      + 'configured). Auto can use this model for remaining images.',
   },
   {
     key: 'pixai',

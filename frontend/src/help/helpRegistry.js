@@ -2181,7 +2181,7 @@ const TOPICS = [
      'panorama', 'wide', 'too large', 'rejects images', '8192', '16384', 'no limit',
      'unlimited', 'oversized', 'caption', 'captioning', 'joycaption']),
   setting('captioning.backend', 'captioning', 'captioning-backend', 'Captioning backend',
-    ['caption', 'captioning', 'backend', 'joycaption', 'ollama', 'auto', 'wd14', 'wd14 tagger',
+    ['caption', 'captioning', 'backend', 'joycaption', 'qwen3-vl', 'ollama', 'auto', 'wd14', 'wd14 tagger',
      'qwen', 'qwen3-vl', 'anima']),
   setting('captioning.bank_sidecar_sync', 'captioning', 'captioning-bank-sidecar-sync',
     'Write Bank caption files',

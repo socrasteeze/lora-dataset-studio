@@ -1279,7 +1279,7 @@ def bank_caption(bank_id):
     size preset ('concise'|'detailed', absent = standard) — same lane as the dataset
     caption; invalid → 400.
 
-    {backend} ('auto'|'joycaption'|'ollama') and {ollama_model} override the engine
+    {backend} ('auto'|'joycaption'|'qwen3vl'|'ollama') and {ollama_model} override the engine
     and the vision model for THIS run only, without touching the global settings —
     same keys and same validation as the dataset caption options. {statuses} picks
     the scope: any combination of "keep" / "pending" / "reject". "reject" aims the

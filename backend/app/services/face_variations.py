@@ -2595,7 +2595,7 @@ APPEARANCE_FAMILY_META = {
         'hint': 'glasses and sunglasses',
         'leak_chip': 'glasses',
         'prose_omit': 'glasses, sunglasses or spectacles',
-        'prose_describe': 'glasses or sunglasses when worn, or their absence',
+        'prose_describe': 'glasses state in one short clause (wearing glasses, wearing sunglasses, or not wearing glasses)',
         'booru_omit': 'glasses, sunglasses, spectacles',
         'concise': 'glasses',
         'shorten_omit': 'glasses, sunglasses',
@@ -2716,7 +2716,7 @@ def _appearance_caption_prompt(mode, appearance) -> str:
         meta = APPEARANCE_FAMILY_META[fam]
         if _family_state(appearance, fam) == 'omit':
             omit_bits.append(meta['booru_omit'] if mode == 'booru' else meta['prose_omit'])
-        elif fam != 'glasses':
+        elif fam != 'glasses' or mode != 'booru':
             if mode == 'booru':
                 describe_bits.append(
                     meta.get('booru_describe')
@@ -2781,7 +2781,8 @@ def krea_character_caption_prompt(appearance) -> str:
             'Describe facial hair or its absence, such as a beard, stubble, or a clean-shaven face.'),
         'glasses': (
             'Omit glasses and sunglasses, including whether they are worn.',
-            'Include glasses state (wearing glasses or not wearing glasses).'),
+            'Always state glasses in one short clause: wearing glasses, wearing sunglasses, '
+            'or not wearing glasses. Never skip it.'),
     }
     guidance = []
     for family, (omit, describe) in rules.items():

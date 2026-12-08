@@ -96,6 +96,7 @@ _REQUIRED_CAP_HINT = {
     'bank_scoring': 'bank-scoring',
     'face_scoring': 'face-scoring',
     'joycaption': 'JoyCaption',
+    'qwen3vl': 'Qwen3-VL',
     'ollama': 'Ollama with a vision model',
 }
 
@@ -113,7 +114,7 @@ PASS_PEER_CAPS = {
     'faces': ('face_scoring',),
     'watermark': ('ollama',),
     'framing': ('ollama',),
-    'caption': ('joycaption', 'ollama'),
+    'caption': ('joycaption', 'ollama', 'qwen3vl'),
 }
 
 PASS_LABELS = {
@@ -140,6 +141,11 @@ def peer_capabilities(device_id) -> dict | None:
         return {}
 
 
+def _missing_peer_stack(caps, needed):
+    # A heartbeat from before Qwen3-VL cannot run the new worker.
+    return all(caps.get(cap, False if cap == 'qwen3vl' else None) is False for cap in needed)
+
+
 def peer_refusal(device_id, step) -> str | None:
     """The missing stack that stops ``step`` running on this peer, or None.
 
@@ -153,7 +159,7 @@ def peer_refusal(device_id, step) -> str | None:
     caps = peer_capabilities(device_id)
     if caps is None:
         return None
-    if not all(caps.get(cap) is False for cap in needed):
+    if not _missing_peer_stack(caps, needed):
         return None
     return ' or '.join(_REQUIRED_CAP_HINT.get(cap, cap) for cap in needed)
 
@@ -221,7 +227,7 @@ def device_pass_gate(device_id, step) -> dict:
         return ok
 
     hint = ' or '.join(_REQUIRED_CAP_HINT.get(cap, cap) for cap in needed)
-    if all(caps.get(cap) is False for cap in needed):
+    if _missing_peer_stack(caps, needed):
         return {'ok': False, 'blocked': True, 'warn': None, 'label': label_for,
                 'reason': f'{label} reports no {hint}'}
     if all(not isinstance(caps.get(cap), bool) for cap in needed):

@@ -71,6 +71,13 @@ test('the engine picker never offers "none" — captioning with nothing is not a
   assert.match(block, /ENGINE_OPTIONS\.filter\(\(o\) => o\.id !== 'none'\)/);
 });
 
+test('the shared Bank and Dataset picker offers Qwen3-VL only', () => {
+  const options = fs.readFileSync(
+    new URL('../dataset/CaptionOptionsPopover.jsx', import.meta.url), 'utf8');
+  assert.match(options, /id: 'qwen3vl', label: 'Qwen3-VL only'/);
+  assert.match(options, /id: 'auto', label: AUTO_CAPTION_LABEL/);
+});
+
 test('the model picker is inert unless the engine can reach Ollama, and keeps an unknown model', () => {
   assert.match(ws, /const ollamaPicksApply = OLLAMA_RELEVANT\.has\(captionEngine\)/);
   const i = ws.indexOf('aria-label="Caption vision model"');

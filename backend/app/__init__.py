@@ -527,7 +527,7 @@ _SCHEMA_ADDITIONS = (
     # never gains it simply has no assertions and clusters exactly as before.
     ('bank_image', 'face_cluster_origin', 'VARCHAR(10)'),
     # WHO wrote a caption: NULL = never recorded | 'asserted' (a human) |
-    # 'joycaption'/'ollama' (the engine). Deliberately NO server default: NULL is
+    # 'joycaption'/'ollama'/'wd14'/'qwen3vl' (the engine). Deliberately NO server default: NULL is
     # the value that carries meaning here, and back-filling every existing row
     # with 'joycaption' or with 'asserted' would BOTH be a claim nobody measured
     # — the first would make Re-caption destroy hand-written work it just

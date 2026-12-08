@@ -1808,7 +1808,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
           Engine
           <Select size="md" value={captionEngine} onChange={(e) => setCaptionEngine(e.target.value)}
             disabled={live} aria-label="Caption engine"
-            title="Which engine writes this run's captions, without changing your Settings. Auto is a CHAIN, not a choice between two: JoyCaption drafts, then Ollama covers whatever it missed."
+            title="If Qwen3-VL is unavailable, Auto uses JoyCaption first."
             className={captionSelectClass}>
             {/* 'none' is dropped on purpose: "caption with nothing" is not a pass. */}
             {ENGINE_OPTIONS.filter((o) => o.id !== 'none')

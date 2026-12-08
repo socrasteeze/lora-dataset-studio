@@ -46,7 +46,9 @@ DEFAULT_PROMPT = (
     "framing as flowing natural-language prose. Be literal and explicit; no euphemisms.")
 
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_INFER_DIR = os.path.dirname(os.path.abspath(__file__))
+if _INFER_DIR not in sys.path:
+    sys.path.insert(0, _INFER_DIR)
 from bank_image_guard import read_validated_bank_image  # noqa: E402
 
 # Library banners belong on the progress channel, not the result one: a bare
@@ -74,12 +76,13 @@ def _model_is_cached() -> bool:
         return False
 
 
-def _hub_dirs() -> list[str]:
+def _hub_dirs(hf_home=None) -> list[str]:
     """HF_HOME's hub first, then the user's default Hugging Face cache, where a
     copy downloaded by another tool may already sit."""
     dirs = []
-    if os.environ.get('HF_HOME'):
-        dirs.append(os.path.join(os.environ['HF_HOME'], 'hub'))
+    hf_home = os.environ.get('HF_HOME') if hf_home is None else hf_home
+    if hf_home:
+        dirs.append(os.path.join(hf_home, 'hub'))
     dirs.append(os.path.join(os.path.expanduser('~'), '.cache', 'huggingface', 'hub'))
     return dirs
 

@@ -6,13 +6,12 @@ the same column.  A forced caption pass ("Re-caption") therefore could not spare
 the first without also sparing the second, and said so on screen: it warned that
 it was about to destroy hand-written work it had no way to recognise.
 
-NO NEW VOCABULARY.  Both values are lifted from columns that already exist on
-the SAME tables, so a reader who knows one knows this one:
+The values follow the provenance conventions already used on these tables:
 
   * ``ASSERTED`` ('asserted') is ``BankImage.face_cluster_origin``'s value, with
     the same meaning and the same consequence — a human declared this, so the
     pass SKIPS the row instead of overwriting the user's word.
-  * ``ENGINES`` ('joycaption' | 'ollama' | 'wd14') is ``BankImage.watermark_source``'s
+  * ``ENGINES`` ('joycaption' | 'ollama' | 'wd14' | 'qwen3vl') is ``BankImage.watermark_source``'s
     idea: record WHICH engine decided, because a bank is captioned over weeks
     and can hold both (the 'auto' backend even writes with both engines inside a
     single run).
@@ -44,7 +43,8 @@ ASSERTED = 'asserted'
 JOYCAPTION = 'joycaption'
 OLLAMA = 'ollama'
 WD14 = 'wd14'
-ENGINES = (JOYCAPTION, OLLAMA, WD14)
+QWEN3VL = 'qwen3vl'
+ENGINES = (JOYCAPTION, OLLAMA, WD14, QWEN3VL)
 
 # Preserve historical caption origins when transferring existing captions.
 VALUES = (ASSERTED,) + ENGINES + ('pixai', 'pixai_hybrid')
@@ -53,7 +53,7 @@ VALUES = (ASSERTED,) + ENGINES + ('pixai', 'pixai_hybrid')
 def engine_origin(engine):
     """The origin value for a resolved captioning engine, or None.
 
-    'auto' is deliberately NOT a value: it is a CHAIN (JoyCaption first, Ollama
+    'auto' is deliberately NOT a value: it is a CHAIN (Qwen3-VL or JoyCaption first, Ollama
     for what it missed), so recording it would name a policy instead of the
     engine that actually wrote the sentence — the very thing watermark_source
     exists to avoid.  Callers that cannot tell which half ran pass None and the

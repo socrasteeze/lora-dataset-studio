@@ -26,7 +26,8 @@ const MAX_CANDIDATES = 4;
 
 // Short labels for a candidate card header (the long option labels are for the picker).
 const ENGINE_SHORT = {
-  '': 'Default engine', auto: 'Auto', joycaption: 'JoyCaption', ollama: 'Ollama',
+  '': 'Default engine', auto: 'Auto', qwen3vl: 'Qwen3-VL only',
+  joycaption: 'JoyCaption', ollama: 'Ollama',
   wd14: 'WD14',
 };
 const VOCAB_SHORT = { '': '', explicit: 'Explicit', clinical: 'Clinical', safe: 'Safe' };
@@ -195,7 +196,7 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
 
       {!modelsReachable && (
         <p className="m-0 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-1.5 text-2xs text-amber-200">
-          {picker.down} Candidates can still run on JoyCaption.
+          {picker.down} Candidates can still use Qwen3-VL or JoyCaption.
         </p>
       )}
 

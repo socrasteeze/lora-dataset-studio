@@ -12,7 +12,7 @@ import {
    alias would silently stop matching rows that already exist. */
 test('stored caption origins keep their keys, including PixAI', () => {
   assert.deepEqual(CAPTION_ORIGINS.map((o) => o.key),
-                   ['asserted', 'joycaption', 'ollama', 'pixai', 'wd14', 'pixai_hybrid']);
+                   ['asserted', 'qwen3vl', 'joycaption', 'ollama', 'pixai', 'wd14', 'pixai_hybrid']);
   for (const o of CAPTION_ORIGINS) {
     assert.equal(typeof o.chip, 'string');
     assert.ok(o.chip.length, o.key);
@@ -47,6 +47,12 @@ test('WD14 captions have a known origin with the tagger label', () => {
   assert.equal(info.known, true);
   assert.equal(info.chip, 'WD14 Tagger');
   assert.match(info.title, /local weights/);
+});
+
+test('Qwen3-VL captions have their own chip', () => {
+  const info = captionOriginInfo('qwen3vl');
+  assert.equal(info.known, true);
+  assert.equal(info.chip, 'Qwen3-VL');
 });
 
 test('the two engines are named apart, and neither answers for the other', () => {

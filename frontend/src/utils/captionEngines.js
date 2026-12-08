@@ -34,6 +34,9 @@
    Concept path the stored text IS Ollama's rewrite of a JoyCaption draft, and
    calling it either one alone would be false. */
 export const CAPTION_WRITERS = [
+  { key: 'qwen3vl', short: 'Qwen3-VL', solo: 'Written by Qwen3-VL.' },
+  { key: 'qwen3vl_refined', short: 'Qwen3-VL + local LLM',
+    solo: 'Drafted by Qwen3-VL, rewritten by the local LLM vision model.' },
   { key: 'joycaption', short: 'JoyCaption', solo: 'Written by JoyCaption.' },
   // The KEYS are the backend contract and never move. The WORDS follow what the
   // stored value means now: 'ollama' has meant "the configured local provider"
@@ -49,13 +52,11 @@ export const CAPTION_WRITERS = [
 
 // Why this line is worth a glance, for the control's title/tooltip. States the
 // mechanism, then the lever — never "contact support".
+export const AUTO_CAPTION_LABEL = 'Auto · Qwen3-VL, then the local LLM';
+export const AUTO_CAPTION_HELP = 'If Qwen3-VL is unavailable, Auto uses JoyCaption first.';
 export const CAPTION_ENGINE_WHY =
-  'The Auto backend uses JoyCaption first and falls back to the local LLM vision model, '
-  + 'and the two write in different styles. An Anima dataset skips JoyCaption and uses the '
-  + 'configured Qwen3-VL model. '
-  + 'WD14 Tagger writes booru dataset captions only. Auto never uses WD14. '
-  + 'Pick one engine in ⚙️ Options to keep a '
-  + 'single voice across a dataset.';
+  'Auto tries Qwen3-VL, then the local LLM. When Qwen3-VL is unavailable, '
+  + 'JoyCaption takes its place except on Anima. Pick one engine in Options.';
 
 /** [{key, short, solo, n}] for the engines that actually wrote something, in
  *  canonical order — then any key this build doesn't know, which is listed under its

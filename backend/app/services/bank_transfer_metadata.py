@@ -430,7 +430,7 @@ def dataset_restore_values(value, fingerprint=None) -> dict:
     if out.get('source') not in ('generated', 'import'):
         out['source'] = 'import'
     if out.get('caption_short_origin') not in (
-            None, 'asserted', 'joycaption', 'ollama'):
+            None, 'asserted', 'joycaption', 'ollama', 'qwen3vl'):
         out['caption_short_origin'] = None
     return out
 

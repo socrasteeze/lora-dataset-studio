@@ -1015,7 +1015,7 @@ def dual_captions_enabled(ds) -> bool:
 # All three are OVERRIDES of the global captioning defaults: an empty value means
 # "follow the global default" (captioning.backend / ollama.vision_model), so a
 # dataset that never touched the popover behaves byte-for-byte as before.
-_CAPTION_BACKENDS = ('auto', 'joycaption', 'ollama', 'wd14', 'none')
+_CAPTION_BACKENDS = ('auto', 'joycaption', 'qwen3vl', 'ollama', 'wd14', 'none')
 _RETIRED_CAPTION_BACKENDS = ('pixai', 'pixai_hybrid')
 # Extra instructions are APPENDED to the built caption prompt (never replace it),
 # so the kind rules (identity/concept/style omission) and the post-filter cleaners
@@ -1267,7 +1267,7 @@ def set_dataset_klein_model(user_id, dataset_id, name):
 
 
 # --- Who actually WROTE the captions of a pass ---------------------------------
-# The 'auto' backend is the default, and it is a CHAIN, not a coin toss: JoyCaption
+# The 'auto' backend is the default. Cached Qwen3-VL or JoyCaption
 # drafts what it can (a whole batch in one model load), Ollama covers what it didn't
 # — and on a Concept dataset Ollama rewrites Joy's drafts as well. Three different
 # writing styles can therefore come out of one pass, and until now nothing told the
@@ -1277,6 +1277,7 @@ def set_dataset_klein_model(user_id, dataset_id, name):
 CAPTION_WRITER_JOYCAPTION = 'joycaption'          # JoyCaption's own words
 CAPTION_WRITER_OLLAMA = 'ollama'                  # written by the Ollama vision model
 CAPTION_WRITER_REFINED = 'joycaption_refined'     # a JoyCaption draft rewritten by Ollama
+CAPTION_WRITER_QWEN3VL_REFINED = 'qwen3vl_refined'  # a Qwen3-VL draft rewritten by Ollama
 CAPTION_WRITER_WD14 = 'wd14'                     # WD14 Tagger booru tags
 # Stored nowhere and read by the UI as keys — treat them like catalog labels: adding
 # one is free, renaming one breaks the caller that reads it.
@@ -7910,8 +7911,8 @@ def _caption_write_blocked(img, *, force, spare_asserted, field='caption'):
 
 
 def _cc_store_joy_drafts(ds, refine_targets, remaining, jc_errors, concept_desc,
-                         force, spare_asserted, token, report, outcome, cleaner):
-    """Store mechanically scrubbed Joy drafts and report refused images.
+                         force, spare_asserted, token, report, outcome, cleaner, engine):
+    """Store mechanically scrubbed drafts and report refused images.
     Live progress belongs to the draft batch; returns the (written,
     vanished, spared) deltas without counting those drafts twice."""
     n = 0
@@ -7922,8 +7923,8 @@ def _cc_store_joy_drafts(ds, refine_targets, remaining, jc_errors, concept_desc,
         remaining = [(image_id, p) for image_id, p in remaining if p in jc_errors]
     if remaining:
         _record_caption_skips(outcome, remaining, jc_errors)
-        logger.info('caption concept: %d image(s) refused by JoyCaption, first '
-                    'reason: %s', len(remaining),
+        logger.info('caption concept: %d image(s) refused by %s, first '
+                    'reason: %s', len(remaining), engine,
                     _first_caption_skip_reason(remaining, jc_errors))
     leak_re = _concept_terms_re(_fallback_concept_terms(concept_desc))
     for image_id, p, joycap in refine_targets:
@@ -7945,16 +7946,16 @@ def _cc_store_joy_drafts(ds, refine_targets, remaining, jc_errors, concept_desc,
         if not final:
             continue
         caption_origin.stamp(img, _cap_caption(_with_camera_pose_phrase(img, final)),
-                             caption_origin.JOYCAPTION)
+                             engine)
         db.session.commit()
         n += 1
-        _writer(report, CAPTION_WRITER_JOYCAPTION)
+        _writer(report, engine)
     return n, vanished, spared
 
 
 def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
                           concept_desc, extra_instructions, force,
-                          spare_asserted, token, report, cleaner, format_rule):
+                          spare_asserted, token, report, cleaner, format_rule, engine):
     """Qwen refine of each Joy draft with the direct-Qwen and Joy-draft
     fallbacks and the ban-list enforcement. Moved verbatim from
     _caption_concept; stops at an image boundary on cancel and returns the
@@ -7992,7 +7993,8 @@ def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
         # outcomes below, rather than being decided by the branch we are in:
         # a Joy draft kept because the refine was unusable is JoyCaption's
         # sentence, not Qwen's.
-        writer = CAPTION_WRITER_REFINED
+        writer = (CAPTION_WRITER_QWEN3VL_REFINED if engine == caption_origin.QWEN3VL
+                  else CAPTION_WRITER_REFINED)
         if _refine_output_ok(refined, joycap):
             final = refined
             origin = caption_origin.OLLAMA
@@ -8010,8 +8012,8 @@ def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
                 alt = ''
             alt = (alt or '').strip().strip('"').strip()
             final = alt or joycap
-            writer = CAPTION_WRITER_OLLAMA if alt else CAPTION_WRITER_JOYCAPTION
-            origin = caption_origin.OLLAMA if alt else caption_origin.JOYCAPTION
+            writer = CAPTION_WRITER_OLLAMA if alt else engine
+            origin = caption_origin.OLLAMA if alt else engine
         final = cleaner(_enforce_concept_omission(final, leak_re, data, concept_desc,
                                                  describe=describe) or final)
         # Re-read only now: everything above is model work measured in
@@ -8030,8 +8032,7 @@ def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
             # prose), scrubbed of any leak; leave blank if even that fails.
             final = cleaner(_enforce_concept_omission(joycap, leak_re, data, concept_desc,
                                                      describe=describe) or joycap)
-            writer = CAPTION_WRITER_JOYCAPTION
-            origin = caption_origin.JOYCAPTION
+            writer = origin = engine
             if not _usable_caption(final):
                 # force=re-do-all: overwrite any stale pre-fix caption with blank
                 # (trigger-only is valid for a concept LoRA) rather than retain it.
@@ -8113,7 +8114,7 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
     if (backend or '').strip().lower() == 'wd14':
         from .wd14_tagger import CONCEPT_REFUSAL
         raise RuntimeError(CONCEPT_REFUSAL)
-    # Anima Auto is the local Qwen3-VL model, not the JoyCaption chain.
+    # Anima Auto uses its own configured local LLM model for fallback.
     anima_auto = (_is_anima_dataset(ds) and (backend or '').strip().lower() == 'auto')
     if anima_auto and not ollama_model:
         from .vision_ollama import anima_auto_vision_model
@@ -8156,19 +8157,20 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
     spared = 0           # hand-written ('asserted') captions left untouched
     remaining = list(todo)
     refine_targets = []  # (image_id, p, joycap) -> Joy draft refined by Qwen
-    # 1) JoyCaption batch (draft) when the backend allows it.
-    if backend in ('auto', 'joycaption') and not anima_auto:
+    from .joycaption import ENGINE_NAMES, caption_images_joycaption, is_available, select_engine
+    engine = select_engine(backend, anima_auto=anima_auto)
+    if engine in ENGINE_NAMES:
         jc = {}
         jc_errors = {}
         try:
-            from .joycaption import caption_images_joycaption, is_available
-            if is_available():
+            if engine == caption_origin.QWEN3VL or is_available():
+                name = ENGINE_NAMES[engine]
                 dataset_activity.progress(
-                    token, detail=f'Loading JoyCaption model and captioning {len(todo)} images…')
-                joy_detail = ('Drafting concept captions with JoyCaption…'
-                              if backend == 'auto' else 'Captioning with JoyCaption…')
+                    token, detail=f'Loading {name} model and captioning {len(todo)} images…')
+                joy_detail = (f'Drafting concept captions with {name}…'
+                              if backend == 'auto' else f'Captioning with {name}…')
                 jc = caption_images_joycaption(
-                    [p for _, p in todo], prompt=cap_prompt, activity_token=token,
+                    [p for _, p in todo], prompt=cap_prompt, activity_token=token, engine=engine,
                     should_cancel=lambda: dataset_activity.cancel_requested(ds.id),
                     errors_out=jc_errors,
                     on_progress=lambda ready, total: dataset_activity.progress(
@@ -8178,7 +8180,7 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
         except RuntimeError:
             raise
         except Exception as e:
-            logger.warning('caption concept: JoyCaption indisponible (%s)', e)
+            logger.warning('caption concept: %s unavailable (%s)', engine, e)
         still = []
         for image_id, p in remaining:
             cap = (jc.get(p) or '').strip().strip('"').strip()
@@ -8189,7 +8191,7 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
         remaining = still
     # 2a) Backend 'joycaption' forced: no Qwen. Store Joy drafts scrubbed mechanically
     #     (leak_re from the desc words only) - respects "no Ollama fallback".
-    if backend == 'joycaption':
+    if backend in ENGINE_NAMES:
         # The images JoyCaption refused are HANDLED — nothing else in this run will
         # look at them, because forcing the backend is exactly the promise that no
         # Ollama pass follows. Counting them here is what keeps the indicator from
@@ -8197,7 +8199,7 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
         # freeze was reported on the main lane and fixed there (see caption_images).
         jn, jv, js = _cc_store_joy_drafts(
             ds, refine_targets, remaining, jc_errors, concept_desc, force,
-            spare_asserted, token, report, outcome, cleaner)
+            spare_asserted, token, report, outcome, cleaner, engine)
         n += jn
         vanished += jv
         spared += js
@@ -8236,7 +8238,7 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
         try:
             rn, rv, rs = _cc_refine_joy_drafts(
                 ds, refine_targets, describe, leak_re, cap_prompt, concept_desc,
-                extra_instructions, force, spare_asserted, token, report, cleaner, format_rule)
+                extra_instructions, force, spare_asserted, token, report, cleaner, format_rule, engine)
             n += rn
             vanished += rv
             spared += rs
@@ -8438,8 +8440,8 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
     for targeted identity-leak recaptioning, with the same engine/mode/kind
     context and cleanup rules as the full batch. None means the whole dataset.
 
-    captioning.backend selects none (RuntimeError mapped to 409), joycaption
-    (no Ollama fallback), ollama (never try JoyCaption), or auto (JoyCaption
+    captioning.backend selects none (RuntimeError mapped to 409), joycaption or qwen3vl
+    (one worker only), ollama (local LLM only), or auto (Qwen3-VL or JoyCaption
     first, then Ollama for remaining images).
 
     Optional report records per-engine written counts: joycaption, ollama,
@@ -8555,14 +8557,16 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
             logger.info('captioning finished: dataset=%s backend=wd14 captioned=%s '
                         'elapsed=%.1fs', dataset_id, n, time.monotonic() - started)
             return n
-        # Anima Auto uses the configured Qwen3-VL model and does not try JoyCaption.
+        # Anima Auto uses its own configured local LLM model for fallback.
         anima_auto = backend == 'auto' and _is_anima_dataset(ds)
         if anima_auto and not ollama_model:
             from .vision_ollama import anima_auto_vision_model
             ollama_model = anima_auto_vision_model()
-        # 1) Batch JoyCaption with one 8B NF4 model load in ai-toolkit's venv;
-        # skip entirely when backend forces Ollama, and on an Anima Auto pass.
-        if backend in ('auto', 'joycaption') and not anima_auto:
+        from .joycaption import (ENGINE_NAMES, availability, caption_images_joycaption,
+                                 is_available, select_engine)
+        engine = select_engine(backend, anima_auto=anima_auto)
+        if engine in ENGINE_NAMES:
+            name = ENGINE_NAMES[engine]
             jc = {}
             # Why an image came back WITHOUT a caption, keyed by path. In 'auto' the
             # Ollama phase covers those images and the reason is noise; with
@@ -8570,15 +8574,14 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
             # material available to tell the user what happened to them.
             jc_errors: dict = {}
             try:
-                from .joycaption import availability, caption_images_joycaption, is_available
-                if is_available():
+                if engine == caption_origin.QWEN3VL or is_available():
                     dataset_activity.progress(
                         token,
-                        detail=f'Loading JoyCaption model and captioning {len(todo)} images…')
+                        detail=f'Loading {name} model and captioning {len(todo)} images…')
                     # Omit facial descriptions so identity binds to the trigger rather than
                     # caption words (research 2026-06-14).
                     jc = caption_images_joycaption(
-                        [p for _, p in todo], prompt=cap_prompt, activity_token=token,
+                        [p for _, p in todo], prompt=cap_prompt, activity_token=token, engine=engine,
                         should_cancel=lambda: dataset_activity.cancel_requested(dataset_id),
                         errors_out=jc_errors,
                         on_progress=lambda ready, total: dataset_activity.progress(
@@ -8596,7 +8599,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                 raise
             except Exception as e:
                 joycaption_note = str(e)
-                logger.warning('caption_images: JoyCaption indisponible (%s)', e)
+                logger.warning('caption_images: %s unavailable (%s)', engine, e)
             still = []
             for image_id, p in remaining:
                 cap = (jc.get(p) or '').strip().strip('"').strip()
@@ -8616,17 +8619,17 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                         continue
                     caption_origin.stamp(
                         img, _cap_caption(_with_camera_pose_phrase(img, cleaned)),
-                        caption_origin.JOYCAPTION)
+                        engine)
                     db.session.commit()
                     n += 1
-                    _writer(report, CAPTION_WRITER_JOYCAPTION)
+                    _writer(report, engine)
                 else:
                     still.append((image_id, p))
             remaining = still
             dataset_activity.progress(
                 token, done=n + vanished + spared,
-                detail=f'JoyCaption finished; {len(remaining)} image(s) remaining…')
-            if backend == 'joycaption':  # Forced JoyCaption backend: no Ollama fallback.
+                detail=f'{name} finished. {len(remaining)} image(s) remaining.')
+            if backend in ENGINE_NAMES:
                 # These images are HANDLED — refused, but handled: nothing else will
                 # look at them in this run. Leaving them uncounted is what made a
                 # finished pass look STUCK: the indicator froze at "37/89" forever
@@ -8635,8 +8638,8 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                 if remaining:
                     dataset_activity.bump(token, len(remaining))
                     _record_caption_skips(outcome, remaining, jc_errors)
-                    logger.info('captioning: %d image(s) refused by JoyCaption, first '
-                                'reason: %s', len(remaining),
+                    logger.info('captioning: %d image(s) refused by %s, first '
+                                'reason: %s', len(remaining), engine,
                                 _first_caption_skip_reason(remaining, jc_errors))
                 logger.info('captioning finished: dataset=%s backend=%s captioned=%s '
                             'skipped=%s deleted_mid_pass=%s elapsed=%.1fs',
@@ -8706,7 +8709,8 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                 # otherwise see only the Ollama error and never learn JoyCaption's deps
                 # are missing, issue #6). backend='ollama' has no note -> re-raise as-is.
                 if joycaption_note:
-                    raise RuntimeError(f'JoyCaption unavailable: {joycaption_note} · Ollama: {e}') from e
+                    raise RuntimeError(
+                        f'{ENGINE_NAMES[engine]} unavailable: {joycaption_note} · Ollama: {e}') from e
                 raise
             finally:
                 unload_vision_model()  # Release VRAM to ComfyUI at batch end.
@@ -8725,19 +8729,19 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
 
 def caption_paths(paths, *, prompt=None, backend=None, ollama_model=None,
                   extra_instructions=None, should_cancel=None, on_caption=None,
-                  progress=None, outcome=None) -> dict:
+                  progress=None, outcome=None, anima_auto=False) -> dict:
     """Caption a list of image FILE PATHS with the app's configured engines, returning
     {path: caption}. Dataset-free, purely DESCRIPTIVE captioning (no trigger word, no
     identity/concept/style omission) for the image bank and the future launch-all
     pipeline — a bank caption is a plain description that doubles as search text.
 
     Reuses the SAME inference bricks as the dataset caption pass (`caption_images`):
-    JoyCaption in one batch load, then Ollama (Qwen3-VL) per image for whatever it
+    Qwen3-VL or JoyCaption in one batch load, then Ollama per image for whatever it
     didn't cover, gated by `captioning.backend`. What it deliberately SKIPS is all the
     per-dataset kind logic (prompt building, leak cleaners, dual shorts).
 
     prompt          : override the default neutral descriptive prompt.
-    backend         : override captioning.backend ('auto'|'joycaption'|'ollama'|'none').
+    backend         : override captioning.backend ('auto'|'joycaption'|'qwen3vl'|'ollama'|'none').
     ollama_model    : override the Ollama vision model (None = global default).
     extra_instructions : appended to the prompt (both engines), like the dataset options.
     should_cancel() : polled at each image boundary in the Ollama phase for a graceful
@@ -8824,14 +8828,20 @@ def caption_paths(paths, *, prompt=None, backend=None, ollama_model=None,
             progress(ready, total)
 
     remaining = list(paths)
-    # 1) JoyCaption batch (single 8B NF4 load via the ai-toolkit venv) — skipped when
-    # the backend forces 'ollama'.
+    from .joycaption import (ENGINE_NAMES, availability, caption_images_joycaption,
+                             is_available, select_engine)
+    engine = select_engine(backend, anima_auto=anima_auto)
     joycaption_note = ''
-    if backend in ('auto', 'joycaption'):
+    if engine in ENGINE_NAMES:
+        if backend == 'auto' and outcome is not None:
+            outcome['first_choice'] = engine
         jc = {}
+        qwen_errors = {}
+        qwen_diagnostics = {}
+        qwen_details = ({'errors_out': qwen_errors, 'diagnostics_out': qwen_diagnostics}
+                        if backend == caption_origin.QWEN3VL else {})
         try:
-            from .joycaption import availability, caption_images_joycaption, is_available
-            if is_available():
+            if engine == caption_origin.QWEN3VL or is_available():
                 # Land each caption AS IT ARRIVES rather than after the batch:
                 # `_emit` is what advances the whole-set counter and persists,
                 # so without this a 300-image batch reported 0 for ~22 minutes
@@ -8841,12 +8851,18 @@ def caption_paths(paths, *, prompt=None, backend=None, ollama_model=None,
                 def _jc_landed(path, cap):
                     cap = (cap or '').strip().strip('"').strip()
                     if cap and path not in out:
-                        _emit(path, _cap_caption(cap), caption_origin.JOYCAPTION)
+                        _emit(path, _cap_caption(cap), engine)
 
                 jc = caption_images_joycaption(remaining, prompt=cap_prompt,
+                                               engine=engine,
                                                should_cancel=should_cancel,
                                                on_caption=_jc_landed,
-                                               on_progress=_joycaption_progress)
+                                               on_progress=_joycaption_progress,
+                                               **qwen_details)
+                if not jc and qwen_diagnostics.get('returncode') not in (0, None):
+                    reason = next(iter(qwen_errors.values()), 'The Qwen3-VL worker stopped.')
+                    if not (should_cancel and should_cancel()):
+                        raise RuntimeError(reason)
             elif backend == 'joycaption':
                 raise RuntimeError(
                     'JoyCaption backend is not available · '
@@ -8857,18 +8873,18 @@ def caption_paths(paths, *, prompt=None, backend=None, ollama_model=None,
             raise
         except Exception as e:  # noqa: BLE001 — any JoyCaption crash falls back to Ollama in auto
             joycaption_note = str(e)
-            logger.warning('caption_paths: JoyCaption unavailable (%s)', e)
+            logger.warning('caption_paths: %s unavailable (%s)', engine, e)
         still = []
         for p in remaining:
             if p in out:
                 continue           # already landed live by _jc_landed
             cap = (jc.get(p) or '').strip().strip('"').strip()
             if cap:
-                _emit(p, _cap_caption(cap), caption_origin.JOYCAPTION)
+                _emit(p, _cap_caption(cap), engine)
             else:
                 still.append(p)
         remaining = still
-        if backend == 'joycaption':
+        if backend in ENGINE_NAMES:
             return out
     # 2) Ollama (Qwen3-VL) for whatever JoyCaption didn't cover, or the whole set when
     # the backend forces 'ollama'.
@@ -8936,7 +8952,8 @@ def caption_paths(paths, *, prompt=None, backend=None, ollama_model=None,
             # 'auto' tried JoyCaption first and it was unavailable, then Ollama failed too
             # — report BOTH so the caller isn't debugging blind (issue #6 reasoning).
             if joycaption_note:
-                raise RuntimeError(f'JoyCaption unavailable: {joycaption_note} · Ollama: {e}') from e
+                raise RuntimeError(
+                    f'{ENGINE_NAMES[engine]} unavailable: {joycaption_note} · Ollama: {e}') from e
             raise
         finally:
             unload_vision_model()  # hand the VRAM back to ComfyUI
@@ -9027,8 +9044,8 @@ def preview_caption(user_id, dataset_id, image_id, *, backend=None,
         return _preview_wd14_caption(ds, img, path, cleaner)
     preview_backend = resolved_backend
     preview_model = opts['ollama_model'] if ollama_model is _PREVIEW_UNSET else ollama_model
-    if preview_backend == 'auto' and _is_anima_dataset(ds):
-        preview_backend = 'ollama'
+    anima_auto = preview_backend == 'auto' and _is_anima_dataset(ds)
+    if anima_auto:
         if not (preview_model or '').strip():
             from .vision_ollama import anima_auto_vision_model
             preview_model = anima_auto_vision_model()
@@ -9039,7 +9056,7 @@ def preview_caption(user_id, dataset_id, image_id, *, backend=None,
         length=opts['length'] if length is None else length,
         instructions=opts['instructions'] if instructions is None else instructions,
         prompt=base_prompt, appearance=opts.get('appearance'),
-        should_cancel=should_cancel)
+        should_cancel=should_cancel, anima_auto=anima_auto)
     if result['caption'] and (mode == 'krea' or not is_concept(ds)):
         cleaned = _clean_caption_result(ds, result['caption'], cleaner, mode)
         result['caption'] = _cap_caption(_with_camera_pose_phrase(img, cleaned)) if cleaned else ''
@@ -9052,7 +9069,7 @@ def preview_caption(user_id, dataset_id, image_id, *, backend=None,
 
 def preview_caption_path(path, *, backend=None, ollama_model='', vocabulary=None,
                          length=None, instructions=None, should_cancel=None,
-                         prompt=None, appearance=None) -> dict:
+                         prompt=None, appearance=None, anima_auto=False) -> dict:
     """The Caption Lab's bench, on ONE FILE: validate a candidate config, compose its
     instructions, run it, and return the text. Writes NOTHING, anywhere.
 
@@ -9084,7 +9101,7 @@ def preview_caption_path(path, *, backend=None, ollama_model='', vocabulary=None
         ollama_model, allow_empty=True) or None
     started = time.perf_counter()
     out = caption_paths([path], backend=backend, ollama_model=ollama_model,
-                        prompt=composed_prompt, should_cancel=should_cancel)
+                        prompt=composed_prompt, should_cancel=should_cancel, anima_auto=anima_auto)
     duration_ms = int((time.perf_counter() - started) * 1000)
     caption = (out.get(path) or '').strip()
     # A stop consumed before the (single) image ran leaves no caption — surface it so the

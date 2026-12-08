@@ -959,6 +959,19 @@ _JOYCAPTION_IMPORTS = 'import transformers, bitsandbytes, accelerate'
 _JOYCAPTION_INSTALL = 'transformers bitsandbytes accelerate'
 
 
+def probe_qwen3vl(joycaption: dict | None = None) -> dict:
+    """Check for local weights and reuse the cached JoyCaption dependency probe."""
+    # infer_env adds the worker directory without importing any ML packages.
+    from qwen3vl_infer import cached_snapshot
+
+    if not cached_snapshot(cfg.aitoolkit_path('hf_home') or ''):
+        return {'ok': False, 'detail': 'No complete Qwen3-VL snapshot in the local Hugging Face cache.'}
+    deps = probe_joycaption() if joycaption is None else joycaption
+    if not deps['ok']:
+        return deps
+    return {'ok': True, 'detail': 'Qwen3-VL snapshot cached'}
+
+
 def probe_joycaption(aitoolkit: dict | None = None) -> dict:
     """Honest JoyCaption readiness. The old probe declared it available on the mere
     existence of the script + a configured ai-toolkit, so the app offered JoyCaption
@@ -2730,6 +2743,7 @@ def _probe_uncached():
     })
     comfy, models, klein, krea = results['comfy_models']
     aitoolkit, joycaption = results['training_captioner']
+    qwen3vl = probe_qwen3vl(joycaption)
     ollama = results['ollama']
     ollama_installed = results['ollama_installed']
     _lmstudio_url, _lmstudio_installed, lmstudio, lmstudio_model = results['lmstudio']
@@ -2862,6 +2876,8 @@ def _probe_uncached():
             # exact pip command when it can't, so the UI/error can name the fix.
             'joycaption': joycaption['ok'],
             'joycaption_detail': joycaption['detail'],
+            'qwen3vl': qwen3vl['ok'],
+            'qwen3vl_detail': qwen3vl['detail'],
             'ollama': ollama['ok'],
             # The ACTIVE provider's readiness, which is the question every screen
             # was really asking. Keyed on `ollama` alone, a working LM Studio

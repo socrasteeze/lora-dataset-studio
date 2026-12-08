@@ -17,7 +17,7 @@ const EMPTY_CAPS = {
   comfyui: { reachable: false, api_url: '', models: {} },
   ollama: { reachable: false, installed: false, binary_path: '', url: '', vision_model: '', vision_model_ready: false },
   aitoolkit: { configured: false, valid: false },
-  captioners: { joycaption: false, ollama: false },
+  captioners: { joycaption: false, qwen3vl: false, ollama: false },
   face_scoring: false,
   // Wheel-range verdict for the optional ML extras (insightface/numpy<2 publish
   // nothing outside 3.10–3.12). Defaults to SUPPORTED on purpose: an unknown

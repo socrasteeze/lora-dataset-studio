@@ -13876,10 +13876,10 @@ def _remote_caption(job, device_id, peer_kind, paths, by_path, extra,
     from .face_variations import DESCRIPTIVE_CAPTION_PROMPT
 
     prompt = DESCRIPTIVE_CAPTION_PROMPT + (('\n' + extra) if extra else '')
-    if peer_kind == 'joycaption':
+    if peer_kind in (caption_origin.JOYCAPTION, caption_origin.QWEN3VL):
         data = bank_remote.run_remote_pass(
             job, device_id,
-            script='joycaption_infer.py',
+            script=f'{peer_kind}_infer.py',
             by_path={p: by_path[p] for p in paths},
             extra_payload={'prompt': prompt, 'max_tokens': 300},
             cache_path=None,                 # this script writes no .npz
@@ -13922,6 +13922,8 @@ def _peer_caption_kind(device_id) -> str | None:
         caps = _json.loads(row.capabilities or '{}')
     except (TypeError, ValueError):
         return None
+    if caps.get('qwen3vl'):
+        return 'qwen3vl'
     if caps.get('joycaption'):
         return 'joycaption'
     if caps.get('ollama'):
@@ -13995,6 +13997,7 @@ def export_scene_captions(user_id, bank_id, statuses=None):
 # no pass ever writes it, and a pass that reported it would be reporting something
 # it did not do. Keys are the stored values (services/caption_origin.py) — frozen.
 _CAPTION_WRITER_NAMES = {
+    caption_origin.QWEN3VL: 'Qwen3-VL',
     caption_origin.JOYCAPTION: 'JoyCaption',
     # Neutral, and deliberately the SAME words the dataset's own writer summary
     # uses (frontend utils/captionEngines.js). The stored key is still 'ollama' --
@@ -14027,7 +14030,7 @@ def _caption_writers_note(wrote, unrecorded=0):
     dropped: swallowing it would rebuild the blind spot this note exists to close.
     """
     parts = []
-    for key in (caption_origin.JOYCAPTION, caption_origin.OLLAMA):
+    for key in _CAPTION_WRITER_NAMES:
         n = int(wrote.get(key) or 0)
         if n:
             parts.append(f'{n} by {_CAPTION_WRITER_NAMES[key]}')
@@ -14191,7 +14194,15 @@ def _caption_job(bank_id, ids, force, vocabulary=None, length=None, device_id=No
         # asks the peer's last heartbeat what it has (see _peer_caption_kind) —
         # it never re-decides "which captioner", because that rule lives in
         # caption_paths and a second copy would drift from it.
-        peer_kind = _peer_caption_kind(device_id) if device_id else None
+        asked = (backend or backend_name).lower()
+        if device_id and asked in (caption_origin.QWEN3VL, caption_origin.JOYCAPTION):
+            from .bank_remote import peer_capabilities
+            from .joycaption import ENGINE_NAMES
+            if not (peer_capabilities(device_id) or {}).get(asked):
+                raise RuntimeError(f'{ENGINE_NAMES[asked]} is not ready on the selected device.')
+            peer_kind = asked
+        else:
+            peer_kind = _peer_caption_kind(device_id) if device_id else None
         # A separate name, NOT a rebind of the closure variable: assigning
         # `device_id` anywhere inside run() makes it local to run and breaks the
         # read on the line above.
@@ -14221,8 +14232,12 @@ def _caption_job(bank_id, ids, force, vocabulary=None, length=None, device_id=No
         try:
             if run_on:
                 # No local GPU window: the peer's card does the work.
+                remote_writer = _on_caption
+                if peer_kind == caption_origin.QWEN3VL:
+                    def remote_writer(path, caption):
+                        _on_caption(path, caption, peer_kind)
                 _remote_caption(job, run_on, peer_kind, paths, by_path, extra,
-                                bank_id=bank_id, on_caption=_on_caption)
+                                bank_id=bank_id, on_caption=remote_writer)
             else:
                 with gpu_exclusive_vision_window(flag_ttl=1800):
                     caption_paths(
@@ -14286,13 +14301,13 @@ def _caption_job(bank_id, ids, force, vocabulary=None, length=None, device_id=No
             'skipped': int(left.get('fenced', 0)),
             'failed': int(left.get('unanswered', 0)) + int(left.get('failed', 0)),
         }
+        if wrote.get(caption_origin.QWEN3VL):
+            counts[caption_origin.QWEN3VL] = wrote[caption_origin.QWEN3VL]
         if run_on is None:
             # Which engine this run tried FIRST, so the screen can call the other
             # one the fallback. Only known on this machine: a peer picks its own.
-            asked = (backend or backend_name or 'auto').lower()
-            counts['first_choice'] = (caption_origin.JOYCAPTION
-                                      if asked in ('auto', caption_origin.JOYCAPTION)
-                                      else caption_origin.engine_origin(asked))
+            counts['first_choice'] = left.get('first_choice') or caption_origin.engine_origin(
+                caption_origin.JOYCAPTION if asked == 'auto' else asked)
         job['_caption_counts'] = counts
         if bank_jobs.cancelled(job):
             logger.info('bank caption stopped: bank=%s %d/%d captioned',
@@ -14315,8 +14330,7 @@ def _caption_job(bank_id, ids, force, vocabulary=None, length=None, device_id=No
         # stopped pass is its own outcome, never mistaken for this one.
         if not captioned and not vanished and not stale:
             bank_jobs.fail(job, 'no captions were produced · the caption engine '
-                                'answered nothing for every image. Check Ollama / '
-                                'JoyCaption in Settings ▸ Captioning, then retry.')
+                                  'answered nothing for every image. Check Settings ▸ Captioning.')
             return
         detail = f'done · {captioned} captioned'
         detail += _caption_writers_note(wrote, unrecorded_writes)
@@ -14428,11 +14442,11 @@ def _caption_prereq() -> str | None:
     if backend == 'none':
         return 'no captioning backend configured (Settings ▸ Captioning & quality)'
     from ..capabilities import probe_ollama_model
-    if backend == 'joycaption':
-        from .joycaption import availability
-        av = availability()
+    if backend in ('joycaption', 'qwen3vl'):
+        from .joycaption import ENGINE_NAMES, availability, qwen3vl_availability
+        av = qwen3vl_availability() if backend == 'qwen3vl' else availability()
         return None if av.get('ok') else (
-            f"JoyCaption is not ready · {av.get('detail') or 'check Settings ▸ Captioning'}")
+            f"{ENGINE_NAMES[backend]} is not ready · {av.get('detail') or 'check Settings ▸ Captioning'}")
     if backend == 'ollama':
         return (None if probe_ollama_model().get('ok')
                 else 'vision model not available (Settings ▸ Captioning & quality)')

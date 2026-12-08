@@ -4,6 +4,7 @@ import { useToast } from '../common/Toast';
 import { btnClass, fieldClass, SEGMENT_CLASS, SEGMENT_GROUP_CLASS } from '../common/controls';
 import { appearancePolicyChanged } from '../../utils/captionAppearancePolicy.js';
 import { modelPickerCopy } from '../../utils/localLlm.js';
+import { AUTO_CAPTION_LABEL } from '../../utils/captionEngines.js';
 
 /* ⚙️ Caption method options (per-dataset). Lets the user override, for THIS dataset:
    - the caption engine (or leave it on the global default);
@@ -27,7 +28,8 @@ export const ENGINE_OPTIONS = [
   // the labels follow the fact that the local engine may now be either server; the
   // value 'ollama' reads as "the configured local provider" (settings-reference
   // says so). This is the alias path CLAUDE.md asks for, applied to the label side.
-  { id: 'auto', label: 'Auto · JoyCaption, then the local LLM' },
+  { id: 'auto', label: AUTO_CAPTION_LABEL },
+  { id: 'qwen3vl', label: 'Qwen3-VL only' },
   { id: 'joycaption', label: 'JoyCaption only' },
   { id: 'wd14', label: 'WD14 Tagger' },
   { id: 'ollama', label: 'Local LLM only (Ollama / LM Studio)' },

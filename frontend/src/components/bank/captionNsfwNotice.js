@@ -79,6 +79,7 @@ export function captionNsfwCounts(payload, scopeId, piles) {
 function ollamaHalf(engineId) {
   const id = (engineId || '').trim().toLowerCase();
   if (id === 'joycaption') return 'none';
+  if (id === 'qwen3vl') return 'qwen3vl';
   if (id === 'ollama') return 'only';
   return 'chain';   // '' (Settings) and 'auto' — the default, and a chain
 }
@@ -141,18 +142,22 @@ export function captionNsfwNotice({ payload, scopeId, piles, engineId,
       ],
     };
   }
+  if (half === 'qwen3vl') {
+    return {
+      tone: 'warn',
+      heading: 'Mostly NSFW · Review Qwen3-VL Captions',
+      paragraphs: [scale, 'Qwen3-VL writes the whole pass.', measured, limits],
+    };
+  }
   return {
     tone: 'warn',
     heading: 'Mostly NSFW · check who wrote what afterwards',
     paragraphs: [
       scale,
-      `Auto runs JoyCaption first, then the ${providerLabel} vision model on whatever `
-      + 'JoyCaption did not caption. That second half is the one that was measured '
-      + 'going wrong on explicit images here.',
+      `Auto uses cached Qwen3-VL or JoyCaption first. The ${providerLabel} vision model covers remaining images.`,
       measured,
       limits,
-      `Every caption records who wrote it, so you can read the ${providerLabel}-written ones `
-      + 'first · or pick JoyCaption above to run without that second half.',
+      'Check the writer on each caption, or pick JoyCaption above for the whole pass.',
     ],
   };
 }

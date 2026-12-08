@@ -290,9 +290,9 @@ DEFAULTS = {
                 'enabled': ['klein', 'krea'],
                 'known': []},
     'captioning': {
-        'backend': 'auto',  # auto|joycaption|ollama|wd14|none
-        # Anima Auto skips JoyCaption and calls this Ollama tag. Blank uses
-        # ollama.vision_model. Other families keep JoyCaption, then the local LLM.
+        'backend': 'auto',  # auto|joycaption|qwen3vl|ollama|wd14|none
+        # Anima Auto uses this tag when it needs the local LLM. Blank uses
+        # ollama.vision_model.
         'anima_auto_model': 'huihui_ai/qwen3-vl-abliterated:8b-instruct',
         # Mirror a Bank caption into <stem>.txt next to the source image.
         # Off leaves captions in the database only. A cleared caption never

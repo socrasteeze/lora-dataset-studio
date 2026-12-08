@@ -692,7 +692,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Which engine writes this run's captions, without changing your Settings. Auto is a CHAIN, not a choice between two: JoyCaption drafts, then Ollama covers whatever it missed.",
+    "If Qwen3-VL is unavailable, Auto uses JoyCaption first.",
     1
   ]
 ]
