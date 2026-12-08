@@ -242,7 +242,7 @@ def test_krea_auto_format_reaches_describe_and_caption_lab(app, client, monkeypa
     preview = client.post(f'/api/dataset/{ds_id}/image/{img_id}/caption/preview',
                           json={'backend': 'ollama', 'length': 'detailed'})
     assert preview.status_code == 200
-    assert preview.get_json()['caption'] == f'A woman with a ponytail and wearing glasses {scene}'
+    assert preview.get_json()['caption'] == f'A woman with a brown ponytail and wearing glasses {scene}'
     assert prompts[-1] == saved_prompt
 
     saved = client.post(options_url, json={'format': ' Booru '}).get_json()['options']

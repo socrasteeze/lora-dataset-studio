@@ -67,6 +67,7 @@ def test_policy_prompt_asks_for_describe_families_and_forbids_omit_ones():
     b = fv.caption_prompt_for('booru', appearance=DEFAULTS)
     assert 'clearly visible makeup products' in b.lower()
     assert 'absence of makeup' not in b.lower()
+    assert 'hair (length/colour/style' in b
     shave = fv.caption_prompt_for(
         'booru', appearance=fv.normalize_appearance({'facial_hair': 'describe'}))
     assert 'clean shave' in shave.lower()
@@ -76,6 +77,8 @@ def test_policy_prompt_asks_for_describe_families_and_forbids_omit_ones():
     d = fv.caption_prompt_for('prose', appearance=described)
     assert 'visible hair' in d.lower()
     assert 'do NOT write "long hair"' not in d
+    assert 'Also tag: hair (length, colour, style)' in (
+        fv.caption_prompt_for('booru', appearance=described))
     assert fv.caption_has_identity_leak('long blonde hair', appearance=described) is False
     assert fv.caption_has_identity_leak('pale skin', appearance=described) is True  # core still omits
 
@@ -284,10 +287,12 @@ def test_leak_badge_and_preflight_honour_the_policy(app):
 def test_krea_leak_badge_uses_saved_appearance(app):
     with app.app_context():
         ds = svc.create_dataset(LOCAL_USER, 'Synthetic Dataset', 'ohwx', train_type='krea')
-        _kept_image(ds, 'a.png', caption='A person with a ponytail wears a skin-tight dress.')
+        _kept_image(ds, 'a.png', caption='A person with a purple ponytail wears a skin-tight dress.')
         _kept_image(ds, 'b.png', caption='A person wearing glasses poses in a blush pink blouse.')
         _kept_image(ds, 'c.png', caption='A person with blue eyes sits under soft light.')
-        assert svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']['leaking'] == 2
+        badge = svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']
+        assert badge['leaking'] == 2
+        assert 'hair colour' in badge['watched']
 
         svc.set_caption_options(LOCAL_USER, ds.id, {'appearance': {'hair': 'describe'}})
         assert svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']['leaking'] == 1
@@ -296,7 +301,8 @@ def test_krea_leak_badge_uses_saved_appearance(app):
             LOCAL_USER, ds.id, {'appearance': {'hair': 'describe', 'glasses': 'omit'}})
         badge = svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']
         assert badge['leaking'] == 2
-        assert 'glasses' in badge['watched'] and 'hair colour' in badge['watched']
+        assert 'glasses' in badge['watched'] and 'eye colour' in badge['watched']
+        assert 'hair colour' not in badge['watched']
         assert 'hair' not in badge['watched']
 
 
@@ -321,7 +327,7 @@ def test_concise_length_names_describe_families(app, client, monkeypatch):
     monkeypatch.setattr(vision_ollama, 'describe_image_ollama', fake_describe)
     monkeypatch.setattr(vision_ollama, 'unload_vision_model', lambda *a, **k: True)
     client.post(f'/api/dataset/{ds_id}/caption', json={'force': True})
-    assert 'the hairstyle' in captured['prompt']
+    assert 'the hair (colour, length, style)' in captured['prompt']
     assert 'clearly visible makeup products' in captured['prompt']
     assert 'the makeup or lack of it' not in captured['prompt']
     # The historical concise sentence is gone so it cannot fight the policy.

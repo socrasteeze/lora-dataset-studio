@@ -2551,7 +2551,8 @@ APPEARANCE_FAMILY_META = {
         'booru_omit': (
             'hair (length/colour/style - e.g. long_hair, blonde_hair, ponytail, bangs, '
             'braid)'),
-        'concise': 'the hairstyle',
+        'booru_describe': 'hair (length, colour, style)',
+        'concise': 'the hair (colour, length, style)',
         'shorten_omit': 'hair (length, colour, style)',
     },
     'makeup': {
@@ -2666,7 +2667,8 @@ def identity_leak_chips(appearance=None, body=False, *, krea=False) -> list:
     policy) keeps the historical hair/eyes/skin/face set; a policy adds/removes
     the variable families so a Describe row never stays on the watched list."""
     if krea:
-        return ['hair colour', 'eye colour', 'skin tone', 'names', 'age', 'ethnicity'] + [
+        chips = ['hair colour'] if _family_state(appearance, 'hair') != 'describe' else []
+        return chips + ['eye colour', 'skin tone', 'names', 'age', 'ethnicity'] + [
             APPEARANCE_FAMILY_META[fam]['leak_chip'] for fam in APPEARANCE_FAMILIES
             if _family_state(appearance, fam) == 'omit'
         ]
@@ -2767,8 +2769,9 @@ def _appearance_caption_prompt(mode, appearance) -> str:
 def krea_character_caption_prompt(appearance) -> str:
     rules = {
         'hair': (
-            'Omit hairstyle, hair length, and how hair falls. Describe visible hair accessories.',
-            'Work the visible hairstyle into the caption, including its length, style, '
+            'Omit hairstyle, hair length, hair colour, and how hair falls. '
+            'Describe visible hair accessories.',
+            'Work the visible hair into the caption, including its colour, length, style, '
             'or how it falls (hair down, a ponytail, or hair tied up).'),
         'makeup': (
             'Omit makeup and nails.',
@@ -2790,7 +2793,7 @@ def krea_character_caption_prompt(appearance) -> str:
         "(smiling, eyes closed, looking at the viewer). Describe clothing and accessories "
         "with their colours, the setting and background, and the lighting and mood. "
         "Use a generic subject such as a woman or a person. "
-        "Omit hair colour, eye colour, skin tone, face shape, age, ethnicity, names, "
+        "Omit eye colour, skin tone, face shape, age, ethnicity, names, "
         f"and visible text. {' '.join(guidance)}\n\n{KREA_CHARACTER_SENTENCE_RULE}"
     )
 
@@ -3180,11 +3183,13 @@ def _krea_dataset_name(name):
 def krea_has_identity_leak(text, name='', *, appearance=None) -> bool:
     dataset_name = _krea_dataset_name(name)
     omitted = _krea_omitted_appearance(appearance)
-    return any(pattern.search(text or '') for pattern in (
-        _KREA_HAIR_ADJECTIVE, _KREA_HAIR_PREDICATE, _KREA_EYE_ADJECTIVE, _KREA_SKIN_TONE,
-        _KREA_NAMED, _KREA_AGE, _KREA_ETHNICITY, _KREA_HAIR_NOUN, dataset_name,
+    patterns = (
+        _KREA_EYE_ADJECTIVE, _KREA_SKIN_TONE, _KREA_NAMED, _KREA_AGE, _KREA_ETHNICITY, dataset_name,
         re.compile(omitted, re.I) if omitted else None,
-    ) if pattern)
+    )
+    if _family_state(appearance, 'hair') != 'describe':
+        patterns += (_KREA_HAIR_ADJECTIVE, _KREA_HAIR_PREDICATE, _KREA_HAIR_NOUN)
+    return any(pattern.search(text or '') for pattern in patterns if pattern)
 
 
 def clean_krea_character_caption(text, trigger='', name='', *, appearance=None) -> str:
@@ -3194,6 +3199,7 @@ def clean_krea_character_caption(text, trigger='', name='', *, appearance=None) 
     dataset_name = _krea_dataset_name(name)
     omitted = _krea_omitted_appearance(appearance)
     appearance_remover = _krea_appearance_remover(omitted) if omitted else None
+    omit_hair_colour = _family_state(appearance, 'hair') != 'describe'
 
     def fix_article(match):
         if not match['article']:
@@ -3216,14 +3222,17 @@ def clean_krea_character_caption(text, trigger='', name='', *, appearance=None) 
 
     sentences = []
     for original in _KREA_SENTENCE_SPLIT.split(caption):
-        sentence = _KREA_HAIR_ADJECTIVE.sub(fix_article, original)
-        sentence = _KREA_HAIR_PREDICATE.sub(remove_hair_predicate, sentence)
+        sentence = original
+        if omit_hair_colour:
+            sentence = _KREA_HAIR_ADJECTIVE.sub(fix_article, sentence)
+            sentence = _KREA_HAIR_PREDICATE.sub(remove_hair_predicate, sentence)
         sentence = _KREA_EYE_ADJECTIVE.sub('', sentence)
         sentence = _KREA_SKIN_TONE.sub(lambda m: (m['with'] or '') if m['and'] else '', sentence)
         sentence = _KREA_NAMED.sub('', sentence)
         sentence = _KREA_AGE.sub(fix_article, sentence)
         sentence = _KREA_ETHNICITY.sub(fix_article, sentence)
-        sentence = _KREA_HAIR_NOUN.sub(replace_hair_noun, sentence)
+        if omit_hair_colour:
+            sentence = _KREA_HAIR_NOUN.sub(replace_hair_noun, sentence)
         if dataset_name:
             sentence = dataset_name.sub(
                 lambda m: 'The subject' if m.start() == 0 else 'the subject', sentence)

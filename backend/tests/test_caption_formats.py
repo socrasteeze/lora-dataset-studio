@@ -58,6 +58,22 @@ def test_krea_colour_cleanup_keeps_the_article_grammatical():
     ) == 'A person with a ponytail wears glasses and a coat at a station.'
 
 
+@pytest.mark.parametrize('caption', [
+    'A woman with long dark brown hair waves.',
+    'A woman with a purple ponytail waves.',
+    'A blonde woman waves.',
+    'A woman waves. Her hair is purple.',
+])
+def test_krea_hair_colour_follows_hair_policy(caption):
+    describe = {'hair': 'describe'}
+    omit = {'hair': 'omit'}
+    assert fv.clean_krea_character_caption(caption, appearance=describe) == caption
+    assert not fv.krea_has_identity_leak(caption, appearance=describe)
+    assert fv.clean_krea_character_caption(caption, appearance=omit) == 'A woman waves.'
+    assert fv.krea_has_identity_leak(caption, appearance=omit)
+    assert fv.krea_has_identity_leak(caption)
+
+
 @pytest.mark.parametrize('draft', [
     'The ohwx subject sits on a bench.',
     'A person sits on a bench. The ohwx subject smiles.',
@@ -168,7 +184,7 @@ def test_krea_character_prompt_and_signature_cleanup():
 def test_krea_character_uses_default_appearance(saved):
     ds = SimpleNamespace(train_type='krea', kind='character')
     prompt, clean = svc._dataset_caption_recipe(ds, saved)
-    assert 'Omit hairstyle, hair length, and how hair falls.' in prompt
+    assert 'Omit hairstyle, hair length, hair colour, and how hair falls.' in prompt
     assert 'Describe any visible makeup' in prompt
     assert 'Only name clearly visible products.' in prompt
     assert 'Omit facial hair' in prompt
@@ -178,13 +194,19 @@ def test_krea_character_uses_default_appearance(saved):
         'A woman with glasses sits in a blue jacket.')
 
 
+def test_krea_character_prompt_omits_hair_colour_without_a_policy():
+    assert 'Omit hairstyle, hair length, hair colour, and how hair falls.' in (
+        fv.krea_character_caption_prompt(None))
+
+
 def test_krea_character_uses_saved_appearance_in_prompt_and_cleaner():
     ds = SimpleNamespace(train_type='krea', kind='character')
     prompt, clean = svc._dataset_caption_recipe(ds, {'appearance': {
         'hair': 'describe', 'makeup': 'omit', 'facial_hair': 'describe', 'glasses': 'omit',
     }})
-    assert 'Work the visible hairstyle into the caption' in prompt
-    assert 'Omit hair colour, eye colour, skin tone, face shape, age, ethnicity, names' in prompt
+    assert 'including its colour, length, style, or how it falls' in prompt
+    assert 'Omit eye colour, skin tone, face shape, age, ethnicity, names' in prompt
+    assert 'hair colour' not in prompt
     assert 'Omit glasses and sunglasses' in prompt
     assert 'Omit makeup and nails.' in prompt
     assert 'beard, stubble, or a clean-shaven face' in prompt
@@ -192,7 +214,7 @@ def test_krea_character_uses_saved_appearance_in_prompt_and_cleaner():
     assert 'Describe any visible makeup' not in prompt
     assert clean(
         'A person with long dark brown hair tied up, wearing lipstick and glasses, sits in a coat.'
-    ) == 'A person with long hair tied up sits in a coat.'
+    ) == 'A person with long dark brown hair tied up sits in a coat.'
     assert clean('A person with stubble and sunglasses wears a coat.') == (
         'A person with stubble wears a coat.')
 
@@ -200,7 +222,7 @@ def test_krea_character_uses_saved_appearance_in_prompt_and_cleaner():
 @pytest.mark.parametrize(('appearance', 'draft', 'expected'), [
     ({'hair': 'describe'}, 'An Asian woman named SAMPLE123 with long dark brown hair tied up '
      'wears a coat. A 24-year-old woman with pale skin sits by the window.',
-     'A woman with long hair tied up wears a coat. A woman sits by the window.'),
+     'A woman with long dark brown hair tied up wears a coat. A woman sits by the window.'),
     ({'hair': 'omit'}, 'A woman with bangs and a red hair clip sits under soft light.',
      'A woman with a red hair clip sits under soft light.'),
     ({'hair': 'omit'}, 'A woman wears a blue bow in her hair.',
@@ -257,7 +279,6 @@ def test_krea_leak_detector_watches_only_omitted_families(family, caption):
 
 def test_krea_leak_detector_keeps_its_locked_rules_with_appearance():
     appearance = {'hair': 'describe'}
-    assert fv.krea_has_identity_leak('A woman with brown hair waves.', appearance=appearance)
     assert fv.krea_has_identity_leak('A woman with blue eyes waves.', appearance=appearance)
     assert fv.krea_has_identity_leak('A woman with pale skin waves.', appearance=appearance)
     assert fv.krea_has_identity_leak('A 24-year-old woman waves.', appearance=appearance)
@@ -275,7 +296,7 @@ def test_krea_short_caption_uses_the_saved_appearance_policy():
     }))
     draft = 'A person with long brown hair and glasses reads on a bench.'
     assert svc._scrub_short_like_long(ds, draft, 'krea') == (
-        'A person with long hair reads on a bench.')
+        'A person with long brown hair reads on a bench.')
 
 
 def test_krea_style_and_concept_keep_omission_rules():

@@ -850,8 +850,8 @@ Prose, Booru and Krea. Hair and Facial Hair default to Omit. Makeup and Glasses
 default to Describe. Hair accessories stay captioned unless a signature rule
 omits them. Saved choices override the defaults.
 
-Krea character captions use one or two sentences. With Hair set to Describe,
-Krea includes the hairstyle and still omits hair colour.
+Krea character captions use one or two sentences. Hair set to Describe includes
+hair colour, length, and style. Hair set to Omit excludes all three.
 
 **Signature traits** (Captions ▸ ⚙️ Options, character datasets) → `caption_options.signature_tags`
 on the dataset. A comma-separated list of the marks, gear and outfit the character always
