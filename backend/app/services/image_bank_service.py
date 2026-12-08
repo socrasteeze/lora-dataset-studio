@@ -15648,7 +15648,7 @@ def _dataset_row_bank_values(row: FaceDatasetImage, copied_path, preserve_analys
 
     The snapshot never gets to overwrite caption/framing/watermark/provenance or
     curation: those fields are the user's present Dataset choices.  It only adds
-    final-WebP measurements when the just-copied bytes still equal the promotion
+    final-file measurements when the just-copied bytes still equal the promotion
     fingerprint.  This is deliberately checked against ``copied_path`` after the
     copy, closing the tiny edit-during-copy race as well.
     """
@@ -17145,7 +17145,7 @@ def _promote_rows(job, bank, ids, user_id, dataset_id, stats, dedupe_seen=None):
                 watermark_bboxes.append(r.watermark_bbox)
                 watermark_regions.append(r.watermark_regions)
                 # The importer recomputes the strict deterministic snapshot
-                # from the final normalized Dataset WebP; no source score or
+                # from the final Dataset PNG; no source score or
                 # ML verdict is carried through this marker.
                 snapshots.append(True)
             except (OSError, TypeError, ValueError, MemoryError,
@@ -17161,7 +17161,7 @@ def _promote_rows(job, bank, ids, user_id, dataset_id, stats, dedupe_seen=None):
                 watermark_states=watermark_states,
                 watermark_bboxes=watermark_bboxes,
                 watermark_regions=watermark_regions,
-                dedupe_seen=dedupe_seen)
+                dedupe_seen=dedupe_seen, store_as_png=True)
             imported += len(new_ids)
             failed += bad
             # The dataset row now carries the link back (import_images writes
@@ -17403,7 +17403,7 @@ def _promote_job(user_id, bank_id, ids, dataset_id, activity_token=None):
                     watermark_scores=watermark_scores,
                     statuses=statuses,
                     transfer_metadatas=transfer_metadatas,
-                    preserve_exact_bytes=True,
+                    preserve_exact_bytes=True, store_as_png=True,
                     created_ids_sink=imported_ids,
                     provenance_changes_sink=provenance_changes,
                     _dataset_activity_token=activity_token)

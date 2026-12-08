@@ -640,7 +640,12 @@ def test_old_raw_generation_never_reactivates_but_reanalysed_transform_transfers
         snapshot = transfer.parse_snapshot(
             fresh_dataset_row.bank_analysis_snapshot)
         assert snapshot is not None and snapshot['cache_ref']
-        assert snapshot['fingerprint'] == _sha(final_dataset_path) == fingerprint
+        assert snapshot['fingerprint'] == _sha(final_dataset_path)
+        assert final_dataset_path.suffix == '.png'
+        with Image.open(final_dataset_path) as stored, Image.open(effective_path) as source:
+            assert stored.format == 'PNG' and stored.size == source.size
+            assert stored.mode == source.mode
+            assert stored.tobytes() == source.tobytes()
         assert tuple(snapshot['analysis'][name] for name in (
             'aesthetic_score', 'nsfw_score', 'face_det', 'framing',
             'style_cluster')) == old_scores

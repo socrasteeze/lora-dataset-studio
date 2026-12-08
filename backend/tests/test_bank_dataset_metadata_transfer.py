@@ -413,17 +413,14 @@ def _bind_complete_analysis_to_effective_bytes(bank, image) -> Path:
 
 
 @pytest.mark.parametrize(
-    ('transform', 'expected_size', 'expected_format', 'expected_suffix'),
-    (('direct', (160, 96), 'JPEG', '.jpg'),
-     ('rotation', (96, 160), 'JPEG', '.jpg'),
-     ('clean', (83, 57), 'WEBP', '.webp')),
+    ('transform', 'expected_size'),
+    (('direct', (160, 96)), ('rotation', (96, 160)), ('clean', (83, 57))),
 )
 def test_bank_to_dataset_snapshot_describes_the_final_preserved_file(
-        app, tmp_path, transform, expected_size, expected_format, expected_suffix):
-    """Direct/rotated Bank masters retain JPEG; a cleaned Bank derivative remains
-    WebP. In every case the snapshot describes the final Dataset file, never the
-    old Bank row."""
+        app, tmp_path, transform, expected_size):
+    """The snapshot describes the final Dataset PNG after each Bank transform."""
     from app.models import FaceDatasetImage
+    from app.services import image_bank_service as banks
     from app.services.dataset_storage import dataset_path
 
     with app.app_context():
@@ -434,17 +431,16 @@ def test_bank_to_dataset_snapshot_describes_the_final_preserved_file(
         dataset_image = FaceDatasetImage.query.filter_by(dataset_id=dataset.id).one()
         final_path = Path(dataset_path(dataset.id)) / dataset_image.filename
 
-        with Image.open(final_path) as stored:
-            assert stored.format == expected_format
-            assert stored.size == expected_size
-        assert dataset_image.filename.endswith(expected_suffix)
+        with Image.open(banks.analysis_image_path(source_bank, source_image)) as source, \
+                Image.open(final_path) as stored:
+            assert stored.format == 'PNG'
+            assert stored.size == source.size == expected_size
+            assert stored.mode == source.mode
+            assert stored.tobytes() == source.tobytes()
+        assert final_path.suffix == '.png'
         snapshot = _assert_v3_snapshot_matches_final(
             dataset_image.bank_analysis_snapshot, final_path)
-        # A clean derivative is WebP and carries no JPEG estimate. The helper
-        # above already proves that a preserved JPEG's value is measured from its
-        # final bytes, not copied from Bank history.
-        if expected_format == 'WEBP':
-            assert snapshot['analysis']['jpeg_quality'] is None
+        assert snapshot['analysis']['jpeg_quality'] is None
         assert source_image.jpeg_quality == source_jpeg_quality
 
 
@@ -1650,14 +1646,19 @@ def test_reanalysed_transform_preserves_effective_lanes_and_raw_watermark_histor
         dataset_row = FaceDatasetImage.query.filter_by(dataset_id=dataset.id).one()
         dataset_file = Path(dataset_path(dataset.id)) / dataset_row.filename
         snapshot = transfer.parse_snapshot(dataset_row.bank_analysis_snapshot)
-        assert snapshot['fingerprint'] == effective_fingerprint
+        png_fingerprint = transfer.content_fingerprint_path(dataset_file)
+        assert snapshot['fingerprint'] == png_fingerprint
         assert snapshot['watermark_fingerprint'] == raw_fingerprint
         assert snapshot['analysis']['watermark_state'] == 'detected'
         # The Dataset's visible watermark lane is tied to its own baked pixels;
         # raw-source geometry stays only in the sealed historical snapshot.
         assert dataset_row.watermark_state is None
         assert dataset_row.watermark_bbox is None
-        assert dataset_file.read_bytes() == effective.read_bytes()
+        assert dataset_file.suffix == '.png'
+        with Image.open(dataset_file) as stored, Image.open(effective) as source_image:
+            assert stored.format == 'PNG' and stored.size == source_image.size
+            assert stored.mode == source_image.mode
+            assert stored.tobytes() == source_image.tobytes()
 
         returned_id = banks.start_dataset_import(
             app, 'local', dataset.id, f'Returned {transform}')
@@ -1667,11 +1668,12 @@ def test_reanalysed_transform_preserves_effective_lanes_and_raw_watermark_histor
         returned_preserved = tuple(
             name for name in preserved
             if name not in transfer.BANK_LOCAL_GROUP_FIELDS)
-        assert _row_values(returned, returned_preserved) == _row_values(
-            source, returned_preserved)
+        expected = _row_values(source, returned_preserved)
+        expected.update(_final_deterministic_analysis(dataset_file))
+        assert _row_values(returned, returned_preserved) == expected
         assert (returned.face_cluster, returned.face_cluster_origin,
                 returned.style_cluster) == (1, 'asserted', 1)
-        assert returned.analysis_fingerprint == effective_fingerprint
+        assert returned.analysis_fingerprint == png_fingerprint
         assert returned.watermark_fingerprint == raw_fingerprint
         returned_view = banks._page_images(
             [returned], banks.thresholds(), returned_id)[0]

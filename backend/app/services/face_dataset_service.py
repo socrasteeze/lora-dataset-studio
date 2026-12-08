@@ -31,7 +31,7 @@ from types import SimpleNamespace
 from typing import BinaryIO
 from urllib.parse import urlsplit
 
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import ExifTags, Image, ImageOps, UnidentifiedImageError
 
 from ..extensions import db
 from ..models import (CanvasImageNode, CanvasLanePlacement, CanvasNodePosition, FaceDataset,
@@ -5985,18 +5985,36 @@ def _preserve_mode_payload(image_bytes: bytes, *, label: str = 'preserve mode') 
     unchanged), or a lossless PNG of the picture for `_TRANSCODED_IMPORT_FORMATS`
     (see that table for why). One open, the same header budget before decoding.
     """
+    stored, ext, _ = _preserve_import_payload(image_bytes, label=label)
+    return stored, ext
+
+
+def _preserve_import_payload(image_bytes: bytes, *, label: str,
+                             store_as_png: bool = False) -> tuple[bytes, str, bool]:
+    """Return the stored payload, extension and whether the pixels stayed equivalent."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter('error', Image.DecompressionBombWarning)
             with Image.open(io.BytesIO(image_bytes)) as im:
                 ext = _preserved_import_header_extension(im, label=label, transcodable=True)
                 im.load()
-                if (im.format or '').upper() not in _TRANSCODED_IMPORT_FORMATS:
-                    return image_bytes, ext
+                if (not store_as_png
+                        and (im.format or '').upper() not in _TRANSCODED_IMPORT_FORMATS):
+                    return image_bytes, ext, True
                 icc = _valid_icc_profile(im.info.get('icc_profile'))
+                pixels_unchanged = im.getexif().get(ExifTags.Base.Orientation, 1) == 1
                 picture = ImageOps.exif_transpose(im)
-        # The PNG writer falls back to `info['icc_profile']` when none is passed, so
-        # an unparsable profile must leave the copy, not just the argument list.
+        if store_as_png:
+            if picture.mode not in ('1', 'L', 'LA', 'P', 'RGB', 'RGBA', 'I;16', 'I;16B'):
+                mode = 'RGBA' if picture.has_transparency_data else 'RGB'
+                picture = picture.convert(mode)
+                pixels_unchanged = False
+                icc = None
+            transparency = picture.info.get('transparency')
+            picture.info.clear()
+            if transparency is not None:
+                picture.info['transparency'] = transparency
+        # Prevent Pillow from attaching a rejected profile by fallback.
         picture.info.pop('icc_profile', None)
         out = io.BytesIO()
         image_encoding.save_edit(picture, out, 'PNG', image_encoding.LOSSLESS, icc_profile=icc)
@@ -6006,7 +6024,7 @@ def _preserve_mode_payload(image_bytes: bytes, *, label: str = 'preserve mode') 
         raise image_encoding.ImageTooLargeError(f'{label} rejected an unsafe image header') from exc
     except (OSError, UnidentifiedImageError, MemoryError) as exc:
         raise ValueError(f'{label} received an unreadable image') from exc
-    return out.getvalue(), ext
+    return out.getvalue(), _TRANSCODED_IMPORT_EXTENSION, pixels_unchanged
 
 
 def _load_import_derivative_image(image_bytes: bytes) -> Image.Image:
@@ -6289,24 +6307,16 @@ def _imp_input_accessors(crop, source_metadata, captions, caption_origins,
         return value if value in ('pending', 'keep', 'reject') else 'keep'
 
     def transfer_metadata_at(i):
-        value = (transfer_metadata_by_index[i]
-                 if i < len(transfer_metadata_by_index) else None)
-        if value is None:
-            return None
-        normalized = (
-            bank_transfer_metadata.normalized_transfer_metadata_storage(value))
-        if normalized is None:
-            raise RuntimeError('invalid Bank/Dataset transfer metadata')
-        return normalized
+        return (transfer_metadata_by_index[i]
+                if i < len(transfer_metadata_by_index) else None)
     return (metadata_by_index, captions_by_index, bank_id_at,
             caption_origin_at, framing_at, snapshot_at, watermark_state_at,
             watermark_bbox_at, watermark_regions_at, watermark_source_at,
             watermark_score_at, status_at, transfer_metadata_at)
 
 
-def _imp_prepare_seal(snapshot_at, index, stored, dataset_id):
-    """Bank-promotion analysis prep for ONE image, moved verbatim: when a
-    snapshot marker rides with this index, recompute deterministic analysis
+def _imp_prepare_seal(captured, stored, dataset_id):
+    """When a snapshot marker accompanies an image, recompute deterministic analysis
     from the final stored bytes and keep the captured cache bundle only on
     a byte-identical fingerprint. Returns the ``seal_analysis_snapshot``
     closure the duplicate-absorb and commit steps call at the last moment
@@ -6315,12 +6325,11 @@ def _imp_prepare_seal(snapshot_at, index, stored, dataset_id):
     final_analysis = None
     captured_analysis = None
     captured_cache_bundle = None
-    if snapshot_at(index) is not None:
+    if captured is not None:
         final_analysis = bank_deterministic_analysis(stored)
         if final_analysis is None:
             raise RuntimeError('could not seal Bank analysis for Dataset image')
-        captured_analysis = (
-            snapshot_at(index) if isinstance(snapshot_at(index), dict) else None)
+        captured_analysis = captured if isinstance(captured, dict) else None
         captured_matches = (
             captured_analysis is not None
             and captured_analysis.get('fingerprint')
@@ -6471,7 +6480,7 @@ def _imp_absorb_duplicate(match, index, stats, dataset_id, bank_id_at,
 
 
 def _imp_commit_row(user_id, dataset_id, index, stored, extension, scale,
-                    seal_analysis_snapshot, transfer_metadata_at,
+                    seal_analysis_snapshot, transfer_metadata,
                     captions_by_index, metadata_by_index, status_at,
                     framing_at, caption_origin_at, bank_id_at,
                     watermark_state_at, watermark_bbox_at,
@@ -6483,7 +6492,6 @@ def _imp_commit_row(user_id, dataset_id, index, stored, extension, scale,
     uncommitted file and drop the now-unreferenced cache sidecar before
     re-raising. Returns the committed row."""
     analysis_snapshot, analysis_cache_ref = seal_analysis_snapshot()
-    transfer_metadata = transfer_metadata_at(index)
     restored = bank_transfer_metadata.dataset_restore_values(
         transfer_metadata,
         bank_transfer_metadata.content_fingerprint_bytes(stored))
@@ -6566,8 +6574,8 @@ def import_images(user_id, dataset_id, files_bytes, crop=False, dedupe=False, st
                   transfer_metadatas=None, dedupe_seen=None,
                   preserve_exact_bytes=False, created_ids_sink=None,
                   provenance_changes_sink=None, import_receipt=None,
-                  identity_snapshots=None):
-    """Store original static bytes (or head-crop) + create import rows (status=keep).
+                  identity_snapshots=None, *, store_as_png=False):
+    """Store static images (or head-crops) and create import rows.
     When crop=True, each image is auto head-cropped via Qwen3-VL - the CALLER
     must then hold the GPU-exclusive window - and is by construction a face,
     so framing='face' is set directly (no classify pass needed).
@@ -6607,7 +6615,7 @@ def import_images(user_id, dataset_id, files_bytes, crop=False, dedupe=False, st
     ``bank_analysis_snapshots`` is an internal Bank-promotion marker parallel to
     ``files_bytes``.  When present, this importer recalculates deterministic
     quality/provenance from the final Dataset bytes and seals a v3 snapshot with
-    their SHA-256.  A byte-identical Bank capture also retains its complete row
+    their SHA-256. A matching Bank capture also retains its complete row
     analysis plus path-free Score/Face embeddings in a bounded sidecar; a
     transformed image gets deterministic analysis only.  The regular current
     Dataset fields stay separate and remain user-owned.
@@ -6615,6 +6623,10 @@ def import_images(user_id, dataset_id, files_bytes, crop=False, dedupe=False, st
     ``dedupe_seen`` is an optional internal mutable cache of ``(dhash, row_id)``
     pairs for chunked imports. When omitted, the importer loads the dataset's
     existing hashes itself, preserving the standalone-call behavior.
+
+    ``store_as_png`` is for Bank promotion. It bypasses the import encoding
+    setting and writes a full-size lossless PNG. A pixel-preserving re-encode
+    can rebind matching Bank analysis and Dataset metadata to the new bytes.
 
     Returns (ids, failed_count)."""
     ds = get_dataset(user_id, dataset_id)
@@ -6661,9 +6673,13 @@ def import_images(user_id, dataset_id, files_bytes, crop=False, dedupe=False, st
             except Exception:
                 pass   # the counter feeds a toast: an unreadable header must not fail the import
         try:
-            if preserve_exact_bytes:
-                if crop:
-                    raise ValueError('exact-byte Bank promotion cannot crop')
+            if crop and (preserve_exact_bytes or store_as_png):
+                raise ValueError('exact-byte Bank promotion cannot crop')
+            if store_as_png:
+                stored, extension, pixels_unchanged = _preserve_import_payload(
+                    raw, label='bank dataset promotion', store_as_png=True)
+                scale = None
+            elif preserve_exact_bytes:
                 # This path is a preservation operation, independent of the
                 # user's normal Dataset import encoding preference.  Validate
                 # the static supported format, then store the identical bytes.
@@ -6683,8 +6699,15 @@ def import_images(user_id, dataset_id, files_bytes, crop=False, dedupe=False, st
             failed += 1
             logger.warning(f"dataset import: image skipped (dataset {dataset_id}): {e}")
             continue
-        seal_analysis_snapshot = _imp_prepare_seal(
-            snapshot_at, index, stored, dataset_id)
+        captured = snapshot_at(index)
+        source_fingerprint = png_fingerprint = None
+        if store_as_png and stored != raw:
+            source_fingerprint = bank_transfer_metadata.content_fingerprint_bytes(raw)
+            png_fingerprint = bank_transfer_metadata.content_fingerprint_bytes(stored)
+            if (pixels_unchanged and isinstance(captured, dict)
+                    and captured.get('fingerprint') == source_fingerprint):
+                captured = dict(captured, fingerprint=png_fingerprint)
+        seal_analysis_snapshot = _imp_prepare_seal(captured, stored, dataset_id)
         fp, match = _imp_dedupe_match(
             dedupe, stored, seen, dataset_id, preserve_exact_bytes)
         if match is not None:
@@ -6705,9 +6728,25 @@ def import_images(user_id, dataset_id, files_bytes, crop=False, dedupe=False, st
                 'ok': True, 'imported': 1, 'failed': 0, 'duplicates': 0,
                 'small': (stats or {}).get('small', 0),
             })
+        transfer_metadata = transfer_metadata_at(index)
+        if source_fingerprint is not None and transfer_metadata is not None:
+            envelope = bank_transfer_metadata.parse_transfer_metadata(transfer_metadata)
+            if envelope is not None:
+                fields = ['dataset_fingerprint']
+                if pixels_unchanged:
+                    fields.extend(('dataset_analysis_fingerprint', 'bank_fingerprint'))
+                for field in fields:
+                    if envelope[field] == source_fingerprint:
+                        envelope[field] = png_fingerprint
+                transfer_metadata = envelope
+        if transfer_metadata is not None:
+            transfer_metadata = bank_transfer_metadata.normalized_transfer_metadata_storage(
+                transfer_metadata)
+            if transfer_metadata is None:
+                raise RuntimeError('invalid Bank/Dataset transfer metadata')
         img = _imp_commit_row(
             user_id, dataset_id, index, stored, extension, scale,
-            seal_analysis_snapshot, transfer_metadata_at,
+            seal_analysis_snapshot, transfer_metadata,
             captions_by_index, metadata_by_index, status_at, framing_at,
             caption_origin_at, bank_id_at, watermark_state_at,
             watermark_bbox_at, watermark_regions_at, watermark_source_at,

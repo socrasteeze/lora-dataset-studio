@@ -196,11 +196,14 @@ def test_promotion_to_a_dataset_takes_the_decoded_copy(bank_ctx):
     assert progress[-1]['detail'].startswith('done · 3 imported'), progress[-1]
     promoted = {row.bank_image_id: row for row in
                 FaceDatasetImage.query.filter_by(dataset_id=dataset.id)}
-    assert sorted(os.path.splitext(row.filename)[1] for row in promoted.values()) == [
-        '.jpg', '.png', '.png']
-    for relpath in ('IMG_0001.HEIC', 'web.avif'):
-        stored = Path(datasets._dataset_dir(dataset.id), promoted[rows[relpath].id].filename)
-        assert stored.read_bytes() == Path(banks.resolved_image_path(bank, rows[relpath])).read_bytes()
+    assert set(promoted) == {row.id for row in rows.values()}
+    for row in rows.values():
+        stored = Path(datasets._dataset_dir(dataset.id), promoted[row.id].filename)
+        assert stored.suffix == '.png'
+        with Image.open(stored) as png, Image.open(banks.resolved_image_path(bank, row)) as source:
+            assert png.format == 'PNG' and png.size == source.size
+            assert png.mode == source.mode
+            assert png.tobytes() == source.tobytes()
     assert _folder_digest(folder) == before
 
 
