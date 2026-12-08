@@ -13298,6 +13298,8 @@ def _caption_file_text(ds, caption, trigger):
     cap = style_content_caption(ds, caption)
     if not cap:
         return ''
+    if not trigger:
+        return cap
     cap = re.sub(rf'^(?:{re.escape(trigger)}\s*[,;:]\s*)+', '', cap,
                  flags=re.IGNORECASE).strip()
     if cap.casefold() == trigger.casefold():
@@ -13306,7 +13308,7 @@ def _caption_file_text(ds, caption, trigger):
 
 
 def write_caption_files(user_id, dataset_id, trigger_word=None) -> dict:
-    """Write kept-image TXT captions with an explicit trigger for every kind.
+    """Write kept-image TXT captions with an optional trigger for every kind.
 
     Defaults to the dataset's saved trigger. An override applies to these files
     only. Existing TXT files are resynced; uncaptioned images are skipped and
@@ -13316,11 +13318,13 @@ def write_caption_files(user_id, dataset_id, trigger_word=None) -> dict:
     if not ds:
         raise ValueError('dataset not found')
     trigger = ds.trigger_word if trigger_word is None else trigger_word
+    if trigger is None:
+        trigger = ''
     if not isinstance(trigger, str):
         raise ValueError('Enter a trigger word before writing caption files.')
     trigger = trigger.strip()
-    if (not trigger or len(trigger) > 60 or len(trigger.splitlines()) != 1
-            or any(ord(c) < 32 or ord(c) == 127 for c in trigger)):
+    if trigger and (len(trigger) > 60 or len(trigger.splitlines()) != 1
+                    or any(ord(c) < 32 or ord(c) == 127 for c in trigger)):
         raise ValueError('Use a trigger of 1 to 60 characters on one line.')
     kept = (FaceDatasetImage.query.filter_by(dataset_id=dataset_id, status='keep')
             .order_by(FaceDatasetImage.id.asc()).all())
@@ -13343,7 +13347,7 @@ def write_caption_files(user_id, dataset_id, trigger_word=None) -> dict:
                 removed_stale += 1
             skipped_uncaptioned += 1
             continue
-        with open(sidecar, 'w', encoding='utf-8') as fh:
+        with open(sidecar, 'w', encoding='utf-8', newline=None if trigger else '') as fh:
             fh.write(body)
         written += 1
     return {'ok': True, 'written': written,

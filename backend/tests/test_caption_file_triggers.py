@@ -81,7 +81,44 @@ def test_existing_character_caption_equal_to_trigger_is_preserved(app, client):
         assert row.caption == '@sampleartist'
 
 
-@pytest.mark.parametrize('trigger', ['', '  ', 1, True, [], {}, 'one\ntwo', 'one\u2028two', 'x' * 61])
+@pytest.mark.parametrize('payload', [{'trigger_word': ''}, {'trigger_word': '  '},
+                                     {}, {'trigger_word': None}])
+def test_blank_trigger_writes_style_content_with_original_line_endings(app, client, payload):
+    from app.extensions import db
+
+    content = 'A bicycle beside a wall.\nThe wall is brick.\r\nThe bicycle is blue.'
+    with app.app_context():
+        dataset, _, image = _dataset(caption=f'  {content}  ')
+        if payload.get('trigger_word') is None:
+            dataset.trigger_word = ''
+            db.session.commit()
+        response = client.post(f'/api/dataset/{dataset.id}/captions/write-files', json=payload)
+        assert response.status_code == 200
+        assert image.with_suffix('.txt').read_bytes().decode('utf-8') == content
+
+
+def test_blank_trigger_skips_style_caption_with_only_legacy_id(app, client):
+    with app.app_context():
+        dataset, _, image = _dataset(caption='saved_tag')
+        response = client.post(f'/api/dataset/{dataset.id}/captions/write-files',
+                               json={'trigger_word': ''})
+        assert response.status_code == 200
+        assert response.get_json()['skipped_uncaptioned'] == 1
+        assert not image.with_suffix('.txt').exists()
+
+
+@pytest.mark.parametrize('trigger', ['abc\n', '\nabc', 'a\x80b'])
+def test_nonblank_trigger_keeps_original_validation(app, client, trigger):
+    with app.app_context():
+        dataset, row, image = _dataset()
+        response = client.post(f'/api/dataset/{dataset.id}/captions/write-files',
+                               json={'trigger_word': trigger})
+        assert response.status_code == 200
+        assert image.with_suffix('.txt').read_text(encoding='utf-8') == (
+            f'{trigger.strip()}, {row.caption}')
+
+
+@pytest.mark.parametrize('trigger', [1, True, [], {}, 'one\ntwo', 'one\u2028two', 'x' * 61])
 def test_invalid_trigger_does_not_overwrite_existing_files(app, client, trigger):
     with app.app_context():
         dataset, _, image = _dataset()

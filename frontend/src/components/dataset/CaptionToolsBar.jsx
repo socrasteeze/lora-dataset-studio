@@ -55,7 +55,7 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
     await onReplace(find, replace, tagMode ? 'tag' : 'text');
   };
   const writeFiles = async () => {
-    if (busy || writingFiles || !fileTrigger.trim()) return;
+    if (busy || writingFiles) return;
     setWritingFiles(true);
     try { await onWriteFiles(fileTrigger.trim()); }
     finally { setWritingFiles(false); }
@@ -184,7 +184,7 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
                   onChange={(event) => { setFileTriggerEdited(true); setFileTrigger(event.target.value); }}
                   disabled={busy || writingFiles} placeholder="Trigger word"
                   className={`${TOOL_FIELD} ${onOpenFolder ? 'col-span-2' : 'sm:col-span-2'}`} />
-                <button type="button" onClick={writeFiles} disabled={busy || writingFiles || !fileTrigger.trim()}
+                <button type="button" onClick={writeFiles} disabled={busy || writingFiles}
                   aria-busy={writingFiles}
                   className={`${TOOL_BUTTON} ${onOpenFolder ? '' : 'sm:col-span-2'}`}>
                   💾 {writingFiles ? 'Writing' : 'Write TXT'}
