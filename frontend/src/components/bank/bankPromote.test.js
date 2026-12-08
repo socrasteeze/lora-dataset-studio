@@ -55,16 +55,16 @@ test('the new-bank summary says analysis and triage decisions travel', () => {
   assert.match(s, /keeps every one of them, marked as promoted/)
 })
 
-test('the dataset summary promises byte preservation for Bank analysis', () => {
+test('the dataset summary says promoted images are saved as full-size PNG', () => {
   const s = promoteSummary({
     destination: 'dataset', useSelection: false, promotable: 12, datasetChosen: true,
   })
   assert.match(s, /12 kept image\(s\) not yet in this dataset/)
-  assert.match(s, /byte-for-byte/)
-  assert.match(s, /Bank analysis can travel/)
-  assert.match(s, /source folder are left as they are/)
+  assert.match(s, /as full-size PNG/)
+  assert.doesNotMatch(s, /byte-for-byte|webp/)
   const none = promoteSummary({ destination: 'dataset', useSelection: false, datasetChosen: false })
   assert.match(none, /chosen dataset/)
+  assert.match(none, /as full-size PNG/)
 })
 
 test('the button arms only when its destination is actually specified', () => {
@@ -119,7 +119,8 @@ test('the new-dataset summary never says "the chosen dataset"', () => {
   })
   assert.match(line, /brand-new dataset/)
   assert.match(line, /COPIED/)
-  assert.match(line, /normalized to webp/)
+  assert.match(line, /as full-size PNG/)
+  assert.doesNotMatch(line, /webp|byte-for-byte/)
   assert.doesNotMatch(line, /chosen dataset/)
   assert.match(line, /The 12 image\(s\)/, 'it counts from the measured size')
 })

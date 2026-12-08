@@ -91,22 +91,15 @@ export function promoteSummary({ destination, useSelection, selectedCount,
   // yet has nothing "already in" it and no target to choose, so falling through
   // would print "into the CHOSEN dataset" about a dataset being named right now.
   if (destination === 'new-dataset') {
-    return `${many} will be COPIED into a brand-new dataset · normalized to webp,`
-      + ' near-duplicates within the selection collapsed. The bank and its source'
-      + ' folder are left as they are.'
+    return `${many} will be COPIED into a brand-new dataset as full-size PNG.`
   }
   if (!useSelection && !datasetChosen) {
-    return 'Kept image(s) not yet in the chosen dataset will be COPIED into it'
-      + ' byte-for-byte so their Bank analysis can travel with them; near-duplicates'
-      + ' already in the dataset are skipped.'
-      + ' The bank and its source folder are left as they are.'
+    return 'Kept image(s) not yet in the chosen dataset will be COPIED into it as full-size PNG.'
   }
   const scoped = useSelection ? `The ${selectedCount} selected image(s)`
     : (n == null ? 'The kept image(s) not yet in this dataset'
       : `The ${n} kept image(s) not yet in this dataset`)
-  return `${scoped} will be COPIED into the dataset byte-for-byte so their Bank`
-    + ' analysis can travel with them; near-duplicates already in the dataset are'
-    + ' skipped. The bank and its source folder are left as they are.'
+  return `${scoped} will be COPIED into the dataset as full-size PNG.`
 }
 
 /** May the confirm button arm? An existing dataset needs a target, a new bank
