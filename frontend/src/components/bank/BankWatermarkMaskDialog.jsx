@@ -107,7 +107,7 @@ export default function BankWatermarkMaskDialog({ bankId, image, onSaved, onClos
     // lightbox, and two stacked translucent layers let that viewer's header bleed
     // through the controls the user is aiming at.
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Edit the watermark mask"
-      className="fixed inset-0 z-[9998] flex flex-col bg-black">
+      className="fixed inset-0 z-[9998] flex flex-col bg-black pt-[env(safe-area-inset-top)]">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2">
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white"><Flag aria-hidden="true" className="h-4 w-4" /> Watermark mask</span>
         <span className="max-w-[14rem] truncate text-xs text-white/60" title={image?.name}>

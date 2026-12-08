@@ -145,7 +145,7 @@ test('the fold has a button AND the gesture, and never strands the reader', () =
   const toggleIdx = lightbox.indexOf('data-testid="lightbox-facts-toggle"');
   const asideIdx = lightbox.indexOf('<aside');
   assert.ok(toggleIdx > 0 && toggleIdx < asideIdx);
-  assert.match(lightbox.slice(toggleIdx - 200, toggleIdx + 700), /absolute right-14 top-3/);
+  assert.match(lightbox.slice(toggleIdx - 200, toggleIdx + 700), /absolute right-14 top-\[max\(0\.75rem,env\(safe-area-inset-top\)\)\]/);
   // Tapping the picture does it too. The tap now arrives through the zoom hook
   // rather than from an onClick, because a single tap and the first half of a
   // double tap are the same event — see useImageZoomPan. It still cannot close
@@ -165,5 +165,5 @@ test('the close button is pinned to the overlay, above both halves', () => {
   const closeIdx = lightbox.indexOf('aria-label="Close image"');
   const asideIdx = lightbox.indexOf('<aside');
   assert.ok(closeIdx > 0 && asideIdx > 0 && closeIdx < asideIdx);
-  assert.match(lightbox.slice(closeIdx - 400, closeIdx + 400), /absolute right-3 top-3/);
+  assert.match(lightbox.slice(closeIdx - 400, closeIdx + 400), /absolute right-3 top-\[max\(0\.75rem,env\(safe-area-inset-top\)\)\]/);
 });

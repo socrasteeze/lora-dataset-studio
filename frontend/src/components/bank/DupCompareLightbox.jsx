@@ -289,7 +289,7 @@ export default function DupCompareLightbox({
          through those gaps is bright moving noise between the two things you are
          trying to tell apart. Neutral black is also simply the right ground for
          judging a photograph. */
-      className="fixed inset-0 z-[9996] flex flex-col bg-black">
+      className="fixed inset-0 z-[9996] flex flex-col bg-black pt-[env(safe-area-inset-top)]">
 
       <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
         <span className="font-semibold text-white">⤢ {title}</span>

@@ -682,7 +682,7 @@ export default function DatasetLightbox({
       <button type="button" ref={closeRef}
         onClick={(e) => { e.stopPropagation(); onClose(); }}
         title="Close (Esc)" aria-label="Close inspection"
-        className="absolute top-3 right-3 z-10 w-10 h-10 lg:w-9 lg:h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl leading-none">✕</button>
+        className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10 w-10 h-10 lg:w-9 lg:h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl leading-none">✕</button>
 
       {/* The image area is the positioning context for ⟨ / ⟩ — NOT the dialog:
           in rail mode the dialog's right edge is the action rail, and an arrow
@@ -748,7 +748,7 @@ export default function DatasetLightbox({
         label={`Image actions · ${alt}`} closeRef={panelCloseRef} onDone={closePanel}>
       <div onClick={(e) => e.stopPropagation()}
         className={rail
-          ? 'shrink-0 flex w-[17rem] flex-col items-stretch gap-2 overflow-y-auto border-l border-white/10 bg-black/60 px-4 pb-4 pt-14'
+          ? 'shrink-0 flex w-[17rem] flex-col items-stretch gap-2 overflow-y-auto border-l border-white/10 bg-black/60 px-4 pb-4 pt-[calc(2.75rem_+_max(0.75rem,env(safe-area-inset-top)))]'
           : sheet
             ? 'flex flex-col items-stretch gap-2 px-4 pb-4 pt-3'
             : 'shrink-0 flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 bg-black/60'}>

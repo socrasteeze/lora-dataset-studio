@@ -347,7 +347,7 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
       <button type="button" ref={closeRef}
         onClick={(e) => { e.stopPropagation(); onClose?.(); }}
         title="Close (Esc)" aria-label="Close image"
-        className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-xl leading-none text-white hover:bg-white/20">✕</button>
+        className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-xl leading-none text-white hover:bg-white/20">✕</button>
 
       {/* 📱 Put the details away and give the picture the screen.
 
@@ -363,7 +363,7 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
             ? 'Hide the details and give the picture the whole screen · or just tap the picture'
             : 'Show the seed, the settings and the prompt again'}
           aria-label={factsOpen ? 'Hide the image details' : 'Show the image details'}
-          className="absolute right-14 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-base leading-none text-white hover:bg-white/20">
+          className="absolute right-14 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-base leading-none text-white hover:bg-white/20">
           <span aria-hidden>{factsOpen ? '⤢' : 'ⓘ'}</span>
         </button>
       )}
@@ -383,7 +383,7 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
           onClick={(e) => { e.stopPropagation(); zoom.reset(); }}
           title="Back to the whole picture (double-tap it, or press Esc)"
           aria-label="Reset the zoom"
-          className="absolute right-24 top-3 z-10 flex h-9 items-center rounded-full bg-white/10 px-3 text-xs font-semibold leading-none text-white hover:bg-white/20">
+          className="absolute right-24 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex h-9 items-center rounded-full bg-white/10 px-3 text-xs font-semibold leading-none text-white hover:bg-white/20">
           <span aria-hidden className="mr-1">⤾</span>{Math.round(zoom.view.scale * 100)}%
         </button>
       )}

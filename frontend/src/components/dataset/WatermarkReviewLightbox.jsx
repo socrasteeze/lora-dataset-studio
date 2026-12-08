@@ -543,7 +543,7 @@ export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces
 
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Review flagged watermarks"
-      className="fixed inset-0 z-[9997] bg-black/90 flex flex-col" onClick={close}>
+      className="fixed inset-0 z-[9997] bg-black/90 flex flex-col pt-[env(safe-area-inset-top)]" onClick={close}>
 
       {/* Top bar: counter + title + close */}
       <div onClick={(e) => e.stopPropagation()}

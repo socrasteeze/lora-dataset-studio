@@ -43,6 +43,19 @@ test('the sticky app bar paints the top safe area with its opaque surface', () =
   assert.equal(manifest.theme_color, '#212124')
 })
 
+test('full-screen overlays keep their top controls below the safe area', () => {
+  for (const file of [
+    'components/dataset/DatasetLightbox.jsx',
+    'components/shared/GeneratedImageLightbox.jsx',
+    'components/bank/DupCompareLightbox.jsx',
+    'components/dataset/WatermarkReviewLightbox.jsx',
+    'components/shared/RepairDialog.jsx',
+    'components/bank/BankWatermarkMaskDialog.jsx',
+  ]) {
+    assert.match(read(file), /env\(safe-area-inset-top\)/, file)
+  }
+})
+
 test('the Guide does not nest a second <main>, and its side menus can stick', () => {
   const guide = read('pages/GuidePage.jsx')
   assert.doesNotMatch(guide, /<main[\s>]/)
