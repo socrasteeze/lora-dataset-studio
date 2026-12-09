@@ -21,6 +21,7 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState(null)
   const dialogRef = useRef(null)
+  const busyRef = useRef(false)
   const cancelRef = useRef(null)
   useFocusTrap(dialogRef)
   useEffect(() => {
@@ -63,7 +64,9 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
     : datasetConflictBlock(preview?.dataset_conflict)
 
   const run = async () => {
+    if (busyRef.current) return
     if (busy || !armed || !check.ready || block.blocked) return
+    busyRef.current = true
     setBusy(true)
     try {
       const d = await postJson(`/api/bank/${bankId}/delete-rejected`, {})
@@ -76,6 +79,7 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
       onDone?.()
     } catch (e) {
       toast.error(e?.message || 'Delete failed.')
+      busyRef.current = false
       setBusy(false)
     }
   }
@@ -83,7 +87,8 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Delete rejected from disk" aria-busy={busy}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-rose-500/60 bg-surface-overlay p-4 sm:p-5 shadow-2xl space-y-4">
+      <form onSubmit={(event) => { event.preventDefault(); run() }}
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-rose-500/60 bg-surface-overlay p-4 sm:p-5 shadow-2xl space-y-4">
         <h2 className="text-base font-bold text-rose-300">🗑 Delete rejected from disk</h2>
         <div className="rounded-md border border-rose-500/50 bg-rose-500/10 p-3 text-sm text-rose-200 space-y-2">
           <p className="font-semibold">
@@ -128,7 +133,7 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
           <label htmlFor="delete-rejected-confirm" className="block text-sm text-content">
             Type <span className="font-mono font-bold text-rose-300">DELETE</span> to confirm
           </label>
-          <input id="delete-rejected-confirm" type="text" autoComplete="off"
+          <input id="delete-rejected-confirm" type="text" autoComplete="off" enterKeyHint="go"
             value={confirm} onChange={(e) => setConfirm(e.target.value)}
             className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-base/5 text-content" />
         </div>
@@ -137,7 +142,7 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
             className="rounded-md border border-border px-3 py-1.5 text-sm text-content hover:bg-surface-raised">
             Cancel
           </button>
-          <button type="button" onClick={run}
+          <button type="submit"
             disabled={busy || !armed || !check.ready || block.blocked}
             title={block.blocked ? block.title : (check.ready ? undefined : check.title)}
             className="rounded-md bg-rose-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-40">
@@ -147,7 +152,7 @@ export default function DeleteRejectedDialog({ bankId, count, sourcePath, onClos
                   : `Delete ${count} file${count === 1 ? '' : 's'}`}
           </button>
         </div>
-      </div>
+      </form>
     </div>
   )
 }
