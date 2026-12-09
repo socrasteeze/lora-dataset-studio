@@ -7,6 +7,7 @@ Watermark correction inpaints non-edge boxes covering at most 10%
 of the image. Edge boxes are cropped in PIL without this module."""
 from __future__ import annotations
 from ..timeout_settings import processing_timeout
+import atexit
 import json
 import logging
 import math
@@ -14,16 +15,21 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 
 from .. import config as cfg
-from . import infer_env
+from . import infer_env, infer_pool
 
 logger = logging.getLogger(__name__)
 
 # lama_infer.py lives in backend/infer, not app/services.
 _SCRIPT = str(cfg.BACKEND_DIR / 'infer' / 'lama_infer.py')
 _cuda_probe = {'python': None, 'checked': 0.0, 'available': False}
+_request_lock = threading.Lock()
+_worker_lock = threading.Lock()
+_worker = None
+_idle_timer = None
 
 
 def lama_python() -> str:
@@ -82,6 +88,116 @@ def _stderr_tail(proc) -> str:
                  if ln.strip()), '')
 
 
+def _kill_worker(worker):
+    # The Windows venv launcher and the interpreter both hold the pipes.
+    if os.name == 'nt' and worker.alive():
+        try:
+            subprocess.run(['taskkill', '/F', '/T', '/PID', str(worker.proc.pid)],
+                           capture_output=True, timeout=5,
+                           creationflags=subprocess.CREATE_NO_WINDOW)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    worker.kill()
+
+
+def _retire_worker(*, force=False):
+    """Stop the resident child while holding _worker_lock."""
+    global _worker, _idle_timer
+    if _idle_timer is not None:
+        _idle_timer.cancel()
+        _idle_timer = None
+    if _worker is not None:
+        proc = _worker.proc
+        try:
+            if force:
+                _kill_worker(_worker)
+            proc.stdin.close()  # EOF lets the harness exit on its own.
+            proc.wait(timeout=1)
+        except (OSError, subprocess.TimeoutExpired):
+            _kill_worker(_worker)
+        finally:
+            proc.stdout.close()
+            proc.stderr.close()
+            _worker = None
+
+
+@atexit.register
+def _shutdown_worker():
+    with _worker_lock:
+        _retire_worker(force=_idle_timer is None)
+
+
+def _expire_idle_worker():
+    with _worker_lock:
+        # A cancelled timer may already be waiting on this lock.
+        if threading.current_thread() is _idle_timer:
+            _retire_worker()
+
+
+def _run_resident(payload, device, timeout):
+    global _worker, _idle_timer
+    python = _lama_python()
+    argv = infer_env.worker_argv(python, infer_pool._HARNESS, _SCRIPT)
+    env = infer_env.worker_env(python, limit_native_threads=False)
+    device = str(device or 'cpu').lower()
+    if device == 'cpu':
+        env['CUDA_VISIBLE_DEVICES'] = ''
+    key = (tuple(argv), tuple(sorted(env.items())), device)
+
+    with _request_lock:
+        with _worker_lock:
+            if _worker is not None and (_worker.key != key or not _worker.alive()):
+                _retire_worker()
+            if _idle_timer is not None:
+                _idle_timer.cancel()
+                _idle_timer = None
+            if _worker is None:
+                _worker = infer_pool._Worker(key, argv, env, None, generation=None)
+            worker = _worker
+
+        # Read the shared protocol here. Request.wait() checks into the bank pool.
+        request = infer_pool._Request(worker)
+        watchdog = None
+        expired = threading.Event()
+
+        def expire():
+            expired.set()
+            _kill_worker(worker)
+
+        if timeout is not None:
+            watchdog = threading.Timer(timeout, expire)
+            watchdog.daemon = True
+            watchdog.start()
+        try:
+            try:
+                request.stdin.write(payload)
+                request.stdin.close()
+            except OSError:
+                pass  # The readers still have the child's exit diagnostics.
+            stdout = request.stdout.read()
+            stderr = ''.join(request.stderr)
+        finally:
+            if watchdog is not None:
+                watchdog.cancel()
+                watchdog.join()
+            complete = request.rc is not None and request.err_marker
+            with _worker_lock:
+                if _worker is worker:
+                    # The caller releases its GPU window when the request returns.
+                    if (device == 'cpu' and complete and not expired.is_set()
+                            and not request.exiting and worker.alive()):
+                        _idle_timer = threading.Timer(infer_pool.IDLE_SECONDS, _expire_idle_worker)
+                        _idle_timer.daemon = True
+                        _idle_timer.start()
+                    else:
+                        _retire_worker()
+        if expired.is_set():
+            raise subprocess.TimeoutExpired(argv, timeout)
+        return subprocess.CompletedProcess(
+            argv, request.rc if complete else worker.proc.returncode,
+            stdout if complete else '', stderr)
+
+
 def _run_lama_payload(payload, timeout: int = 300) -> tuple[bool, dict | None]:
     """Run the LaMa worker while preserving its subprocess/JSON protocol."""
     image_path = payload.get('image_path')
@@ -92,12 +208,7 @@ def _run_lama_payload(payload, timeout: int = 300) -> tuple[bool, dict | None]:
                        'detail': 'watermark inpainting is not installed (ML extras)'}
     payload_json = json.dumps(payload)
     try:
-        proc = subprocess.run(infer_env.worker_argv(_lama_python(), _SCRIPT),
-                              input=payload_json,
-                              capture_output=True, text=True, encoding='utf-8',
-                              errors='replace', timeout=processing_timeout(timeout),
-                              env=infer_env.worker_env(_lama_python(), limit_native_threads=False),
-                              creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        proc = _run_resident(payload_json, payload.get('device'), processing_timeout(timeout))
     except (subprocess.TimeoutExpired, OSError) as e:
         logger.warning('watermark_lama: subprocess failed: %s', e)
         return False, {'kind': 'failed', 'detail': str(e)}

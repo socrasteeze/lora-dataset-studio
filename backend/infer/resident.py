@@ -36,7 +36,7 @@ import model_memo  # noqa: E402
 _OUT = claim_result_stream(__name__)
 
 RESIDENT_SCRIPTS = frozenset({'wd14_infer.py', 'bank_score_infer.py',
-                              'face_embed_infer.py',
+                              'face_embed_infer.py', 'lama_infer.py',
                               'bank_semantic_infer.py', 'watermark_detect_infer.py'})
 END_KEY = '__resident__'
 END_ERR = '[resident] end'

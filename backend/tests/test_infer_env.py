@@ -155,6 +155,8 @@ def test_all_lama_launch_paths_preserve_native_defaults(app, monkeypatch, tmp_pa
     monkeypatch.setattr(watermark_lama, 'is_available', lambda: True)
     if mode == 'stream':
         seen = _spy(monkeypatch, infer_stream)
+    elif mode == 'single':
+        seen = _spy(monkeypatch, watermark_lama)
     else:
         seen = _spy(monkeypatch, watermark_lama, attr='run')
     image = tmp_path / 'image.webp'

@@ -44,7 +44,10 @@ _FAKE = textwrap.dedent('''
             sys.stderr.flush()
             os._exit(3)
         print(json.dumps({{'ok': True, 'pid': os.getpid(), 'loads': len(LOADS),
-                          'n': req.get('n')}}), file=_OUT)
+                          'n': req.get('n'), 'cuda_visible': os.getenv('CUDA_VISIBLE_DEVICES')}}),
+              file=_OUT, flush=True)
+        if req.get('exit_after_output'):
+            os._exit(3)
         return 0
 
     if __name__ == '__main__':
@@ -295,3 +298,95 @@ def test_a_refused_gpu_window_gives_the_vram_back(app, pool, monkeypatch):
         finally:
             queue_manager._set_system_state('training_in_progress', False)
     assert reasons == ['the GPU window was refused']
+
+
+@pytest.fixture
+def lama(tmp_path, monkeypatch):
+    from app.services import watermark_lama
+
+    script = tmp_path / 'lama_infer.py'
+    script.write_text(_FAKE.format(infer=str(INFER)), encoding='utf-8')
+    watermark_lama._shutdown_worker()
+    monkeypatch.setattr(watermark_lama, '_SCRIPT', str(script))
+    monkeypatch.setattr(watermark_lama, '_lama_python', lambda: sys.executable)
+    monkeypatch.setattr(watermark_lama, 'is_available', lambda: True)
+    yield watermark_lama
+    watermark_lama._shutdown_worker()
+
+
+def _run_lama(lama, device='cpu'):
+    proc = lama._run_resident(json.dumps({'device': device}), device, 10)
+    assert proc.returncode == 0, proc.stderr
+    return json.loads(proc.stdout)
+
+
+def test_lama_reuses_one_worker_outside_the_bank_drain(lama):
+    proc = lama._run_resident('{}', None, 10)
+    assert proc.returncode == 0, proc.stderr
+    first = json.loads(proc.stdout)
+    second = _run_lama(lama)
+    assert second['pid'] == first['pid']
+    assert first['cuda_visible'] == ''
+    assert second['loads'] == 1
+
+
+@pytest.mark.parametrize('failure', ['exit', 'exit_after_output', 'crash'])
+def test_lama_reports_a_crash_and_respawns_on_the_next_call(lama, tmp_path, failure):
+    image = tmp_path / 'image.png'
+    image.write_bytes(b'synthetic input')
+    first = _run_lama(lama)
+    ok, error = lama._run_lama_payload({'image_path': str(image), failure: True})
+    assert ok is False
+    assert error['kind'] == 'failed'
+    assert error['detail']
+    assert lama._worker is None
+    assert _run_lama(lama)['pid'] != first['pid']
+
+
+def test_lama_switching_device_retires_the_old_worker(lama, monkeypatch):
+    monkeypatch.setenv('CUDA_VISIBLE_DEVICES', '0')
+    cpu = _run_lama(lama)
+    old = lama._worker
+    cuda = _run_lama(lama, 'cuda')
+    assert cuda['pid'] != cpu['pid']
+    assert cpu['cuda_visible'] == ''
+    assert cuda['cuda_visible'] == '0'
+    assert not old.alive()
+    assert lama._worker is None
+
+
+def test_lama_retires_its_idle_worker(lama, monkeypatch):
+    monkeypatch.setattr(lama.infer_pool, 'IDLE_SECONDS', 0.1)
+    first = _run_lama(lama)
+    with lama._worker_lock:
+        worker = lama._worker
+        timer = lama._idle_timer
+    if worker is not None:
+        timer.join(timeout=5)
+        assert not worker.alive()
+    assert lama._worker is None
+    assert _run_lama(lama)['pid'] != first['pid']
+
+
+def test_lama_shutdown_stops_the_worker(lama):
+    _run_lama(lama)
+    worker = lama._worker
+    lama._shutdown_worker()
+    assert not worker.alive()
+    assert all(pipe.closed for pipe in (worker.proc.stdin, worker.proc.stdout, worker.proc.stderr))
+    assert lama._worker is None
+    assert lama._idle_timer is None
+
+
+def test_lama_timeout_discards_the_worker(lama, tmp_path):
+    image = tmp_path / 'image.png'
+    image.write_bytes(b'synthetic input')
+    first = _run_lama(lama)
+    started = time.monotonic()
+    ok, error = lama._run_lama_payload({'image_path': str(image), 'sleep': True}, timeout=0.2)
+    assert time.monotonic() - started < 10
+    assert ok is False
+    assert error['kind'] == 'failed'
+    assert 'timed out' in error['detail']
+    assert lama._worker is None
+    assert _run_lama(lama)['pid'] != first['pid']

@@ -1329,11 +1329,11 @@ def test_inpaint_watermarks_sends_one_composite_payload(app, monkeypatch, tmp_pa
     monkeypatch.setattr(watermark_lama, 'is_available', lambda: True)
     calls = []
 
-    def _run(*args, **kwargs):
-        calls.append((args, kwargs))
+    def _run(payload, device, timeout):
+        calls.append(json.loads(payload))
         return _Proc(json.dumps({'ok': True}))
 
-    monkeypatch.setattr(watermark_lama.subprocess, 'run', _run)
+    monkeypatch.setattr(watermark_lama, '_run_resident', _run)
     image_path = tmp_path / 'x.webp'
     image_path.write_bytes(_img_bytes())
     bboxes = [[0.1, 0.1, 0.2, 0.2], [0.7, 0.7, 0.9, 0.9]]
@@ -1342,7 +1342,7 @@ def test_inpaint_watermarks_sends_one_composite_payload(app, monkeypatch, tmp_pa
 
     assert ok is True and err is None
     assert len(calls) == 1
-    assert json.loads(calls[0][1]['input']) == {
+    assert calls[0] == {
         'image_path': str(image_path),
         'bboxes': bboxes,
         'device': 'cpu',
@@ -1395,11 +1395,11 @@ def test_inpaint_watermark_legacy_wrapper_sends_one_item_list(app, monkeypatch, 
     monkeypatch.setattr(watermark_lama, 'is_available', lambda: True)
     payloads = []
 
-    def _run(*args, **kwargs):
-        payloads.append(json.loads(kwargs['input']))
+    def _run(payload, device, timeout):
+        payloads.append(json.loads(payload))
         return _Proc(json.dumps({'ok': True}))
 
-    monkeypatch.setattr(watermark_lama.subprocess, 'run', _run)
+    monkeypatch.setattr(watermark_lama, '_run_resident', _run)
     image_path = tmp_path / 'x.webp'
     image_path.write_bytes(_img_bytes())
     bbox = [0.1, 0.1, 0.2, 0.2]
@@ -1443,11 +1443,11 @@ def test_inpaint_watermark_legacy_wrapper_normalizes_coordinates(
     monkeypatch.setattr(watermark_lama, 'is_available', lambda: True)
     payloads = []
 
-    def _run(*args, **kwargs):
-        payloads.append(json.loads(kwargs['input']))
+    def _run(payload, device, timeout):
+        payloads.append(json.loads(payload))
         return _Proc(json.dumps({'ok': True}))
 
-    monkeypatch.setattr(watermark_lama.subprocess, 'run', _run)
+    monkeypatch.setattr(watermark_lama, '_run_resident', _run)
     image_path = tmp_path / 'x.webp'
     image_path.write_bytes(_img_bytes())
 
@@ -1476,7 +1476,7 @@ def test_inpaint_watermark_invalid_legacy_bbox_returns_structured_failure(
     def _boom(*args, **kwargs):
         raise AssertionError('invalid legacy bbox must not launch the worker')
 
-    monkeypatch.setattr(watermark_lama.subprocess, 'run', _boom)
+    monkeypatch.setattr(watermark_lama, '_run_resident', _boom)
     image_path = tmp_path / 'x.webp'
     image_path.write_bytes(_img_bytes())
 
@@ -1506,7 +1506,7 @@ def test_inpaint_watermark_unavailable_never_shells_out(app, monkeypatch):
     def _boom(*a, **k):
         raise AssertionError('subprocess must not run when unavailable')
 
-    monkeypatch.setattr('app.services.watermark_lama.subprocess.run', _boom)
+    monkeypatch.setattr(watermark_lama, '_run_resident', _boom)
     with app.app_context():
         import tempfile
         with tempfile.TemporaryDirectory() as d:
@@ -1520,7 +1520,7 @@ def test_inpaint_watermark_unavailable_never_shells_out(app, monkeypatch):
 def test_inpaint_watermark_parses_ok_line(app, monkeypatch):
     from app.services import watermark_lama
     monkeypatch.setattr(watermark_lama, 'is_available', lambda: True)
-    monkeypatch.setattr('app.services.watermark_lama.subprocess.run',
+    monkeypatch.setattr(watermark_lama, '_run_resident',
                         lambda *a, **k: _Proc('[lama] inpaint\n' + json.dumps({'ok': True})))
     with app.app_context():
         import tempfile
@@ -1535,7 +1535,7 @@ def test_inpaint_watermark_parses_ok_line(app, monkeypatch):
 def test_inpaint_watermark_crash_reports_stderr_tail(app, monkeypatch):
     from app.services import watermark_lama
     monkeypatch.setattr(watermark_lama, 'is_available', lambda: True)
-    monkeypatch.setattr('app.services.watermark_lama.subprocess.run',
+    monkeypatch.setattr(watermark_lama, '_run_resident',
                         lambda *a, **k: _Proc('', stderr='Traceback\nValueError: bad mask', returncode=1))
     with app.app_context():
         import tempfile

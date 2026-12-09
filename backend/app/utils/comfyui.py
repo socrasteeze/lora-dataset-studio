@@ -33,6 +33,7 @@ import os
 import re
 import socket
 import subprocess
+import sys
 import threading
 import time
 from dataclasses import dataclass
@@ -1677,6 +1678,48 @@ def format_unsupported_enums_message(items):
               "how your images look compared to everyone else's. " + fix)
 
 
+_FREE_CALLER_LABELS = {
+    ('datasets', 'dataset_caption'): 'captioning',
+    ('datasets', 'captions_external_recaption'): 'captioning',
+    ('datasets', 'dataset_image_caption_preview'): 'captioning',
+    ('datasets', 'dataset_classify'): 'classification',
+    ('datasets', 'dataset_watermarks_detect'): 'watermark scan',
+    ('datasets', 'dataset_watermarks_clean'): 'watermark cleanup',
+    ('datasets', 'dataset_ref_recrop_auto'): 'auto crop',
+    ('auto_center', 'suggest_subject_box'): 'auto crop',
+    ('face_similarity', 'score_dataset_faces'): 'face scoring',
+    ('image_bank_service', '_faces_job.<locals>.run'): 'face analysis',
+    ('image_bank_service', '_score_job.<locals>.run'): 'image scoring',
+    ('image_bank_service', '_watermark_job.<locals>.run'): 'watermark scan',
+    ('image_bank_service', '_watermark_detector_job.<locals>.run'): 'watermark scan',
+    ('image_bank_service', '_framing_job.<locals>.run'): 'auto crop',
+    ('image_bank_service', '_caption_job.<locals>.run'): 'captioning',
+    ('image_bank_service', 'preview_caption'): 'captioning',
+    ('video_safe_zone', 'read_text_boxes'): 'text scan',
+    ('lora_training', '_comfyui_free_before_training'): 'training',
+    ('memory_release', 'free_memory'): 'Free memory button',
+    ('global_stop', 'stop_everything'): 'Stop everything',
+}
+_FREE_CALLER_WRAPPERS = {
+    __name__, 'contextlib', 'app.gpu_window', 'app.services.caption_queue',
+    'app.services.inference_device',
+}
+
+
+def _free_caller():
+    frame = sys._getframe(1)
+    while frame is not None:
+        module = frame.f_globals.get('__name__', '')
+        code = frame.f_code
+        if module not in _FREE_CALLER_WRAPPERS and not code.co_name.startswith('<'):
+            raw = f'{module}.{code.co_name}'
+            name = getattr(code, 'co_qualname', code.co_name)
+            label = _FREE_CALLER_LABELS.get((module.rsplit('.', 1)[-1], name))
+            return f'{label} ({raw})' if label else raw
+        frame = frame.f_back
+    return 'unknown'
+
+
 def free_comfyui_vram(worker_url=None, timeout=10) -> ComfyVramFreeVerdict:
     """Ask ComfyUI to unload only when it can positively acknowledge the request.
 
@@ -1685,14 +1728,19 @@ def free_comfyui_vram(worker_url=None, timeout=10) -> ComfyVramFreeVerdict:
     if _ignored_target(worker_url):
         return ComfyVramFreeVerdict.COMFYUI_OFFLINE
     api_addr = ''
+    caller = None
+    verdict = ComfyVramFreeVerdict.UNKNOWN
+    detail = ''
     try:
         api_addr = (_worker_api_address(worker_url)).rstrip('/')
         if not api_addr:
             raise ValueError('empty ComfyUI API address')
+        timeout = network_timeout(timeout)
+        caller = _free_caller()
         response = requests.post(
             f'{api_addr}/free',
             json={'unload_models': True, 'free_memory': True},
-            timeout=network_timeout(timeout),
+            timeout=timeout,
             allow_redirects=False,
         )
     except (requests.RequestException, OSError) as exc:
@@ -1703,19 +1751,23 @@ def free_comfyui_vram(worker_url=None, timeout=10) -> ComfyVramFreeVerdict:
                    else ComfyVramFreeVerdict.UNKNOWN)
         if verdict is ComfyVramFreeVerdict.COMFYUI_OFFLINE:
             _note_comfyui_refused(api_addr)
-        logger.warning('ComfyUI /free did not complete: %s (%s)', exc, verdict.value)
-        return verdict
+        detail = str(exc)
     except Exception as exc:
-        logger.warning('ComfyUI /free failed unexpectedly: %s', exc)
-        return ComfyVramFreeVerdict.UNKNOWN
-
-    status = getattr(response, 'status_code', None)
-    if type(status) is int and 200 <= status < 300:
-        logger.info('ComfyUI VRAM freed successfully')
-        forget_comfyui_refused()
-        return ComfyVramFreeVerdict.FREED
-    logger.warning('ComfyUI /free returned malformed/non-2xx status %r', status)
-    return ComfyVramFreeVerdict.UNKNOWN
+        detail = str(exc)
+    else:
+        status = getattr(response, 'status_code', None)
+        if type(status) is int and 200 <= status < 300:
+            forget_comfyui_refused()
+            verdict = ComfyVramFreeVerdict.FREED
+        else:
+            detail = f'malformed/non-2xx status {status!r}'
+    finally:
+        if caller is not None:
+            logger.info('ComfyUI /free requested by %s (verdict=%s)%s',
+                        caller, verdict.value, f', {detail}' if detail else '')
+        elif detail:
+            logger.warning('ComfyUI /free failed before POST: %s', detail)
+    return verdict
 
 
 # --- /free before a pass takes THIS machine's GPU ---------------------------

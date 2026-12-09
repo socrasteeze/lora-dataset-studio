@@ -11,7 +11,9 @@ remembered timestamps, and the queue's waits are observed through injected
 seams. All addresses are documentation or synthetic ranges.
 """
 import ipaddress
+import logging
 import threading
+from types import SimpleNamespace
 
 import pytest
 import requests
@@ -48,6 +50,47 @@ def _forbid_requests(monkeypatch):
 
 
 # --- /free for a ComfyUI on another machine ---------------------------------
+
+def test_free_log_names_the_caller_outside_the_gpu_wrapper(
+        app, real_free, monkeypatch, caplog):
+    from app.gpu_window import gpu_exclusive_vision_window
+
+    calls = []
+
+    def post(url, **_kwargs):
+        calls.append(url)
+        return SimpleNamespace(status_code=200)
+
+    monkeypatch.setattr(comfyui.requests, 'post', post)
+
+    def watermark_scan():
+        with gpu_exclusive_vision_window():
+            pass
+
+    with app.app_context(), caplog.at_level(logging.INFO, logger=comfyui.__name__):
+        watermark_scan()
+
+    assert len(calls) == 1 and calls[0].endswith('/free')
+    assert [msg for msg in caplog.messages if msg.startswith('ComfyUI /free requested by ')] == [
+        f'ComfyUI /free requested by {__name__}.watermark_scan (verdict=freed)',
+    ]
+
+
+def test_free_log_names_dataset_caption_through_the_queued_window(
+        app, real_free, monkeypatch, caplog):
+    from app.routes import datasets
+
+    monkeypatch.setattr(comfyui.requests, 'post', lambda *a, **k: SimpleNamespace(status_code=200))
+    monkeypatch.setattr(datasets.svc, 'get_dataset', lambda *a: object())
+    monkeypatch.setattr(datasets.svc, '_guard_not_bank_export', lambda *a: None)
+    monkeypatch.setattr(datasets.svc, 'caption_images', lambda *a, **k: 1)
+    monkeypatch.setattr(datasets.svc, 'dual_captions_enabled', lambda ds: False)
+
+    with app.test_request_context(json={}), caplog.at_level(logging.INFO, logger=comfyui.__name__):
+        assert datasets.dataset_caption(1).get_json()['captioned'] == 1
+
+    assert 'ComfyUI /free requested by captioning (app.routes.datasets.dataset_caption) (verdict=freed)' in caplog.messages
+
 
 def test_free_is_skipped_for_a_comfyui_on_another_machine(
         app, real_free, own_addresses, monkeypatch):
@@ -126,7 +169,7 @@ def test_a_refused_free_is_remembered_then_expires(app, real_free, monkeypatch):
     assert len(calls) == 2, 'an expired refusal must be asked again'
 
 
-def test_only_a_real_refusal_is_remembered(app, real_free, monkeypatch):
+def test_only_a_real_refusal_is_remembered(app, real_free, monkeypatch, caplog):
     """A timeout is UNKNOWN and keeps the window closed; remembering it as
     offline would open the GPU to a ComfyUI that may hold it."""
     calls = []
@@ -136,11 +179,14 @@ def test_only_a_real_refusal_is_remembered(app, real_free, monkeypatch):
         raise requests.exceptions.ConnectTimeout('slow')
 
     monkeypatch.setattr(comfyui.requests, 'post', _timeout)
-    with app.app_context():
+    with app.app_context(), caplog.at_level(logging.INFO, logger=comfyui.__name__):
         assert comfyui.release_comfyui_for_local_gpu() is \
             comfyui.ComfyVramFreeVerdict.UNKNOWN
         comfyui.release_comfyui_for_local_gpu()
     assert len(calls) == 2
+    logs = [msg for msg in caplog.messages if msg.startswith('ComfyUI /free requested by ')]
+    caller = f'{__name__}.test_only_a_real_refusal_is_remembered'
+    assert logs == [f'ComfyUI /free requested by {caller} (verdict=unknown), slow'] * 2
 
 
 def test_a_successful_free_forgets_the_refusal(app, real_free, monkeypatch):
