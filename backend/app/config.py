@@ -941,6 +941,7 @@ DEFAULTS = {
               # behaviour, so an untouched install renders byte-identically; raise
               # improve_base_lora_strength to actually let that LoRA work.
               'improve_steps': 4,
+              'improve_scheduler': 'flux2',  # Distilled schedule for Improve.
               'improve_base_lora_strength': 0.0,
               # Overrides klein.consistency_strength for THIS pass only. It is the
               # dx8152 consistency LoRA (anchors composition/background), NOT an
@@ -1535,6 +1536,9 @@ def load_config(force=False) -> dict:
             _migrate_klein_loras(
                 _migrate_krea_pose_profile(_deep_merge(DEFAULTS, user), user)),
             user)
+        klein = _cache.get('klein')
+        if isinstance(klein, dict) and klein.get('improve_scheduler') not in ('flux2', 'simple'):
+            klein['improve_scheduler'] = DEFAULTS['klein']['improve_scheduler']
         return copy.deepcopy(_cache)
 
 def save_config(partial: dict, *, plugin_id=None) -> dict:
@@ -2040,6 +2044,7 @@ _PRODUCT_SETTINGS = {'api_engines': {'sections': [],
                    'keys': {'klein': ['improve_consistency_strength',
                                       'improve_character_lora_strength',
                                       'improve_steps',
+                                      'improve_scheduler',
                                       'improve_base_lora_strength',
                                       'improve_megapixels',
                                       'improve_lora_preset'],

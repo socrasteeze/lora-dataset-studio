@@ -22,6 +22,7 @@
         "improve_consistency_strength",
         "improve_character_lora_strength",
         "improve_steps",
+        "improve_scheduler",
         "improve_base_lora_strength",
         "improve_megapixels",
         "improve_lora_preset"

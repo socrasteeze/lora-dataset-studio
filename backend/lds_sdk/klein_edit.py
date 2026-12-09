@@ -21,7 +21,7 @@ def required_assets():
 def enqueue(*, user_id, source_filename, source_path, edit_prompt,
             extra_metadata, klein_model=None, lora_strength=None,
             sampler_steps=None, base_lora_strength=None, generation_loras=None,
-            output_megapixels=None):
+            output_megapixels=None, scheduler=None):
     from app.services.klein_edit_helper import enqueue_klein_edit
     return enqueue_klein_edit(user_id=user_id, source_filename=source_filename,
                               source_path=source_path, edit_prompt=edit_prompt,
@@ -29,7 +29,7 @@ def enqueue(*, user_id, source_filename, source_path, edit_prompt,
                               lora_strength=lora_strength, sampler_steps=sampler_steps,
                               base_lora_strength=base_lora_strength,
                               generation_loras=generation_loras,
-                              output_megapixels=output_megapixels)
+                              output_megapixels=output_megapixels, scheduler=scheduler)
 
 
 def preset_rows(name):

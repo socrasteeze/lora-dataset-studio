@@ -904,12 +904,43 @@ def _comfy_output_dir():
     return str(d) if d else None
 
 
+def _use_flux2_scheduler(workflow):
+    sampler = workflow["77"]["inputs"]
+    next_id = max(int(node_id) for node_id in workflow if node_id.isdigit()) + 1
+    nodes = {
+        "noise": ("RandomNoise", {"noise_seed": sampler["seed"]}),
+        "guider": ("CFGGuider", {
+            "model": workflow["102"]["inputs"]["model"],
+            "positive": sampler["positive"],
+            "negative": sampler["negative"],
+            "cfg": sampler["cfg"],
+        }),
+        "sampler": ("KSamplerSelect", {"sampler_name": sampler["sampler_name"]}),
+        "sigmas": ("Flux2Scheduler", {
+            "steps": sampler["steps"], "width": ["119", 0], "height": ["120", 0],
+        }),
+    }
+    inputs = {"latent_image": sampler["latent_image"]}
+    for node_id, (name, (class_type, node_inputs)) in enumerate(nodes.items(), next_id):
+        workflow[str(node_id)] = {
+            "class_type": class_type,
+            "inputs": node_inputs,
+            "_meta": {"title": class_type},
+        }
+        inputs[name] = [str(node_id), 0]
+    workflow["77"] = {
+        "class_type": "SamplerCustomAdvanced",
+        "inputs": inputs,
+        "_meta": {"title": "SamplerCustomAdvanced"},
+    }
+
+
 def enqueue_klein_edit(user_id, source_filename, edit_prompt, klein_model=None,
                        extra_metadata=None, lora_strength=None, source_path=None,
                        extra_ref_paths=None, sampler_steps=None,
                        base_lora_strength=None, generation_loras=None,
                        output_megapixels=None, device_id=None,
-                       aspect_ratio=None):
+                       aspect_ratio=None, scheduler=None):
     """Copy the source into ComfyUI input, configure the single Klein edit
     workflow, and enqueue it. Returns the app job_id. Raises ValueError on a
     missing source / unloadable workflow / missing required node, RuntimeError
@@ -1218,6 +1249,8 @@ def enqueue_klein_edit(user_id, source_filename, edit_prompt, klein_model=None,
     # local job never needs them, so a local job never carries them.
     if remote:
         meta["staged_input_paths"] = staged_input_paths
+    if scheduler == 'flux2':
+        _use_flux2_scheduler(workflow)
     queue_manager.add_job(job_type="image", user_id=str(user_id), workflow_data=workflow,
                           prompt=edit_prompt, job_id=job_id, metadata=meta,
                           worker_id=device_id)

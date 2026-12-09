@@ -31,10 +31,12 @@ def preset_rows():
     return klein_edit.preset_rows(config.get('klein.improve_lora_preset'))
 
 def profile(model=None):
+    from lds_sdk import config
     return {
         'klein_model': model,
         'lora_strength': _number('improve_consistency_strength', 1.0, 1.5),
         'sampler_steps': _number('improve_steps', 4, 50, integer=True),
+        'scheduler': config.get('klein.improve_scheduler', 'flux2'),
         'base_lora_strength': _number('improve_base_lora_strength', 0.0, 2.0),
         'output_megapixels': _number('improve_megapixels', 2.0, 8.0),
         'generation_loras': preset_rows(),

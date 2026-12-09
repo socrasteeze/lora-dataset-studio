@@ -11876,6 +11876,7 @@ def _improve_enqueue_profile(ds=None) -> dict:
         'klein_model': dataset_klein_model(ds),
         **_improve_lora_strengths(),
         'sampler_steps': _improve_int('improve_steps', 4),
+        'scheduler': cfg.get('klein.improve_scheduler', 'flux2'),
         'output_megapixels': _improve_float('improve_megapixels', 2.0, 8.0),
         # The generation-LoRA preset the user picked FOR THIS PASS
         # (klein.improve_lora_preset), resolved to its ordered rows here so the

@@ -582,6 +582,7 @@ Storage follows that split, and nothing was renamed or migrated: the **Human** o
   - **Steps** (1–50, default **4**) — more steps is slower and usually cleaner.
   - Out-of-range or malformed values are **clamped**, never rejected: a bad config weakens the pass instead of failing your click.
   - **Missing files.** Upscale & Improve refuses before queuing if a required model is missing or a LoRA with strength above 0 has no file. Use **Set path** to open the file's setting. Setup can also download the defaults. The pass skips a missing default LoRA at strength 0.
+- **Upscale & improve scheduler** uses `klein.improve_scheduler` in the config or plugin settings API. The default `flux2` uses the distilled FLUX.2 Klein schedule. Set `simple` to use the original schedule. Invalid values use `flux2`.
 
 Each field is a plain textarea; there's no Test button — you see the effect on your next generation. If an override ever makes results worse, hit **Restore default**.
 

@@ -3,12 +3,11 @@
 The knobs were exposed in Settings, but exposing a field proves nothing: the value
 still has to survive the config read, the call site, and the workflow patch, and
 land on the RIGHT node. This captures the exact workflow dict that would be sent
-to ComfyUI (the queue_manager.add_job seam) and asserts each value on its node —
-no GPU, and repeatable, unlike trying one image by hand.
+to ComfyUI at the queue_manager.add_job seam and checks each value on its node.
 
 Node map of `improve skin.json`, verified against the shipped file:
   139 LoraLoaderModelOnly  -> strength_model : the enhancement LoRA (realistic detail)
-  77  KSampler             -> steps
+  77  KSampler             -> steps in simple mode; Flux2Scheduler in flux2 mode
   174 ImageScaleToTotalPixels -> megapixels : the OUTPUT resolution
 and lora_strength drives the consistency LoRA (klein.consistency_strength), which
 anchors composition — it is NOT an identity LoRA.
@@ -24,7 +23,7 @@ from PIL import Image
 @pytest.fixture()
 def captured(app, tmp_path):
     """Run an improve enqueue and hand back the workflow that would be submitted."""
-    def run(enhancement_lora_installed=True, **config):
+    def run(enhancement_lora_installed=True, enqueue_overrides=None, **config):
         from app import config as cfg
         from app.services import klein_edit_helper as keh
         seen = {}
@@ -56,38 +55,103 @@ def captured(app, tmp_path):
              patch.object(keh, 'resolve_klein_unet', return_value='unet.safetensors'), \
              patch.object(keh, 'resolve_klein_vae', return_value='vae.safetensors'), \
              patch.object(keh, 'resolve_klein_text_encoder', return_value='te.safetensors'), \
-             patch.object(keh, 'klein_missing_assets', return_value=[]):
+             patch.object(keh, 'klein_missing_assets', return_value=[]), \
+             patch.object(keh.random, 'randint', return_value=123):
             from app.services import face_dataset_service as fds
-            keh.enqueue_klein_edit(
-                user_id='local', source_filename='src.png', source_path=str(src),
-                edit_prompt='improve',
-                lora_strength=fds._improve_float('improve_consistency_strength', 1.0, 1.5),
-                sampler_steps=fds._improve_int('improve_steps', 4),
-                base_lora_strength=fds._improve_float('improve_base_lora_strength', 0.0),
-                output_megapixels=fds._improve_float('improve_megapixels', 2.0, 8.0),
-            )
+            if enqueue_overrides is None:
+                fds._enqueue_improve(
+                    'klein', user_id='local', source=None, source_path=str(src),
+                    prompt='improve', label='', dataset=None, extra_metadata={})
+            else:
+                profile = fds._improve_enqueue_profile()
+                profile.update(enqueue_overrides)
+                keh.enqueue_klein_edit(
+                    user_id='local', source_filename='src.png', source_path=str(src),
+                    edit_prompt='improve', **profile)
         return seen['workflow_data']
     with app.app_context():
         yield run
 
 
-def test_defaults_reproduce_the_shipped_behaviour(captured):
-    """An untouched install must submit exactly what it submitted before the
-    settings existed — otherwise adding a knob silently changed everyone's output."""
+def test_default_improve_values(captured):
     w = captured()
-    assert w['77']['inputs']['steps'] == 4
+    assert w[w['77']['inputs']['sigmas'][0]]['inputs']['steps'] == 4
     assert w['139']['inputs']['strength_model'] == 0.0     # enhancement LoRA off
     assert w['174']['inputs']['megapixels'] == 2.0         # the historical 2 MP
 
 
+@pytest.mark.plugins('image_upscale')
 def test_every_knob_lands_on_its_own_node(captured):
-    w = captured(improve_base_lora_strength=0.75, improve_steps=9, improve_megapixels=4)
+    w = captured(improve_scheduler='flux2', improve_base_lora_strength=0.75,
+                 improve_steps=9, improve_megapixels=4)
     assert w['139']['inputs']['strength_model'] == 0.75
-    assert w['77']['inputs']['steps'] == 9
     assert w['174']['inputs']['megapixels'] == 4.0
-    # untouched knobs keep the workflow's own values — we patch, never rebuild
-    assert w['77']['inputs']['sampler_name'] == 'euler'
-    assert w['77']['inputs']['cfg'] == 1
+    assert w['77']['class_type'] == 'SamplerCustomAdvanced'
+    inputs = w['77']['inputs']
+    assert set(inputs) == {'noise', 'guider', 'sampler', 'sigmas', 'latent_image'}
+    assert inputs['latent_image'] == ['91', 0]
+    assert w['8']['inputs']['samples'] == ['77', 0]
+    for name, class_type, expected in (
+        ('noise', 'RandomNoise', {'noise_seed': 123}),
+        ('guider', 'CFGGuider', {'model': ['139', 0], 'positive': ['92', 0],
+                                'negative': ['110', 0], 'cfg': 1}),
+        ('sampler', 'KSamplerSelect', {'sampler_name': 'euler'}),
+        ('sigmas', 'Flux2Scheduler', {'steps': 9, 'width': ['119', 0], 'height': ['120', 0]}),
+    ):
+        node_id, slot = inputs[name]
+        assert node_id.isdigit()
+        assert slot == 0
+        assert w[node_id]['class_type'] == class_type
+        assert w[node_id]['inputs'] == expected
+        assert w[node_id]['_meta']['title']
+
+
+def test_flux2_guider_uses_final_reference_and_model_links(captured, tmp_path):
+    refs = [tmp_path / 'ref-1.png', tmp_path / 'ref-2.png']
+    for path in refs:
+        Image.new('RGB', (1, 1)).save(path)
+    w = captured(enhancement_lora_installed=False,
+                 enqueue_overrides={'extra_ref_paths': refs})
+    guider = w[w['77']['inputs']['guider'][0]]['inputs']
+    assert guider['positive'] == ['ds_ref2_latent', 0]
+    assert w['ds_ref2_latent']['inputs']['conditioning'] == ['ds_ref1_latent', 0]
+    assert w['ds_ref1_latent']['inputs']['conditioning'] == ['92', 0]
+    assert guider['negative'] == ['110', 0]
+    model_id, slot = guider['model']
+    assert slot == 0
+    assert w[model_id]['class_type'] == 'LoraLoaderModelOnly'
+    assert w[model_id]['inputs']['model'] == ['114', 0]
+    assert '139' not in w
+
+
+@pytest.mark.parametrize('scheduler', [None, 'simple'])
+def test_legacy_scheduler_keeps_ksampler(captured, scheduler):
+    w = captured(enqueue_overrides={'scheduler': scheduler})
+    assert w['77']['class_type'] == 'KSampler'
+    assert w['77']['inputs']['scheduler'] == 'simple'
+    assert w['77']['inputs']['model'] == ['102', 0]
+    assert w['8']['inputs']['samples'] == ['77', 0]
+
+
+@pytest.mark.plugins('image_upscale')
+def test_improve_scheduler_config_defaults_and_fallback(app, client, captured):
+    from app import config as cfg
+    from app.services import face_dataset_service as fds
+    from lds_image_upscale import klein_improve
+
+    with app.app_context():
+        assert fds._improve_enqueue_profile()['scheduler'] == 'flux2'
+        for invalid in ('invalid', None, []):
+            cfg.save_config({'klein': {'improve_scheduler': invalid}})
+            assert fds._improve_enqueue_profile()['scheduler'] == 'flux2'
+            assert klein_improve.profile()['scheduler'] == 'flux2'
+
+        response = client.put('/api/settings?plugin=image_upscale', json={
+            'config': {'klein': {'improve_scheduler': 'simple'}},
+        })
+        assert response.status_code == 200
+        assert fds._improve_enqueue_profile()['scheduler'] == 'simple'
+        assert captured()['77']['inputs']['scheduler'] == 'simple'
 
 
 def test_output_size_is_what_makes_it_an_upscale(captured):
@@ -111,7 +175,7 @@ def test_a_broken_config_still_submits_a_valid_workflow(captured):
     """A hand-edited config must degrade the pass, never break the enqueue."""
     w = captured(improve_steps='nonsense', improve_megapixels=None,
                  improve_base_lora_strength=[])
-    assert w['77']['inputs']['steps'] == 4
+    assert w[w['77']['inputs']['sigmas'][0]]['inputs']['steps'] == 4
     assert w['174']['inputs']['megapixels'] == 2.0
     assert w['139']['inputs']['strength_model'] == 0.0
     json.dumps(w)          # still serialisable, i.e. still submittable
