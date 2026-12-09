@@ -1283,15 +1283,17 @@ def dataset_caption_cancel(dataset_id):
 
 @bp.get('/dataset/<int:dataset_id>/caption/options')
 def dataset_caption_options_get(dataset_id):
-    """Return saved overrides and the automatic and effective caption formats."""
+    """Return saved overrides, caption formats and appearance defaults."""
     ds = svc.get_dataset(LOCAL_USER, dataset_id)
     if not ds:
         return jsonify({'error': 'not found'}), 404
     options = svc.caption_options(ds)
+    resolved_format = svc.dataset_caption_format(ds, override=options['format'])
     return jsonify({
         'ok': True, 'options': options,
         'default_format': svc.dataset_caption_format(ds, override=''),
-        'resolved_format': svc.dataset_caption_format(ds, override=options['format']),
+        'resolved_format': resolved_format,
+        'appearance_defaults': svc.caption_appearance_defaults(ds, resolved_format),
     })
 
 

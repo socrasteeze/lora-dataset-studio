@@ -94,7 +94,8 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
   const [instructions, setInstructions] = useState('');
   const [signatureTags, setSignatureTags] = useState('');
   const [suggesting, setSuggesting] = useState(false);
-  const [appearance, setAppearance] = useState(null); // null = no policy (classic lock)
+  const [appearance, setAppearance] = useState(null);
+  const [appearanceDefaults, setAppearanceDefaults] = useState(APPEARANCE_DEFAULTS);
   const [appearanceDirty, setAppearanceDirty] = useState(false);
   // The policy as LOADED, to tell a real edit from a plain re-save on Save.
   const initialAppearanceRef = useRef(null);
@@ -134,6 +135,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
         setLength(o.length || '');
         setInstructions(o.instructions || '');
         setSignatureTags((o.signature_tags || []).join(', '));
+        setAppearanceDefaults(opt.appearance_defaults || APPEARANCE_DEFAULTS);
         const stored = o.appearance && Object.keys(o.appearance).length ? o.appearance : null;
         setAppearance(stored);
         initialAppearanceRef.current = stored;
@@ -247,6 +249,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
     }
   };
 
+  const shownAppearance = { ...appearanceDefaults, ...(appearance || {}) };
   const save = async () => {
     setSaving(true);
     try {
@@ -258,7 +261,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
       };
       // Saving vocabulary / length / Extra instructions must not invent a policy.
       if (appearanceDirty) {
-        payload.appearance = { ...APPEARANCE_DEFAULTS, ...(appearance || {}) };
+        payload.appearance = shownAppearance;
       }
       const r = await postJson(`/api/dataset/${datasetId}/caption/options`, payload);
       // A moved policy only steers the NEXT run: images already captioned keep the
@@ -301,7 +304,6 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
   const inputCls = `${fieldClass()} w-full min-w-0 !text-base`;
   const effectiveFormat = format || defaultFormat;
   const showAppearance = kind !== 'concept' && kind !== 'style';
-  const shownAppearance = { ...APPEARANCE_DEFAULTS, ...(appearance || {}) };
   const policyActive = Boolean(appearance && Object.keys(appearance).length);
   const flipAppearance = (id, value) => {
     setAppearance({ ...shownAppearance, [id]: value });

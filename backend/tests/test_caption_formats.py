@@ -89,7 +89,7 @@ def test_krea_rejected_draft_stays_rejected(draft):
 
 
 @pytest.mark.parametrize(('draft', 'expected'), [
-    ('A person whose hair is brown sits on a bench.', 'A person sits on a bench.'),
+    ('A person whose hair is brown sits on a bench.', 'A person whose hair is brown sits on a bench.'),
     ('A person with blue eyes sits on a bench.', 'A person with eyes sits on a bench.'),
     ('A person with lipstick sits on a bench.', 'A person with lipstick sits on a bench.'),
     ('A person sits on a bench in soft lighting.', 'A person sits on a bench in soft lighting.'),
@@ -184,14 +184,45 @@ def test_krea_character_prompt_and_signature_cleanup():
 def test_krea_character_uses_default_appearance(saved):
     ds = SimpleNamespace(train_type='krea', kind='character')
     prompt, clean = svc._dataset_caption_recipe(ds, saved)
-    assert 'Omit hairstyle, hair length, hair colour, and how hair falls.' in prompt
+    assert 'including its colour, length, style, or how it falls' in prompt
     assert 'Describe any visible makeup' in prompt
     assert 'Only name clearly visible products.' in prompt
     assert 'Omit facial hair' in prompt
     assert 'wearing glasses, wearing sunglasses, or not wearing glasses' in prompt
     assert 'a woman or a person' in prompt
     assert clean('A woman with long dark brown hair tied up and glasses sits in a blue jacket.') == (
-        'A woman with glasses sits in a blue jacket.')
+        'A woman with long dark brown hair tied up and glasses sits in a blue jacket.')
+
+
+@pytest.mark.parametrize('appearance', [{'hair': 'omit'}, {'makeup': 'describe'}])
+def test_krea_saved_policy_keeps_hair_omit_in_prompt_and_cleaner(appearance):
+    ds = SimpleNamespace(train_type='krea', kind='character', caption_options=json.dumps({
+        'appearance': appearance,
+    }))
+    prompt, clean = svc._dataset_caption_recipe(ds, svc.caption_options(ds))
+    assert 'Omit hairstyle, hair length, hair colour, and how hair falls.' in prompt
+    assert clean('A woman with long dark brown hair waves.') == 'A woman waves.'
+
+
+@pytest.mark.parametrize(('train_type', 'format_override', 'hair'), [
+    ('flux', '', 'omit'),
+    ('flux', 'krea', 'describe'),
+    ('krea', 'prose', 'describe'),
+])
+def test_character_hair_default_follows_format_or_family(train_type, format_override, hair):
+    ds = SimpleNamespace(train_type=train_type, kind='character', caption_options=json.dumps({
+        'format': format_override,
+    }))
+    opts = svc.caption_options(ds)
+    prompt, clean = svc._dataset_caption_recipe(ds, opts)
+    expected_prompt = ('including its colour, length, style, or how it falls'
+                       if format_override == 'krea' else fv.caption_prompt_for(
+                           'prose', appearance={**fv.APPEARANCE_DEFAULTS, 'hair': hair}))
+    assert expected_prompt in prompt
+    draft = 'A woman has long dark brown hair. She waves.'
+    cleaned = clean(draft)
+    assert cleaned
+    assert ('long dark brown hair' in cleaned) == (hair == 'describe')
 
 
 def test_krea_character_prompt_omits_hair_colour_without_a_policy():

@@ -12,7 +12,9 @@ test('appearance toggles are character-only and do not save until a row is flipp
   assert.match(popover, /kind !== 'concept' && kind !== 'style'/);
   assert.match(popover, /\{showAppearance && \(\s*<div[^>]*>\s*<span[^>]*>Appearance in captions<\/span>/);
   assert.match(popover, /if \(appearanceDirty\) \{/);
-  assert.match(popover, /payload\.appearance = \{ \.\.\.APPEARANCE_DEFAULTS/);
+  assert.match(popover, /setAppearanceDefaults\(opt\.appearance_defaults \|\| APPEARANCE_DEFAULTS\)/);
+  assert.match(popover, /shownAppearance = \{ \.\.\.appearanceDefaults, \.\.\.\(appearance \|\| \{\}\)/);
+  assert.match(popover, /payload\.appearance = shownAppearance/);
   assert.match(workspace, /kind=\{d\.kind\}/);
   assert.doesNotMatch(workspace, /Words watched for:|d\.caption_leak\?\.watched/);
 });

@@ -672,6 +672,80 @@
   }
 }
 
+@media (pointer: coarse) {
+  @container (max-width: 136px) {
+    .dataset-grid-item > .flex-1 { padding-inline: 2px; }
+    .dataset-grid-item__caption-actions { gap: 1px; }
+    .dataset-grid-item__caption-actions.grid-cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(28px, 1.4fr);
+    }
+    .dataset-grid-item__caption-actions.grid-cols-2 > button:has(+ button > svg) {
+      grid-column: 1 / -1;
+    }
+    .dataset-grid-item__caption-actions > button:last-child:has(> svg) { display: none; }
+
+    .dataset-grid-item__actions.absolute.top-1 {
+      top: 2px;
+      right: 2px;
+      max-width: calc(100% - 2px);
+      flex-wrap: nowrap;
+      gap: 1px;
+    }
+    .dataset-grid-item__actions.absolute.top-1 > button {
+      display: grid;
+      place-items: center;
+      flex: 0 0 20px;
+      width: 20px;
+      min-width: 20px;
+      min-height: 20px;
+      padding: 0;
+    }
+    /* Score, rerun and mirror wrap their glyphs. Prompt edit follows regenerate. */
+    .dataset-grid-item__actions.absolute.top-1 > button:has(> span),
+    .dataset-grid-item__actions.absolute.top-1 > :nth-child(2 of button:not(:has(> *))) {
+      display: none;
+    }
+    .dataset-grid-item__select {
+      left: 2px;
+      bottom: 2px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .dataset-grid-item > .relative > span:first-child[aria-hidden="true"] {
+      top: auto;
+      left: 2px;
+      bottom: 2px;
+    }
+    .dataset-grid-item > .relative > span:first-child[aria-hidden="true"]:has(+ .dataset-grid-item__select) {
+      display: none;
+    }
+
+    /* Keep badge rows below the overlay and to the right of the checkbox. */
+    .dataset-tile-badges {
+      inset: 37px 2px 2px 26px;
+      gap: 1px;
+      overflow: hidden;
+    }
+    .dataset-tile-badges > .dataset-tile-badge,
+    .dataset-tile-badge--face {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      padding: 0 2px;
+      font-size: 10px;
+      line-height: 12px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .dataset-tile-badges > .dataset-tile-badge { flex-shrink: 0; }
+    .dataset-tile-badges > .truncate { order: -1; }
+    .dataset-tile-badge--face {
+      top: 25px;
+      max-width: calc(100% - 8px);
+    }
+  }
+}
+
 /* Same at-rest/hover contract for the Datasets library cards (photo tiles and
    compact S rows): touch devices keep every control visible; a device with a
    precise hover pointer gets quieter cards. Hover or keyboard focus reveals

@@ -24,3 +24,16 @@ test('fine pointers hide controls without reflow and hover or focus reveals them
   assert.match(css, /pointer-events: none/)
   assert.doesNotMatch(css, /\.dataset-grid-item \.dataset-grid-item__actions\s*\{[^}]*display:\s*none/s)
 })
+
+test('narrow touch tiles reserve a caption editor target and one overlay row', () => {
+  const compact = css.match(/@media \(pointer: coarse\) \{\s*@container \(max-width: 136px\) \{([\s\S]*?)\n  \}\n\}/)?.[1]
+  assert.ok(compact)
+  assert.match(compact, /\.flex-1 \{ padding-inline: 2px/)
+  assert.match(compact, /grid-cols-4 \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) minmax\(28px, 1\.4fr\)/)
+  assert.match(compact, /caption-actions > button:last-child:has\(> svg\) \{ display: none/)
+  assert.match(compact, /actions\.absolute\.top-1 \{[^}]*flex-wrap: nowrap/)
+  assert.match(compact, /actions\.absolute\.top-1 > button \{[^}]*flex: 0 0 20px;[^}]*width: 20px;[^}]*min-width: 20px;[^}]*min-height: 20px/)
+  assert.match(compact, /button:has\(> span\),[^{}]*:nth-child\(2 of button:not\(:has\(> \*\)\)\) \{\s*display: none/)
+  assert.match(compact, /__select \{[^}]*min-width: 0;[^}]*min-height: 0/)
+  assert.match(compact, /dataset-tile-badges \{\s*inset: 37px 2px 2px 26px/)
+})

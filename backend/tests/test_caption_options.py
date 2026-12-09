@@ -231,29 +231,36 @@ def test_krea_auto_format_reaches_describe_and_caption_lab(app, client, monkeypa
 
     response = client.post(f'/api/dataset/{ds_id}/caption', json={})
     assert response.status_code == 200 and response.get_json()['captioned'] == 1
-    default_prompt = face_variations.krea_character_caption_prompt(face_variations.APPEARANCE_DEFAULTS)
+    defaults = {**face_variations.APPEARANCE_DEFAULTS, 'hair': 'describe'}
+    default_prompt = face_variations.krea_character_caption_prompt(defaults)
     assert prompts[-1] == default_prompt
     with app.app_context():
-        assert db.session.get(FaceDatasetImage, img_id).caption == f'A woman wearing glasses {scene}'
+        assert db.session.get(FaceDatasetImage, img_id).caption == (
+            f'A woman with a brown ponytail and wearing glasses {scene}')
 
     options_url = f'/api/dataset/{ds_id}/caption/options'
-    saved = client.post(options_url, json={'appearance': {'hair': 'describe'}}).get_json()['options']
+    options = client.get(options_url).get_json()
+    assert options['appearance_defaults'] == defaults
+    assert options['options']['appearance'] == {}
+    saved = client.post(options_url, json={'appearance': {'hair': 'omit'}}).get_json()['options']
     saved_prompt = face_variations.krea_character_caption_prompt(saved['appearance'])
     preview = client.post(f'/api/dataset/{ds_id}/image/{img_id}/caption/preview',
                           json={'backend': 'ollama', 'length': 'detailed'})
     assert preview.status_code == 200
-    assert preview.get_json()['caption'] == f'A woman with a brown ponytail and wearing glasses {scene}'
+    assert preview.get_json()['caption'] == f'A woman wearing glasses {scene}'
     assert prompts[-1] == saved_prompt
 
     saved = client.post(options_url, json={'format': ' Booru '}).get_json()['options']
     assert saved['format'] == 'booru'
     options = client.get(options_url).get_json()
     assert options['default_format'] == 'krea' and options['resolved_format'] == 'booru'
+    assert options['appearance_defaults'] == defaults
 
     with app.app_context():
         assert svc.set_train_type(LOCAL_USER, ds_id, 'flux')
     options = client.get(options_url).get_json()
     assert options['default_format'] == 'prose' and options['resolved_format'] == 'booru'
+    assert options['appearance_defaults'] == face_variations.APPEARANCE_DEFAULTS
 
     response = client.post(f'/api/dataset/{ds_id}/caption', json={'force': True, 'mode': 'krea'})
     assert response.status_code == 200 and response.get_json()['captioned'] == 1

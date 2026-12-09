@@ -1124,13 +1124,21 @@ def dataset_caption_format(ds, mode=None, *, override=None) -> str:
     return 'prose' if selected == 'booru' and is_concept(ds) else selected
 
 
-def _caption_appearance(ds, appearance=None):
+def caption_appearance_defaults(ds, caption_format=None) -> dict:
+    defaults = dict(APPEARANCE_DEFAULTS)
+    family = (getattr(ds, 'train_type', None) or '').strip().lower()
+    if family == 'krea' or (caption_format or dataset_caption_format(ds)) == 'krea':
+        defaults['hair'] = 'describe'
+    return defaults
+
+
+def _caption_appearance(ds, appearance=None, caption_format=None):
     """Resolve saved appearance policies or use runtime defaults for character datasets."""
     policy = normalize_appearance(appearance)
     if policy:
         return policy
     if not is_conceptual(ds):
-        return dict(APPEARANCE_DEFAULTS)
+        return caption_appearance_defaults(ds, caption_format)
     return None
 
 
@@ -5544,7 +5552,7 @@ def dataset_payload(user_id, dataset_id):
     body = is_body_fidelity(ds)
     opts = caption_options(ds)
     caption_format = dataset_caption_format(ds, override=opts['format'])
-    appearance = _caption_appearance(ds, opts['appearance'])
+    appearance = _caption_appearance(ds, opts['appearance'], caption_format)
     # Cached concept ban-list (JSON on the row) → the concept-leak detector unions it with
     # concept_desc + the derived body/pose field, so the badge and the caption-time
     # enforcement agree on what "leaking" means. Ignored for non-concept kinds.
@@ -8326,7 +8334,7 @@ def _dataset_caption_recipe(ds, opts, mode=None):
             return prompt, lambda text: drop_style_lead_in(clean_krea_sentence(text, trigger))
         return caption_prompt_for_style(mode), drop_style_lead_in
     signatures = opts.get('signature_tags') or []
-    appearance = _caption_appearance(ds, opts.get('appearance'))
+    appearance = _caption_appearance(ds, opts.get('appearance'), mode)
     if mode == 'krea':
         name = getattr(ds, 'name', None) or ''
 
@@ -8505,7 +8513,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
     mode = dataset_caption_format(ds, mode, override=opts['format'])
     if mode == 'krea':
         opts['length'] = ''
-    opts['appearance'] = _caption_appearance(ds, opts.get('appearance')) or {}
+    opts['appearance'] = _caption_appearance(ds, opts.get('appearance'), mode) or {}
     backend = _resolve_caption_backend(opts.get('backend'))
     if backend == 'none':
         raise RuntimeError('No captioning backend configured')
@@ -9087,7 +9095,7 @@ def preview_caption(user_id, dataset_id, image_id, *, backend=None,
     mode = dataset_caption_format(ds, override=opts['format'])
     if mode == 'krea':
         length = ''
-    opts['appearance'] = _caption_appearance(ds, opts.get('appearance')) or {}
+    opts['appearance'] = _caption_appearance(ds, opts.get('appearance'), mode) or {}
     base_prompt, cleaner = _dataset_caption_recipe(ds, opts, mode=mode)
     resolved_backend = (opts.get('backend') if backend is None else backend)
     resolved_backend = _resolve_caption_backend(resolved_backend)
@@ -9196,7 +9204,7 @@ def _shorten_prompt(ds, long_caption, mode=None) -> str:
     elif mode == 'krea':
         rule = 'Keep the appearance details already present. Omit names and permanent identity traits.\n'
     else:
-        appearance = _caption_appearance(ds, caption_options(ds).get('appearance'))
+        appearance = _caption_appearance(ds, caption_options(ds).get('appearance'), mode)
         if appearance:
             rule = ('Never mention or describe: '
                     f'{appearance_omit_shorten_clause(appearance)}.\n')
@@ -9242,7 +9250,7 @@ def _scrub_short_like_long(ds, text, mode, *, source_caption=None) -> str:
         cleaner, strip = drop_identity_sentences, drop_signature_sentences
     kwargs = {'keep_count_tags': _is_anima_dataset(ds)} if mode == 'booru' else {}
     result = strip(cleaner(t, body=is_body_fidelity(ds),
-                           appearance=_caption_appearance(ds, opts.get('appearance')),
+                           appearance=_caption_appearance(ds, opts.get('appearance'), mode),
                            **kwargs) or '', opts.get('signature_tags')) or ''
     if mode == 'booru' and _is_anima_dataset(ds):
         from .anima_booru import anima_character_tags

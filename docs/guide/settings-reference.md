@@ -847,9 +847,10 @@ fixed sizes on purpose.
 A blank value uses `ollama.vision_model`. A per-dataset vision model still wins.
 
 **Appearance in captions** (Captions ▸ Options, character datasets) applies to
-Prose, Booru and Krea. Hair and Facial Hair default to Omit. Makeup and Glasses
-default to Describe. Hair accessories stay captioned unless a signature rule
-omits them. Saved choices override the defaults.
+Prose, Booru and Krea. Hair defaults to Describe when the caption format or
+target model is Krea. Otherwise, Hair defaults to Omit. Facial Hair defaults
+to Omit. Makeup and Glasses default to Describe. Hair accessories stay captioned
+unless a signature rule omits them. Saved choices override the defaults.
 
 Krea character captions use one or two sentences. Hair set to Describe includes
 hair colour, length, and style. Hair set to Omit excludes all three.

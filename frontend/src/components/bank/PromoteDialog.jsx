@@ -36,12 +36,8 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
   const [datasets, setDatasets] = useState(null)
   const [datasetId, setDatasetId] = useState('')
   const [bankName, setBankName] = useState('')
-  // The new-dataset door. The NAME is prefilled from the bank (harmless and
-  // editable); the TRIGGER is left blank on purpose — deriving one from the name
-  // would be a value the user never chose, and a silent collision with an
-  // existing dataset's trigger only surfaces much later, at training-queue time.
   const [newDsName, setNewDsName] = useState(sourceBankName || '')
-  const [newDsTrigger, setNewDsTrigger] = useState('')
+  const [newDsTrigger, setNewDsTrigger] = useState('zchar')
   const [newDsKind, setNewDsKind] = useState('character')
   // New-dataset door starts on Krea 2 and face + body. An existing
   // dataset keeps the values it already has.
@@ -54,6 +50,12 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
   const [size, setSize] = useState(null)
   const [busy, setBusy] = useState(false)
   const useSelection = selectedIds.length > 0
+
+  const changeNewDsKind = (kind) => {
+    setNewDsKind(kind)
+    if (kind === 'character' && !newDsTrigger) setNewDsTrigger('zchar')
+    if (kind !== 'character' && newDsTrigger === 'zchar') setNewDsTrigger('')
+  }
 
   useEffect(() => {
     apiFetch('/api/dataset/list')
@@ -188,13 +190,13 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
               <label htmlFor="promote-new-dataset-name" className="block text-sm font-medium text-content">
                 Name
               </label>
-              <input id="promote-new-dataset-name" type="text" value={newDsName}
+              <input id="promote-new-dataset-name" type="text" value={newDsName} autoCapitalize="words"
                 onChange={(e) => setNewDsName(e.target.value)}
                 placeholder="Emma"
                 className={`${fieldClass()} !text-base mt-1 w-full`} />
             </div>
             <label className="flex flex-col gap-1 text-sm sm:col-start-1">Dataset Type
-              <select value={newDsKind} onChange={(event) => setNewDsKind(event.target.value)} disabled={busy}
+              <select value={newDsKind} onChange={(event) => changeNewDsKind(event.target.value)} disabled={busy}
                 className={`${fieldClass()} !text-base w-full`}>
                 <option value="character">Character</option><option value="concept">Concept</option><option value="style">Style</option>
               </select>
@@ -222,7 +224,8 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
                 Trigger Word
               </label>
               <input id="promote-new-dataset-trigger" type="text" value={newDsTrigger}
-                onChange={(e) => setNewDsTrigger(e.target.value)}
+                onChange={(e) => setNewDsTrigger(e.target.value.toLowerCase())}
+                autoCapitalize="none" autoCorrect="off" spellCheck={false}
                 placeholder="zchar_emma"
                 className={`${fieldClass()} !text-base mt-1 w-full font-mono`} />
             </div>}

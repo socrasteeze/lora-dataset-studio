@@ -18,3 +18,20 @@ test('the group promote dialog has no model or fidelity fields', () => {
   const src = read('../src/components/bank/BankGroupPromoteDialog.jsx')
   assert.doesNotMatch(src, /trainType|train_type|fidelity|TRAIN_TYPE/)
 })
+
+test('new character promotion prefills an editable lowercase trigger', () => {
+  const src = read('../src/components/bank/PromoteDialog.jsx')
+  assert.match(src, /\[newDsTrigger, setNewDsTrigger\] = useState\('zchar'\)/)
+  assert.match(src, /kind === 'character' && !newDsTrigger\) setNewDsTrigger\('zchar'\)/)
+  assert.match(src, /kind !== 'character' && newDsTrigger === 'zchar'\) setNewDsTrigger\(''\)/)
+  assert.match(src, /id="promote-new-dataset-trigger"[^>]*value=\{newDsTrigger\}/)
+  assert.match(src, /setNewDsTrigger\(e\.target\.value\.toLowerCase\(\)\)/)
+  assert.match(src, /autoCapitalize="none" autoCorrect="off" spellCheck=\{false\}/)
+})
+
+test('both new dataset name inputs capitalize words through the keyboard', () => {
+  assert.match(read('../src/components/bank/PromoteDialog.jsx'),
+    /id="promote-new-dataset-name"[^>]*autoCapitalize="words"/)
+  assert.match(read('../src/components/dataset/DatasetListPanel.jsx'),
+    /id="new-dataset-name"[^>]*autoCapitalize="words"/)
+})

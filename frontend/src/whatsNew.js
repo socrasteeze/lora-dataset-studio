@@ -85,6 +85,30 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-09-prefill-promote-trigger', date: '2026-12-09',
+    title: 'Prefilled Trigger Word',
+    blurb: 'New character datasets start with zchar in the Trigger Word field. Edit it before promoting if needed.',
+    to: '/bank',
+  },
+  {
+    id: '2026-12-09-describe-krea-hair', date: '2026-12-09',
+    title: 'Describe Krea Hair',
+    blurb: 'Krea character datasets without a saved appearance policy now describe visible hair.',
+    to: '/datasets',
+  },
+  {
+    id: '2026-12-09-compact-dataset-actions', date: '2026-12-09',
+    title: 'Compact Tile Actions',
+    blurb: 'Small touch tiles give Expand more room and keep image actions in one row.',
+    to: '/datasets',
+  },
+  {
+    id: '2026-12-09-capitalize-dataset-names', date: '2026-12-09',
+    title: 'Capitalize Dataset Names',
+    blurb: 'The iOS keyboard starts each word with a capital when you enter a new dataset name.',
+    to: '/datasets',
+  },
+  {
     id: '2026-12-08-caption-with-qwen3-vl', date: '2026-12-08',
     title: 'Caption With Cached Qwen3-VL',
     blurb: 'Auto uses Qwen3-VL first when its weights are cached. You can also select Qwen3-VL for the whole pass.',

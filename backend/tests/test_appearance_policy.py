@@ -291,11 +291,13 @@ def test_krea_leak_badge_uses_saved_appearance(app):
         _kept_image(ds, 'b.png', caption='A person wearing glasses poses in a blush pink blouse.')
         _kept_image(ds, 'c.png', caption='A person with blue eyes sits under soft light.')
         badge = svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']
+        assert badge['leaking'] == 1
+        assert 'hair colour' not in badge['watched']
+
+        svc.set_caption_options(LOCAL_USER, ds.id, {'appearance': {'hair': 'omit'}})
+        badge = svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']
         assert badge['leaking'] == 2
         assert 'hair colour' in badge['watched']
-
-        svc.set_caption_options(LOCAL_USER, ds.id, {'appearance': {'hair': 'describe'}})
-        assert svc.dataset_payload(LOCAL_USER, ds.id)['caption_leak']['leaking'] == 1
 
         svc.set_caption_options(
             LOCAL_USER, ds.id, {'appearance': {'hair': 'describe', 'glasses': 'omit'}})
