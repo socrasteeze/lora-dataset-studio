@@ -62,7 +62,7 @@ def build_groups(banks) -> dict:
     return {k: sorted(v) for k, v in buckets.items() if len(v) >= 2}
 
 
-def member_ids(user_id, bank_id) -> list:
+def member_ids(user_id, bank_id, *, archived=None) -> list:
     """Every bank in ``bank_id``'s group, ascending — ``[bank_id]`` when it is
     not in one.
 
@@ -71,13 +71,18 @@ def member_ids(user_id, bank_id) -> list:
     another tab, a bank deleted a second ago) drive a promote into the wrong
     dataset or a queue full of banks that no longer share a name.
     """
-    bank = ImageBank.query.filter_by(id=bank_id, user_id=user_id).first()
+    scope = ImageBank.query.filter_by(user_id=user_id)
+    if archived is not None:
+        if not isinstance(archived, bool):
+            raise ValueError('archived must be a boolean')
+        scope = scope.filter_by(archived=archived)
+    bank = scope.filter_by(id=bank_id).first()
     if bank is None:
         return []
     key = group_key(bank)
     if key is None:
         return [bank.id]
-    rows = ImageBank.query.filter_by(user_id=user_id).all()
+    rows = scope.all()
     ids = sorted(b.id for b in rows if group_key(b) == key)
     return ids if len(ids) >= 2 else [bank.id]
 

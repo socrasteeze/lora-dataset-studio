@@ -16,7 +16,7 @@ import { Button, fieldClass } from '../common/Controls.jsx'
  * members are walked one after another into the same dataset, and two banks
  * holding the same photo cost one dataset image — the import dedupes.
  */
-export default function BankGroupPromoteDialog({ row, onClose, onStarted }) {
+export default function BankGroupPromoteDialog({ row, archived, onClose, onStarted }) {
   const toast = useToast()
   const [datasets, setDatasets] = useState(null)
   const [datasetId, setDatasetId] = useState('')
@@ -34,7 +34,7 @@ export default function BankGroupPromoteDialog({ row, onClose, onStarted }) {
     setError('')
     try {
       await postJson(`/api/bank-group/${row.leadId}/promote`,
-        { dataset_id: Number(datasetId) })
+        { dataset_id: Number(datasetId), archived })
       toast.success(`Promoting ${row.members.length} bank(s) into the dataset · `
         + 'watch the first bank for progress.')
       onStarted?.()

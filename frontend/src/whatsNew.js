@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-09-tidy-active-bank-list', date: '2026-12-09',
+    title: 'Keep Finished Banks off the Active List',
+    blurb: 'Archive a bank to hide it from the Active list and keep its files in place. Tap the list filter to see Archived or All banks.',
+    to: '/bank',
+  },
+  {
     id: '2026-12-09-prefill-promote-trigger', date: '2026-12-09',
     title: 'Prefilled Trigger Word',
     blurb: 'New character datasets start with zchar in the Trigger Word field. Edit it before promoting if needed.',

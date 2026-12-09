@@ -138,6 +138,8 @@ _BUSY_WRITE_EXEMPT_ENDPOINTS = frozenset({
     'bank.bank_search_text',
     # Read-only host integration: opening Explorer/Finder never mutates the Bank.
     'bank.bank_open_source_folder',
+    # Archive updates only the list visibility flag.
+    'bank.bank_archived',
     # Stop controls must stay reachable precisely while a job is live.
     'bank.bank_cancel',
     'bank.bank_queue_remove',
@@ -231,6 +233,7 @@ def bank_create():
     return jsonify({'ok': True, 'id': bank.id, 'added': added, 'reused': reused,
                     'name': bank.name,
                     'read_only': bool(bank.read_only),
+                    'archived': bool(bank.archived),
                     'excluded_folders': banks._excluded_prefixes(bank.id),
                     'overlaps': banks.overlapping_banks(LOCAL_USER, bank.id)})
 
@@ -284,6 +287,17 @@ def bank_read_only(bank_id):
     if result is None:
         return jsonify({'error': 'not found'}), 404
     return jsonify({'ok': True, **result})
+
+
+@bp.patch('/bank/<int:bank_id>/archived')
+def bank_archived(bank_id):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get('archived'), bool):
+        return jsonify({'error': 'archived must be a boolean'}), 400
+    result = banks.set_archived(LOCAL_USER, bank_id, data['archived'])
+    if result is None:
+        return jsonify({'error': 'not found'}), 404
+    return jsonify(result)
 
 
 @bp.post('/bank/from-dataset')
@@ -1536,10 +1550,10 @@ def bank_group_queue(bank_id):
     spread over machines, only ever one of them runs at a time (bank_queue's
     _unit_of), or that single card would show two conflicting states."""
     data = request.get_json(silent=True) or {}
-    members = bank_groups.member_ids(LOCAL_USER, bank_id)
-    if not members:
-        return jsonify({'error': 'not found'}), 404
     try:
+        members = bank_groups.member_ids(LOCAL_USER, bank_id, archived=data.get('archived'))
+        if not members:
+            return jsonify({'error': 'not found'}), 404
         out = bank_queue.enqueue_many(
             _app(), LOCAL_USER, members,
             steps=data.get('steps'), reject_flags=data.get('reject_flags'),
@@ -1568,7 +1582,7 @@ def bank_group_promote(bank_id):
     except (TypeError, ValueError):
         return jsonify({'error': 'dataset_id is required'}), 400
     return _start(banks.start_group_promote, _app(), LOCAL_USER, bank_id,
-                  dataset_id)
+                  dataset_id, archived=data.get('archived'))
 
 
 @bp.post('/bank-queue/clear')

@@ -1114,6 +1114,18 @@ def set_read_only(user_id, bank_id, read_only, *, _bank_lease=None):
     return {'read_only': bool(bank.read_only), 'source_write_block': source_write_block(bank)}
 
 
+def set_archived(user_id, bank_id, archived):
+    if not isinstance(archived, bool):
+        raise ValueError('archived must be a boolean')
+    # Suppress the column's automatic timestamp update for this visibility flag.
+    changed = ImageBank.query.filter_by(id=bank_id, user_id=user_id).update({
+        ImageBank.archived: archived,
+        ImageBank.updated_at: ImageBank.updated_at,
+    })
+    db.session.commit()
+    return {'archived': archived} if changed else None
+
+
 def create_bank(user_id, name, folder, *, excluded_folders=None, read_only=False):
     """Register a folder as a bank: walk it recursively and create one row per
     image file. Instant (no decode) — scoring is the separate scan pass.
@@ -3502,6 +3514,7 @@ def _bank_workspace_fields(bank, th):
         'id': bank.id, 'instance_id': bank.instance_id, 'name': bank.name,
         'source_path': bank.source_path,
         'read_only': bool(bank.read_only), 'source_write_block': source_write_block(bank),
+        'archived': bool(bank.archived),
         'excluded_folders': _excluded_prefixes(bank.id),
         'semantic_engine': _selected_semantic_engine(bank),
         'created_at': bank.created_at.isoformat() if bank.created_at else None,
@@ -3784,6 +3797,7 @@ def list_banks(user_id, dataset_id=None, *, cards_only=False) -> list:
             'id': bank.id, 'instance_id': bank.instance_id,
             'name': bank.name, 'source_path': bank.source_path,
             'read_only': bool(bank.read_only),
+            'archived': bool(bank.archived),
             'created_at': bank.created_at.isoformat() if bank.created_at else None,
             'preview_ids': preview_ids,
             'activity': bank_jobs.get(bank.id),
@@ -17481,7 +17495,7 @@ def _promote_job(user_id, bank_id, ids, dataset_id, activity_token=None):
     return run_locked
 
 
-def start_group_promote(app, user_id, bank_id, dataset_id):
+def start_group_promote(app, user_id, bank_id, dataset_id, *, archived=None):
     """Promote every KEPT image of a NAME GROUP into one dataset.
 
     The member list comes from bank_groups (the database), never from a client.
@@ -17501,7 +17515,7 @@ def start_group_promote(app, user_id, bank_id, dataset_id):
     ds = FaceDataset.query.filter_by(id=dataset_id, user_id=user_id).first()
     if not ds:
         raise ValueError('dataset not found')
-    members = bank_groups.member_ids(user_id, bank_id)
+    members = bank_groups.member_ids(user_id, bank_id, archived=archived)
     if not members:
         raise ValueError('bank not found')
     for member in members:

@@ -132,7 +132,8 @@ test('the header keeps portrait actions visible and short windows compact', () =
   assert.match(actions, /\[@media\(max-height:500px\)\]:overflow-x-auto/);
   assert.match(actions, /col-span-3[^\"]*sm:col-span-1 lg:col-auto/);
   assert.equal((actions.match(/<Button type="button" size="md" noShrink/g) || []).length, 6);
-  assert.match(workspace, /\[@media\(max-height:500px\)\]:flex \[@media\(max-height:500px\)\]:flex-nowrap/);
+  assert.match(actions, /\[@media\(max-height:500px\)\]:flex \[@media\(max-height:500px\)\]:h-12/);
+  assert.match(workspace, /<header data-probe-chrome="header"\s+className="[^"]*\[@media\(max-height:500px\)\]:space-y-1/);
 });
 
 test('result and selection counts sit outside the six-action grid', () => {

@@ -38,7 +38,7 @@ test('the list filters, groups the full filtered list, then pages display rows',
   // Search filters before grouping, so a name reduced to one bank is not a
   // group. groupRows only sums what it is given, so the page must not slice
   // members first. Selection still pages the raw banks.
-  assert.match(page, /const visibleBanks = sortBanks\(banks \|\| \[\], sort\)\.filter\(/)
+  assert.match(page, /const visibleBanks = sortBanks\(archiveBanks\.filter\(/)
   assert.match(page, /composeBankList\(visibleBanks/)
   assert.match(compose, /groupRows\(banks\)[\s\S]*paginate\(grouped/)
   const selecting = compose.slice(compose.indexOf('if (selecting)'), compose.indexOf('const grouped'))
@@ -57,7 +57,7 @@ test('the group queue and promote go through the SERVER member list', () => {
   // A stale card — a rename in another tab, a bank deleted a second ago — must
   // not be able to queue banks that no longer share a name, or promote into the
   // wrong dataset. Neither call sends a member list.
-  assert.match(page, /postJson\(`\/api\/bank-group\/\$\{lead\}\/queue`, config\)/)
+  assert.match(page, /postJson\(`\/api\/bank-group\/\$\{lead\}\/queue`, \{ \.\.\.config, archived \}\)/)
   assert.match(promote, /postJson\(`\/api\/bank-group\/\$\{row\.leadId\}\/promote`/)
   assert.doesNotMatch(page, /bank_ids:/)
   assert.doesNotMatch(promote, /bank_ids:/)

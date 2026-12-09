@@ -1,6 +1,8 @@
 import { HelpBadge } from '../../help/HelpMode'
 import { Button } from '../common/Controls.jsx'
 
+const PRESSED_CLASS = 'border-primary/60 bg-primary/15 text-content'
+
 /** An on/off button, the same pressed look as the import form's Subfolders. */
 export default function BankReadOnlyToggle({
   checked, onChange, disabled = false, size = 'md', className = '', compact = false,
@@ -11,10 +13,19 @@ export default function BankReadOnlyToggle({
       <Button size={size} aria-pressed={checked} disabled={disabled}
         onClick={() => onChange(!checked)}
         title={title}
-        className={`${compact ? 'w-full !px-1' : ''} ${checked ? 'border-primary/60 bg-primary/15 text-content' : ''}`}>
-        {compact ? 'Read-Only' : 'Read-only Source'}
+        className={`${compact ? 'w-full !px-1' : ''} ${checked ? PRESSED_CLASS : ''}`}>
+        {compact ? 'Read-only' : 'Read-only Source'}
       </Button>
       {!compact && <HelpBadge topic="bank-read-only" />}
     </div>
+  )
+}
+
+export function BankArchivedToggle({ checked, onChange, disabled }) {
+  return (
+    <Button aria-pressed={checked} disabled={disabled} onClick={() => onChange(!checked)}
+      className={`w-full !px-1 ${checked ? PRESSED_CLASS : ''}`}>
+      Archived
+    </Button>
   )
 }

@@ -1167,14 +1167,14 @@ The tag vocabulary retries a failed read twice. If it remains unavailable, choos
 
 ## Read-only bank sources
 
-Turn on **Read-only Source** when creating an Image bank, or use the same
-toggle beside an existing bank's name. This is useful for a NAS or a folder
-of original photos: **Delete rejected from disk** and **Image Sources** imports
+Turn on **Read-only** when creating or viewing an Image bank.
+Use it to protect a NAS or a folder of original photos.
+**Delete rejected from disk** and **Image Sources** imports
 into the source folder are refused by the server, even from an old browser tab.
 Banks whose source folders overlap a protected bank are also blocked from
 deleting or adding source files. **One bank per subfolder** does not set
 protection; enable it on each new bank afterwards. Adding a folder that is
-already a bank with **Read-only Source** on turns protection on for that
+already a bank with **Read-only** on turns protection on for that
 bank; adding it with the toggle off never turns protection off.
 
 You can still browse, scan, keep/reject, caption, crop or improve working copies,
@@ -1188,6 +1188,15 @@ Turning it off requires confirmation. Wait for any running bank operation to
 finish before changing protection; the app refuses a change while an overlapping
 bank is busy too. This setting controls LDS bank operations; it does not change
 filesystem permissions or prevent other programs from modifying the folder.
+
+## Archive a bank
+
+Open a bank and turn on **Archived** to hide it from the **Active** list.
+The source folder, images, and curation stay in place. After a promotion
+finishes successfully, the bank can also offer the **Archive** action.
+
+On the Banks list, tap the filter to cycle through **Active**, **Archived**,
+and **All**. To restore a bank to **Active**, open it and turn off **Archived**.
 
 ## Choosing where a bank pass runs
 

@@ -67,7 +67,7 @@ import { coalescedRun } from './bankCoalescedRun.js'
 import { mergeWorkspacePayload } from './bankWorkspaceLoading.js'
 import PromoteDialog from './PromoteDialog'
 import DeleteRejectedDialog from './DeleteRejectedDialog'
-import BankReadOnlyToggle from './BankReadOnlyToggle'
+import BankReadOnlyToggle, { BankArchivedToggle } from './BankReadOnlyToggle'
 import LaunchAllDialog from './LaunchAllDialog'
 import ScoringPythonDialog from './ScoringPythonDialog'
 import PipelineReport from './PipelineReport'
@@ -116,7 +116,6 @@ import { bankSortGroups, loadBankSort, saveBankSort } from '../../utils/gridSort
 // 🏷️ One image's caption → the chips you can filter by, and the same chips over a
 // whole SELECTION with how often each was cited (pure/testable).
 import { tagsParam, selectionTagCounts } from './bankTags.js'
-import IdentityTools, { IdentityFilter, IdentityUndo } from '../shared/IdentityTools.jsx'
 // 🔤 Text search wording — "closest", never "matching" — plus the cold-start and
 // CLIP-limitation copy. Pure/testable (node --test cannot parse this JSX).
 import {
@@ -203,8 +202,7 @@ async function fetchAllIds(bankId, params) {
   return idsFromResponse(d)
 }
 
-export default function BankWorkspace({ bankId, onBack, onGone }) {
-  const [identityVersion, setIdentityVersion] = useState(0)
+export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged }) {
   const [profileMoveOpen, setProfileMoveOpen] = useState(false)
   const toast = useToast()
   const { caps, loading: capsLoading, refresh: refreshCaps } = useCapabilities()
@@ -220,6 +218,9 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   const [metadataError, setMetadataError] = useState(false)
   const [statsError, setStatsError] = useState(false)
   const [savingReadOnly, setSavingReadOnly] = useState(false)
+  const [savingArchived, setSavingArchived] = useState(false)
+  const [showArchivePrompt, setShowArchivePrompt] = useState(false)
+  const archiveRevisionRef = useRef(0)
   // The chip counters measured under the ACTIVE filter (null = nothing filtered,
   // so the payload's bank-wide numbers are the honest answer). See
   // bankFacetCounts.js for why these are two maps and not one.
@@ -521,6 +522,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
   const refreshPayload = useCallback(async (opts = {}) => {
     if (activeBankRef.current !== bankId) return null
     const requestNumber = ++payloadRequestRef.current
+    const archiveRevision = archiveRevisionRef.current
     payloadPendingRef.current.set(bankId, (payloadPendingRef.current.get(bankId) || 0) + 1)
     setStatsError(false)
     refreshRuntime(!!opts.force)
@@ -541,8 +543,11 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
         announcedActivityAt.current = (d?.activity?.finished
           ? d.activity.started_at ?? null : null)
       }
-      setPayload((current) => mergeWorkspacePayload(current, opts.force ? d
-        : { ...d, folder_sync: current?.folder_sync ?? d.folder_sync }))
+      setPayload((current) => mergeWorkspacePayload(current, {
+        ...d,
+        archived: archiveRevision === archiveRevisionRef.current ? d.archived : current?.archived,
+        folder_sync: opts.force ? d.folder_sync : current?.folder_sync ?? d.folder_sync,
+      }))
       // Images dropped in the folder show up on their own — say it, and pull
       // them into the grid, so the counters never move without a reason.
       const note = folderSyncToast(d.folder_sync)
@@ -670,6 +675,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
     f.collectionId = null
     if (f.sort !== filter.sort || filter.collectionId != null) setFilter(f)
     setComparison(null); setCollectionsOpen(false); setCollectionViewName('')
+    setShowArchivePrompt(false)
     // A new bank starts a new announcement history: without this reset, the
     // first payload of the next bank could re-toast its old finished snapshot.
     announcedActivityAt.current = undefined
@@ -731,6 +737,10 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
         else if (act.cancelled && act.detail)
           toast.info(act.detail)   // Stopped — N cached (M remaining)…
         else if (act.detail) toast.success(act.detail)
+        if (!act.error && !act.cancelled && !payload.archived
+            && (act.kind === 'promote' || act.kind === 'bank_promote')) {
+          setShowArchivePrompt(true)
+        }
       }
       return undefined
     }
@@ -768,7 +778,7 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
     // the interval every 2 seconds.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchingJob, bankId, refreshPayload, refreshImages, toast,
-      queuedJob?.state,
+      queuedJob?.state, payload?.archived,
       payload?.activity?.error, payload?.activity?.cancelled,
       payload?.activity?.detail, payload?.activity?.started_at])
 
@@ -1257,6 +1267,25 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
       toast.error(e?.message || 'Could not change source protection.')
     } finally {
       setSavingReadOnly(false)
+    }
+  }
+
+  const changeArchived = async (archived) => {
+    if (savingArchived || !workspaceReady) return
+    setSavingArchived(true)
+    try {
+      const result = await patchJson(`/api/bank/${bankId}/archived`, { archived })
+      onArchiveChanged?.(bankId, payload.instance_id, result.archived)
+      if (activeBankRef.current === bankId) {
+        archiveRevisionRef.current += 1
+        setPayload((current) => current?.id === bankId ? { ...current, archived: result.archived } : current)
+        if (result.archived) setShowArchivePrompt(false)
+      }
+      toast.success(result.archived ? 'Bank archived.' : 'Bank restored.')
+    } catch (e) {
+      toast.error(e?.message || 'Could not change archive status.')
+    } finally {
+      setSavingArchived(false)
     }
   }
 
@@ -2014,31 +2043,24 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
        accessibility contract, and a rail that tabbed out of order would be a
        regression the eye cannot see. */
     <div className="space-y-3">
-      <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-2" data-probe-panel="bank-identities">
-        <IdentityFilter source="bank" scopeId={bankId} value={filter.identityId} version={identityVersion}
-          onChange={(value) => setF({ identityId: value || null })} />
-        <div className="grid w-full min-w-0 grid-cols-2 items-start gap-2">
-          <IdentityTools key={String(bankId) + ':' + (payload?.instance_id || '')}
-            source="bank" scopeId={bankId} imageIds={[...selected]} busy={live}
-            onChanged={() => { setIdentityVersion((value) => value + 1); refreshImages(); refreshPayload({ force: true }); }} />
-          <IdentityUndo source="bank" scopeId={bankId} version={identityVersion} busy={live}
-            onChanged={() => { setIdentityVersion((value) => value + 1); refreshImages(); refreshPayload({ force: true }); }} />
-        </div>
-      </div>
       {/* ── The top bar ──────────────────────────────────────────────────
           Bank identity, the counters, and the DECISIVE actions. Everything
           here is bank-wide; anything that narrows the grid lives in the rail. */}
-      {/* A phone held sideways has ~390 px of fold: the card drops its path and
-          counter rows and most of its padding, and becomes a one-line toolbar. */}
       <header data-probe-chrome="header"
-        className="space-y-2 pb-2 [@media(max-height:500px)]:flex [@media(max-height:500px)]:flex-nowrap [@media(max-height:500px)]:items-center [@media(max-height:500px)]:gap-3 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:pb-1">
-        <div className="flex min-w-0 flex-nowrap items-center gap-2 [@media(max-height:500px)]:shrink">
-          <Button type="button" size="md" onClick={onBack}>
-            ← Banks
-          </Button>
-          <h1 className="flex min-w-0 items-center gap-2 text-xl font-semibold text-content sm:max-w-[25%] sm:shrink-0"><Archive aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="truncate" title={payload?.name || `Bank #${bankId}`}>{payload?.name || `Bank #${bankId}`}</span></h1>
-          <BankReadOnlyToggle checked={!!payload?.read_only} onChange={changeReadOnly}
-            disabled={!payload || bankBusy || savingReadOnly} />
+        className="space-y-2 pb-2 [@media(max-height:500px)]:space-y-1 [@media(max-height:500px)]:pb-1">
+        <div className="grid min-w-0 grid-cols-1 gap-2 lg:flex lg:items-center [@media(max-height:500px)]:gap-1">
+          <div className="flex min-w-0 flex-nowrap items-center gap-2 lg:max-w-[35%]">
+            <Button type="button" size="md" noShrink onClick={onBack}>
+              ← Banks
+            </Button>
+            <h1 className="flex min-w-0 items-center gap-2 text-xl font-semibold text-content"><Archive aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="min-w-0 truncate" title={payload?.name || `Bank #${bankId}`}>{payload?.name || `Bank #${bankId}`}</span></h1>
+          </div>
+          <div className="grid min-w-0 grid-cols-2 gap-2 lg:w-48 lg:shrink-0">
+            <BankReadOnlyToggle checked={!!payload?.read_only} onChange={changeReadOnly}
+              disabled={!payload || bankBusy || savingReadOnly} compact />
+            <BankArchivedToggle checked={!!payload?.archived} onChange={changeArchived}
+              disabled={!workspaceReady || savingArchived} />
+          </div>
           {(
             /* hidden below sm: opening or moving the folder is a gesture on the
                machine that serves the app, and on a 360-px screen this row alone
@@ -2147,6 +2169,14 @@ export default function BankWorkspace({ bankId, onBack, onGone }) {
       <ProgressBar activity={payload?.activity} onCancel={cancelJob} offline={!connection.online} />
       <BankQueuedJob entry={queuedJob} live={live} onCancel={cancelQueuedJob}
         onRetry={() => act(() => postJson(`/api/bank-queue/${bankId}/retry`, {}), null)} />
+
+      {showArchivePrompt && !payload?.archived && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface px-2 py-1">
+          <span role="status" className="mr-auto text-sm">Archive this bank?</span>
+          <Button size="sm" disabled={savingArchived} onClick={() => changeArchived(true)}>Archive</Button>
+          <Button size="sm" onClick={() => setShowArchivePrompt(false)}>Not now</Button>
+        </div>
+      )}
 
       {/* ⚙ The analysis passes, opened on demand. All eight are here with their
           own dialogs untouched — only the door changed. */}

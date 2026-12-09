@@ -461,6 +461,7 @@ class ImageBank(db.Model):
     source_owned = db.Column(db.Boolean, nullable=True)
     # Opt-in protection of source files; curation and app-owned edits still work.
     read_only = db.Column(db.Boolean, nullable=False, default=False, server_default='0')
+    archived = db.Column(db.Boolean, nullable=False, default=False, server_default='0')
     created_at = db.Column(DateTime, default=db.func.current_timestamp())
     updated_at = db.Column(DateTime, default=db.func.current_timestamp(),
                            onupdate=db.func.current_timestamp())

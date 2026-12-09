@@ -14,6 +14,7 @@ import GpuBusyNotice from '../components/common/GpuBusyNotice'
 import { hiddenCount, previewSlots } from '../components/bank/bankPreview'
 import { bankListSyncToast } from '../components/bank/bankSync'
 import { BANK_SORTS, DEFAULT_BANK_SORT, bankMatches, normalizeBankSort, sortBanks } from '../components/bank/bankSort'
+import { filterBanksByArchive, nextBankArchiveFilter, normalizeBankArchiveFilter } from '../components/bank/bankArchiveFilter.js'
 import { overlapNotice } from '../components/bank/bankOverlap'
 import { allExcludedWarning, normalizeExcluded, splitPlan } from '../components/bank/bankSplit'
 import { queueAllCandidates, queueAllConfirm, queueAllResult } from '../components/bank/bankQueueAll'
@@ -41,8 +42,9 @@ import { BANK_BULK_LIMIT, bankSelectionKey, bulkSelectionNote, selectVisibleBank
 
 const CURRENT_KEY = 'bankCurrentId'
 const SORT_KEY = 'bankListSort'
+const ARCHIVE_FILTER_KEY = 'bankListArchiveFilter'
 const PAGE_SIZE_KEY = 'bankListPageSize'
-const BANK_TOOLBAR_GRID = 'grid grid-cols-2 items-start gap-2 lg:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)_repeat(3,6.75rem)_8rem]'
+const BANK_TOOLBAR_GRID = 'grid grid-cols-1 items-start gap-2 lg:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)_minmax(21rem,1fr)]'
 // Hide the page title and the Images/Video lane switch until those are in
 // use again. The Images default stays in effect; flip this to bring the
 // chrome back without rewiring the video lane.
@@ -237,6 +239,9 @@ export default function BankPage() {
   const [sort, setSort] = useState(() => {
     try { return normalizeBankSort(localStorage.getItem(SORT_KEY)) } catch { return DEFAULT_BANK_SORT }
   })
+  const [archiveFilter, setArchiveFilter] = useState(() => {
+    try { return normalizeBankArchiveFilter(localStorage.getItem(ARCHIVE_FILTER_KEY)) } catch { return 'Active' }
+  })
   const [pageSize, setPageSize] = useState(() => {
     try { return normalizePageSize(localStorage.getItem(PAGE_SIZE_KEY)) } catch { return 24 }
   })
@@ -423,11 +428,13 @@ export default function BankPage() {
   const queueAllCount = queueAllCandidates(banks, queue).length
   const detailsPending = banks?.length > 0 && banks[0].total == null
 
-  // Sort, then filter, then group the full filtered list, then page the display
+  // Filter by archive status before searching, sorting, grouping and paging.
+  // Group the full matching list before paging the display
   // rows. A page slice before grouping would sum only the banks on that page.
   // A name the search leaves as one bank stays a loose row. Selection mode
   // pages the raw filtered banks instead, so Select Visible stays per bank.
-  const visibleBanks = sortBanks(banks || [], sort).filter((b) => bankMatches(b, query))
+  const archiveBanks = filterBanksByArchive(banks || [], archiveFilter)
+  const visibleBanks = sortBanks(archiveBanks.filter((b) => bankMatches(b, query)), sort)
   const viewPage = libraryPageFor(page, { query, sort }, appliedList)
   if (viewPage !== page || appliedList.query !== query || appliedList.sort !== sort) {
     setAppliedList({ query, sort })
@@ -438,7 +445,7 @@ export default function BankPage() {
     page: viewPage,
     pageSize,
   })
-  const selectedBankRows = (banks || []).filter((bank) => selectedBanks.has(bankSelectionKey(bank)))
+  const selectedBankRows = archiveBanks.filter((bank) => selectedBanks.has(bankSelectionKey(bank)))
   const visibleSelectedCount = visibleBanks.filter((bank) => selectedBanks.has(bankSelectionKey(bank))).length
   const hiddenSelectedCount = selectedBankRows.length - visibleSelectedCount
 
@@ -567,6 +574,14 @@ export default function BankPage() {
     try { localStorage.setItem(SORT_KEY, next) } catch { /* ignore */ }
   }
 
+  const cycleArchiveFilter = () => {
+    const next = nextBankArchiveFilter(archiveFilter)
+    setArchiveFilter(next)
+    setPage(1)
+    setSelectedBanks(new Set())
+    try { localStorage.setItem(ARCHIVE_FILTER_KEY, next) } catch { /* ignore */ }
+  }
+
   // Rename in place: patch the loaded row instead of re-fetching, because GET
   // /api/banks force-re-walks every source folder (see refresh_banks) — far too
   // much work for a label change.
@@ -621,7 +636,8 @@ export default function BankPage() {
     const lead = dialogScope?.bankId
     setDialogScope(null)
     try {
-      const d = await postJson(`/api/bank-group/${lead}/queue`, config)
+      const archived = archiveFilter === 'All' ? null : archiveFilter === 'Archived'
+      const d = await postJson(`/api/bank-group/${lead}/queue`, { ...config, archived })
       toast.success(`${(d.queued || []).length} bank(s) queued · they run one at a time.`)
     } catch (e) {
       toast.error(e?.message || 'Could not queue the group.')
@@ -736,7 +752,10 @@ export default function BankPage() {
   }
 
   if (currentId != null) {
-    return <BankWorkspace bankId={currentId} onBack={close} onGone={close} />
+    return <BankWorkspace bankId={currentId} onBack={close} onGone={close}
+      onArchiveChanged={(id, instanceId, archived) => setBanks((rows) => rows?.map((bank) => (
+        bank.id === id && bank.instance_id === instanceId ? { ...bank, archived } : bank
+      )) ?? rows)} />
   }
 
   return (
@@ -894,7 +913,7 @@ export default function BankPage() {
       ) : (
         <div className="space-y-3">
         <div className={BANK_TOOLBAR_GRID}>
-          <div className="col-span-2 grid grid-cols-2 gap-2 empty:hidden lg:col-span-1">
+          <div className="grid grid-cols-2 gap-2 empty:hidden lg:col-start-1">
             {/* The count covers every eligible bank, including those outside the search. */}
             {(queueAllCount > 0 || detailsPending) && (
               <button type="button" disabled={detailsPending} onClick={() => setDialogScope({ kind: 'all' })}
@@ -906,33 +925,38 @@ export default function BankPage() {
             <FolderCheckLine banks={banks} busy={rescanning} pending={detailsPending} onRescan={rescan}
               className="col-start-2 min-w-0 w-full !px-1" />
           </div>
-          <div className="relative col-span-2 min-w-0 lg:col-span-1 lg:col-start-2">
+          <div className="relative min-w-0 lg:col-start-2">
             <Input
               type="search"
               size="md"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Find among ${banks.length} bank${banks.length === 1 ? '' : 's'}`}
+              placeholder={`Find among ${archiveBanks.length} bank${archiveBanks.length === 1 ? '' : 's'}`}
               aria-label="Find a bank"
               aria-describedby={query.trim() ? 'bank-find-count' : undefined}
               className={`min-w-0 w-full ${query.trim() ? 'pr-28' : ''}`}
             />
             {query.trim() && (
               <span id="bank-find-count" className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-xs text-content-muted tabular-nums">
-                {visibleBanks.length} of {banks.length}
+                {visibleBanks.length} of {archiveBanks.length}
               </span>
             )}
           </div>
-          <Select size="md" value={sort} onChange={(e) => changeSort(e.target.value)}
-            aria-label="Sort the banks" className="min-w-0 w-full lg:col-span-3 lg:col-start-3">
-            {BANK_SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </Select>
-          <Button size="md" type="button" onClick={() => {
-            setSelectingBanks((value) => !value)
-            if (selectingBanks) setSelectedBanks(new Set())
-          }} aria-pressed={selectingBanks} className="min-w-0 w-full !px-1 lg:col-start-6">
-            {selectingBanks ? 'Done Selecting' : 'Select Banks'}
-          </Button>
+          <div className="grid min-w-0 grid-cols-3 gap-2 lg:col-start-3">
+            <Select size="md" value={sort} onChange={(e) => changeSort(e.target.value)}
+              aria-label="Sort the banks" className="min-w-0 w-full !px-1">
+              {BANK_SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            </Select>
+            <Button size="md" onClick={cycleArchiveFilter} className="min-w-0 w-full !px-1">
+              <span className="truncate whitespace-nowrap">{archiveFilter} {archiveBanks.length}</span>
+            </Button>
+            <Button size="md" type="button" onClick={() => {
+              setSelectingBanks((value) => !value)
+              if (selectingBanks) setSelectedBanks(new Set())
+            }} aria-pressed={selectingBanks} className="min-w-0 w-full !px-1">
+              <span className="truncate">{selectingBanks ? 'Done Selecting' : 'Select Banks'}</span>
+            </Button>
+          </div>
           <HelpBadge topic="bank-bulk-manage" className="col-span-full" />
         </div>
         {detailsPending && listLoading && (
@@ -975,7 +999,7 @@ export default function BankPage() {
             sideways on a phone — with `truncate` never getting a chance to fire. */}
         {visibleBanks.length === 0 && (
           <p className="rounded-lg border border-border bg-surface-raised px-3 py-4 text-sm text-content-muted">
-            No bank matches “{query.trim()}” · clear the box to see all {banks.length}.
+            {archiveBanks.length === 0 ? `No ${archiveFilter.toLowerCase()} banks.` : 'No banks match your search.'}
           </p>
         )}
         <ul className="grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
@@ -1113,6 +1137,7 @@ export default function BankPage() {
 
       {promotingGroup && (
         <BankGroupPromoteDialog row={promotingGroup}
+          archived={archiveFilter === 'All' ? null : archiveFilter === 'Archived'}
           onClose={() => setPromotingGroup(null)} onStarted={refresh} />
       )}
 
