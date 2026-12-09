@@ -2633,6 +2633,20 @@ def dataset_train_checkpoint_file(dataset_id):
     from flask import send_file, abort
     if not svc.get_dataset(LOCAL_USER, dataset_id):
         abort(404)
+    if 'record_id' in request.args:
+        from ..models import TrainingRunRecord
+        record_id = request.args.get('record_id', type=int)
+        if record_id is None:
+            abort(404)
+        record = db.session.get(TrainingRunRecord, record_id)
+        if record is None or record.dataset_id != dataset_id or not record.archived_output_dir:
+            abort(404)
+        filename = request.args.get('filename')
+        path = next((row['path'] for row in lt.archived_checkpoint_rows(record)
+                     if row['filename'] == filename), None)
+        if not path:
+            abort(404)
+        return send_file(path, as_attachment=True)
     fam = request.args.get('train_type') or None
     variant = request.args.get('variant') or None
     bm = request.args.get('base_model')

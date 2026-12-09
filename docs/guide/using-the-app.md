@@ -310,6 +310,26 @@ there is no need to return to the library and find the dataset first. The button
 is also available on a folded Recent dataset group, so you can start comparing
 checkpoints without expanding its run history.
 
+## Mark a dataset trained
+
+Open the dataset and select **More → Mark Trained**. If it has no linked LDS
+run, enter or browse for the external **Output Folder**. Use **Training →
+LoRA Family Override** to choose which family destination LDS uses.
+
+The Datasets filter cycles through **Active**, **Trained**, and **All**.
+**More → Unmark** returns the dataset to **Active**.
+
+## Finalize and archive checkpoints
+
+Open **Checkpoints & LoRAs** and star each checkpoint you want to keep.
+**Finalize** previews the destination, keeper copies, and files to recycle.
+Choose **Skip** or **Rename** for collisions. Empty the Recycle Bin to reclaim
+the space shown for the recycled files.
+
+Set **Archive Root** in **Settings → Storage → LoRA Destinations**. Select
+**Move to Archive** to preview each dataset and run folder move and its total
+size. Select **Move** to confirm.
+
 ## Using a full model you trained
 
 Training the **whole model** (rather than a LoRA adapter) produces something

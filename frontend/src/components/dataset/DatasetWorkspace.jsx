@@ -6,6 +6,8 @@ import CoveragePanel from './CoveragePanel';
 import ClassifyFramingButton from './ClassifyFramingButton';
 import ReferencePanel from './ReferencePanel';
 import TrainingPanel from './TrainingPanel';
+import DatasetKeepers from './DatasetKeepers';
+import { DatasetLoraFamily, DatasetTrainedAction } from './DatasetTrainedControls';
 import PreflightModal from './PreflightModal';
 import { createPortal } from 'react-dom';
 import { fmt } from '../../utils/studioFormat';
@@ -358,6 +360,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
   const [wmScanOpen, setWmScanOpen] = useState(false);
   const [savingAllowCrop, setSavingAllowCrop] = useState(false);  // write-through of the auto-crop pref
   const [checkpointCount, setCheckpointCount] = useState(0);
+  const [checkpointRevision, setCheckpointRevision] = useState(0);
   const [checkpointHost, setCheckpointHost] = useState(null);
   const [trainingNavigation, setTrainingNavigation] = useState({ ready: false, queueCount: 0 });
   // Continue anyway: acknowledgment from the readiness badge bypasses the quality safeguard,
@@ -1152,6 +1155,8 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   className={MENU_ITEM}>
                   <Settings aria-hidden="true" className="h-4 w-4" /> Edit Settings
                 </button>
+                <DatasetTrainedAction key={d.id} dataset={d} className={MENU_ITEM}
+                  updateTrained={(changes) => ds.updateTrained(d.id, changes)} />
                 {d.storage_path && (
                   <button type="button" title={d.storage_path} onClick={async () => {
                     const result = await copyText(d.storage_path);
@@ -2163,6 +2168,8 @@ export default function DatasetWorkspace({ ds, onBack }) {
             <div id="gf-training" className="scroll-mt-20 flex flex-col gap-2">
               <div id="ds-training-launch" tabIndex={-1}
                 className="flex flex-col gap-2 scroll-mt-20">
+                <DatasetLoraFamily key={d.id} dataset={d}
+                  updateTrained={(changes) => ds.updateTrained(d.id, changes)} />
                 {/*
                  * Readiness badge mirrors preflight. Limit refreshKey to relevant counters to
                  * avoid refetching on every dataset poll.
@@ -2183,6 +2190,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   onDuplicateDecision={() => setDuplicateReviewVersion((value) => value + 1)}
                   sectionVisible={section === 'training'}
                   onCheckpointsChange={setCheckpointCount}
+                  checkpointRevision={checkpointRevision}
                   checkpointHost={checkpointHost}
                   navigationPanel={section === 'training' && panel === 'advanced' ? panel : null}
                   onNavigationStateChange={setTrainingNavigation}
@@ -2198,6 +2206,13 @@ export default function DatasetWorkspace({ ds, onBack }) {
           <div className={sectionCls('checkpoints')}>
             {heading('checkpoints')}
             <div id="gf-checkpoints" className="scroll-mt-20 flex flex-col gap-2">
+              <DatasetKeepers key={d.id} dataset={d} visible={section === 'checkpoints'}
+                checkpointCount={checkpointCount}
+                onChanged={() => {
+                  setCheckpointRevision((value) => value + 1);
+                  ds.refresh(d.id);
+                  ds.retryList();
+                }} />
               <div id="ds-checkpoints-manager" ref={setCheckpointHost} tabIndex={-1}
                 className="scroll-mt-20" />
             </div>

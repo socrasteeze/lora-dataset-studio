@@ -190,6 +190,14 @@ DEFAULTS = {
     # Cloud-training paths remain backend-only on this fork (Divergence 4), but
     # keeping upstream's defaults preserves its checkpoint-rescue guarantees.
     'paths': {'dataset_images_root': '',                       # '' -> DATA_DIR/datasets
+              'archive_root': '',
+              'lora_destinations': {
+                  'krea': r'F:\Models\loras', 'qwenimage21': r'F:\Models\loras',
+                  'flux2klein': r'F:\Models\loras', 'minimax': r'F:\Models\loras',
+                  'sdxl': r'E:\Models\Loras', 'illustrious': r'E:\Models\Loras',
+                  # Resolve the active profile's trainer/deployment roots at use time.
+                  'anima': '', 'zimage': '', 'flux': '',
+              },
               'cloud_runs_dir': '',                            # '' -> DATA_DIR/cloud_runs
               'checkpoints_dir': '',                           # '' -> DATA_DIR/checkpoints
               'video_datasets_dir': ''},                       # '' -> DATA_DIR/video_datasets

@@ -147,6 +147,11 @@ class FaceDataset(db.Model):
     storage_basename = db.Column(String(64), nullable=True)
     folder_category = db.Column(String(16), nullable=True)
     __tablename__ = 'face_dataset'
+    trained = db.Column(db.Boolean, nullable=False, default=False, server_default='0')
+    trained_at = db.Column(db.DateTime)
+    trained_output_dir = db.Column(Text)
+    lora_family_override = db.Column(Text)
+    finalized_at = db.Column(db.DateTime)
     id = db.Column(Integer, primary_key=True)
     instance_id = db.Column(String(32), nullable=False, unique=True,
                             default=lambda: uuid.uuid4().hex)
@@ -1442,6 +1447,7 @@ class CloudTrainingRun(db.Model):
     base_url = db.Column(db.String(255))
     auth_token = db.Column(db.String(128))
     staging_dir = db.Column(db.Text)
+    checkpoint_storage_dir = db.Column(db.Text)
     checkpoint_local_path = db.Column(db.Text)
     train_params = db.Column(db.Text)             # JSON: steps/variant/train_type/masked
     error = db.Column(db.Text)
@@ -1469,6 +1475,7 @@ class TrainingRunRecord(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     dataset_id = db.Column(db.Integer, nullable=False, index=True)
     local_run_name = db.Column(db.Text)
+    archived_output_dir = db.Column(db.Text)
     family = db.Column(db.String(16), nullable=False)
     source = db.Column(db.String(8), nullable=False)        # 'local' | 'cloud'
     cloud_run_id = db.Column(db.Integer)                    # FK-ish, cloud only
@@ -1507,6 +1514,14 @@ class TrainingRunRecord(db.Model):
     lineage_origin = db.Column(db.String(16))
     note = db.Column(db.Text)                                # free-form run note (Lab)
     created_at = db.Column(db.DateTime, default=naive_utcnow)
+
+
+class DatasetCheckpointStar(db.Model):
+    __tablename__ = 'dataset_checkpoint_star'
+    dataset_id = db.Column(Integer, db.ForeignKey('face_dataset.id', ondelete='CASCADE'),
+                           primary_key=True)
+    path = db.Column(Text, primary_key=True)
+    starred_at = db.Column(db.DateTime, nullable=False, default=naive_utcnow)
 
 
 class CheckpointNote(db.Model):

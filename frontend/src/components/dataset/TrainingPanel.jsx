@@ -228,6 +228,7 @@ function FullTransformerAdvancedRecipe({ stepsOverride, setStepsOverride, disabl
 export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange,
                                         onDuplicateDecision,
                                         checkpointHost = null,
+                                        checkpointRevision = 0,
                                         navigationPanel = null,
                                         onNavigationStateChange,
                                         onPanelOpenChange,
@@ -1432,7 +1433,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
     loadDatasetGraph();
     return () => { datasetGraphRequest.current += 1; };
   }, [checkpointsView, checkpointManagerOpen, checkpointBase, checkpointTrainType, // eslint-disable-line react-hooks/exhaustive-deps
-      checkpointVariant, ds.currentId]);
+      checkpointVariant, ds.currentId, checkpointRevision]);
 
   // Results use the saved dataset selection; model discovery is not a prerequisite.
   useEffect(() => {
@@ -1440,7 +1441,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
     setCkLoaded(false);
     loadCheckpoints(checkpointBase, checkpointTrainType, checkpointVariant);
     return () => { checkpointRequest.current += 1; };
-  }, [checkpointBase, checkpointTrainType, checkpointVariant, ds.currentId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [checkpointBase, checkpointTrainType, checkpointVariant, ds.currentId, checkpointRevision]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The displayed Training recipe follows only Training configuration, never the results
   // browser's independent filter. keptCount IS a dependency: the server derives the recipe

@@ -460,7 +460,11 @@ def record_for_mtime(dataset_id, family, mtime_ts, *, base_model=_ANY,
             query = query.filter(TrainingRunRecord.source.in_(sources))
     else:
         query = query.filter(*scope)
-    recs = query.order_by(TrainingRunRecord.created_at.desc()).all()
+    return record_at_time(query.order_by(TrainingRunRecord.created_at.desc()).all(), mtime_ts)
+
+
+def record_at_time(recs, mtime_ts):
+    """Choose the producer from newest-first records for one save folder."""
     if not recs:
         return None
     try:

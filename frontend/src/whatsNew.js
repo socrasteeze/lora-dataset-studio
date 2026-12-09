@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-09-wrap-up-trained-datasets', date: '2026-12-09',
+    title: 'Keep Your Best LoRA Checkpoints',
+    blurb: 'Star the checkpoints you want to keep. Mark finished datasets as trained, finalize checkpoints, and move finished work to your archive.',
+    to: '/datasets',
+  },
+  {
     id: '2026-12-09-uppercase-new-datasets', date: '2026-12-09',
     title: 'Consistent Dataset Names',
     blurb: 'New image dataset names use uppercase in Datasets, Bank promotion, and Quick Set.',

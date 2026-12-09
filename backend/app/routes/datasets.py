@@ -21,7 +21,7 @@ from ..extensions import db
 from ..models import FaceDatasetImage, LoraTestImage
 from ..gpu_window import gpu_exclusive_vision_window
 from ..services import face_dataset_service as svc
-from ..services import caption_queue, dataset_activity, dataset_move
+from ..services import caption_queue, dataset_activity, dataset_move, dataset_training
 from ..services import dataset_duplicates
 from ..services.dataset_storage import dataset_path, ensure_dataset_dir
 from ..services import dataset_thumbs
@@ -46,7 +46,8 @@ bp = Blueprint('datasets', __name__, url_prefix='/api')
 
 @bp.before_request
 def _hold_dataset_for_request():
-    if request.endpoint == 'datasets.dataset_move_folder':
+    if request.endpoint in {'datasets.dataset_move_folder', 'datasets.dataset_archive',
+                            'datasets.dataset_finalize'}:
         return None
     if request.method in ('GET', 'HEAD', 'OPTIONS') and request.endpoint not in {
         'datasets.dataset_export', 'datasets.dataset_watermark_preview', 'datasets.dataset_text_preview',
@@ -287,6 +288,7 @@ def dataset_list():
          'name': d.name, 'trigger_word': d.trigger_word, 'ref_filename': d.ref_filename,
          'kind': ((d.kind or '').lower() or 'character'),
          'train_type': (d.train_type or 'zimage'),
+         **dataset_training.trained_fields(d),
          # Where the dataset's images live on disk. Displayed on the dataset (with
          # a copy button), and read by the 🗃 bank creation form so it can say
          # "that folder belongs to a dataset" WHILE the path is being typed —
@@ -300,6 +302,89 @@ def dataset_list():
 def dataset_get(dataset_id):
     payload = svc.dataset_payload(LOCAL_USER, dataset_id)
     return (jsonify(payload), 200) if payload else (jsonify({'error': 'not found'}), 404)
+
+
+@bp.patch('/datasets/<int:dataset_id>/trained')
+def dataset_trained(dataset_id):
+    dataset = svc.get_dataset(LOCAL_USER, dataset_id)
+    if dataset is None:
+        return jsonify({'error': 'not found'}), 404
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'Send a trained status update.'}), 400
+    try:
+        with svc._dataset_ingest_lock(LOCAL_USER, dataset_id):
+            db.session.refresh(dataset)
+            return jsonify(dataset_training.set_trained(dataset, data))
+    except ValueError as exc:
+        return _map_error(exc)
+
+
+@bp.get('/datasets/<int:dataset_id>/checkpoints')
+def dataset_checkpoints(dataset_id):
+    dataset = svc.get_dataset(LOCAL_USER, dataset_id)
+    if dataset is None:
+        return jsonify({'error': 'not found'}), 404
+    try:
+        checkpoints, _ = dataset_training.inventory(dataset)
+    except (OSError, ValueError):
+        return jsonify({'error': 'Could not read the checkpoint folders.'}), 409
+    return jsonify({'checkpoints': [item.payload() for item in sorted(
+        checkpoints.values(), key=lambda item: item.key)]})
+
+
+@bp.put('/datasets/<int:dataset_id>/checkpoints/star')
+def dataset_checkpoint_star(dataset_id):
+    dataset = svc.get_dataset(LOCAL_USER, dataset_id)
+    if dataset is None:
+        return jsonify({'error': 'not found'}), 404
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'Send a checkpoint star update.'}), 400
+    try:
+        with svc._dataset_ingest_lock(LOCAL_USER, dataset_id):
+            db.session.refresh(dataset)
+            return jsonify(dataset_training.set_star(dataset, data))
+    except ValueError as exc:
+        return _map_error(exc)
+    except OSError:
+        return jsonify({'error': 'Could not read the checkpoint folders.'}), 409
+
+
+@bp.post('/datasets/<int:dataset_id>/finalize/preview', defaults={'confirm': False})
+@bp.post('/datasets/<int:dataset_id>/finalize', defaults={'confirm': True})
+def dataset_finalize(dataset_id, confirm):
+    dataset = svc.get_dataset(LOCAL_USER, dataset_id)
+    if dataset is None:
+        return jsonify({'error': 'not found'}), 404
+    data = request.get_json(silent=True) if request.get_data() else {}
+    if not isinstance(data, dict):
+        return jsonify({'error': 'Send a finalization request.'}), 400
+    try:
+        with dataset_move.folder_operation(dataset, confirm, 'finalize'):
+            result = dataset_training.finalize(dataset, data.get('on_collision', 'skip'), confirm)
+    except (ValueError, RuntimeError) as exc:
+        return _map_error(exc)
+    except OSError:
+        return jsonify({'error': 'Could not copy a keeper. No checkpoints were recycled.'}), 409
+    return jsonify(result), 409 if result.get('ok') is False else 200
+
+
+@bp.post('/datasets/<int:dataset_id>/archive/preview', defaults={'confirm': False})
+@bp.post('/datasets/<int:dataset_id>/archive/move', defaults={'confirm': True})
+def dataset_archive(dataset_id, confirm):
+    dataset = svc.get_dataset(LOCAL_USER, dataset_id)
+    if dataset is None:
+        return jsonify({'error': 'not found'}), 404
+    try:
+        with dataset_move.folder_operation(dataset, confirm):
+            return jsonify(dataset_move.archive(dataset, confirm))
+    except (ValueError, dataset_activity.DatasetActivityBusy) as exc:
+        return _map_error(exc)
+    except dataset_move.MoveFailed as exc:
+        return jsonify({'error': str(exc)}), 500
+    except OSError:
+        return jsonify({'error': 'Could not access the archive folders.'}), 400
 
 
 @bp.post('/dataset/<int:dataset_id>/move')

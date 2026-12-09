@@ -99,6 +99,9 @@ def run_checkpoint_files(rec) -> list:
                     and not any(os.path.normcase(e['path']) == os.path.normcase(final)
                                 for e in out):
                 out.append({'filename': os.path.basename(final), 'path': final})
+        elif rec.archived_output_dir:
+            out.extend({'filename': c['filename'], 'path': c['path']}
+                       for c in lt.archived_checkpoint_rows(rec))
         elif rec.source != 'cloud':
             run_dir = lt._run_dir(cfg.LOCAL_USER, rec.dataset_id, rec.base_model or '',
                                   rec.family, rec.variant)
@@ -213,7 +216,7 @@ def _trash_checkpoints(rec, entries) -> dict:
     crun = _cloud_run(rec)
     for e in entries:
         try:
-            if crun is not None:
+            if crun is not None or rec.archived_output_dir:
                 trash.send_to_trash(e['path'], context=f'run{rec.id}')
             else:
                 lt.delete_checkpoint(cfg.LOCAL_USER, rec.dataset_id, e['filename'],

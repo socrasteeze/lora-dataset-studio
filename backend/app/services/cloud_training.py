@@ -160,7 +160,8 @@ def checkpoint_store_dir(run, create=False) -> str | None:
     has no store, and inventing one would scatter files under ``run_None``."""
     if getattr(run, 'id', None) is None:
         return None
-    d = cfg.checkpoints_root(create=create) / f'run_{int(run.id)}'
+    moved = getattr(run, 'checkpoint_storage_dir', None)
+    d = Path(moved) if moved else cfg.checkpoints_root(create=create) / f'run_{int(run.id)}'
     if create:
         d.mkdir(parents=True, exist_ok=True)
     return str(d)
@@ -173,7 +174,7 @@ def _checkpoint_dirs(run) -> list:
     list before the retrofit pass has moved anything."""
     dirs = []
     if getattr(run, 'id', None) is not None:
-        dirs.append(str(cfg.checkpoints_root(create=False) / f'run_{int(run.id)}'))
+        dirs.append(checkpoint_store_dir(run))
     if run.staging_dir:
         dirs.append(run.staging_dir)
     return dirs
@@ -184,15 +185,21 @@ def run_checkpoint_files(run) -> dict:
     over staging on a duplicate name. Empty dict when the run produced none —
     never raises on a directory that is gone (purged, hand-deleted, relocated)."""
     out = {}
+    for name, path in iter_run_checkpoint_files(run):
+        out.setdefault(name, path)
+    return out
+
+
+def iter_run_checkpoint_files(run):
+    """Include physical copies shadowed by the durable store's precedence."""
     for d in _checkpoint_dirs(run):
         try:
             names = os.listdir(d)
         except OSError:
             continue   # an unreadable checkpoint dir has nothing to list
         for name in names:
-            if name.lower().endswith('.safetensors') and name not in out:
-                out[name] = os.path.join(d, name)
-    return out
+            if name.lower().endswith('.safetensors'):
+                yield name, os.path.join(d, name)
 
 
 def run_checkpoint_path(run, filename) -> str | None:
@@ -4510,13 +4517,10 @@ def _run_samples_dir(crun, rec):
     (purged staging, ai-toolkit not configured, deleted dataset)."""
     if crun is not None and crun.staging_dir:
         return os.path.join(crun.staging_dir, 'samples')
-    if rec is not None and rec.source == 'local':
+    if rec is not None and rec.source in ('local', 'legacy', 'peer'):
         try:
-            return os.path.join(
-                lt._run_dir(cfg.LOCAL_USER, rec.dataset_id,
-                            base_model=rec.base_model or '',
-                            family=rec.family, variant=rec.variant),
-                'samples')
+            ds = fds.get_dataset(cfg.LOCAL_USER, rec.dataset_id)
+            return str(lt.record_save_dir(ds, rec) / 'samples') if ds else None
         except Exception:
             return None
     return None
@@ -4912,7 +4916,7 @@ def all_runs(limit: int = 20) -> dict:
 
 
 def _checkpoint_download_url(dataset_id, source, run_id, filename,
-                            family=None, variant=None, base_model=None):
+                            family=None, variant=None, base_model=None, archived=False):
     """The EXISTING browser-download endpoint for one saved checkpoint, so the
     ◉ Graph's per-checkpoint ⬇ reuses the same serving path as the Runs hub /
     Checkpoints panel instead of a parallel one. Cloud saves stream from the
@@ -4924,6 +4928,8 @@ def _checkpoint_download_url(dataset_id, source, run_id, filename,
         return (f'/api/dataset/{dataset_id}/train/cloud/checkpoint'
                 f'?run_id={run_id}&filename={quote(filename)}')
     qs = [f'filename={quote(filename)}']
+    if archived:
+        qs.append(f'record_id={run_id}')
     if family:
         qs.append(f'train_type={quote(str(family))}')
     if variant:
@@ -4955,8 +4961,11 @@ def _node_checkpoints(rec, crun):
         return out
     # Local: list_checkpoints may raise if ai-toolkit isn't configured — let it
     # propagate so the caller can tell "scan failed" (None) from "no saves" ([]).
-    cks = lt.list_checkpoints(cfg.LOCAL_USER, rec.dataset_id,
-                              rec.base_model or '', rec.family, rec.variant)
+    if rec.archived_output_dir:
+        cks = (dict(c, run_source='local', run_id=rec.id) for c in lt.archived_checkpoint_rows(rec))
+    else:
+        cks = lt.list_checkpoints(cfg.LOCAL_USER, rec.dataset_id,
+                                  rec.base_model or '', rec.family, rec.variant)
     for c in cks:
         if c.get('run_source') != 'local' or c.get('run_id') != rec.id:
             continue
@@ -4966,7 +4975,8 @@ def _node_checkpoints(rec, crun):
             'resume_state': c.get('resume_state'),
             'download_url': _checkpoint_download_url(
                 rec.dataset_id, 'local', rec.id, c['filename'],
-                family=rec.family, variant=rec.variant, base_model=rec.base_model)})
+                    family=rec.family, variant=rec.variant, base_model=rec.base_model,
+                    archived=bool(rec.archived_output_dir))})
     return out
 
 

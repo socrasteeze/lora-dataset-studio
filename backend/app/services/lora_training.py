@@ -5978,6 +5978,35 @@ def _run_dir(user_id, dataset_id, base_model=_PERSISTED, family=None,
                / f'lora_{_safe_trigger(ds)}')
 
 
+def record_save_dir(ds, record):
+    """Resolve a historical run without redirecting new training launches."""
+    if record.archived_output_dir:
+        return Path(record.archived_output_dir)
+    name = record.local_run_name
+    if name and name == Path(name).name and name not in ('.', '..'):
+        return _output_dir() / name / f'lora_{_safe_trigger(ds)}'
+    return Path(_run_dir(ds.user_id, ds.id, record.base_model or '',
+                         record.family, record.variant))
+
+
+def archived_checkpoint_rows(record):
+    from ..models import TrainingRunRecord
+    from . import checkpoint_registry
+
+    folder = Path(record.archived_output_dir)
+    records = (TrainingRunRecord.query
+               .filter_by(dataset_id=record.dataset_id, archived_output_dir=str(folder))
+               .order_by(TrainingRunRecord.created_at.desc(), TrainingRunRecord.id.desc()).all())
+    for row in saved_checkpoint_rows(folder):
+        path = folder / row['filename']
+        if not path.is_file() or path.resolve() != path:
+            continue
+        owner = checkpoint_registry.record_at_time(records, path.stat().st_mtime)
+        if owner is not None and owner.id == record.id:
+            yield dict(row, path=str(path),
+                       step=(record.steps or row['step']) if row.get('final') else row['step'])
+
+
 def open_training_folder(user_id, dataset_id, target='loras', family=None,
                          base_model=_PERSISTED, variant=_PERSISTED) -> str:
     """Open a server-resolved folder in this local computer's file explorer.
@@ -6016,14 +6045,8 @@ def open_training_folder(user_id, dataset_id, target='loras', family=None,
     return path
 
 
-def list_checkpoints(user_id, dataset_id, base_model=_PERSISTED, family=None,
-                     variant=_PERSISTED) -> list[dict]:
-    """List selected base/family safetensors checkpoints by ascending step.
-
-    Return [{step, filename, final?}], defaulting to persisted base/family.
-    Include the final unnumbered lora_<trigger>.safetensors so a completed result
-    remains visible and importable."""
-    run = _run_dir(user_id, dataset_id, base_model, family, variant)
+def saved_checkpoint_rows(run) -> list[dict]:
+    """Discover ai-toolkit's numbered saves and final weight in a save folder."""
     if not os.path.isdir(run):
         return []
     out = []
@@ -6037,6 +6060,16 @@ def list_checkpoints(user_id, dataset_id, base_model=_PERSISTED, family=None,
     if os.path.isfile(os.path.join(run, final_name)):
         last = out[-1]['step'] if out else 0
         out.append({'step': last, 'filename': final_name, 'final': True})
+    return out
+
+
+def list_checkpoints(user_id, dataset_id, base_model=_PERSISTED, family=None,
+                     variant=_PERSISTED) -> list[dict]:
+    """List the selected lane's numbered and final checkpoints."""
+    run = _run_dir(user_id, dataset_id, base_model, family, variant)
+    out = saved_checkpoint_rows(run)
+    if not out:
+        return out
     # Provenance annotation: which dataset VERSION most plausibly produced
     # each file (newest registry record older than the file). Pre-feature
     # datasets have no records -> no annotation, shape unchanged otherwise.

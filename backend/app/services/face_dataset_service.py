@@ -1991,7 +1991,7 @@ def _propagate_trigger_rename(ds, old_safe, new_safe, artifact_moves) -> dict:
                 ds.best_settings = json.dumps(settings)
                 rows += 1
 
-    from ..models import CloudTrainingRun, PeerTrainingRun, TrainingRunRecord
+    from ..models import CloudTrainingRun, DatasetCheckpointStar, PeerTrainingRun, TrainingRunRecord
     from . import cloud_run_dataset as crd
 
     def _remap_path(value):
@@ -2003,6 +2003,17 @@ def _propagate_trigger_rename(ds, old_safe, new_safe, artifact_moves) -> dict:
             if key == source or key.startswith(source + os.sep):
                 value = dest + str(value)[len(src):]
         return value
+
+    if renames:
+        ds.trained_output_dir = _remap_path(ds.trained_output_dir)
+        for star in DatasetCheckpointStar.query.filter_by(dataset_id=ds.id).all():
+            target = os.path.normcase(_remap_path(star.path))
+            if target != star.path:
+                if db.session.get(DatasetCheckpointStar, (ds.id, target)):
+                    db.session.delete(star)
+                else:
+                    star.path = target
+                rows += 1
 
     root_names = {os.path.basename(src): os.path.basename(dest)
                   for src, dest in renames
@@ -5515,6 +5526,8 @@ def _image_engine(img):
 
 
 def dataset_payload(user_id, dataset_id):
+    from .dataset_training import trained_fields
+
     from . import lora_test_studio as studio
     from ..models import IdentitySubject
     import hashlib
@@ -5577,6 +5590,7 @@ def dataset_payload(user_id, dataset_id):
         'id': ds.id, 'instance_id': ds.instance_id, 'identity_revision': identity_revision,
         'name': ds.name, 'trigger_word': ds.trigger_word,
         'train_type': (ds.train_type or 'zimage'),
+        **trained_fields(ds),
         'caption_format': caption_format,
         # Results can load without waiting for trainer/model discovery.
         'train_base_model': ds.train_base_model or '',

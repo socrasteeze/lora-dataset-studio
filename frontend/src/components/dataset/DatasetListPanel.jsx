@@ -12,6 +12,9 @@ import TileSizeControl from '../shared/TileSizeControl';
 import { HelpBadge } from '../../help/HelpMode';
 import { DEFAULT_TRAIN_TYPE, TRAIN_TYPE_OPTIONS, canCreateDataset } from './newDataset';
 import FolderCategoryFields from './FolderCategoryFields.jsx';
+import {
+  filterDatasetsByTrained, nextTrainedFilter, normalizeTrainedFilter, TRAINED_FILTER_KEY,
+} from './datasetTraining.js';
 import { categoryForKind } from '../common/folderNaming.js';
 import { useUnsavedWork } from '../../hooks/useUnsavedWork';
 import { settingsLinkHref } from '../common/settingsLinkHref';
@@ -419,6 +422,10 @@ export default function DatasetListPanel({
   const [recaptioning, setRecaptioning] = useState(false);
   const [quickSet, setQuickSet] = useState(false);
   const [query, setQuery] = useState('');
+  const [trainedFilter, setTrainedFilter] = useState(() => {
+    try { return normalizeTrainedFilter(localStorage.getItem(TRAINED_FILTER_KEY)); }
+    catch { return 'Active'; }
+  });
   // Reset the kind filter on every page load.
   const [kindFilter, setKindFilter] = useState('all');
   // Tile size + collapsed sections: persisted display preferences (same lazy
@@ -479,17 +486,24 @@ export default function DatasetListPanel({
   const activeKind = kinds.includes(kindFilter) ? kindFilter : 'all';
   const nextKind = kinds[(kinds.indexOf(activeKind) + 1) % kinds.length];
   const KindIcon = KIND_ICONS[activeKind];
-  const filtered = datasets.filter((d) => datasetMatches(d, query, activeKind));
+  const statusDatasets = filterDatasetsByTrained(datasets, trainedFilter);
+  const nextStatus = nextTrainedFilter(trainedFilter);
+  const cycleTrainedFilter = () => {
+    setTrainedFilter(nextStatus);
+    setPage(1);
+    try { localStorage.setItem(TRAINED_FILTER_KEY, nextStatus); } catch { /* private mode */ }
+  };
+  const filtered = statusDatasets.filter((d) => datasetMatches(d, query, activeKind));
   const paged = paginate(filtered, viewPage, pageSize);
   const groups = groupDatasets(paged.items);
   // While a search/filter is active every section is forced open: a fold that
   // hides matches would read as lost datasets. Folding resumes when cleared.
-  const filterActive = Boolean(query.trim()) || activeKind !== 'all';
+  const filterActive = Boolean(query.trim()) || activeKind !== 'all' || trainedFilter === 'Trained';
   return (
     <div className="flex flex-col gap-3">
       <div>
         <h1 className="sr-only">Datasets</h1>
-        <div className="relative z-30 grid items-center gap-2 xl:grid-cols-[repeat(3,8.5rem)_minmax(0,1fr)_repeat(2,8.5rem)_auto]">
+        <div className="relative z-30 grid items-center gap-2 xl:grid-cols-[repeat(3,8.5rem)_minmax(0,1fr)_repeat(3,8.5rem)_auto]">
           <div className="grid grid-cols-3 gap-2 xl:contents">
             <Button variant="primary" className="min-w-0 !px-1 !text-xs sm:!px-3 sm:!text-sm"
               onClick={() => {
@@ -508,7 +522,7 @@ export default function DatasetListPanel({
             </Button>
           </div>
           {!empty && (
-            <div className="grid grid-cols-[repeat(2,minmax(0,1fr))_auto] items-center gap-2 xl:contents">
+            <div className="grid grid-cols-2 items-center gap-2 md:grid-cols-[repeat(3,minmax(0,1fr))_auto] xl:contents">
               <Input
                 type="search"
                 size="md"
@@ -518,6 +532,10 @@ export default function DatasetListPanel({
                 aria-label="Find a dataset"
                 className="col-span-full min-w-0 w-full xl:col-span-1"
               />
+              <Button size="md" onClick={cycleTrainedFilter} className="min-w-0 w-full !px-1"
+                aria-label={`${trainedFilter} ${statusDatasets.length}. Switch to ${nextStatus}`}>
+                <span className="truncate whitespace-nowrap">{trainedFilter} {statusDatasets.length}</span>
+              </Button>
               <Button className="min-w-0 !px-1" onClick={() => setKindFilter(nextKind)}
                 title={`Next: ${KIND_LABELS[nextKind]}`}
                 aria-label={`Dataset filter: ${KIND_LABELS[activeKind]}. Switch to ${KIND_LABELS[nextKind]}`}>
@@ -553,7 +571,7 @@ export default function DatasetListPanel({
         <EmptyState />
       ) : groups.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border bg-app/30 px-4 py-5 text-center text-sm text-content-muted">
-          {query.trim()
+          {statusDatasets.length === 0 ? `No ${trainedFilter.toLowerCase()} datasets.` : query.trim()
             ? <>No dataset matches “{query.trim()}”{activeKind !== 'all' ? ` in ${KIND_LABELS[activeKind]}` : ''}.</>
             : <>No {KIND_LABELS[activeKind]} dataset.</>}
         </p>

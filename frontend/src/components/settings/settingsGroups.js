@@ -89,6 +89,8 @@ export const STORAGE_GROUPS = [
     blurb: 'Every folder the app writes to, with sizes on demand.' },
   { id: 'locations', title: 'Movable folders', icon: Package,
     blurb: 'The dataset image store and the checkpoint folder.' },
+  { id: 'lora-destinations', title: 'LoRA Destinations', icon: Package,
+    blurb: 'Checkpoint copies and archive folders.' },
   { id: 'housekeeping', title: 'Cleanup & trash', icon: Trash2,
     blurb: 'The trash and the run image archive.' },
   { id: 'models', title: 'Model files', icon: Box,

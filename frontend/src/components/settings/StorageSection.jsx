@@ -5,6 +5,7 @@ import { SettingsGroup, SettingsGroupsToc, useSettingsGroupProps } from './Setti
 import { STORAGE_GROUPS } from './settingsGroups'
 import ResetToDefault from './ResetToDefault'
 import { FolderBrowserModal } from '../common/FolderPicker'
+import { LORA_FAMILIES } from '../dataset/datasetTraining.js'
 import {
   formatSize, locationRows, moveLabel, movePercent, relocationChoices,
 } from './storageLocations.js'
@@ -326,8 +327,10 @@ export default function StorageSection({
 
   // Summary + collapsible groups — same shells as Image engines; deep-links
   // and search open a collapsed group on their own.
-  const [overviewGroup, locationsGroup, housekeepingGroup] = STORAGE_GROUPS
+  const [overviewGroup, locationsGroup, loraDestinationsGroup, housekeepingGroup] = STORAGE_GROUPS
   const groupProps = useSettingsGroupProps('storage')
+  const destinations = config.paths?.lora_destinations || {}
+  const families = new Set([...Object.keys(LORA_FAMILIES), ...Object.keys(destinations)])
   return (
     <div className="space-y-4">
       <SettingsGroupsToc sectionId="storage" groups={STORAGE_GROUPS} />
@@ -382,6 +385,31 @@ export default function StorageSection({
         help="The installation policy places new Datasets under its LDS subfolder, with category, abbreviated name and number. Existing datasets keep their locations."
         {...shared('datasets')} />
 
+      </SettingsGroup>
+
+      <SettingsGroup {...groupProps(loraDestinationsGroup)}>
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+          {Array.from(families, (family) => (
+            <label key={family} className="block min-w-0 text-sm font-medium text-content">
+              <span className="whitespace-nowrap">
+                {Object.hasOwn(LORA_FAMILIES, family) ? LORA_FAMILIES[family] : family}
+              </span>
+              <input type="text" value={destinations[family] || ''}
+                className={`${INPUT_CLASS} min-w-0 font-mono`}
+                autoComplete="off" autoCapitalize="none" spellCheck={false}
+                onChange={(event) => setField('paths', 'lora_destinations', {
+                  ...destinations, [family]: event.target.value,
+                })} />
+            </label>
+          ))}
+          <label className="block min-w-0 text-sm font-medium text-content">
+            <span className="whitespace-nowrap">Archive Root</span>
+            <input id="dataset-archive-root" type="text" value={config.paths?.archive_root || ''}
+              className={`${INPUT_CLASS} min-w-0 font-mono`}
+              autoComplete="off" autoCapitalize="none" spellCheck={false}
+              onChange={(event) => setField('paths', 'archive_root', event.target.value)} />
+          </label>
+        </div>
       </SettingsGroup>
 
       <SettingsGroup {...groupProps(housekeepingGroup)}>

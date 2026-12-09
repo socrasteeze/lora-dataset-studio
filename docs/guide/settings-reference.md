@@ -1356,6 +1356,13 @@ on that drive.
   checkpoint store exist in the backend's own map of these folders but stay off
   this tab — they are not offered as Storage controls on this fork.
 
+### LoRA Destinations
+
+- **LoRA Destinations** (`paths.lora_destinations`) sets the copy folder for each family. A blank field uses the trainer or deployment folder, if available.
+- **Archive Root** (`paths.archive_root`) sets the parent folder for archived datasets and run folders. A blank field disables **Move to Archive**.
+
+Use absolute paths on the LDS host. Select **Save** to apply them.
+
 ### Moving a folder to another drive
 
 Two roots can be pointed anywhere: **Dataset images root**

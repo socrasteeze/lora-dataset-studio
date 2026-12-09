@@ -62,6 +62,7 @@ def test_move_rewrites_stored_paths_and_keeps_relative_paths(app, client, sample
                                      fingerprint='a', version=1),
             models.PeerTrainingRun(dataset_id=dataset_id, status='done'),
             models.CloudTrainingRun(dataset_id=dataset_id, status='done'),
+            models.DatasetCheckpointStar(dataset_id=dataset_id, path=old_value),
             models.TrainingPreset(name='Example', train_type='zimage'),
             models.ImageGenerationQueue(job_id='example', status='completed'),
             models.ClusterJob(job_id='example', device_id='example', kind='comfy', status='done'),

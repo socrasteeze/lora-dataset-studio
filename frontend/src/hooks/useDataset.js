@@ -5,7 +5,7 @@
  * classify/caption/status/caption-edit/crop/regenerate/export).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getCsrfToken, fetchWithCsrfRetry, CSRF_EXPIRED_MESSAGE, putJson } from '../api/fetchClient';
+import { getCsrfToken, fetchWithCsrfRetry, CSRF_EXPIRED_MESSAGE, patchJson, putJson } from '../api/fetchClient';
 import { useToast } from '../components/common/Toast';
 import { useJobs } from '../context/JobsContext';
 import { serializeWatermarkRegions } from '../utils/watermarkRegions';
@@ -435,6 +435,13 @@ export function useDataset() {
     if (result.ok) await Promise.all([refresh(), fetchList()]);
     return result;
   }, [currentId, refresh, fetchList]);
+
+  const updateTrained = useCallback(async (id, changes) => {
+    const fields = await patchJson(`/api/datasets/${id}/trained`, changes);
+    if (currentIdRef.current === id) setData((data) => data?.id === id ? { ...data, ...fields } : data);
+    setDatasets((rows) => rows.map((row) => row.id === id ? { ...row, ...fields } : row));
+    await Promise.all([refresh(id), fetchList()]);
+  }, [refresh, fetchList]);
 
   const deleteDataset = useCallback(async (id) => {
     const d = await postJson(`/api/dataset/${id}/delete`);
@@ -1863,7 +1870,7 @@ export function useDataset() {
            findWatermarks, cancelWatermarkScan, findText, cancelTextScan, cleanWatermarks, cleanWatermarkImages, restoreWatermarkImage, repairImageRegion, undoImageRepair, dismissWatermarks, saveWatermarkRegions,
            purgeUnused, exportZip, exportBackup, exportZipFor, exportBackupFor, importBackup, importDatasetZip, importDatasetFolder,
            backupEverything, backupJob, downloadBackup, openBackupsFolder, dismissBackup, restoreJob, dismissRestore,
-           refresh, train, stopTraining, continueTraining,
+           refresh, updateTrained, train, stopTraining, continueTraining,
            listCheckpoints, importCheckpoint, deleteCheckpoint,
            trainBaseInfo, setTrainSettings, setDatasetTrainingMode, prepareBase };
 }
