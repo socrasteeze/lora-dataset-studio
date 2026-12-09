@@ -17,7 +17,7 @@ import { createElement, renderToStaticMarkup } from './support/mountJsx.mjs'
 
 /* ⚠️ Dynamic — the .jsx loader hooks are installed while mountJsx.mjs is
    evaluated, and a static import would already be linked. */
-const { keptCaptions, pickDatasetCaptions } =
+const { keptCaptions, pickDatasetCaptions, prefixCaptionTrigger } =
   await import('../src/utils/datasetCaptions.js')
 const { UseDatasetCaptionsButton } =
   await import('../src/components/dataset/UseDatasetCaptionsButton.jsx')
@@ -90,6 +90,21 @@ test('re-drawing eventually gives a different lot — it is a re-roll', () => {
   assert.ok(seen.size > 1, 'the draw is not random')
 })
 
+test('a caption gets the trimmed trigger followed by a comma and space', () => {
+  assert.equal(prefixCaptionTrigger(' caption ', ' test_token '), 'test_token, caption')
+})
+
+test('existing trigger prefixes are normalized once, regardless of case', () => {
+  assert.equal(prefixCaptionTrigger('TEST_TOKEN, caption', 'test_token'), 'test_token, caption')
+  assert.equal(prefixCaptionTrigger('T.+ ; t.+: caption', 't.+'), 't.+, caption')
+  assert.equal(prefixCaptionTrigger('TEST_TOKEN', 'test_token'), 'test_token')
+  assert.equal(prefixCaptionTrigger('TEST_TOKEN,', 'test_token'), 'test_token')
+})
+
+test('a blank trigger leaves the caption as-is', () => {
+  assert.equal(prefixCaptionTrigger('caption', '   '), 'caption')
+})
+
 // ---- the button ------------------------------------------------------------
 
 function render(props) {
@@ -135,6 +150,25 @@ test('a click REPLACES the field with one caption per line', () => {
   assert.ok(typeof first === 'string')
 })
 
+test('a click puts the trigger at the start of each drawn line', () => {
+  let written
+  UseDatasetCaptionsButton({
+    images: [img(1, 'first caption'), img(2, 'TEST_TOKEN, second caption')],
+    trigger: 'test_token',
+    onPick: (text) => { written = text },
+  }).props.onClick()
+  assert.deepEqual(written.split('\n').sort(), ['test_token, first caption', 'test_token, second caption'])
+})
+
+test('a Style click leaves the drawn caption as-is', () => {
+  let written
+  UseDatasetCaptionsButton({
+    images: [img(1, 'caption')], trigger: 'test_token', withTrigger: false,
+    onPick: (text) => { written = text },
+  }).props.onClick()
+  assert.equal(written, 'caption')
+})
+
 test('a disabled button writes nothing when its handler is reached anyway', () => {
   let called = false
   const handler = UseDatasetCaptionsButton({
@@ -161,6 +195,7 @@ test('the LoRA lane wires the button to the same callback and images', () => {
     new URL('../src/components/dataset/TrainingPanel.jsx', import.meta.url), 'utf8')
   const loraArm = panel.slice(panel.indexOf('LORA_ADVANCED_CONTROLS_START'))
   assert.match(loraArm, /<UseDatasetCaptionsButton images=\{datasetImages\} max=\{advMaxPrompts\}/)
+  assert.match(loraArm, /<UseDatasetCaptionsButton[^>]*trigger=\{ds\.data\?\.trigger_word \|\| ''\} withTrigger=\{!isStyle\}/)
   assert.match(loraArm, /onPick=\{applySamplePrompts\}/)
   assert.match(loraArm, /topic="training\.sample_prompts_from_dataset"/)
   // and the panel feeds it the payload it already has, with no new request.

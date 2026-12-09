@@ -29,6 +29,18 @@ export function keptCaptions(images) {
   return out;
 }
 
+export function prefixCaptionTrigger(caption, trigger) {
+  const text = caption.trim();
+  const token = trigger.trim();
+  if (!text || !token) return text;
+
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const prefix = new RegExp(`^(?:${escaped}\\s*[,;:]\\s*)+`, 'iu');
+  const content = text.replace(prefix, '').trim();
+  if (!content || content.toLowerCase() === token.toLowerCase()) return token;
+  return `${token}, ${content}`;
+}
+
 /** Up to `limit` distinct captions, drawn at random. Re-drawing is the point:
  *  the button replaces the textarea, so clicking again is a new sample rather
  *  than an ever-growing pile. `random` is injectable so a test can pin a draw. */

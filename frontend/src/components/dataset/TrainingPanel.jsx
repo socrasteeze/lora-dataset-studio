@@ -2625,6 +2625,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               </label>
               <div className="flex items-center gap-1.5 mt-1 xl:col-span-2">
                 <UseDatasetCaptionsButton images={datasetImages} max={advMaxPrompts}
+                  trigger={ds.data?.trigger_word || ''} withTrigger={!isStyle}
                   onPick={applySamplePrompts} />
                 <HelpBadge topic="training.sample_prompts_from_dataset" />
               </div>

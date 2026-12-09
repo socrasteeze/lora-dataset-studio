@@ -1,4 +1,4 @@
-import { pickDatasetCaptions, keptCaptions } from '../../utils/datasetCaptions';
+import { pickDatasetCaptions, keptCaptions, prefixCaptionTrigger } from '../../utils/datasetCaptions';
 import { Dices } from 'lucide-react';
 import { btnClass } from '../common/controls';
 
@@ -7,13 +7,11 @@ import { btnClass } from '../common/controls';
  * The generic defaults describe nobody, so the preview images a run renders
  * every N steps show a subject that has nothing to do with the one being
  * trained. This draws from the text the dataset already carries about its own
- * kept images — the closest thing to "what this LoRA is supposed to produce"
- * that exists without asking the user to write anything.
+ * kept images.
  *
- * Captions are pasted AS THEY ARE: LDS captions never contain the trigger, and
- * the run adds it when it is absent (concept and character) or deliberately
- * omits it (style) — so the stored text is already the right shape for all
- * three kinds.
+ * Character and concept prompts use the training caption format with the
+ * dataset trigger first. Style prompts and datasets with a blank trigger use
+ * the drawn captions as-is.
  *
  * It replaces the textarea rather than appending: clicking again is a NEW draw,
  * which is what makes it usable as a re-roll instead of a one-shot that piles
@@ -26,6 +24,7 @@ import { btnClass } from '../common/controls';
  * component both call sites render markup a test can actually execute. */
 export function UseDatasetCaptionsButton({
   images = [], max = 5, onPick = null, disabled = false, className = '',
+  trigger = '', withTrigger = true,
 }) {
   const available = keptCaptions(images).length;
   const limit = Math.max(0, Math.min(5, Number(max) || 0));
@@ -41,7 +40,10 @@ export function UseDatasetCaptionsButton({
       aria-label="Use dataset captions as preview prompts"
       onClick={() => {
         if (blocked) return;
-        onPick?.(pickDatasetCaptions(images, limit).join('\n'));
+        const prefix = withTrigger ? trigger : '';
+        onPick?.(pickDatasetCaptions(images, limit)
+          .map((caption) => prefixCaptionTrigger(caption, prefix))
+          .join('\n'));
       }}
       className={`${btnClass()} self-start disabled:cursor-not-allowed ${className}`}>
       <Dices aria-hidden="true" className="h-4 w-4 shrink-0" />Use Dataset Captions
