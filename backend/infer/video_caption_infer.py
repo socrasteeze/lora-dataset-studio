@@ -177,6 +177,7 @@ def main() -> int:
     try:
         import torch
         from PIL import Image
+        from qwen3vl_infer import linearize_patch_embed
         from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
     except Exception as e:  # noqa: BLE001 — clean JSON, never a mute traceback
         _emit({'ok': False, 'ready': False,
@@ -195,6 +196,7 @@ def main() -> int:
                    or (torch.bfloat16 if device == 'cuda' else torch.float32)),
             **kwargs)
         model.to(device).eval()
+        linearize_patch_embed(model)
     except Exception as e:  # noqa: BLE001
         _emit({'ok': False, 'ready': False,
                'error': f'caption model load failed: {type(e).__name__}: {e}'})

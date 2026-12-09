@@ -15,6 +15,33 @@ MODEL_ID = 'huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated'
 _OUT = claim_result_stream(__name__)
 
 
+def linearize_patch_embed(model):
+    """Use a linear projection for Qwen3-VL's single-patch Conv3d."""
+    try:
+        patch_embed = model.model.visual.patch_embed
+        proj = patch_embed.proj
+    except AttributeError:
+        return
+
+    from torch import nn
+
+    if (not isinstance(proj, nn.Conv3d) or proj.stride != proj.kernel_size
+            or proj.padding != (0, 0, 0) or proj.dilation != (1, 1, 1) or proj.groups != 1):
+        return
+
+    class LinearPatchProjection(nn.Module):
+        def __init__(self, weight, bias):
+            super().__init__()
+            self.weight = weight
+            self.bias = bias
+
+        def forward(self, patches):
+            projected = nn.functional.linear(patches.flatten(1), self.weight.flatten(1), self.bias)
+            return projected[:, :, None, None, None]
+
+    patch_embed.proj = LinearPatchProjection(proj.weight, proj.bias).train(proj.training)
+
+
 def cached_snapshot(hf_home=None):
     """Return a complete local snapshot without importing the model runtime."""
     for hub in _hub_dirs(hf_home):
@@ -81,6 +108,7 @@ def main():
         model = Qwen3VLForConditionalGeneration.from_pretrained(
             snapshot, local_files_only=True, torch_dtype=torch.bfloat16,
             device_map='cuda:0').eval()
+        linearize_patch_embed(model)
         messages = [
             {'role': 'system', 'content': [{'type': 'text', 'text': SYSTEM_PROMPT}]},
             {'role': 'user', 'content': [

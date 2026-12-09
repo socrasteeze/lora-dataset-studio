@@ -1,6 +1,7 @@
 import io
 import json
 import sys
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -70,6 +71,31 @@ def test_auto_streams_qwen3vl_origin(monkeypatch, tmp_path):
 
 def test_generated_tokens_exclude_input():
     assert qwen3vl_infer.new_tokens([21, 32, 45, 56], [21, 32]) == [45, 56]
+
+
+@pytest.mark.parametrize('bias', [True, False])
+def test_linearize_patch_embed_matches_conv(bias):
+    torch = pytest.importorskip('torch')
+    patch_size = (2, 3, 3)
+    proj = torch.nn.Conv3d(3, 5, patch_size, stride=patch_size, bias=bias).eval()
+    patch_embed = SimpleNamespace(proj=proj)
+    model = SimpleNamespace(model=SimpleNamespace(visual=SimpleNamespace(patch_embed=patch_embed)))
+    patches = torch.randn(4, 3, *patch_size)
+
+    qwen3vl_infer.linearize_patch_embed(model)
+
+    assert patch_embed.proj is not proj
+    result = patch_embed.proj(patches)
+    assert result.shape == (4, 5, 1, 1, 1)
+    torch.testing.assert_close(result, proj(patches), rtol=1e-5, atol=1e-6)
+
+
+def test_linearize_patch_embed_skips_missing_path():
+    model = SimpleNamespace()
+
+    qwen3vl_infer.linearize_patch_embed(model)
+
+    assert vars(model) == {}
 
 
 def test_readiness_requires_all_cached_shards(monkeypatch, tmp_path):
