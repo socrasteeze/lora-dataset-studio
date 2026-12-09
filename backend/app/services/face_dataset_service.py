@@ -8636,6 +8636,49 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
             # 'joycaption' forced there IS no second phase, so this is the only
             # material available to tell the user what happened to them.
             jc_errors: dict = {}
+            worker_errors = {}
+            ids_by_path = {}
+            for image_id, p in remaining:
+                ids_by_path.setdefault(p, []).append(image_id)
+            handled = {}
+            stream_error = None
+
+            def _store_local_caption(image_id, p, cap):
+                nonlocal n, vanished, spared
+                cap = (cap or '').strip().strip('"').strip()
+                if not cap:
+                    return False
+                img = _live_image_row(image_id)
+                if img is None:      # deleted while the batch ran
+                    vanished += 1
+                    return True
+                if _caption_write_blocked(img, force=force, spare_asserted=spare_asserted):
+                    spared += 1
+                    return True
+                cleaned = _clean_caption_result(ds, cap, cleaner, mode)
+                if not cleaned:
+                    jc_errors[p] = 'No caption content remains after the omission rules.'
+                    return False
+                caption_origin.stamp(
+                    img, _cap_caption(_with_camera_pose_phrase(img, cleaned)), engine)
+                db.session.commit()
+                n += 1
+                _writer(report, engine)
+                return True
+
+            def _on_local_caption(p, cap):
+                nonlocal stream_error
+                if stream_error is not None:
+                    return
+                try:
+                    for image_id in ids_by_path.get(p, ()):
+                        if image_id not in handled:
+                            handled[image_id] = _store_local_caption(image_id, p, cap)
+                except Exception as e:
+                    # The worker logs callback errors and continues draining.
+                    stream_error = e
+                    raise
+
             try:
                 if engine == caption_origin.QWEN3VL or is_available():
                     dataset_activity.progress(
@@ -8646,7 +8689,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                     jc = caption_images_joycaption(
                         [p for _, p in todo], prompt=cap_prompt, activity_token=token, engine=engine,
                         should_cancel=lambda: dataset_activity.cancel_requested(dataset_id),
-                        errors_out=jc_errors,
+                        on_caption=_on_local_caption, errors_out=worker_errors,
                         on_progress=lambda ready, total: dataset_activity.progress(
                             token, done=ready))
                 elif backend == 'joycaption':
@@ -8663,30 +8706,16 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
             except Exception as e:
                 joycaption_note = str(e)
                 logger.warning('caption_images: %s unavailable (%s)', engine, e)
+            if stream_error is not None:
+                raise stream_error
+            jc_errors = worker_errors | jc_errors
             still = []
             for image_id, p in remaining:
-                cap = (jc.get(p) or '').strip().strip('"').strip()
-                if cap:
-                    img = _live_image_row(image_id)
-                    if img is None:      # deleted while the batch ran
-                        vanished += 1
-                        continue
-                    if _caption_write_blocked(img, force=force,
-                                              spare_asserted=spare_asserted):
-                        spared += 1
-                        continue
-                    cleaned = _clean_caption_result(ds, cap, cleaner, mode)
-                    if not cleaned:
-                        still.append((image_id, p))
-                        jc_errors[p] = 'No caption content remains after the omission rules.'
-                        continue
-                    caption_origin.stamp(
-                        img, _cap_caption(_with_camera_pose_phrase(img, cleaned)),
-                        engine)
-                    db.session.commit()
-                    n += 1
-                    _writer(report, engine)
+                if image_id in handled:
+                    resolved = handled[image_id]
                 else:
+                    resolved = _store_local_caption(image_id, p, jc.get(p))
+                if not resolved:
                     still.append((image_id, p))
             remaining = still
             dataset_activity.progress(

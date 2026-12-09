@@ -1056,6 +1056,48 @@ def _dataset_with_n_kept_images(svc, LOCAL_USER, n=3):
     return ds, imgs
 
 
+def test_caption_images_commits_each_local_caption_before_batch_returns(
+        plugin_app_factory, tmp_path, monkeypatch):
+    from sqlalchemy import select
+
+    from app.config import LOCAL_USER, save_config
+    from app.models import FaceDatasetImage
+    from app.services import face_dataset_service as svc, joycaption as jc
+
+    app = plugin_app_factory(config_object={
+        'SQLALCHEMY_DATABASE_URI': f'sqlite:///{(tmp_path / "test.db").as_posix()}',
+    })
+    with app.app_context():
+        save_config({'captioning': {'backend': 'joycaption'}})
+        ds, imgs = _dataset_with_n_kept_images(svc, LOCAL_USER, n=2)
+        ids_by_path = {svc._img_path(img): img.id for img in imgs}
+        rows = select(FaceDatasetImage.id, FaceDatasetImage.caption,
+                      FaceDatasetImage.caption_origin).where(FaceDatasetImage.dataset_id == ds.id)
+        expected = {}
+
+        def _committed():
+            with svc.db.engine.connect() as conn:
+                return {image_id: (cap, origin) for image_id, cap, origin in conn.execute(rows)}
+
+        def _caption(paths, *, on_caption, **kwargs):
+            results = {}
+            for index, path in enumerate(paths, 1):
+                cap = f'caption {index}'
+                results[path] = f'"{cap}"'
+                on_caption(path, results[path])
+                expected[ids_by_path[path]] = (cap, 'joycaption')
+                actual = _committed()
+                assert {image_id: value for image_id, value in actual.items() if value[0]} == expected
+            return results
+
+        monkeypatch.setattr(jc, 'is_available', lambda: True)
+        monkeypatch.setattr(jc, 'caption_images_joycaption', _caption)
+        report = {}
+        assert svc.caption_images(LOCAL_USER, ds.id, force=True, report=report) == 2
+        assert report == {'joycaption': 2}
+        assert _committed() == expected
+
+
 def test_caption_batch_stops_at_image_boundary_keeps_written(app, monkeypatch):
     """A stop requested mid-batch takes effect at the NEXT image boundary: the images
     already captioned keep their captions, the rest stay uncaptioned, and the model is
