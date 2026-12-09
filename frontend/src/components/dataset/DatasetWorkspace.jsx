@@ -696,7 +696,8 @@ export default function DatasetWorkspace({ ds, onBack }) {
   // in-place edit AND targeted 🔄 Re-caption (per row + a "Re-caption all leaking" header).
   const leakingImages = images.filter((i) => i.leak);
   // Overlaid watermarks still awaiting removal → drives the "🧽 Clean (N)" button.
-  const watermarkDetected = images.filter((i) => i.watermark_state === 'detected').length;
+  const flaggedImages = images.filter((i) => i.watermark_state === 'detected');
+  const watermarkDetected = flaggedImages.length;
   // …and how many of those are 🔤 text-flagged pages — the "What to clean"
   // selector prices its three choices from this split, and only appears when
   // there IS a split (with no text page the three choices collapse into one).
@@ -1721,7 +1722,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                 {watermarkDetected > 0 && (
                   <button id="ds-curation-review-flagged" type="button" data-workspace-focus
                     disabled={ds.busy}
-                    onClick={() => setReviewQueue(images.filter((i) => i.watermark_state === 'detected'))}
+                    onClick={() => setReviewQueue({ images: flaggedImages })}
                     title="Review flagged images."
                     className={`${btnClass()} scroll-mt-20 ${flagged.rejectable > 0 ? '' : 'col-span-full'}`}>
                     <Search aria-hidden="true" className="h-4 w-4" />Review ({watermarkDetected})
@@ -1769,6 +1770,22 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   <p className="m-0 col-span-full text-content-subtle text-xs">
                     ℹ {flaggedNote}
                   </p>
+                )}
+                {flaggedImages.length > 0 && (
+                  <div id="ds-curation-flagged-strip" className="relative col-span-full flex min-w-0 gap-2 overflow-x-auto pb-1">
+                    {flaggedImages.map((img) => {
+                      const nonce = ds.nonces[img.id];
+                      return (
+                        <button key={img.id} type="button" disabled={ds.busy}
+                          onClick={() => setReviewQueue({ images: flaggedImages, initialImageId: img.id })}
+                          className="shrink-0 rounded-lg disabled:opacity-40">
+                          <img src={datasetThumbUrl(`/api/dataset/${d.id}/img/${encodeURIComponent(img.filename)}${nonce ? `?v=${nonce}` : ''}`, 256)}
+                            alt="Flagged image" loading="lazy"
+                            className="h-32 w-auto rounded-lg border border-border object-contain" />
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
                 {/* The ONLY way to re-judge images ruled false positives. Without
                     it, changing the detector leaves a residue of verdicts from the
@@ -2311,7 +2328,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
              The rescue-review preview is excluded like every other write. */
           onMarkWatermark={viewImgLive._rescueReviewPreview
             ? undefined
-            : ((image) => { setViewImg(null); setReviewQueue([image]); })}
+            : ((image) => { setViewImg(null); setReviewQueue({ images: [image] }); })}
           /* ✦ Repair acts HERE now, without the detour through the watermark
              review. Same call the review screen makes, so both surfaces share
              one lane, one undo and one set of refusals. */
@@ -2350,10 +2367,11 @@ export default function DatasetWorkspace({ ds, onBack }) {
         <CaptionOptionsPopover datasetId={d.id} trainType={d.train_type} kind={d.kind}
           onClose={() => setCaptionOptionsOpen(false)} onSaved={() => ds.refresh(d.id)} />
       )}
-      {reviewQueue && reviewQueue.length > 0 && (
+      {reviewQueue?.images.length > 0 && (
         <WatermarkReviewLightbox
           datasetId={d.id}
-          queue={reviewQueue}
+          queue={reviewQueue.images}
+          initialImageId={reviewQueue.initialImageId}
           caps={caps}
           nonces={ds.nonces}
           onSaveRegions={(id, regions) => ds.saveWatermarkRegions(id, regions)}

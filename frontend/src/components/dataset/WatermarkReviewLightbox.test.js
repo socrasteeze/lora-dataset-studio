@@ -65,6 +65,38 @@ test('workspace wires onRestore and the hook exposes restoreWatermarkImage', () 
   assert.match(hook, /if \(d\.ok\) \{\s*setNonces/);
 });
 
+test('Keep is offered after Clean or a repair in this session', () => {
+  assert.match(lightbox, /const canKeep = outcome === 'cleaned' \|\| repairedIds\.has\(item\?\.id\)/);
+  assert.match(lightbox, /\{canKeep && \(\s*<button type="button" onClick=\{doKeep\} disabled=\{actionBlocked\}/);
+  assert.match(lightbox, /Keep <kbd [^>]*>k<\/kbd>/);
+});
+
+test('k invokes Keep behind the review shortcut guards', () => {
+  assert.match(lightbox, /if \(isInteractiveShortcutTarget\(e\.target\)\) return;[\s\S]*?if \(repairOpen\) return;[\s\S]*?k === 'k' && canKeep\) \{ e\.preventDefault\(\); doKeep\(\); \}/);
+  assert.match(lightbox, /· <kbd>k<\/kbd> keep/);
+});
+
+test('Keep dismisses the flag before advancing and preserves a cleaned outcome', () => {
+  assert.match(lightbox, /run\('keep', async \(it\) => \{\s*const d = await onDismiss\(it\.id\);\s*if \(!d\?\.ok\) return \{ note: \{ tone: 'err'/);
+  assert.match(lightbox, /return \{ key: outcome === 'cleaned' \? undefined : 'kept', advanceAfter: true \}/);
+  assert.match(lightbox, /if \(advanceAfter \|\| \(key && AUTO_ADVANCE\.has\(key\)\)\) advance\(\)/);
+  assert.match(lightbox, /AUTO_ADVANCE = new Set\(\['dismissed', 'rejected'\]\)/);
+  assert.match(lightbox, /kept: \{ [^\n]*text: 'Kept', [^\n]*terminal: true/);
+  assert.match(lightbox, /RECAP_ORDER = \[[^\n]*'kept'/);
+  assert.match(lightbox, /RECAP_WORD = \{[^\n]*kept: 'kept'/);
+});
+
+test('Curation opens the shared flagged queue at the selected thumbnail', () => {
+  assert.match(workspace, /const flaggedImages = images\.filter\(\(i\) => i\.watermark_state === 'detected'\)/);
+  const curation = workspace.slice(workspace.indexOf('id="ds-curation-watermarks"'));
+  assert.match(curation, /id="ds-curation-review-flagged"[^>]*?onClick=\{\(\) => setReviewQueue\(\{ images: flaggedImages \}\)/);
+  assert.match(curation, /\{flaggedImages\.length > 0 && \(\s*<div id="ds-curation-flagged-strip"[^>]*overflow-x-auto[^>]*>\s*\{flaggedImages\.map/);
+  assert.match(curation, /setReviewQueue\(\{ images: flaggedImages, initialImageId: img\.id \}\)/);
+  assert.match(curation, /<img src=\{datasetThumbUrl\([^\n]*, 256\)\}\s*alt="Flagged image" loading="lazy"/);
+  assert.match(workspace, /queue=\{reviewQueue\.images\}\s*initialImageId=\{reviewQueue\.initialImageId\}/);
+  assert.match(lightbox, /useState\(\(\) => initialImageId == null\s*\? 0 : Math\.max\(0, queue\.findIndex\(\(image\) => image\.id === initialImageId\)\)\)/);
+});
+
 // --- crop-vs-inpaint choice (user controls the removal method) --------------
 
 test('lightbox offers a per-image crop/inpaint choice only when a safe crop exists', () => {

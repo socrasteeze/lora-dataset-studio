@@ -53,6 +53,7 @@ const ROUTE_LABEL = {
 // (see AUTO_ADVANCE below) — cleaned holds so the user can see the result.
 const OUTCOME = {
   cleaned: { icon: '✨', text: 'Cleaned', cls: 'text-emerald-300', terminal: true },
+  kept: { icon: '✓', text: 'Kept', cls: 'text-emerald-300', terminal: true },
   dismissed: { icon: '⊘', text: 'Marked “not a watermark”', cls: 'text-content-subtle', terminal: true },
   rejected: { icon: '✕', text: 'Rejected · removed from the set', cls: 'text-red-300', terminal: true },
   review: { icon: Eye, text: 'Left for manual review', cls: 'text-amber-300', terminal: false },
@@ -69,8 +70,8 @@ const AUTO_ADVANCE = new Set(['dismissed', 'rejected']);
 const CLEAN_DETAIL_TEXT = { cropped: 'Cleaned · cropped', inpainted: 'Cleaned · inpainted',
   inpainted_klein: 'Cleaned · Klein inpaint' };
 
-const RECAP_ORDER = ['cleaned', 'dismissed', 'rejected', 'review', 'skipped', 'failed'];
-const RECAP_WORD = { cleaned: 'cleaned', dismissed: 'dismissed', rejected: 'rejected',
+const RECAP_ORDER = ['cleaned', 'kept', 'dismissed', 'rejected', 'review', 'skipped', 'failed'];
+const RECAP_WORD = { cleaned: 'cleaned', kept: 'kept', dismissed: 'dismissed', rejected: 'rejected',
   review: 'need review', skipped: 'skipped', failed: 'failed' };
 
 export function buildWatermarkRecap(outcomes) {
@@ -94,7 +95,7 @@ function isInteractiveShortcutTarget(target) {
   ));
 }
 
-export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces = {},
+export default function WatermarkReviewLightbox({ datasetId, queue, initialImageId, caps, nonces = {},
                                                   onSaveRegions, onClean, onRestore, onDismiss,
                                                   onReject, onRepair, onUndoRepair, onClose }) {
   const initialReviewStateRef = useRef(null);
@@ -102,7 +103,8 @@ export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces
     initialReviewStateRef.current = buildWatermarkReviewState(queue);
   }
   const initialReviewState = initialReviewStateRef.current;
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(() => initialImageId == null
+    ? 0 : Math.max(0, queue.findIndex((image) => image.id === initialImageId)));
   const [outcomes, setOutcomes] = useState({});   // id -> OUTCOME key
   const [cleanDetail, setCleanDetail] = useState({}); // id -> 'cropped' | 'inpainted' (cleaned outcomes only)
   const [regionsById, setRegionsById] = useState(initialReviewState.regionsById);
@@ -155,6 +157,7 @@ export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces
   const total = queue.length;
   const item = idx >= 0 && idx < total ? queue[idx] : null;
   const outcome = item ? outcomes[item.id] : null;
+  const canKeep = outcome === 'cleaned' || repairedIds.has(item?.id);
   // One-time tip: the first time a clean lands, point out Restore + the other engine.
   useEffect(() => { if (outcome === 'cleaned') requestHelpTip('watermark-clean-done'); }, [outcome]);
   // useMemo: a new [] on every render changed the useCallback dependencies below every frame.
@@ -317,11 +320,11 @@ export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces
     setWorkingKind(kind);
     setNote(null);
     try {
-      const { key, note: n, detail } = await fn(item);
+      const { key, note: n, detail, advanceAfter } = await fn(item);
       if (key) setOutcomes((m) => ({ ...m, [item.id]: key }));
       if (detail) setCleanDetail((m) => ({ ...m, [item.id]: detail }));
       if (n) setNote(n);
-      if (key && AUTO_ADVANCE.has(key)) advance();
+      if (advanceAfter || (key && AUTO_ADVANCE.has(key))) advance();
     } finally {
       workingRef.current = false;
       setWorking(false);
@@ -438,6 +441,15 @@ export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces
     });
   }, [item, outcome, cleanDetail, onRestore, run]);
 
+  const doKeep = useCallback(() => {
+    if (!canKeep || !item || isSaveBlocked(item.id)) return;
+    return run('keep', async (it) => {
+      const d = await onDismiss(it.id);
+      if (!d?.ok) return { note: { tone: 'err', text: 'Could not keep this image. Try again.' } };
+      return { key: outcome === 'cleaned' ? undefined : 'kept', advanceAfter: true };
+    });
+  }, [canKeep, isSaveBlocked, item, onDismiss, outcome, run]);
+
   const doDismiss = useCallback(() => {
     if (!item || isSaveBlocked(item.id)) return;
     return run('dismiss', async (it) => {
@@ -455,7 +467,7 @@ export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces
     });
   }, [isSaveBlocked, item, onReject, run]);
 
-  // Keyboard: ← → navigate · Esc close · c Clean · d Dismiss · x Reject.
+  // Keyboard: ← → navigate · Esc close · c Clean · r Restore · k Keep · d Dismiss · x Reject.
   useEffect(() => {
     const onKey = (e) => {
       if (isInteractiveShortcutTarget(e.target)) return;
@@ -469,12 +481,13 @@ export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces
       const k = e.key.toLowerCase();
       if (k === 'c') { e.preventDefault(); doClean(); }
       else if (k === 'r') { e.preventDefault(); doRestore(); }
+      else if (k === 'k' && canKeep) { e.preventDefault(); doKeep(); }
       else if (k === 'd') { e.preventDefault(); doDismiss(); }
       else if (k === 'x') { e.preventDefault(); doReject(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [close, go, doClean, doRestore, doDismiss, doReject, repairOpen]);
+  }, [close, go, doClean, doRestore, canKeep, doKeep, doDismiss, doReject, repairOpen]);
 
   if (!total) return null;
 
@@ -808,6 +821,12 @@ export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces
             </button>
           )}
           <HelpBadge topic="action-watermark-restore" className="self-center" />
+          {canKeep && (
+            <button type="button" onClick={doKeep} disabled={actionBlocked}
+              className={`${btn} bg-emerald-600/20 border border-emerald-400/40 text-emerald-100 hover:bg-emerald-600/30`}>
+              Keep <kbd className="text-2xs text-white/50">k</kbd>
+            </button>
+          )}
           <button type="button" onClick={doDismiss} disabled={actionBlocked}
             title="This is NOT a watermark (false positive) · clears the flag, future scans skip it · shortcut d"
             className={`${btn} bg-emerald-600/20 border border-emerald-400/40 text-emerald-100 hover:bg-emerald-600/30`}>
@@ -825,7 +844,7 @@ export default function WatermarkReviewLightbox({ datasetId, queue, caps, nonces
             title="Previous (←)" aria-label="Previous image"
             className="px-3 min-h-[2.5rem] rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm disabled:opacity-30">← Prev</button>
           <span className="text-white/40 text-2xs text-center hidden sm:block">
-            ← → navigate · <kbd>c</kbd> clean · <kbd>r</kbd> restore · <kbd>d</kbd> dismiss · <kbd>x</kbd> reject · Esc close
+            ← → navigate · <kbd>c</kbd> clean · <kbd>r</kbd> restore · <kbd>k</kbd> keep · <kbd>d</kbd> dismiss · <kbd>x</kbd> reject · Esc close
           </span>
           {allDone ? (
             <button type="button" onClick={close} disabled={actionBlocked}
