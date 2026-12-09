@@ -3,8 +3,18 @@ import assert from 'node:assert/strict'
 
 import {
   PROMOTE_DESTINATIONS, canStartPromote, formatWeight, promoteButtonLabel,
-  promoteCount, promoteSummary, weightNotice,
+  promoteCount, promoteSummary, sortPromoteTargets, weightNotice,
 } from './bankPromote.js'
+
+test('promotion targets sort by name with case ignored and numbers in order', () => {
+  const names = ['Sample 10', 'ZETA', 'SAMPLE 2', 'ALPHA', 'sample 3', 'sample 2', 'SAMPLE 3']
+  const datasets = names.map((name) => ({ name }))
+  const sorted = sortPromoteTargets(datasets)
+  assert.deepEqual(sorted.map((d) => d.name),
+    ['ALPHA', 'SAMPLE 2', 'sample 2', 'sample 3', 'SAMPLE 3', 'Sample 10', 'ZETA'])
+  assert.deepEqual(datasets.map((d) => d.name), names)
+  assert.deepEqual(sortPromoteTargets(), [])
+})
 
 test('three destinations, the two dataset doors adjacent', () => {
   // The dialog RENDERS from this list, so it cannot drift from the tabs. Labels

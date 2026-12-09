@@ -66,8 +66,8 @@ def test_the_list_never_offers_a_lora_the_user_brought_themselves(
 def test_the_list_carries_what_the_undeploy_route_needs(client, app, tmp_path, monkeypatch):
     """Each row must be addressable on its own: the undeploy route is
     dataset-scoped, so a row without its dataset is a row nobody can act on."""
-    ds_id = _create(client, name='Lola', trigger='lola')
-    _deploy(app, tmp_path, ds_id, 'lola', monkeypatch)
+    ds_id = _create(client, name='Sample A', trigger='sample_a')
+    _deploy(app, tmp_path, ds_id, 'sample_a', monkeypatch)
 
     body = client.get('/api/deployed-loras').get_json()
     assert body['deployed'], 'nothing listed after a real import'
@@ -75,21 +75,21 @@ def test_the_list_carries_what_the_undeploy_route_needs(client, app, tmp_path, m
     for key in ('dataset_id', 'dataset_name', 'family', 'filename', 'label'):
         assert key in row, key
     assert row['dataset_id'] == ds_id
-    assert row['dataset_name'] == 'Lola'
+    assert row['dataset_name'] == 'SAMPLE A'
 
 
 def test_the_list_spans_several_datasets(client, app, tmp_path, monkeypatch):
     """One dataset at a time was the whole complaint — the point of the screen is
     that it shows the install, not the dataset you happen to be looking at."""
     from app.services import lora_training as lt
-    a = _create(client, name='Lola', trigger='lola')
-    b = _create(client, name='Elsa', trigger='elsa')
-    _deploy(app, tmp_path, a, 'lola', monkeypatch)
-    _deploy(app, tmp_path, b, 'elsa', monkeypatch)
+    a = _create(client, name='Sample A', trigger='sample_a')
+    b = _create(client, name='Sample B', trigger='sample_b')
+    _deploy(app, tmp_path, a, 'sample_a', monkeypatch)
+    _deploy(app, tmp_path, b, 'sample_b', monkeypatch)
 
     with app.app_context():
         rows = lt.list_all_deployed_checkpoints(LOCAL_USER)
-    assert {r['dataset_name'] for r in rows} == {'Lola', 'Elsa'}
+    assert {r['dataset_name'] for r in rows} == {'SAMPLE A', 'SAMPLE B'}
     # One row per file on disk, never one per (dataset, file) pairing.
     keys = [(r['family'], r['filename']) for r in rows]
     assert len(keys) == len(set(keys))

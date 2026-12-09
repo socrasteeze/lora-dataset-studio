@@ -104,8 +104,8 @@ export default function QuickSetDialog({ onClose, onOpen, suggestedTrigger = '' 
             <Input id="quick-set-trigger" value={trigger} spellCheck={false}
               onChange={(event) => setTrigger(event.target.value)} className="w-full font-mono" />
             <label className="block text-sm font-medium text-content" htmlFor="quick-set-name">Name</label>
-            <Input id="quick-set-name" value={name}
-              onChange={(event) => setName(event.target.value)} className="w-full" />
+            <Input id="quick-set-name" value={name} autoCapitalize="characters"
+              onChange={(event) => setName(event.target.value.toUpperCase())} className="w-full" />
             <label className="block text-sm font-medium text-content" htmlFor="quick-set-engine">Engine</label>
             <select id="quick-set-engine" value={engine} onChange={(event) => setEngine(event.target.value)}
               className="min-h-10 w-full rounded-md border border-border bg-surface px-2 text-base/5">

@@ -20,6 +20,11 @@
 
 import { canCreateDataset } from '../dataset/newDataset.js'
 
+export function sortPromoteTargets(datasets) {
+  return [...(datasets || [])].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }))
+}
+
 /* The tab row's single source of truth. It used to be a bare id list referenced
  * only by its own test — a decorative constant that would silently disagree with
  * the JSX on the first edit. The dialog now renders FROM this, so it cannot.

@@ -76,13 +76,17 @@ def test_it_creates_the_dataset_with_the_app_defaults_and_imports_into_it(app, s
         from app.extensions import db
         from app.models import FaceDataset, FaceDatasetImage
         from app.services import image_bank_service as banks
+        from app.services.face_dataset_service import create_dataset
 
         root = tmp_path / 'chosen-datasets'
         cfg.save_config({'paths': {'dataset_images_root': str(root)}})
+        existing = create_dataset('local', 'Sample Set', 'existing')
         new_id = banks.start_new_dataset_promote(app, 'local', bank_id, ids,
-                                                 'Emma', 'zchar_emma')
+                                                 '  Sample Set  ', 'sample')
         ds = db.session.get(FaceDataset, new_id)
-        assert ds.name == 'Emma' and ds.trigger_word == 'zchar_emma'
+        assert ds.name == 'SAMPLE SET' and ds.trigger_word == 'sample'
+        assert new_id != existing.id and existing.name == 'Sample Set'
+        assert FaceDatasetImage.query.filter_by(dataset_id=existing.id).count() == 0
         # kind NULL is how a character is stored (normalize_kind), and the other
         # two are exactly the form's defaults.
         assert ds.kind is None

@@ -33,19 +33,19 @@ def _add_local_rec(app, ds, **over):
 
 
 def test_share_local_run_lists_every_parameter(client, app):
-    ds = _mkds(client)
+    ds = _mkds(client, name='Sample Set')
     rid = _add_local_rec(app, ds)
     r = client.get(f'/api/dataset/train/runs/rec-{rid}/share')
     assert r.status_code == 200
     cd = r.headers['Content-Disposition']
     assert 'attachment' in cd and cd.endswith('.txt"')
-    assert 'lds-config-lola-krea-v3-' in cd
+    assert 'lds-config-sample_set-krea-v3-' in cd
     body = r.get_data(as_text=True)
     # header
     assert 'App version:' in body
     assert 'Source:' in body and 'local' in body
     assert 'Krea 2' in body
-    assert 'Lola' in body and 'version v3' in body and '2 image(s)' in body
+    assert 'SAMPLE SET' in body and 'version v3' in body and '2 image(s)' in body
     # every training parameter, labeled with units
     assert 'Trigger word' in body and 'lola' in body
     assert 'LoRA rank' in body and '32' in body

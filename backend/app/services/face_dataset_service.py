@@ -1541,6 +1541,10 @@ def face_scoring_block_reason(ds):
     return None
 
 
+def normalize_new_dataset_name(name):
+    return (name or '').strip().upper()
+
+
 def create_dataset(user_id, name, trigger_word, kind=None, concept_desc=None, train_type=None,
                    fidelity=None, prompt_suffix=None, prompt_suffixes=None, subject_type=None,
                    *, folder_category=None, commit=True):

@@ -117,9 +117,9 @@ def test_the_dataset_list_feeds_the_picker_so_it_is_never_filtered(client, app):
     from app.extensions import db
     from app.services import cloud_training as ct
     with app.app_context():
-        a = _create(client, 'Nova', 'nova')
-        b = _create(client, 'Vega', 'vega')
-        empty = _create(client, 'Mira', 'mira')
+        a = _create(client, 'Sample A', 'sample_a')
+        b = _create(client, 'Sample B', 'sample_b')
+        empty = _create(client, 'Sample C', 'sample_c')
         _image(db, a, filename='a.png')
         _image(db, a, filename='b.png')
         _image(db, b, filename='c.png')
@@ -128,8 +128,8 @@ def test_the_dataset_list_feeds_the_picker_so_it_is_never_filtered(client, app):
         # Sorted by name; a dataset with nothing generated has no entry to
         # offer, and the current pick does not shrink the list to itself.
         assert out['datasets'] == [
-            {'id': a, 'name': 'Nova', 'count': 2},
-            {'id': b, 'name': 'Vega', 'count': 1},
+            {'id': a, 'name': 'SAMPLE A', 'count': 2},
+            {'id': b, 'name': 'SAMPLE B', 'count': 1},
         ]
         assert empty not in [d['id'] for d in out['datasets']]
 
@@ -193,7 +193,7 @@ def test_zip_plan_is_selection_only_and_names_the_lineage(client, app):
     from app.services import gallery_download as gdl
     from app.services.dataset_storage import dataset_path
     with app.app_context():
-        ds = _create(client, 'Nova Style', 'nova')
+        ds = _create(client, 'Sample Style', 'sample_style')
         real = _image(db, ds, record_id=42, step=2500, seed=99, filename='real.png')
         gone = _image(db, ds, record_id=42, step=2500, filename='gone.png')
         folder = dataset_path(ds)
@@ -205,8 +205,8 @@ def test_zip_plan_is_selection_only_and_names_the_lineage(client, app):
         assert (plan['ok'], plan['total'], plan['included'], plan['missing']) == (
             True, 2, 1, 1)
         assert plan['entries'][0]['name'] == (
-            f'Nova-Style_run42_step002500_seed99_{real.id}.png')
-        assert plan['filename'] == 'Nova-Style_gallery_selection.zip'
+            f'SAMPLE-STYLE_run42_step002500_seed99_{real.id}.png')
+        assert plan['filename'] == 'SAMPLE-STYLE_gallery_selection.zip'
 
         # Two datasets in one pick: no single name can carry the identity.
         other = _create(client, 'Vega', 'vega')

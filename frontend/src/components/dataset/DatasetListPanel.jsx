@@ -300,7 +300,8 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <label className={`flex flex-col gap-1 text-xs text-content-muted ${style ? 'sm:col-span-2' : ''}`}>
           {concept ? 'Concept name' : style ? 'Style name' : 'Character name'}
-          <input id="new-dataset-name" autoCapitalize="words" value={name} onChange={(e) => setName(e.target.value)}
+          <input id="new-dataset-name" autoCapitalize="characters" value={name}
+            onChange={(e) => setName(e.target.value.toUpperCase())}
             placeholder={concept ? 'e.g. cim' : style ? 'e.g. ink-wash' : 'e.g. Emma'}
             className={`${fieldClass()} !text-base`} />
         </label>

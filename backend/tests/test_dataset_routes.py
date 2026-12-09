@@ -15,14 +15,27 @@ def _create(client, name='Lola', trigger='lola'):
 
 
 def test_create_returns_ok_envelope(client):
-    resp = _create(client)
+    resp = _create(client, name='  Sample Set  ', trigger='sample')
     assert resp.status_code == 200
     body = resp.get_json()
     assert body['ok'] is True
     assert isinstance(body['id'], int)
     # the workspace payload is fetched separately — the envelope stays minimal like SRC
     full = client.get(f"/api/dataset/{body['id']}").get_json()
-    assert full['name'] == 'Lola' and full['trigger_word'] == 'lola'
+    assert full['name'] == 'SAMPLE SET' and full['trigger_word'] == 'sample'
+
+
+def test_create_allows_a_case_only_duplicate_and_settings_preserve_case(client):
+    first_id = _create(client, name='Sample', trigger='first').get_json()['id']
+    resp = client.post(f'/api/dataset/{first_id}/settings', json={'name': 'Sample'})
+    assert resp.status_code == 200
+
+    resp = _create(client, name='sample', trigger='second')
+    assert resp.status_code == 200
+    second_id = resp.get_json()['id']
+    assert second_id != first_id
+    assert client.get(f'/api/dataset/{first_id}').get_json()['name'] == 'Sample'
+    assert client.get(f'/api/dataset/{second_id}').get_json()['name'] == 'SAMPLE'
 
 
 def test_create_and_settings_allow_shared_trigger_on_same_base(app, client):

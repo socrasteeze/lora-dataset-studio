@@ -3,7 +3,7 @@ import { apiFetch, postJson } from '../../api/fetchClient'
 import { useToast } from '../common/Toast'
 import {
   PROMOTE_DESTINATIONS, canStartPromote, promoteButtonLabel, promoteSummary,
-  weightNotice,
+  sortPromoteTargets, weightNotice,
 } from './bankPromote.js'
 import { TRAIN_TYPE_OPTIONS } from '../dataset/newDataset.js'
 import FolderCategoryFields from '../dataset/FolderCategoryFields.jsx'
@@ -36,7 +36,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
   const [datasets, setDatasets] = useState(null)
   const [datasetId, setDatasetId] = useState('')
   const [bankName, setBankName] = useState('')
-  const [newDsName, setNewDsName] = useState(sourceBankName || '')
+  const [newDsName, setNewDsName] = useState((sourceBankName || '').toUpperCase())
   const [newDsTrigger, setNewDsTrigger] = useState('zchar')
   const [newDsKind, setNewDsKind] = useState('character')
   // New-dataset door starts on Krea 2 and face + body. An existing
@@ -59,7 +59,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
 
   useEffect(() => {
     apiFetch('/api/dataset/list')
-      .then((d) => setDatasets(d.datasets || []))
+      .then((d) => setDatasets(sortPromoteTargets(d.datasets)))
       .catch(() => setDatasets([]))
   }, [])
 
@@ -190,8 +190,8 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
               <label htmlFor="promote-new-dataset-name" className="block text-sm font-medium text-content">
                 Name
               </label>
-              <input id="promote-new-dataset-name" type="text" value={newDsName} autoCapitalize="words"
-                onChange={(e) => setNewDsName(e.target.value)}
+              <input id="promote-new-dataset-name" type="text" value={newDsName} autoCapitalize="characters"
+                onChange={(e) => setNewDsName(e.target.value.toUpperCase())}
                 placeholder="Emma"
                 className={`${fieldClass()} !text-base mt-1 w-full`} />
             </div>

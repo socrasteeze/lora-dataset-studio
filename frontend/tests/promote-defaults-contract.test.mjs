@@ -29,9 +29,25 @@ test('new character promotion prefills an editable lowercase trigger', () => {
   assert.match(src, /autoCapitalize="none" autoCorrect="off" spellCheck=\{false\}/)
 })
 
-test('both new dataset name inputs capitalize words through the keyboard', () => {
-  assert.match(read('../src/components/bank/PromoteDialog.jsx'),
-    /id="promote-new-dataset-name"[^>]*autoCapitalize="words"/)
-  assert.match(read('../src/components/dataset/DatasetListPanel.jsx'),
-    /id="new-dataset-name"[^>]*autoCapitalize="words"/)
+test('both promotion dialogs sort the dataset list before storing it', () => {
+  for (const dialog of ['PromoteDialog', 'BankGroupPromoteDialog']) {
+    const src = read(`../src/components/bank/${dialog}.jsx`)
+    assert.match(src, /setDatasets\(sortPromoteTargets\(d\.datasets\)\)/)
+    assert.match(src, /\(datasets \|\| \[\]\)\.map\(/)
+  }
+})
+
+test('new image dataset name fields uppercase typed text and request a capital keyboard', () => {
+  const promote = read('../src/components/bank/PromoteDialog.jsx')
+  assert.match(promote, /\[newDsName, setNewDsName\] = useState\(\(sourceBankName \|\| ''\)\.toUpperCase\(\)\)/)
+  for (const [src, id, setter] of [
+    [promote, 'promote-new-dataset-name', 'setNewDsName'],
+    [read('../src/components/dataset/DatasetListPanel.jsx'), 'new-dataset-name', 'setName'],
+    [read('../src/components/dataset/QuickSetDialog.jsx'), 'quick-set-name', 'setName'],
+  ]) {
+    const field = src.match(new RegExp(`id="${id}"[^>]*onChange=\\{[^\\n]+`))?.[0]
+    assert.ok(field, `${id} has a change handler`)
+    assert.match(field, /autoCapitalize="characters"/)
+    assert.match(field, new RegExp(`${setter}\\(\\w+\\.target\\.value\\.toUpperCase\\(\\)\\)`))
+  }
 })

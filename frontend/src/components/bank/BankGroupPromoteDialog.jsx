@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiFetch, postJson } from '../../api/fetchClient'
 import { useToast } from '../common/Toast'
 import { Button, fieldClass } from '../common/Controls.jsx'
+import { sortPromoteTargets } from './bankPromote.js'
 
 /** ⬆ Promote a whole NAME GROUP into one dataset.
  *
@@ -25,7 +26,7 @@ export default function BankGroupPromoteDialog({ row, archived, onClose, onStart
 
   useEffect(() => {
     apiFetch('/api/dataset/list')
-      .then((d) => setDatasets(d.datasets || []))
+      .then((d) => setDatasets(sortPromoteTargets(d.datasets)))
       .catch(() => setDatasets([]))
   }, [])
 

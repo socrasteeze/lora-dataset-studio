@@ -304,13 +304,13 @@ def test_two_rows_pointing_at_one_file_do_not_collide_inside_the_zip(client, app
 def test_downloading_one_image_answers_it_under_its_lineage_name(client, app):
     from app.extensions import db
     with app.app_context():
-        ds = _create(client, name='Nova Style')
+        ds = _create(client, name='Sample Style', trigger='sample_style')
         rec = _record(db, ds)
         img = _image(db, ds, record_id=rec.id, step=2500, seed=7, filename='a.png')
         image_id = img.id
     r = client.get(f'/api/train/image/{image_id}/download')
     assert r.status_code == 200
-    assert 'Nova-Style' in r.headers['Content-Disposition']
+    assert 'SAMPLE-STYLE' in r.headers['Content-Disposition']
     assert 'step002500' in r.headers['Content-Disposition']
     assert r.data.endswith(b'a.png')
 

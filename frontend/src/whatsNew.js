@@ -85,6 +85,18 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-09-uppercase-new-datasets', date: '2026-12-09',
+    title: 'Consistent Dataset Names',
+    blurb: 'New image dataset names use uppercase in Datasets, Bank promotion, and Quick Set.',
+    to: '/datasets',
+  },
+  {
+    id: '2026-12-09-sort-promote-targets', date: '2026-12-09',
+    title: 'Find Promotion Targets Faster',
+    blurb: 'Both Bank promotion lists sort datasets alphabetically, with numbers in order.',
+    to: '/bank',
+  },
+  {
     id: '2026-12-09-tidy-active-bank-list', date: '2026-12-09',
     title: 'Keep Finished Banks off the Active List',
     blurb: 'Archive a bank to hide it from the Active list and keep its files in place. Tap the list filter to see Archived or All banks.',

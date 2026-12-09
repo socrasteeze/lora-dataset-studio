@@ -458,7 +458,7 @@ def test_backup_roundtrip_restores_everything(app):
     from app.models import FaceDatasetImage
     from app.config import LOCAL_USER
     with app.app_context():
-        ds = svc.create_dataset(LOCAL_USER, 'Bak', 'bak', train_type='sdxl')
+        ds = svc.create_dataset(LOCAL_USER, 'Legacy Sample', 'sample', train_type='sdxl')
         d = svc._dataset_dir(ds.id); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'ref.webp'), 'wb').write(_webp())
         ds.ref_filename = 'ref.webp'
@@ -478,10 +478,11 @@ def test_backup_roundtrip_restores_everything(app):
         data = svc.build_backup_zip(LOCAL_USER, ds.id)
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             manifest = json.loads(z.read('manifest.json'))
+        assert manifest['name'] == 'Legacy Sample'
         assert 'train_vae_path' not in manifest and 'train_te_path' not in manifest
         restored = svc.import_backup_zip(LOCAL_USER, data)
         assert restored.id != ds.id
-        assert restored.name == 'Bak' and restored.trigger_word == 'bak'
+        assert restored.name == 'Legacy Sample' and restored.trigger_word == 'sample'
         assert restored.train_type == 'sdxl' and restored.best_settings == '{"strength": 0.8}'
         assert restored.train_settings == '{"rank": 32, "resolution": 1024}'
         assert restored.train_vae_path is None and restored.train_te_path is None

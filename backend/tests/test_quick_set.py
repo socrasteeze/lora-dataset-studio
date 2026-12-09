@@ -194,11 +194,23 @@ def test_routes_require_one_or_two_images_and_a_trigger(client, monkeypatch):
 def test_route_never_overwrites_an_existing_dataset(app, client):
     with app.app_context():
         fds.create_dataset(LOCAL_USER, 'alpha', 'tok')
-    response = _post(client, name='alpha', trigger='tok')
+    response = _post(client, name='ALPHA', trigger='tok')
     assert response.status_code == 409
     with app.app_context():
         rows = fds.FaceDataset.query.filter_by(user_id=LOCAL_USER, name='alpha').all()
         assert len(rows) == 1
+
+
+def test_quick_set_stores_an_uppercase_dataset_name(app, tmp_path):
+    image = tmp_path / 'ref.png'
+    image.write_bytes(_png().getvalue())
+    with app.app_context():
+        spec = qs.validate_fields(LOCAL_USER, {'name': '  Sample Set  ', 'trigger': 'sample'}, 1)
+        dataset_id = qs._save_dataset(LOCAL_USER, spec, [
+            {'path': image, 'framing': 'bust', 'angle': 'front'},
+        ])
+        dataset = fds.get_dataset(LOCAL_USER, dataset_id)
+        assert dataset.name == 'SAMPLE SET' and dataset.trigger_word == 'sample'
 
 
 def test_route_starts_a_new_job_without_calling_comfy(client, monkeypatch):

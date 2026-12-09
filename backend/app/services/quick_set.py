@@ -483,8 +483,10 @@ def _as_int(value, default, low, high, label):
 
 def validate_fields(user_id, fields, image_count):
     """Check the request before any file is copied or any job starts."""
+    from .face_dataset_service import normalize_new_dataset_name
+
     fields = fields or {}
-    name = str(fields.get('name') or '').strip()
+    name = normalize_new_dataset_name(str(fields.get('name') or ''))
     trigger = str(fields.get('trigger') or '').strip()
     if not name:
         raise QuickSetError('Enter a name.')

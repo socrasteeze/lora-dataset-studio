@@ -133,7 +133,8 @@ def dataset_creation_options():
 @bp.post('/dataset/create')
 def dataset_create():
     data = request.get_json(silent=True) or {}
-    name, trigger = (data.get('name') or '').strip(), (data.get('trigger_word') or '').strip()
+    name = svc.normalize_new_dataset_name(data.get('name'))
+    trigger = (data.get('trigger_word') or '').strip()
     # A style LoRA has no trigger — it tints every image once loaded, so there's
     # nothing to type in a prompt (create_dataset() auto-generates a unique
     # zsty_<id> placeholder for it). Character/concept datasets still need one:

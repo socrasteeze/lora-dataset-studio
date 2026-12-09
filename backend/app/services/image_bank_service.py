@@ -83,6 +83,7 @@ from .face_dataset_service import (_dhash,
                                    _preserved_import_extension,
                                    _preserve_mode_payload,
                                    rollback_imported_images,
+                                   normalize_new_dataset_name,
                                    normalize_watermark_regions)
 from .image_quality import ANALYSIS_MAX_SIDE, quality_metrics
 from .image_provenance import ORIGINS, provenance_metrics
@@ -17017,7 +17018,7 @@ def start_new_dataset_promote(app, user_id, bank_id, ids, name, trigger_word, *,
     bank = get_bank(user_id, bank_id)
     if not bank:
         raise ValueError('bank not found')
-    name = (name or '').strip()
+    name = normalize_new_dataset_name(name)
     trigger = (trigger_word or '').strip()
     # Validated HERE and not left to create_dataset: it does not check the name
     # at all and silently turns a blank trigger into 'zchar' (the rule lives only
