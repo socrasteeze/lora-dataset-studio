@@ -20,6 +20,11 @@
   padding-inline: 0;
 }
 
+/* Captions uses spacing between blocks. */
+#gf-captions .lds-section {
+  border-top: 0;
+}
+
 /* The manual prints as a document without workspace controls or clipped rails. */
 @media print {
   body:has(.guide-page) {
