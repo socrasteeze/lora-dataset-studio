@@ -612,9 +612,11 @@ def test_improve_queues_a_repeat_edit(client, app, tmp_path, monkeypatch,
 
     checked = []
     enqueued = []
+    profiles = []
 
-    def enqueue(chosen_engine, *, source, prompt, **kwargs):
+    def enqueue(chosen_engine, *, source, prompt, profile=None, **kwargs):
         enqueued.append((chosen_engine, source.id, prompt))
+        profiles.append(profile)
         return 'test-job'
 
     output = io.BytesIO()
@@ -633,6 +635,10 @@ def test_improve_queues_a_repeat_edit(client, app, tmp_path, monkeypatch,
     assert response.status_code == 202, response.get_json()
     assert checked == [engine, engine]
     assert enqueued == [(engine, image_id, instruction)]
+    if options.get('prompt'):
+        assert profiles[0]['output_megapixels'] == 1.5
+    else:
+        assert profiles == [None]
     progress = client.get(f'/api/bank/{bank_id}/activity').get_json()
     assert progress['queue_state'] is None
     assert progress['activity']['detail'] == f'done · 1 {verb} with {engine}'

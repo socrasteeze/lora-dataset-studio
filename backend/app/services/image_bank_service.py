@@ -11801,6 +11801,10 @@ def _improve_job(bank_id, engine, statuses=None, ids=None, redo=False, prompt=No
         # on the auto-resolved one — the same value every bank-side Klein pass
         # has always used (see routes/datasets.py, GET /api/klein-model).
         instruction = prompt or fds._improve_prompt()
+        # Prompted runs (Klein Edit from Bank Review) render at 1.5 MP; the plain
+        # improve keeps its own klein.improve_megapixels setting.
+        edit_profile = ({**fds._improve_enqueue_profile(None), 'output_megapixels': 1.5}
+                        if prompt else None)
         verb = 'edited' if prompt else 'improved'
         try:
             for rid in row_ids:
@@ -11838,6 +11842,7 @@ def _improve_job(bank_id, engine, statuses=None, ids=None, redo=False, prompt=No
                         engine, user_id=bank.user_id, source=row,
                         source_path=src, prompt=instruction,
                         label=None, dataset=None,
+                        profile=edit_profile,
                         extra_metadata={'is_bank_improve': True,
                                         'bank_id': bank_id,
                                         'bank_image_id': row.id, **timeout_metadata})
