@@ -1,7 +1,7 @@
 /**
- * The selection mark and the badge cluster share the tile's top-left corner.
- * The badges render later, so without an offset they painted over the mark and
- * a selected tile showed only its ring.
+ * The Bank tile no longer paints a badge cluster over the image (hidden
+ * Dec 10 2026: it blocked taps on the PWA). The selection mark still sits in
+ * the top-left corner, and nothing else covers the thumbnail.
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -14,8 +14,9 @@ test('the mark sits in the top-left corner', () => {
   assert.match(mark, /absolute left-1 top-1/)
 })
 
-test('a selected tile moves its badges right of the mark', () => {
+test('the tile renders no badge cluster over the image', () => {
   const tile = read('./BankTile.jsx')
-  assert.match(tile, /selected\s*\?\s*'left-8 [^']*'\s*:\s*'left-1 [^']*'/)
-  assert.doesNotMatch(tile, /"absolute left-1 top-1 flex flex-wrap/)
+  assert.doesNotMatch(tile, /tileBadges/)
+  assert.doesNotMatch(tile, /pointer-events-auto/)
+  assert.match(tile, /<SelectionMark \/>/)
 })

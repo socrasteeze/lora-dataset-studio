@@ -11,7 +11,6 @@ import { STATUS_RING } from './bankFacets.js'
 import SelectionMark from '../shared/SelectionMark';
 import { editBadge, imageVersionQuery } from './bankEdits.js'
 import { detailSummary } from './bankProvenance.js'
-import { capTileBadges, tileBadges } from './bankTileBadges.js'
 import { tileFitClass, tileShapeFrame } from './bankLayout.js'
 import { captionIsAsserted, captionOriginInfo, captionOriginTooltipLine } from '../../utils/captionOrigin.js'
 
@@ -20,13 +19,6 @@ export default function Tile({ img, bankId, selected, shape, fit = 'fit', onTogg
   // in the readout cluster, not among the actions.
   const edited = editBadge(img)
   const thumbUrl = `/api/bank/${bankId}/thumb/${img.id}${imageVersionQuery(img)}`
-  // At most three badges and a "+n" (bankTileBadges.js): on a phone the full
-  // stack covered most of the picture.
-  const { shown, more } = capTileBadges(tileBadges(img, edited))
-  const badge = (b) => (
-    <span key={b.key} title={b.title} aria-label={b.label}
-      className={`rounded px-1 py-px text-2xs font-semibold leading-none ${b.cls}`}>{b.text}</span>
-  )
   // Who wrote the caption, said on the tile the way the Dataset tile says it —
   // not only in the hover tooltip, which a phone never shows. Same helper, same
   // silence when the author was never recorded.
@@ -76,22 +68,13 @@ export default function Tile({ img, bankId, selected, shape, fit = 'fit', onTogg
             <SelectionMark />
           </>
         )}
-        <div className="pointer-events-none absolute inset-0 flex flex-col overflow-hidden">
-          <div className="min-h-0 overflow-hidden">
-            <span className={`pointer-events-auto relative mt-1 flex w-fit flex-wrap content-start gap-0.5 ${selected
-              ? 'left-8 max-w-[calc(85%_-_1.75rem)]' : 'left-1 max-w-[85%]'}`}>
-              {shown.map(badge)}
-              {more && badge(more)}
-            </span>
-          </div>
-          {origin?.known && (
-            <span title={origin.title} aria-label={origin.short}
-              className={`bank-tile__origin truncate rounded bg-black/60 px-1 py-px text-2xs leading-none ${
-                captionIsAsserted(img.caption_origin) ? 'text-emerald-300' : 'text-white/80'}`}>
-              {origin.chip}
-            </span>
-          )}
-        </div>
+        {origin?.known && (
+          <span title={origin.title} aria-label={origin.short}
+            className={`bank-tile__origin truncate rounded bg-black/60 px-1 py-px text-2xs leading-none ${
+              captionIsAsserted(img.caption_origin) ? 'text-emerald-300' : 'text-white/80'}`}>
+            {origin.chip}
+          </span>
+        )}
       </div>
       <button type="button" onClick={onReview}
         title="Review from this image · full size, one at a time, with Keep/Reject/Skip"

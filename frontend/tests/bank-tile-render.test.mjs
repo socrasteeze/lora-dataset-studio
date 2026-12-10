@@ -2,9 +2,10 @@
  * events — this proves what the tile SAYS, not how big it is on a phone; the
  * responsive probe owns that).
  *
- * Pinned: the reject reason in words, distinct flag badges with full names,
- * the three-badge cap with "+n", the caption-author chip the Dataset tile
- * already shows, and the Review bar below the image. */
+ * Pinned: no badge chips over the image (hidden Dec 10 2026), the
+ * caption-author chip the Dataset tile already shows, and the Review bar
+ * below the image. The badge wording itself is still tested in
+ * src/components/bank/bankTileBadges.test.js. */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseFragment, serialize } from 'parse5'
@@ -21,29 +22,15 @@ const tile = (over = {}, shape) => render(BankTile, {
 const tileElement = (html) => parseFragment(html).childNodes.find(node => node.tagName === 'li')
 const attribute = (node, key) => node.attrs.find(attr => attr.name === key)?.value
 
-test('a rejected tile names the reason, not the raw id', () => {
-  const html = tile({ status: 'reject', reject_reason: 'low_aesthetic' })
-  assert.match(html, />✕ Low aesthetic</)
-  assert.doesNotMatch(html, /low_aesthetic/)
-})
-
-test('Blurry and Black bars no longer both read "Bl"', () => {
-  const html = tile({ flags: ['blur', 'bars'] })
-  assert.match(html, /title="Blurry" aria-label="Blurry"[^>]*>Blur</)
-  assert.match(html, /title="Black bars" aria-label="Black bars"[^>]*>Bars</)
-  assert.doesNotMatch(html, />Bl</)
-})
-
-test('the badge stack stops at three and a "+n" names the rest', () => {
-  const html = tile({
-    status: 'keep', promoted_dataset_id: 1, flags: ['blur', 'noise', 'small'],
-    framing: 'portrait',
-  })
-  assert.match(html, />✓</)
-  assert.match(html, />⬆</)
-  assert.match(html, />Blur</)
-  assert.doesNotMatch(html, />Noise</)
-  assert.match(html, /title="Noisy, Small, portrait"[^>]*>\+3</)
+test('the tile shows no badge chips over the image, whatever its flags or status', () => {
+  for (const html of [
+    tile({ status: 'reject', reject_reason: 'low_aesthetic' }),
+    tile({ flags: ['blur', 'bars'] }),
+    tile({ status: 'keep', promoted_dataset_id: 1, flags: ['blur', 'noise', 'small'], framing: 'portrait' }),
+  ]) {
+    assert.doesNotMatch(html, />✕|>✓<|⬆|>Blur<|>Bars<|>\+\d+</)
+    assert.doesNotMatch(html, /pointer-events-auto/)
+  }
 })
 
 test('the caption author shows on the tile, the way the Dataset tile shows it', () => {
@@ -81,11 +68,10 @@ test('every Bank tile has one full-width 18px Review bar after its image frame',
   }
 })
 
-test('the Bank tile overlay keeps badges and the caption author inside the image frame', () => {
+test('the caption author chip stays inside the image frame', () => {
   const html = tile({ flags: ['blur', 'bars'], caption: 'example caption', caption_origin: 'joycaption' })
   const frame = tileElement(html).childNodes[0]
   assert.ok(attribute(frame, 'class').split(' ').includes('relative'))
-  const overlay = frame.childNodes.find(node => node.tagName === 'div')
-  assert.match(attribute(overlay, 'class'), /\babsolute inset-0\b/)
-  assert.match(serialize(overlay), /aria-label="Blurry"[\s\S]*bank-tile__origin/)
+  const origin = frame.childNodes.find(node => node.tagName === 'span')
+  assert.match(attribute(origin, 'class'), /\bbank-tile__origin\b/)
 })
