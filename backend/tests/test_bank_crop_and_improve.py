@@ -25,9 +25,10 @@ happens BEFORE the render: the pool, the refusals, and the fact that each of
 them is answered once per pass rather than once per image.
 """
 
-from bank_queue_assertions import assert_waiting_job
+import io
 import os
 
+from bank_queue_assertions import assert_waiting_job
 import pytest
 from PIL import Image
 
@@ -541,11 +542,9 @@ def test_the_payload_counts_the_two_edits_apart_and_offers_the_pass_scope(client
 
 
 def test_an_already_improved_image_leaves_the_pool(client, app, tmp_path):
-    """There is no "do it again" tick box on purpose: ↩ Revert is how a second
-    attempt is asked for, and it is one click. So the pool must exclude what the
-    pass already rendered, or a re-run silently pays for it twice."""
     from app.extensions import db
     from app.models import BankImage
+    from app.services import image_bank_service as banks
 
     bank_id, _ = _mkbank(client, tmp_path, {'a.jpg': _photo(), 'b.jpg': _photo()})
     ids = _ids(app, bank_id)
@@ -554,6 +553,8 @@ def test_an_already_improved_image_leaves_the_pool(client, app, tmp_path):
         row.edit_method = 'improve'
         row.edit_generation = 1
         db.session.commit()
+        assert banks._improve_pool_query(bank_id, ids=[ids[0]]).count() == 0
+        assert banks._improve_pool_query(bank_id, ids=[ids[0]], redo=True).count() == 1
 
     payload = client.get(f'/api/bank/{bank_id}').get_json()
     assert payload['counts']['improved'] == 1
@@ -561,8 +562,9 @@ def test_an_already_improved_image_leaves_the_pool(client, app, tmp_path):
 
 
 @pytest.mark.plugins('image_upscale')
+@pytest.mark.parametrize('body', [{}, {'redo': True}, {'redo': True, 'image_ids': []}])
 def test_improve_refuses_an_empty_pool_before_it_starts_anything(client, app, tmp_path,
-                                                                 monkeypatch):
+                                                                 monkeypatch, body):
     """One refusal per PASS, not one per image — which is the whole reason the
     preflight is in the launcher and not in the job thread."""
     from app.extensions import db
@@ -585,9 +587,70 @@ def test_improve_refuses_an_empty_pool_before_it_starts_anything(client, app, tm
         raise AssertionError('the preflight ran on an empty pool')
     monkeypatch.setattr(fds, '_improve_preflight', _boom)
 
-    r = client.post(f'/api/bank/{bank_id}/improve', json={})
+    r = client.post(f'/api/bank/{bank_id}/improve', json=body)
     assert r.status_code == 400
     assert 'Revert' in r.get_json()['error']
+
+
+@pytest.mark.parametrize(('options', 'engine', 'instruction', 'verb'), [
+    ({'redo': True}, 'seedvr2', 'Default instruction', 'improved'),
+    ({'prompt': '  Increase contrast.  ', 'redo': False}, 'klein', 'Increase contrast.', 'edited'),
+])
+def test_improve_queues_a_repeat_edit(client, app, tmp_path, monkeypatch,
+                                     options, engine, instruction, verb):
+    from app.extensions import db
+    from app.models import BankImage
+    from app.services import face_dataset_service as fds, image_bank_service as banks
+
+    bank_id, _ = _mkbank(client, tmp_path, {'a.jpg': _photo(), 'b.jpg': _photo()})
+    image_id, other_id = _ids(app, bank_id)
+    assert client.post(f'/api/bank/{bank_id}/image/{image_id}/crop',
+                       json={'x': 0, 'y': 0, 'w': 200, 'h': 200}).status_code == 200
+    with app.app_context():
+        db.session.get(BankImage, image_id).edit_method = 'improve'
+        db.session.commit()
+
+    checked = []
+    enqueued = []
+
+    def enqueue(chosen_engine, *, source, prompt, **kwargs):
+        enqueued.append((chosen_engine, source.id, prompt))
+        return 'test-job'
+
+    output = io.BytesIO()
+    Image.new('RGB', (400, 400), 'blue').save(output, 'PNG')
+    monkeypatch.setattr(banks, '_gpu_busy_reason', lambda: None)
+    monkeypatch.setattr(fds, '_improve_preflight', checked.append)
+    monkeypatch.setattr(fds, '_improve_prompt', lambda: 'Default instruction')
+    monkeypatch.setattr(fds, '_enqueue_improve', enqueue)
+    monkeypatch.setattr(banks, '_await_queue_job', lambda *a, **kw: ('completed', 'result', None))
+    monkeypatch.setattr(banks, '_fetch_comfy_result', lambda filename: output.getvalue())
+    monkeypatch.setattr(banks, '_finish_improved_blob', lambda *a: None)
+
+    response = client.post(f'/api/bank/{bank_id}/improve', json={
+        'engine': 'seedvr2', 'image_ids': [image_id], **options,
+    })
+    assert response.status_code == 202, response.get_json()
+    assert checked == [engine, engine]
+    assert enqueued == [(engine, image_id, instruction)]
+    progress = client.get(f'/api/bank/{bank_id}/activity').get_json()
+    assert progress['queue_state'] is None
+    assert progress['activity']['detail'] == f'done · 1 {verb} with {engine}'
+    with app.app_context():
+        assert db.session.get(BankImage, image_id).edit_generation == 2
+        assert not db.session.get(BankImage, other_id).edit_generation
+
+
+@pytest.mark.parametrize(('body', 'message'), [
+    ({'prompt': 'x' * 1001, 'image_ids': [1]}, '1000 characters'),
+    ({'prompt': 12, 'image_ids': [1]}, 'must be a string'),
+    ({'prompt': None, 'image_ids': [1]}, 'must be a string'),
+    ({'prompt': 'Increase contrast.', 'image_ids': []}, 'requires image_ids'),
+])
+def test_improve_rejects_invalid_prompts(client, body, message):
+    response = client.post('/api/bank/1/improve', json=body)
+    assert response.status_code == 400
+    assert message in response.get_json()['error']
 
 
 @pytest.mark.plugins('image_upscale')

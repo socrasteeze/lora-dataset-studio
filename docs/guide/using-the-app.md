@@ -2787,6 +2787,16 @@ One caveat worth stating: the analysis passes (Subject, ✨ Score, Framing)
 still read the original file, so turning an image does **not** re-run them. Turn
 first, then run the passes if you want them to see it upright.
 
+## Edit or upscale in Bank Review
+
+Select **Edit / Improve** or press **E** on the image you want to change.
+Choose **Upscale with SeedVR2**, **Upscale with Klein**, or **Klein Edit**.
+For **Klein Edit**, describe the change and select **Send**.
+
+You can review other images while the job runs. The result updates the image
+you started from. You can run it again on an edited image or use **Undo** to
+return to the previous version.
+
 ## Crop and upscale inside a bank
 
 A bank is where the filtering and the curation happen, but reframing or

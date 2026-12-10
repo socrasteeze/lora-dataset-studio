@@ -11616,8 +11616,9 @@ def _improve_todo_clause():
                BankImage.edit_method != 'improve')
 
 
-def _improve_pool_query(bank_id, statuses=None, ids=None):
-    return _scoped_pool(bank_id, statuses, ids).filter(_improve_todo_clause())
+def _improve_pool_query(bank_id, statuses=None, ids=None, redo=False):
+    pool = _scoped_pool(bank_id, statuses, ids)
+    return pool if redo else pool.filter(_improve_todo_clause())
 
 
 def _await_queue_job(job_id, timeout, *, should_cancel=None):
@@ -11694,13 +11695,18 @@ def _publish_edited_bytes(bank_id, row, generation, data: bytes) -> Path:
     return dst
 
 
-def improve_scope(user_id, bank_id, statuses=None, ids=None):
+def improve_scope(user_id, bank_id, statuses=None, ids=None, redo=False, prompt=None):
     """Check the requested pool before engine installation or queue admission."""
     if not get_bank(user_id, bank_id):
         raise ValueError('bank not found')
     want = normalize_pass_statuses(statuses)
-    total = _improve_pool_query(bank_id, want, ids).count()
+    if prompt and not ids:
+        raise ValueError('Klein Edit requires image_ids')
+    redo = bool(ids and (redo or prompt))
+    total = _improve_pool_query(bank_id, want, ids, redo=redo).count()
     if not total:
+        if redo:
+            raise ValueError('no selected images in this scope')
         if _improve_pool_query(bank_id, list(PASS_SCOPES)).count():
             raise ValueError('nothing to improve in this scope · the images left '
                              'to improve are in another pile (kept / undecided / '
@@ -11710,7 +11716,8 @@ def improve_scope(user_id, bank_id, statuses=None, ids=None):
     return want, total
 
 
-def start_improve(app, user_id, bank_id, statuses=None, ids=None, engine=None):
+def start_improve(app, user_id, bank_id, statuses=None, ids=None, engine=None,
+                  redo=False, prompt=None):
     """✨ Upscale & improve every image in scope, in the Bank itself.
 
     Requested by nofaceman on Discord, in the same breath as the crop: the Bank
@@ -11725,8 +11732,9 @@ def start_improve(app, user_id, bank_id, statuses=None, ids=None, engine=None):
     the job thread — one refusal per pass, not one per image.
     """
     from . import face_dataset_service as fds
-    want, total = improve_scope(user_id, bank_id, statuses, ids)
-    engine = fds.resolve_improve_engine(engine)
+    want, total = improve_scope(user_id, bank_id, statuses, ids, redo=redo, prompt=prompt)
+    redo = bool(ids and (redo or prompt))
+    engine = fds.resolve_improve_engine('klein' if prompt else engine)
     # Raises KleinNodesMissing / KleinModelsMissing / SeedVR2ModelsMissing, which
     # the route maps to its own actionable 409 — do not flatten them here.
     fds._improve_preflight(engine)
@@ -11734,7 +11742,8 @@ def start_improve(app, user_id, bank_id, statuses=None, ids=None, engine=None):
     if reason:
         raise RuntimeError(reason)
     return bank_jobs.start(app, bank_id, 'improve',
-                           _improve_job(bank_id, engine, want, ids), total=total)
+                           _improve_job(bank_id, engine, want, ids, redo=redo, prompt=prompt),
+                           total=total)
 
 
 def _finish_improved_blob(engine, dst, src, row_id):
@@ -11767,16 +11776,16 @@ def _finish_improved_blob(engine, dst, src, row_id):
         logger.exception('bank improve: finishing pass failed for image %s', row_id)
 
 
-def _improve_job(bank_id, engine, statuses=None, ids=None):
+def _improve_job(bank_id, engine, statuses=None, ids=None, redo=False, prompt=None):
     def run(job):
         from . import face_dataset_service as fds
         bank = _detach_bank(db.session.get(ImageBank, bank_id))
         if not bank:
             return
-        rows = (_improve_pool_query(bank_id, statuses, ids)
+        rows = (_improve_pool_query(bank_id, statuses, ids, redo=redo)
                 .order_by(BankImage.id.asc()).all())
         bank_jobs.progress(job, done=0, total=len(rows),
-                           detail=f'{engine} upscale')
+                           detail=f"{engine} {'edit' if prompt else 'upscale'}")
         # WHAT STOP COSTS HERE, said before the click — and this pass owes that
         # sentence more than any other: it is the only one whose unit of work is
         # a multi-minute GPU render, so "it stops at its next safe point" would
@@ -11791,7 +11800,8 @@ def _improve_job(bank_id, engine, statuses=None, ids=None):
         # A bank has no dataset to inherit a Klein model pick from, so this runs
         # on the auto-resolved one — the same value every bank-side Klein pass
         # has always used (see routes/datasets.py, GET /api/klein-model).
-        prompt = fds._improve_prompt()
+        instruction = prompt or fds._improve_prompt()
+        verb = 'edited' if prompt else 'improved'
         try:
             for rid in row_ids:
                 if bank_jobs.cancelled(job):
@@ -11826,7 +11836,7 @@ def _improve_job(bank_id, engine, statuses=None, ids=None):
                 try:
                     job_id = fds._enqueue_improve(
                         engine, user_id=bank.user_id, source=row,
-                        source_path=src, prompt=prompt,
+                        source_path=src, prompt=instruction,
                         label=None, dataset=None,
                         extra_metadata={'is_bank_improve': True,
                                         'bank_id': bank_id,
@@ -11893,13 +11903,13 @@ def _improve_job(bank_id, engine, statuses=None, ids=None):
                 reset_score_memo()
         if bank_jobs.cancelled(job):
             bank_jobs.progress(
-                job, detail=f'cancelled · {improved} improved so far')
+                job, detail=f'cancelled · {improved} {verb} so far')
             return
-        detail = f'done · {improved} improved with {engine}'
+        detail = f'done · {improved} {verb} with {engine}'
         detail += _skipped_note(vanished=vanished, unreadable=unreadable)
         if failed:
             detail += f', {failed} failed'
-        detail += _scope_note(bank_id, _improve_todo_clause(), statuses, ids)
+        detail += _scope_note(bank_id, None if redo else _improve_todo_clause(), statuses, ids)
         bank_jobs.progress(job, detail=detail)
     return run
 

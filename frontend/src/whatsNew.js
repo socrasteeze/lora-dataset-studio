@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-10-edit-in-bank-review', date: '2026-12-10',
+    title: 'Edit Images During Bank Review',
+    blurb: 'Upscale with SeedVR2 or Klein, or send Klein an edit prompt. Keep reviewing while the job runs.',
+    to: '/bank',
+  },
+  {
     id: '2026-12-09-wrap-up-trained-datasets', date: '2026-12-09',
     title: 'Keep Your Best LoRA Checkpoints',
     blurb: 'Star the checkpoints you want to keep. Mark finished datasets as trained, finalize checkpoints, and move finished work to your archive.',

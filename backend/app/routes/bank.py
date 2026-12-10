@@ -1133,6 +1133,9 @@ def bank_improve(bank_id):
     other pass; this one spends GPU-minutes per image, so aiming it matters more
     here than anywhere else.
 
+    A redo requires selected images. A non-empty prompt uses Klein and redoes
+    the selection, even if the images already have an improve edit.
+
     202 after queuing · 409 when already queued OR an engine is missing (the body
     then carries the itemized assets and the auto-download that was started, the
     same structured refusal the dataset routes return) · 400 on an empty pool.
@@ -1141,12 +1144,25 @@ def bank_improve(bank_id):
     gate = _require_no_stalled_comfyui()
     if gate:
         return gate
-    engine = (data.get('engine') or '').strip() or None
+    scope = _scope(data)
+    prompt = data.get('prompt', '')
+    if not isinstance(prompt, str):
+        return jsonify(error='prompt must be a string'), 400
+    prompt = prompt.strip()
+    if len(prompt) > 1000:
+        return jsonify(error='prompt must be 1000 characters or fewer'), 400
+    if prompt and not scope['ids']:
+        return jsonify(error='Klein Edit requires image_ids'), 400
+    if prompt:
+        scope.update(prompt=prompt, redo=True)
+    elif scope['ids'] and data.get('redo') is True:
+        scope['redo'] = True
+    engine = 'klein' if prompt else (data.get('engine') or '').strip() or None
     # Preserve the install/recovery response without reserving the GPU or
     # starting a pass before the queue grants its turn.
     from ..services import face_dataset_service as fds
     try:
-        banks.improve_scope(LOCAL_USER, bank_id, **_scope(data))
+        banks.improve_scope(LOCAL_USER, bank_id, **scope)
         engine = fds.resolve_improve_engine(engine)
         fds._improve_preflight(engine)
     except Exception as exc:
@@ -1156,7 +1172,7 @@ def bank_improve(bank_id):
         if isinstance(exc, (ValueError, RuntimeError)):
             return jsonify(error=str(exc)), 400 if isinstance(exc, ValueError) else 503
         raise
-    return _queued_start('improve', _app(), LOCAL_USER, bank_id, engine=engine, **_scope(data))
+    return _queued_start('improve', _app(), LOCAL_USER, bank_id, engine=engine, **scope)
 
 
 @bp.put('/bank/<int:bank_id>/image/<int:image_id>/watermark-regions')

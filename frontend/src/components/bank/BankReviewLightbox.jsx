@@ -18,7 +18,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Flag as FlagIcon, PartyPopper, Shuffle } from 'lucide-react';
+import { Flag as FlagIcon, PartyPopper, Shuffle, Sparkles } from 'lucide-react';
 import { useToast } from '../common/Toast'
 import PluginSlot from '../../plugins/PluginSlot.jsx'
 import { contributionKey, createLayerTracker } from '../../plugins/layerTracker.js'
@@ -39,6 +39,9 @@ import { bankRotationPatch, cropOutcomeMessage, imageVersionQuery, mergeReviewMe
 import { cropKeyAction, ownsTypedKeys, reviewKeyAction } from '../shared/reviewShortcuts.js'
 import ShortcutKey from '../shared/ShortcutKey'
 import BankEditComparison from './BankEditComparison.jsx'
+import BankImproveSheet from './BankImproveSheet.jsx'
+import { improveOutcome, improveRequestBody } from './bankReviewImprove.js'
+import { flushImproveSettings, whenImproveSettingsSettled } from '../dataset/KleinImproveNote'
 
 // How many upcoming images we pull metadata for in one go (the decision helpers
 // below the image). The grid page only holds the ids it rendered.
@@ -136,6 +139,9 @@ export default function BankReviewLightbox({
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [improveOpen, setImproveOpen] = useState(false)
+  const [improveStatus, setImproveStatus] = useState(null)
+  const improveRun = useRef(null)
   const toast = useToast()
   // 🚩 Which image's watermark mask is open, if any. Review is where a flagged
   // image is actually LOOKED at, so it is where a wrong detection box gets
@@ -161,7 +167,8 @@ export default function BankReviewLightbox({
     return version
   }, [])
 
-  useFocusTrap(dialogRef, maskId == null)
+  useFocusTrap(dialogRef, maskId == null && !improveOpen)
+  useEffect(() => () => improveRun.current?.abort(), [])
 
   const id = currentId(session)
   const done = isFinished(session)
@@ -262,6 +269,72 @@ export default function BankReviewLightbox({
     bumpFileVersion()
     onEdited?.(target, state)
   }, [bumpFileVersion, onEdited])
+
+  const openImprove = useCallback(() => {
+    setError(null)
+    setImproveOpen(true)
+  }, [])
+
+  const launchImprove = async (engine, prompt) => {
+    if (!img || improveRun.current) return
+    const target = id
+    const before = img
+    const body = improveRequestBody(engine, target, prompt)
+    const base = `/api/bank/${bankId}`
+    const controller = new AbortController()
+    const { signal } = controller
+    improveRun.current = controller
+    setError(null)
+    setImproveStatus(body.prompt ? 'Editing' : 'Improving')
+    try {
+      if (engine === 'klein') {
+        flushImproveSettings()
+        await whenImproveSettingsSettled()
+      }
+      if (signal.aborted) return
+      await postJson(`${base}/improve`, body, { signal })
+      if (signal.aborted) return
+      setImproveOpen(false)
+
+      const pollSignal = AbortSignal.any([signal, AbortSignal.timeout(30 * 60 * 1000)])
+      const options = { background: true, signal: pollSignal }
+      while (!pollSignal.aborted) {
+        await new Promise((resolve) => setTimeout(resolve, 3000))
+        if (pollSignal.aborted) break
+        let outcome
+        try {
+          const progress = await apiFetch(`${base}/activity`, options)
+          outcome = improveOutcome({ before, ...progress })
+          if (outcome.kind === 'pending') continue
+          if (outcome.kind === 'read-image') {
+            const { images } = await apiFetch(`${base}/images?ids=${target}&limit=1`, options)
+            const after = images?.find((row) => row.id === target) ?? null
+            outcome = improveOutcome({ before, after, ...progress })
+          }
+        } catch (e) {
+          if (e?.status && e.status < 500 && e.status !== 429) throw e
+          continue
+        }
+        if (pollSignal.aborted) break
+        if (outcome.kind === 'changed') {
+          applyEdit(target, outcome.state)
+          setCompareKey(null)
+          toast.success(body.prompt ? 'Edited' : 'Improved')
+        } else {
+          setError(outcome.error)
+        }
+        return
+      }
+      if (!signal.aborted) setError('Stopped checking after 30 minutes. Check Bank activity.')
+    } catch (e) {
+      if (signal.aborted) return
+      setError(e?.message || 'Could not start the run.')
+      if (!body.prompt) setImproveOpen(false)
+    } finally {
+      improveRun.current = null
+      if (!signal.aborted) setImproveStatus(null)
+    }
+  }
 
   const cropCurrent = useCallback(async (box, keep = false) => {
     const target = id
@@ -379,7 +452,7 @@ export default function BankReviewLightbox({
     const onKey = (e) => {
       // An open editor owns the keyboard: every letter here is one keystroke
       // away from a decision on the image being edited.
-      if (maskId != null || pluginLayer || busy || writeInFlight.current) return
+      if (maskId != null || improveOpen || pluginLayer || busy || writeInFlight.current) return
       // Letters and culling arrows come from the SHARED grammar (components/shared/
       // reviewShortcuts.js) — the same one the dataset lightbox reads, so the
       // two review surfaces cannot drift apart one refactor at a time. The keys
@@ -408,12 +481,15 @@ export default function BankReviewLightbox({
       else if (e.key === ']') { e.preventDefault(); rotateCurrent(90) }
       // M edits the watermark mask of the flagged image under the cursor.
       else if (e.key?.toLowerCase() === 'm' && canEditMask(img)) { e.preventDefault(); setMaskId(id) }
+      else if (e.key?.toLowerCase() === 'e' && img && !cropping && !improveRun.current) {
+        e.preventDefault(); openImprove()
+      }
       else if (id != null && cropKeyAction(e) === 'crop' && cropEditor.current?.select()) e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose, sendDecision, keepCurrent, doSkip, goBack, rotateCurrent, maskId, busy, img, id,
-    pluginLayer, canRestore, restoreOriginal])
+    pluginLayer, canRestore, restoreOriginal, improveOpen, openImprove])
 
   // The key cap itself is shared with the dataset lightbox (ShortcutKey.jsx):
   // same letters, same look, one place.
@@ -425,9 +501,12 @@ export default function BankReviewLightbox({
     return bits.join(' · ')
   }, [p.kept, p.rejected, p.skipped])
 
+  const errorLine = error && <p role="alert" className="text-center text-xs text-rose-300">{error}</p>
+  const improveLine = improveStatus && <p role="status" className="text-center text-xs text-white/60">{improveStatus}</p>
+
   const popup = (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Review the bank image by image"
-      data-probe-chrome="review" data-probe-layer
+      data-probe-chrome="review" data-probe-layer inert={improveOpen}
       className="bank-review-shell fixed inset-x-0 top-0 z-[9996] flex flex-col overscroll-x-none bg-black/95">
       <div className="relative flex min-h-14 shrink-0 flex-wrap items-center gap-3 py-2 pl-4 pr-[4.25rem] text-sm lg:min-h-[3.25rem] lg:pr-16">
         <span className="font-semibold text-white">▶ Review</span>
@@ -451,6 +530,7 @@ export default function BankReviewLightbox({
             {p.skipped ? ` · ${p.skipped} skipped (still undecided)` : ''}
           </p>
           {busy && <p role="status" className="text-sm text-white/60">Saving</p>}
+          {improveLine}
           {error && <p role="alert" className="text-sm text-rose-300">{error} Go back to retry.</p>}
           <div className="grid grid-flow-col auto-cols-fr gap-2">
             {p.total > 0 && (
@@ -472,8 +552,9 @@ export default function BankReviewLightbox({
           onAutoSelect={() => setPendingCropId(null)}
           comparison={comparing ? <BankEditComparison key={imageUrl} bankId={bankId} image={img} /> : null}
           renderActions={({ hasSelection, busy: controlsBusy, cancel, confirm }) => <>
-          {error ? <p role="alert" className="text-center text-xs text-rose-300">{error} Try again.</p>
-            : busy && <p role="status" className="text-center text-xs text-white/60">Saving</p>}
+          {!improveOpen && errorLine}
+          {busy && <p role="status" className="text-center text-xs text-white/60">Saving</p>}
+          {improveLine}
           <div className="grid">
           {/* Keep the image frame still when the first drag switches action rows. */}
           <div inert={hasSelection} className={`col-start-1 row-start-1 space-y-2 ${hasSelection ? 'invisible' : ''}`}>
@@ -488,15 +569,20 @@ export default function BankReviewLightbox({
               {restoreBlock && <span className="self-center text-xs text-amber-200">{restoreBlock}</span>}
             </div>
           )}
-          {canEditMask(img) && (
-            <div className="flex justify-center">
+          <div className="grid grid-flow-col auto-cols-fr gap-2">
+            {canEditMask(img) && (
               <button type="button" onClick={() => setMaskId(id)} disabled={controlsBusy}
                 title="Edit watermark mask (M)"
                 className={`${EDIT_BUTTON} gap-1 border-amber-400/40 bg-amber-500/10 px-3 text-amber-100 hover:bg-amber-500/20`}>
                 <FlagIcon className="h-4 w-4" />{maskButtonLabel(img)}{shortcut('M')}
               </button>
-            </div>
-          )}
+            )}
+            <button type="button" onClick={openImprove} disabled={controlsBusy || !img || !!improveStatus}
+              title="Edit / Improve (E)" aria-keyshortcuts="E"
+              className={`${EDIT_BUTTON} gap-1 border-teal-400/40 bg-teal-500/10 px-3 text-teal-100 hover:bg-teal-500/20`}>
+              <Sparkles aria-hidden="true" className="h-4 w-4" />Edit / Improve{shortcut('E')}
+            </button>
+          </div>
           <div className="grid grid-cols-3 gap-2">
             <button type="button" onClick={goBack} disabled={controlsBusy || session.pos === 0}
               title="Previous image (↓)"
@@ -583,6 +669,8 @@ export default function BankReviewLightbox({
           onSaved={(next) => setMeta((prev) => ({ ...prev, [next.id]: next }))}
           onClose={() => setMaskId(null)} />
       )}
+      {improveOpen && <BankImproveSheet busy={!!improveStatus} errorLine={errorLine}
+        onClose={() => setImproveOpen(false)} onLaunch={launchImprove} />}
 
     </div>
   )

@@ -60,8 +60,8 @@ test('the review lightbox offers the editor on any image it can still act on', (
 })
 
 test('the mask dialog owns the keyboard while it is open', () => {
-  assert.match(lightbox, /if \(maskId != null \|\| pluginLayer[^\n]*\) return/)
-  assert.match(lightbox, /useFocusTrap\(dialogRef, maskId == null\)/)
+  assert.match(lightbox, /if \(maskId != null \|\| [^\n]*pluginLayer[^\n]*\) return/)
+  assert.match(lightbox, /useFocusTrap\(dialogRef, maskId == null[^\n]*\)/)
 })
 
 test('the feature is announced and documented', () => {
