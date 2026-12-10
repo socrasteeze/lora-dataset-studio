@@ -9,6 +9,7 @@ import TrainedImageModelsCard from './TrainedImageModelsCard'
 import PromptOverrideField from '../common/PromptOverrideField'
 import PromptPreview from './PromptPreview'
 import ResetToDefault from './ResetToDefault'
+import KleinImproveConsistencySlider from './KleinImproveConsistencySlider'
 import { defaultValueAt } from './settingDefaults.js'
 import { resetEngineSelection } from './settingDefaults.js'
 import { kreaStrengthRange, KREA_LORA_STRENGTH_DEFAULT } from '../../utils/kreaGenerationLoras'
@@ -1025,6 +1026,8 @@ export default function EnginesSection(props) {
       <KleinModelFilesCard config={config} setField={setField} caps={caps} />
 
       <KleinGenerationCard config={config} setField={setField} configDefaults={configDefaults} />
+
+      <KleinImproveConsistencySlider />
       </SettingsGroup>
 
       <SettingsGroup {...groupProps(group3)}>

@@ -10,7 +10,7 @@ const IMPROVE_KNOBS = [
   // Drives klein.consistency_strength, which enqueue_klein_edit clamps to 1.5 — the
   // UI must not offer a value the engine pulls back. It anchors COMPOSITION, not
   // identity: it was mislabelled "Character LoRA" when these knobs first shipped.
-  { key: 'improve_consistency_strength', label: 'Consistency LoRA',
+  { key: 'improve_consistency_strength', label: 'Consistency strength', slider: true,
     min: 0, max: 1.5, step: 0.05,
     hint: 'Holds the composition and background. High values resist the edit.' },
   { key: 'improve_steps', label: 'Steps',
@@ -67,8 +67,22 @@ return <Card id="klein-improve-settings" title="Klein improvement">
           {IMPROVE_KNOBS.map((k) => (
             <div key={k.key}>
               <label htmlFor={`klein-${k.key}`} className="block text-xs font-medium text-content">
-                {k.label}
+                {k.slider && (config.klein?.[k.key] ?? kleinDefault(k.key)) !== undefined
+                  ? `${k.label} (${config.klein?.[k.key] ?? kleinDefault(k.key)})` : k.label}
               </label>
+              {k.slider ? (
+                <input
+                  id={`klein-${k.key}`}
+                  type="range"
+                  title={`${k.hint} Default ${kleinDefault(k.key)}.`}
+                  min={k.min}
+                  max={k.max}
+                  step={k.step}
+                  value={config.klein?.[k.key] ?? kleinDefault(k.key)}
+                  onChange={(e) => setField('klein', k.key, Number(e.target.value))}
+                  className="mt-1 w-full accent-primary"
+                />
+              ) : (
               <input
                 id={`klein-${k.key}`}
                 type="number"
@@ -81,6 +95,7 @@ return <Card id="klein-improve-settings" title="Klein improvement">
                   e.target.value === '' ? kleinDefault(k.key) : Number(e.target.value))}
                 className={INPUT_CLASS}
               />
+              )}
               <ResetToDefault label={k.label} section="klein" field={k.key}
                 config={config} configDefaults={configDefaults} setField={setField} />
             </div>
