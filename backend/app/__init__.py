@@ -487,6 +487,9 @@ _SCHEMA_ADDITIONS = (
     ('bank_image', 'jpeg_quality', 'REAL'),
     ('bank_image', 'origin', 'VARCHAR(8)'),
     ('bank_image', 'origin_evidence', 'VARCHAR(24)'),
+    # Which border detector measured bars_ratio. NULL = the old black-only one,
+    # so a plain Scan (not a full rescan) re-measures those rows once.
+    ('bank_image', 'bars_version', 'INTEGER'),
     # 🎨 Medium (what the picture is MADE of) and the confidence gap behind it,
     # plus the face pass's yaw. Additive: a database that never gains them keeps
     # every row and simply reports "not classified" / "not measured".

@@ -123,7 +123,10 @@ _TILE_VOTES = 5
 
 # --- letterbox --------------------------------------------------------------
 _BARS_PROBE = 256
+# Bumped when the border detector changes, so scanned rows get re-measured.
+BARS_VERSION = 2
 _BARS_DARK = 22                          # 0..255; above this a row is not "black"
+_LUMA = np.array([0.299, 0.587, 0.114], np.float32)   # PIL's greyscale weights
 _BORDER_TOL = 16                          # per-channel drift allowed inside a solid fill (JPEG noise)
 _BORDER_STRAY = 0.005                   # share of a line that may stray (a codec speck)
 _BORDER_CONTENT = 0.5                   # a real border is followed by lines that differ across half their width
@@ -243,13 +246,16 @@ def _edge_run(L, samples=None):
         L = L[:, ::max(1, m // samples)]
         m = L.shape[1]
     ref = np.median(L[0], axis=0)
-    dark = bool(ref.max() <= _BARS_DARK)
+    # "Black" is judged on luminance, as the old greyscale rule did: a dark blue
+    # or purple bar has one channel above the cut but reads black.
+    luma = L.astype(np.float32) @ _LUMA
+    dark = bool(np.median(luma[0]) <= _BARS_DARK)
     allow = int(m * _BORDER_STRAY)
 
     def bad(block):
         b = block.astype(np.int16)
         if dark:
-            return (b.max(axis=2) > _BARS_DARK).sum(axis=1)
+            return ((block.astype(np.float32) @ _LUMA) > _BARS_DARK).sum(axis=1)
         return (np.abs(b - ref).max(axis=2) > _BORDER_TOL).sum(axis=1)
 
     lim, i = n // 2, 0

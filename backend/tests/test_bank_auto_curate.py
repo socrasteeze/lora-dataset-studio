@@ -206,6 +206,7 @@ def test_auto_curate_skips_cached_passes_and_protects_cleaned_rows(client, app, 
         for row in rows:
             row.quality_state = 'ok'
             row.origin = 'unknown'
+            row.bars_version = 2   # borders measured by the current detector
             row.framing = 'body'
             row.face_state = 'scorable'
             row.aesthetic_score = 5

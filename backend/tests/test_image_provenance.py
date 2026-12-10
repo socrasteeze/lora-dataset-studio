@@ -230,6 +230,14 @@ def test_plain_and_blank_images_have_nothing_to_trim():
     assert prov.border_box(Image.new('RGB', (200, 200), 'white')) is None
 
 
+def test_dark_coloured_bars_count_as_black():
+    """A dark blue/purple bar has one channel above the cut but reads black."""
+    im = Image.new('RGB', (400, 400), (8, 5, 30))
+    im.paste(_noise(400, 200), (0, 100))
+    assert prov.bars_ratio(im) == pytest.approx(0.5, abs=0.08)
+    assert prov.border_box(im)[1] == pytest.approx(100, abs=6)
+
+
 # --- jpeg quality -----------------------------------------------------------
 @pytest.mark.parametrize('q', [60, 75, 90])
 def test_jpeg_quality_is_recovered_from_the_tables(q):

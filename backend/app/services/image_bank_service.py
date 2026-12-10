@@ -86,7 +86,7 @@ from .face_dataset_service import (_dhash,
                                    normalize_new_dataset_name,
                                    normalize_watermark_regions)
 from .image_quality import ANALYSIS_MAX_SIDE, quality_metrics
-from .image_provenance import ORIGINS, border_box, provenance_metrics
+from .image_provenance import BARS_VERSION, ORIGINS, border_box, provenance_metrics
 from . import infer_env
 from .bank_shared_results import shared_pass
 
@@ -5165,7 +5165,10 @@ def _scan_todo_clause():
     """The "not measured yet" half of the scan pool, on its own — so the counter
     and the pool are one expression, never two that can drift."""
     return or_(BankImage.quality_state.is_(None),
-               and_(BankImage.quality_state == 'ok', BankImage.origin.is_(None)))
+               and_(BankImage.quality_state == 'ok',
+                    or_(BankImage.origin.is_(None),
+                        BankImage.bars_version.is_(None),
+                        BankImage.bars_version < BARS_VERSION)))
 
 
 def _scan_pool(bank_id, rescan, statuses=None, ids=None):
@@ -5330,7 +5333,8 @@ def _scan_job(bank_id, rescan, regroup=False, statuses=None, ids=None, *, reject
                     values.update(
                         detail_ratio=p['detail_ratio'], bars_ratio=p['bars_ratio'],
                         jpeg_quality=p['jpeg_quality'], origin=p['origin'],
-                        origin_evidence=p['origin_evidence'])
+                        origin_evidence=p['origin_evidence'],
+                        bars_version=BARS_VERSION)
                 pending[res['id']] = values
                 # An unreadable file can never be promoted — auto-reject it
                 # (only over 'pending': a manual decision is never flipped).

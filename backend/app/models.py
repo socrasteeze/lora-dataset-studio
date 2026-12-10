@@ -697,6 +697,7 @@ class BankImage(db.Model):
     jpeg_quality = db.Column(Float, nullable=True)
     origin = db.Column(String(8), nullable=True, index=True)
     origin_evidence = db.Column(String(24), nullable=True)
+    bars_version = db.Column(Integer, nullable=True)
     # 🏷️ WD14 tag pass — a booru TAG VOCABULARY for triage, deliberately kept
     # apart from `caption` above. Two different jobs: a caption is prose written
     # for a trainer to read, these are machine-predicted labels with confidences
