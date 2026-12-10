@@ -27,6 +27,8 @@
  * prop — so the safest rewrite is the one that rewrites nothing.
  */
 import { useEffect, useRef, useState } from 'react'
+import { postJson } from '../../api/fetchClient'
+import { useToast } from '../common/Toast'
 import BankThresholdsPanel from './BankThresholdsPanel.jsx'
 import { Ban, Palette, Search } from 'lucide-react';
 import DescribeFilterBar from './DescribeFilterBar.jsx'
@@ -178,6 +180,31 @@ export default function BankFilterRail({
   }
   const hiddenAxes = foldedCount(available)
   const toggleFacet = (key, id) => setF(toggleBankFacet(filter, key, id))
+  const toast = useToast()
+  const [trimmed, setTrimmed] = useState(null)
+  // Walks the flagged images a page at a time, so progress shows and the bank
+  // lease is released between pages. Each trim is an undoable crop.
+  const trimBorders = async () => {
+    let after = 0
+    let n = 0
+    setTrimmed(0)
+    try {
+      for (;;) {
+        const d = await postJson(`/api/bank/${bankId}/trim-borders`, { after_id: after })
+        n += d.trimmed
+        after = d.last_id
+        setTrimmed(n)
+        if (d.done) break
+      }
+      toast.success(n ? `${n} image(s) trimmed` : 'Nothing to trim')
+    } catch (e) {
+      toast.error(e?.message || 'Could not trim borders')
+    } finally {
+      setTrimmed(null)
+      refreshImages?.()
+      refreshPayload?.()
+    }
+  }
   const { quality: selectedQualityFlags, score: selectedScoreFlags, group: groupFlag } = flagGroups(filter.flag)
 
   return (
@@ -435,6 +462,13 @@ export default function BankFilterRail({
               Clean {payload?.counts ? (flags.clean ?? 0) : null}
             </Chip>
           </FilterGroup>
+          {(flags.bars ?? 0) > 0 && (
+            <Button size="sm" className="w-full" onClick={trimBorders}
+              disabled={!!live || trimmed !== null}
+              title="Cut the flat borders off the Borders images. Undo with Revert.">
+              {trimmed === null ? `Trim borders (${flags.bars})` : `Trimming ${trimmed}`}
+            </Button>
+          )}
           {/* Coverage, stated where the zeros are. Measured on a real bank:
               1 107 of 36 921 scanned showed a row of honest zeros that read as
               "nothing is blurry" — the flags only see the scanned slice, and

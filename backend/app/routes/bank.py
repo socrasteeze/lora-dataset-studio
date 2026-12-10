@@ -1096,6 +1096,22 @@ def bank_image_crop(bank_id, image_id):
     return jsonify({'ok': True, **result})
 
 
+@bp.post('/bank/<int:bank_id>/trim-borders')
+def bank_trim_borders(bank_id):
+    """Trim flat solid-colour borders: {image_ids} for those images, or none to
+    walk the flagged ones {after_id, limit} until the answer says done."""
+    data = request.get_json(silent=True) or {}
+    try:
+        result = banks.trim_borders(
+            LOCAL_USER, bank_id, data.get('image_ids') or None,
+            after_id=data.get('after_id') or 0, limit=data.get('limit') or 25)
+    except bank_jobs.BankJobBusy as e:
+        return _busy(e)
+    except (ValueError, TypeError) as e:
+        return jsonify({'error': str(e)}), 400
+    return jsonify({'ok': True, **result})
+
+
 @bp.post('/bank/<int:bank_id>/edits/undo')
 def bank_edits_undo(bank_id):
     data = request.get_json(silent=True) or {}

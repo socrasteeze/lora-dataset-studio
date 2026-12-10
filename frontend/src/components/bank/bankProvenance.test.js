@@ -105,7 +105,7 @@ test('the size hint calls itself a hint', () => {
 
 // --- small facts ------------------------------------------------------------
 test('black bars are reported as a percentage and compared to the threshold', () => {
-  assert.equal(barsSummary({ bars_ratio: 0.25 }, 0.04).text, '25% black bars')
+  assert.equal(barsSummary({ bars_ratio: 0.25 }, 0.04).text, '25% borders')
   assert.equal(barsSummary({ bars_ratio: 0.25 }, 0.04).over, true)
   assert.equal(barsSummary({ bars_ratio: 0.02 }, 0.04).over, false)
   assert.equal(barsSummary({ bars_ratio: 0 }, 0.04), null)

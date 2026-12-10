@@ -190,6 +190,46 @@ def test_full_frame_image_has_no_bars():
     assert prov.bars_ratio(Image.new('RGB', (400, 400), 'white')) == 0.0
 
 
+def _noise(w, h, seed=3):
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    return Image.fromarray(rng.integers(30, 220, (h, w, 3), dtype=np.uint8))
+
+
+def _padded(im, fill, left=0, top=0, right=0, bottom=0):
+    out = Image.new('RGB', (im.width + left + right, im.height + top + bottom), fill)
+    out.paste(im, (left, top))
+    return out
+
+
+@pytest.mark.parametrize('fill', [(0, 0, 0), (255, 255, 255), (200, 30, 30)])
+def test_any_solid_border_is_measured_and_trimmed(fill):
+    im = _padded(_noise(400, 300), fill, top=40, bottom=40)
+    assert prov.bars_ratio(im) == pytest.approx(80 / 380, abs=0.03)
+    assert prov.border_box(im) == (0, 40, 400, 300)
+
+
+def test_noisy_border_is_trimmed():
+    import numpy as np
+    a = np.asarray(_padded(_noise(400, 300), (250, 250, 250), left=30, right=30)).astype(int)
+    a[:, :30] += np.random.default_rng(1).integers(-5, 6, a[:, :30].shape)
+    im = Image.fromarray(a.clip(0, 255).astype('uint8'))
+    assert prov.border_box(im) == (30, 0, 400, 300)
+
+
+def test_subject_on_white_backdrop_is_not_a_border():
+    from PIL import ImageDraw
+    im = Image.new('RGB', (400, 400), 'white')
+    ImageDraw.Draw(im).ellipse((150, 100, 250, 300), fill=(90, 60, 40))
+    assert prov.bars_ratio(im) == 0.0
+    assert prov.border_box(im) is None
+
+
+def test_plain_and_blank_images_have_nothing_to_trim():
+    assert prov.border_box(_noise(200, 200)) is None
+    assert prov.border_box(Image.new('RGB', (200, 200), 'white')) is None
+
+
 # --- jpeg quality -----------------------------------------------------------
 @pytest.mark.parametrize('q', [60, 75, 90])
 def test_jpeg_quality_is_recovered_from_the_tables(q):

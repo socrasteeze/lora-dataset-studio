@@ -360,6 +360,29 @@ export default function BankReviewLightbox({
     }
   }, [applyEdit, bankId, busy, id, saveDecision, toast])
 
+  const trimCurrent = useCallback(async () => {
+    const target = id
+    if (target == null || busy || writeInFlight.current) return
+    writeInFlight.current = true
+    setBusy(true)
+    setError(null)
+    try {
+      const d = await postJson(`/api/bank/${bankId}/trim-borders`, { image_ids: [target] })
+      const state = d?.images?.find((row) => row.id === target)
+      if (state) {
+        applyEdit(target, state)
+        toast.success(`Trimmed to ${state.width}×${state.height}`)
+      } else {
+        toast.info('No borders found')
+      }
+    } catch (e) {
+      setError(e?.message || 'Could not trim borders.')
+    } finally {
+      writeInFlight.current = false
+      setBusy(false)
+    }
+  }, [applyEdit, bankId, busy, id, toast])
+
   const keepCurrent = useCallback(() => {
     if (cropEditor.current?.hasSelection()) {
       return cropEditor.current.confirm((box) => cropCurrent(box, true))
@@ -583,6 +606,11 @@ export default function BankReviewLightbox({
               <Sparkles aria-hidden="true" className="h-4 w-4" />Edit / Improve{shortcut('E')}
             </button>
           </div>
+          <button type="button" onClick={trimCurrent} disabled={controlsBusy || !img}
+            title="Trim flat borders"
+            className={`${EDIT_BUTTON} ${EDIT_TONE} w-full`}>
+            Trim borders
+          </button>
           <div className="grid grid-cols-3 gap-2">
             <button type="button" onClick={goBack} disabled={controlsBusy || session.pos === 0}
               title="Previous image (↓)"

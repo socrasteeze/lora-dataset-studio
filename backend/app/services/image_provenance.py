@@ -69,8 +69,9 @@ applied at read time, so retuning one re-sorts the bank without a rescan.
     Only a short evidence TOKEN is kept ('png-prompt', 'exif-camera', ...) — never
     the prompt itself, which is user content and often long.
 
-**bars_ratio** — how much of the frame is a flat black letterbox/pillarbox.
-    A phone screenshot of a video, a 16:9 still padded into a square. Cheap, and
+**bars_ratio** — how much of the frame is a flat solid-colour border: black
+    letterbox/pillarbox first, but a white or any other flat fill counts too, as long
+    as real content follows it. A phone screenshot of a video, a 16:9 still padded into a square. Cheap, and
     those bars poison a crop-based training pipeline.
 
 **jpeg_quality** — the quality the last JPEG save used, recovered from the
@@ -79,6 +80,7 @@ applied at read time, so retuning one re-sorts the bank without a rescan.
     bimodal (~72 and ~87, the two profiles a chat app re-encodes with), and any
     threshold that caught the low mode would catch half the bank.
 """
+import numpy as np
 from PIL import Image, ImageChops, ImageStat
 
 try:                                    # Pillow >= 6; guarded so an ancient one
@@ -122,6 +124,9 @@ _TILE_VOTES = 5
 # --- letterbox --------------------------------------------------------------
 _BARS_PROBE = 256
 _BARS_DARK = 22                          # 0..255; above this a row is not "black"
+_BORDER_TOL = 16                          # per-channel drift allowed inside a solid fill (JPEG noise)
+_BORDER_STRAY = 0.005                   # share of a line that may stray (a codec speck)
+_BORDER_CONTENT = 0.5                   # a real border is followed by lines that differ across half their width
 
 # --- origin -----------------------------------------------------------------
 # PNG/WEBP text chunks that only a generator writes. ComfyUI: prompt + workflow.
@@ -225,43 +230,83 @@ def detail_ratio(im):
     return None if best is None else round(best, 4)
 
 
-def bars_ratio(im):
-    """Fraction of the frame taken by flat black bars (top+bottom, left+right —
-    whichever is larger), or None if it cannot be measured.
+def _edge_run(L, samples=None):
+    """How many lines from the start of ``L`` (lines x pixels x RGB) are one
+    flat fill, or 0. The fill is the colour of line 0.
 
-    Scanned on a small box-reduced copy: bars are a macro feature, and reducing
-    first both bounds the cost and stops a single stray bright pixel (a codec
-    artefact in the padding) from ending the scan one row early."""
+    A black fill keeps the old rule (every sampled pixel <= _BARS_DARK). Any
+    other fill must be followed by real content: the first lines past the run
+    differ from it across at least half their width, so a subject standing on
+    a white backdrop is not mistaken for a white border."""
+    n, m = L.shape[0], L.shape[1]
+    if samples:
+        L = L[:, ::max(1, m // samples)]
+        m = L.shape[1]
+    ref = np.median(L[0], axis=0)
+    dark = bool(ref.max() <= _BARS_DARK)
+    allow = int(m * _BORDER_STRAY)
+
+    def bad(block):
+        b = block.astype(np.int16)
+        if dark:
+            return (b.max(axis=2) > _BARS_DARK).sum(axis=1)
+        return (np.abs(b - ref).max(axis=2) > _BORDER_TOL).sum(axis=1)
+
+    lim, i = n // 2, 0
+    while i < lim:
+        blk = L[i:min(i + 64, lim)]
+        hit = np.flatnonzero(bad(blk) > allow)
+        if hit.size:
+            i += int(hit[0])
+            break
+        i += len(blk)
+    if i and not dark:
+        after = L[i:i + 4]
+        if not len(after) or bad(after).max() < m * _BORDER_CONTENT:
+            return 0
+    return i
+
+
+def _edges(a, samples=None):
+    """(left, top, right, bottom) flat-fill extents of an HxWx3 uint8 array."""
+    t = a.transpose(1, 0, 2)
+    return (_edge_run(t, samples), _edge_run(a, samples),
+            _edge_run(t[::-1], samples), _edge_run(a[::-1], samples))
+
+
+def bars_ratio(im):
+    """Fraction of the frame taken by flat solid-colour borders (top+bottom,
+    left+right, whichever is larger), or None if it cannot be measured.
+    Black letterbox/pillarbox first, but any flat fill counts (white margins).
+
+    Scanned on a small box-reduced copy: borders are a macro feature, and
+    reducing first both bounds the cost and stops a single stray bright pixel (a
+    codec artefact in the padding) from ending the scan one row early."""
     try:
-        g = im.convert('L')
+        g = im.convert('RGB')
         g.thumbnail((_BARS_PROBE, _BARS_PROBE), Image.BOX)
     except (OSError, ValueError):
         return None
     w, h = g.size
     if w < 8 or h < 8:
         return None
-    px = g.load()
-    xs = range(0, w, max(1, w // 48))
-    ys = range(0, h, max(1, h // 48))
-
-    def row_dark(y):
-        return max(px[x, y] for x in xs) <= _BARS_DARK
-
-    def col_dark(x):
-        return max(px[x, y] for y in ys) <= _BARS_DARK
-
-    def run(n, dark):
-        i = 0
-        while i < n // 2 and dark(i):
-            i += 1
-        return i
-
-    top = run(h, row_dark)
-    bottom = run(h, lambda i: row_dark(h - 1 - i))
-    left = run(w, col_dark)
-    right = run(w, lambda i: col_dark(w - 1 - i))
+    left, top, right, bottom = _edges(np.asarray(g), 48)
     return round(max((top + bottom) / h, (left + right) / w), 4)
 
+
+def border_box(im):
+    """(x, y, w, h) of the picture inside its flat borders, in full-resolution
+    pixels, or None when there is nothing to trim. Same rule as bars_ratio, so
+    the chip and the trim agree; stray pixels are tolerated, content is not."""
+    w, h = im.size
+    if w < 8 or h < 8:
+        return None
+    left, top, right, bottom = _edges(np.asarray(im.convert('RGB')))
+    x, y = left, top
+    cw, ch = w - left - right, h - top - bottom
+    if (x, y, cw, ch) == (0, 0, w, h) or cw < 8 or ch < 8:
+        return None
+    return x, y, cw, ch
 
 # libjpeg's baseline luminance table. A JPEG stores the SCALED table, so the
 # scale factor — and from it the quality the encoder was asked for — divides back

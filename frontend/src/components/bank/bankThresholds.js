@@ -146,10 +146,10 @@ export const BANK_THRESHOLDS = [
   },
   {
     field: 'bars_max', group: 'resolution', flag: 'bars',
-    label: 'Black-bar maximum', unit: '0-1 of the frame',
+    label: 'Border maximum', unit: '0-1 of the frame',
     step: 0.01, min: 0, max: 1, integer: false,
     catchesMoreWhen: 'lowered', applies: 'instant',
-    hint: 'Share of the frame allowed to be flat black letterbox before black bars · video screenshots, padded stills.',
+    hint: 'Share of the frame allowed to be flat solid borders before the Borders flag · video screenshots, padded stills.',
   },
   {
     field: 'dup_distance', group: 'duplicates', flag: null,

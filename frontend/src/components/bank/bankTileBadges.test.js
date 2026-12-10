@@ -33,8 +33,8 @@ test('an unknown flag falls back to the old two letters, then to its id', () => 
 test('a flag badge carries its full name for the tooltip and screen readers', () => {
   const b = tileBadges(img({ flags: ['bars'] })).find((x) => x.key === 'flag:bars')
   assert.equal(b.text, 'Bars')
-  assert.equal(b.title, 'Black bars')
-  assert.equal(b.label, 'Black bars')
+  assert.equal(b.title, 'Borders')
+  assert.equal(b.label, 'Borders')
 })
 
 test('the stack shows at most three badges, then "+n" naming the rest', () => {

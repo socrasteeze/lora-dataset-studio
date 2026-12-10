@@ -144,7 +144,7 @@ export function barsSummary(img, barsMax = 0.04) {
   if (typeof r !== 'number' || !Number.isFinite(r) || r <= 0) return null
   const pct = Math.round(r * 100)
   if (!pct) return null
-  return { ratio: r, over: r > barsMax, text: `${pct}% black bars` }
+  return { ratio: r, over: r > barsMax, text: `${pct}% borders` }
 }
 
 export function jpegQualitySummary(img) {
@@ -157,7 +157,7 @@ export function jpegQualitySummary(img) {
  * cannot drift apart. Ids are user-facing filter keys — never rename them. */
 export const PROVENANCE_FLAG_LABEL = {
   soft_detail: 'Soft detail',
-  bars: 'Black bars',
+  bars: 'Borders',
 }
 
 export const ORIGIN_CHIPS = [

@@ -86,7 +86,7 @@ from .face_dataset_service import (_dhash,
                                    normalize_new_dataset_name,
                                    normalize_watermark_regions)
 from .image_quality import ANALYSIS_MAX_SIDE, quality_metrics
-from .image_provenance import ORIGINS, provenance_metrics
+from .image_provenance import ORIGINS, border_box, provenance_metrics
 from . import infer_env
 from .bank_shared_results import shared_pass
 
@@ -7007,6 +7007,67 @@ def crop_image(user_id, bank_id, image_id, x, y, w, h, *,
     bank_edit_history.prune(bank_id, row)
     reset_score_memo()
     return _edit_state(row)
+
+
+def _border_trim_box(bank, row):
+    """(x, y, w, h) of the picture inside its flat borders, in the pixels the
+    crop route works in (the resolved, upright image), or None."""
+    src = resolved_image_path(bank, row)
+    if not src or not os.path.isfile(src):
+        return None
+    try:
+        with safe_bank_source(src, label='bank border trim') as im:
+            im.load()
+            return border_box(ImageOps.exif_transpose(im))
+    except (OSError, ValueError, MemoryError, Image.DecompressionBombError,
+            Image.DecompressionBombWarning):
+        return None
+
+
+def trim_borders(user_id, bank_id, image_ids=None, *, after_id=0, limit=25) -> dict:
+    """Cut the flat solid-colour borders (the ``bars`` flag) off images, as a
+    plain ``crop_image`` per image, so it is one undoable edit like any crop.
+
+    ``image_ids`` trims exactly those. Without them it walks the flagged images
+    after ``after_id``, ``limit`` at a time; the caller loops until ``done``.
+    Pure pixel cut, nothing resampled; an image with nothing to trim is skipped."""
+    bank = get_bank(user_id, bank_id)
+    if not bank:
+        raise ValueError('bank not found')
+    limit = max(1, min(int(limit), 50))
+    if image_ids:
+        ids = _visible_ids(bank_id, [int(i) for i in image_ids][:limit])
+        rows = [r for r in (BankImage.query.filter(
+            BankImage.bank_id == bank_id, BankImage.id.in_(ids)).all())]
+        rows.sort(key=lambda r: ids.index(r.id))
+        done = True
+    else:
+        rows = (BankImage.query
+                .filter(BankImage.bank_id == bank_id, _curated(bank_id),
+                        _flag_filter('bars', thresholds()),
+                        BankImage.id > int(after_id))
+                .order_by(BankImage.id.asc()).limit(limit + 1).all())
+        done = len(rows) <= limit
+        rows = rows[:limit]
+    trimmed, skipped, failed, images = 0, 0, 0, []
+    for row in rows:
+        box = _border_trim_box(bank, row)
+        if box is None:
+            skipped += 1
+            continue
+        try:
+            state = crop_image(user_id, bank_id, row.id, *box)
+        except bank_jobs.BankJobBusy:
+            raise
+        except ValueError:
+            failed += 1
+            continue
+        if state:
+            trimmed += 1
+            images.append(state)
+    return {'trimmed': trimmed, 'skipped': skipped, 'failed': failed,
+            'last_id': rows[-1].id if rows else int(after_id), 'done': done,
+            'images': images}
 
 
 @_serialized_bank_mutation('edit_undo')
