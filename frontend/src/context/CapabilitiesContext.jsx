@@ -94,6 +94,25 @@ export function CapabilitiesProvider({ children }) {
     return () => { alive = false }
   }, [refresh])
 
+  // A phone keeps this page open for hours. Caps fetched while ComfyUI was
+  // still booting say "not ready" until the next full load, which greys out
+  // SeedVR2 long after it works. Refetch quietly when the app comes back to the
+  // foreground; the server caches probes for 30s, so this stays cheap.
+  useEffect(() => {
+    let last = Date.now()
+    const wake = () => {
+      if (document.visibilityState === 'hidden' || Date.now() - last < 30000) return
+      last = Date.now()
+      refresh(false, { background: true })
+    }
+    document.addEventListener('visibilitychange', wake)
+    window.addEventListener('focus', wake)
+    return () => {
+      document.removeEventListener('visibilitychange', wake)
+      window.removeEventListener('focus', wake)
+    }
+  }, [refresh])
+
   return (
     <CapabilitiesContext.Provider value={{ caps, loading, known, refresh }}>
       {children}
