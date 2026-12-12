@@ -29,7 +29,9 @@ Packaged images, compose files, and their launchers are not part of this fork.
 Install on the machine that runs the app. Remote ComfyUI on a private address stays.
 Runtime APIs must use localhost, private LAN addresses or the operator's tailnet.
 External plugin archives are refused. Plugins does not install a ZIP, offer a
-catalog, or load anything outside those ten.
+catalog, or load external plugins. The optional local Remove Background
+1.1.0 backend in the bundled tree is the sole additional discovery exception.
+It supplies reference previews. The fork does not distribute the plugin.
 Hugging Face publishing, the Civitai publisher and the web scraper are excluded.
 Saved link tables and stored download credentials stay. They do not turn those
 features back on.

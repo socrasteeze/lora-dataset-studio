@@ -647,6 +647,17 @@ def dataset_ref_edit(dataset_id):
                     'engines': list(engines), 'batch_id': batch_id}), 202
 
 
+@bp.post('/dataset/<int:dataset_id>/ref/background')
+def dataset_ref_background(dataset_id):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error='Invalid request'), 400
+    try:
+        return jsonify(ok=True, **svc.reference_background(LOCAL_USER, dataset_id, data))
+    except Exception as exc:
+        return _map_error(exc)
+
+
 @bp.post('/dataset/<int:dataset_id>/ref/edit/keep')
 def dataset_ref_edit_keep(dataset_id):
     """Keep the ready candidate: promote it to BE the reference via the atomic,

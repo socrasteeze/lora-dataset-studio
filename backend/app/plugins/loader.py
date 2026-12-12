@@ -73,7 +73,7 @@ def _discover(registry: PluginRegistry, root: Path, *, bundled: bool) -> None:
         if name in fork_profile.EXCLUDED:
             continue
         if fork_profile.active():
-            if bundled and name not in fork_profile.ENABLED:
+            if bundled and name not in fork_profile.ENABLED and name != 'remove_background':
                 continue
             if not bundled:
                 registry.invalid.append({'dir': name, 'reason': 'This install does not load external plugins.'})
@@ -98,6 +98,9 @@ def _discover(registry: PluginRegistry, root: Path, *, bundled: bool) -> None:
                 not bundled and official.installed_provenance(name, path)))
         except ManifestError as exc:
             registry.invalid.append({'dir': name, 'reason': _paste_safe(exc)})
+            continue
+        if name == 'remove_background' and fork_profile.active() and (
+                manifest.version != '1.1.0' or manifest.python_package != 'lds_remove_background'):
             continue
         if bundled and not manifest.bundled:
             registry.misplaced.append({

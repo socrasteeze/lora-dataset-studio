@@ -2,13 +2,14 @@ import { useRef, useState } from 'react';
 import IdentityPromptModal from './IdentityPromptModal';
 // Engine names come from the derived edit list — spelling them out here is how
 // this tooltip ended up naming two engines while a third could already edit.
+import ReferenceBackground from './ReferenceBackground';
 import { editEngineNames, pendingEditNote } from './referenceEdit';
 import { btnClass } from '../common/controls';
 
 // Same limit as backend MAX_EXTRA_REFS in face_dataset_service.
 const MAX_EXTRA_REFS = 3;
 
-export default function ReferencePanel({ refFilename, datasetId, onSetRef, onCropRef, onEditRef, busy,
+export default function ReferencePanel({ backgroundReady, onApplied, refFilename, datasetId, onSetRef, onCropRef, onEditRef, busy,
                                          importBusy = busy, visionBusy = false, nonce = 0,
                                          extraRefs = [], onAddExtraRef, onRemoveExtraRef,
                                          onCropExtraRef, subjectType = 'human',
@@ -62,6 +63,8 @@ export default function ReferencePanel({ refFilename, datasetId, onSetRef, onCro
                 title={`Edit with ${editEngineNames()}.`}
                 className={`${btnClass({ size: 'sm' })} col-span-full sm:col-span-1`}>✦ Edit</button>
             )}
+            {refFilename && <ReferenceBackground key={datasetId + ':' + refFilename} datasetId={datasetId}
+              ready={backgroundReady} busy={busy} onApplied={onApplied} />}
             <label className="col-span-full flex min-h-10 items-center gap-1 text-xs text-content-muted cursor-pointer lg:min-h-0"
               title={visionBusy ? 'Unavailable during generation.' : 'Crop around the face. Pauses ComfyUI.'}>
               <input type="checkbox" checked={autoCrop} disabled={visionBusy} onChange={(e) => setAutoCrop(e.target.checked)}

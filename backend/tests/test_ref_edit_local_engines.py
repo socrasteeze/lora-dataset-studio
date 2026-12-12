@@ -499,3 +499,36 @@ def test_cropping_the_reference_invalidates_a_pending_edit(client, monkeypatch):
     client.post(f'/api/dataset/{did}/ref/crop', json={'x': 0, 'y': 0, 'w': 100, 'h': 100})
 
     assert client.get(f'/api/dataset/{did}').get_json()['reference_edit'] is None
+
+
+def test_background_preview_requires_apply_and_retains_source(app, client, monkeypatch):
+    import sys
+    import hashlib
+    from types import SimpleNamespace
+    from pathlib import Path
+    from app.config import LOCAL_USER
+    did = _create_with_ref(client, monkeypatch, 'Test', 'test')
+    url = f'/api/dataset/{did}/ref/background'
+    assert client.post(url, json={'action': 'start'}).status_code == 400
+    with app.app_context():
+        old = Path(svc._ref_path(svc.get_dataset(LOCAL_USER, did)))
+        original = old.read_bytes()
+    entry = {'id': 'a' * 32, 'run': {'id': 'run', 'status': 'done'},
+             'digest': hashlib.sha256(original).hexdigest(),
+             'origin': {'kind': 'reference', 'dataset_id': did}}
+    calls = []
+    plugin = SimpleNamespace(import_upload=lambda *a: entry, detail=lambda *a: entry,
+                             start=lambda *a, **kw: calls.append(kw) or entry,
+                             cutout_png=lambda *a, **kw: io.BytesIO(_png()))
+    monkeypatch.setitem(sys.modules, 'lds_remove_background', SimpleNamespace(studio=plugin))
+    monkeypatch.setattr(svc, 'background_available', lambda: True)
+    job = client.post(url, json={'action': 'start', 'phrase': 'subject'}).get_json()
+    assert calls[0]['keep'] == 'describe'
+    preview = client.post(url, json={**job, 'action': 'preview'}).get_json()
+    with app.app_context():
+        assert Path(svc._ref_path(svc.get_dataset(LOCAL_USER, did))) == old
+    assert client.post(url, json={**job, 'action': 'apply'}).status_code == 400
+    assert client.post(url, json={**job, 'action': 'apply', 'digest': preview['digest']}).status_code == 200
+    with app.app_context():
+        assert Path(svc._ref_path(svc.get_dataset(LOCAL_USER, did))) != old
+    assert old.read_bytes() == original

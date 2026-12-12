@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-11-reference-background',
+    date: '2026-12-11',
+    title: 'Preview a plain reference background',
+    blurb: 'Keep the subject or describe what stays. Apply keeps the previous file. Requires Remove Background 1.1.0.',
+  },
+  {
     id: '2026-12-11-krea-v2',
     date: '2026-12-11',
     title: 'Install Identity Edit v2 once',

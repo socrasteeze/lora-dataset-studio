@@ -1421,7 +1421,8 @@ export default function DatasetWorkspace({ ds, onBack }) {
                 <summary className="min-h-10 cursor-pointer py-2 text-sm font-semibold text-content lg:min-h-0">Generate Images</summary>
                 <div id="gf-reference" className="scroll-mt-20">
                   <div id="ds-add-reference" tabIndex={-1} className="scroll-mt-20 flex flex-col gap-1">
-                    <ReferencePanel refFilename={d.ref_filename} datasetId={d.id} onSetRef={ds.setRef}
+                    <ReferencePanel backgroundReady={d.remove_background} onApplied={() => ds.refresh(d.id)}
+                      refFilename={d.ref_filename} datasetId={d.id} onSetRef={ds.setRef}
                       onCropRef={() => setRefCrop(true)} onEditRef={() => setRefEdit(true)} busy={ds.busy} importBusy={importBusy} visionBusy={visionImportBusy} nonce={ds.refNonce}
                       extraRefs={d.ref_extra_filenames || []}
                       onAddExtraRef={ds.addExtraRef} onRemoveExtraRef={ds.removeExtraRef}

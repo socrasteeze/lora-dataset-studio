@@ -5398,7 +5398,63 @@ def commit_edited_reference(user_id, dataset_id, image_bytes):
         return _commit_edited_reference_locked(user_id, dataset_id, image_bytes)
 
 
-def _commit_edited_reference_locked(user_id, dataset_id, image_bytes):
+def background_available():
+    from flask import current_app, has_app_context
+    registry = current_app.extensions.get('lds_plugins') if has_app_context() else None
+    record = registry.records.get('remove_background') if registry else None
+    return bool(record and record.state == 'loaded' and record.manifest.version == '1.1.0')
+
+
+def reference_background(user_id, dataset_id, data):
+    import base64
+    import hashlib
+    from werkzeug.datastructures import FileStorage
+    if not background_available():
+        raise ValueError('Needs Remove Background 1.1.0')
+    from lds_remove_background import studio
+    with reference_mutation(dataset_id):
+        ds = get_dataset(user_id, dataset_id)
+        if not ds or not ds.ref_filename:
+            raise ValueError('Reference photo required')
+        background = data.get('background', 'grey')
+        if background not in ('grey', 'white', 'black'):
+            raise ValueError('Invalid background')
+        path = Path(_ref_path(ds))
+        origin = {'kind': 'reference', 'dataset_id': dataset_id}
+        action = data.get('action')
+        if action == 'start':
+            phrase = str(data.get('phrase') or '').strip()
+            if len(phrase) > 120:
+                raise ValueError('Use a shorter description')
+            with path.open('rb') as stream:
+                entry = studio.import_upload(user_id, FileStorage(stream, filename='reference.webp'), origin)
+            entry = studio.start(user_id, entry['id'], keep='describe' if phrase else 'subject',
+                                 kind='photo', phrase=phrase)
+            return {'id': entry['id'], 'run': entry['run']['id']}
+        ident = data.get('id')
+        if action not in ('preview', 'apply') or not isinstance(ident, str) or not re.fullmatch('[a-f0-9]{32}', ident):
+            raise ValueError('Invalid preview')
+        entry = studio.detail(user_id, ident)
+        run = entry.get('run') or {}
+        if (entry.get('origin') != origin or run.get('id') != data.get('run')
+                or hashlib.sha256(path.read_bytes()).hexdigest() != entry.get('digest')):
+            raise ValueError('Reference changed. Preview again.')
+        if run.get('status') in ('queued', 'running') and action == 'preview':
+            return {'pending': True}
+        if run.get('status') != 'done':
+            raise ValueError('Cutout unavailable. Preview again.')
+        result = studio.cutout_png(user_id, ident, background=background, clean=True).read()
+        digest = hashlib.sha256(result).hexdigest()
+        if action == 'preview':
+            return {'preview': base64.b64encode(result).decode('ascii'), 'digest': digest}
+        if data.get('digest') != digest:
+            raise ValueError('Preview changed. Preview again.')
+        _commit_edited_reference_locked(user_id, dataset_id, result, preserve=True)
+        invalidate_reference_edit(dataset_id)
+        return {'applied': True}
+
+
+def _commit_edited_reference_locked(user_id, dataset_id, image_bytes, *, preserve=False):
     """Promote an edited candidate (bytes) to BE the dataset reference. The edited
     image is the new source of truth, so it becomes BOTH ref_filename (working
     crop) and ref_original_filename (the full frame Crop re-reads) — a later crop
@@ -5454,6 +5510,8 @@ def _commit_edited_reference_locked(user_id, dataset_id, image_bytes):
     ds.ref_filename = new_ref
     ds.ref_original_filename = new_orig
     db.session.commit()
+    if preserve:
+        return new_ref
     # 4) Only now delete the superseded files (nothing in flight depends on them).
     for fn in (old_ref, old_orig):
         if fn and fn not in (new_ref, new_orig):
@@ -5651,6 +5709,7 @@ def dataset_payload(user_id, dataset_id):
         # reason to go looking; `services.path_guard` refuses the paste anyway.
         'storage_path': _dataset_path(ds.id),
         'ref_filename': ds.ref_filename,
+        'remove_background': background_available(),
         # Pixel size of the ACTIVE reference (the cropped one — that is the file
         # every engine is handed). Kept for crop-aware clients; Krea dataset cards
         # now use the selected card's target frame. None when unmeasurable.

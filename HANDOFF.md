@@ -1,5 +1,11 @@
 # HANDOFF
 
+### Carried-forward upstream review
+
+- Reference backgrounds (2026-12-11). Reviewed 80d6f04ec for the plugin interface.
+  Its 1.0.0 package stays excluded. Skipped the 807878eb4 catalog and 47734dd58
+  announcement. The local 1.1.0 integration needs verification with that package.
+
 ## Dataset caption formats (2026-12-01)
 
 - Auto caption format follows the training family: SDXL and Anima booru, Krea 2 krea, others prose. Krea uses one or two sentences for characters and one sentence for styles and concepts. A saved per-dataset format overrides it.
