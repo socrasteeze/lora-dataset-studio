@@ -3,8 +3,24 @@ import assert from 'node:assert/strict';
 import {
   TRAINED, NOT_TRAINED, normalizeTileSize, normalizeCollapsedMap,
   datasetKind, datasetMatches, kindsPresent, isTrained, groupDatasets,
-  normalizePageSize, libraryPageFor, paginate,
+  normalizePageSize, libraryPageFor, paginate, normalizeLibrarySort, sortDatasets,
 } from './datasetLibrary.js';
+
+test('library sorts by creation, natural name or total images before pagination', () => {
+  const rows = [
+    { id: 2, name: 'Set 10', images_total: 8 },
+    { id: 3, name: 'Alpha', images_total: 2 },
+    { id: 1, name: 'set 2', images_total: 8 },
+  ];
+  const ids = (sort) => sortDatasets(rows, normalizeLibrarySort(sort)).map((row) => row.id);
+  assert.deepEqual(ids('newest'), [3, 2, 1]);
+  assert.deepEqual(ids('oldest'), [1, 2, 3]);
+  assert.deepEqual(ids('name_asc'), [3, 1, 2]);
+  assert.deepEqual(ids('name_desc'), [2, 1, 3]);
+  assert.deepEqual(ids('images'), [2, 1, 3]);
+  assert.deepEqual(ids('stale'), [3, 2, 1]);
+  assert.deepEqual(rows.map((row) => row.id), [2, 3, 1]);
+});
 
 test('tile size preference only accepts S/M/L and defaults to M', () => {
   assert.equal(normalizeTileSize('S'), 'S');

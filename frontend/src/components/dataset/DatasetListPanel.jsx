@@ -6,7 +6,7 @@ import ShotIllustration from './ShotIllustration';
 import FullBackupControls from './FullBackupControls';
 import ExternalRecaptionDialog from './ExternalRecaptionDialog.jsx';
 import QuickSetDialog from './QuickSetDialog.jsx';
-import { Button, Chip, Input, btnClass, btnShape, fieldClass } from '../common/Controls.jsx';
+import { Button, Chip, Input, Select, btnClass, btnShape, fieldClass } from '../common/Controls.jsx';
 import Pagination from '../common/Pagination.jsx';
 import TileSizeControl from '../shared/TileSizeControl';
 import { HelpBadge } from '../../help/HelpMode';
@@ -23,6 +23,7 @@ import { contributions } from '../../plugins/registry.js';
 import { PluginPanel } from '../../plugins/PluginSlot.jsx';
 import {
   datasetMatches, groupDatasets, kindsPresent,
+  LIBRARY_SORTS, normalizeLibrarySort, sortDatasets,
   libraryPageFor, normalizeCollapsedMap, normalizePageSize, normalizeTileSize, paginate,
 } from '../../utils/datasetLibrary';
 
@@ -73,6 +74,7 @@ function EmptyState() {
 // data; same pattern as datasetGridTileSize / the CloudRuns group folds).
 // S = compact tiles, M = the historical photo grid, L = large previews.
 const TILE_SIZE_KEY = 'datasetLibraryTileSize';
+const SORT_KEY = 'datasetLibrarySort';
 const PAGE_SIZE_KEY = 'datasetLibraryPageSize';
 const COLLAPSED_KEY = 'datasetLibraryCollapsed_v1';
 const PREVIEWS_VISIBLE_KEY = 'datasetLibraryPreviewsVisible';
@@ -442,14 +444,18 @@ export default function DatasetListPanel({
   useEffect(() => {
     try { localStorage.setItem(PAGE_SIZE_KEY, String(pageSize)); } catch { /* ignore — private mode */ }
   }, [pageSize]);
+  const [sort, setSort] = useState(() => {
+    try { return normalizeLibrarySort(localStorage.getItem(SORT_KEY)); } catch { return 'newest'; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(SORT_KEY, sort); } catch { /* private mode */ }
+  }, [sort]);
   const [page, setPage] = useState(1);
-  const [appliedFilters, setAppliedFilters] = useState({ query: '', kindFilter: 'all', tileSize });
-  const viewPage = libraryPageFor(page, { query, kindFilter, tileSize }, appliedFilters);
-  if (viewPage !== page
-    || appliedFilters.query !== query
-    || appliedFilters.kindFilter !== kindFilter
-    || appliedFilters.tileSize !== tileSize) {
-    setAppliedFilters({ query, kindFilter, tileSize });
+  const filters = { query, kindFilter, tileSize, sort };
+  const [appliedFilters, setAppliedFilters] = useState(filters);
+  const viewPage = libraryPageFor(page, filters, appliedFilters);
+  if (Object.keys(filters).some((key) => filters[key] !== appliedFilters[key])) {
+    setAppliedFilters(filters);
     if (viewPage !== page) setPage(viewPage);
   }
   // Image requests are intentionally conditional below: when previews are
@@ -494,7 +500,7 @@ export default function DatasetListPanel({
     try { localStorage.setItem(TRAINED_FILTER_KEY, nextStatus); } catch { /* private mode */ }
   };
   const filtered = statusDatasets.filter((d) => datasetMatches(d, query, activeKind));
-  const paged = paginate(filtered, viewPage, pageSize);
+  const paged = paginate(sortDatasets(filtered, sort), viewPage, pageSize);
   const groups = groupDatasets(paged.items);
   // While a search/filter is active every section is forced open: a fold that
   // hides matches would read as lost datasets. Folding resumes when cleared.
@@ -503,7 +509,7 @@ export default function DatasetListPanel({
     <div className="flex flex-col gap-3">
       <div>
         <h1 className="sr-only">Datasets</h1>
-        <div className="relative z-30 grid items-center gap-2 xl:grid-cols-[repeat(3,8.5rem)_minmax(0,1fr)_repeat(3,8.5rem)_auto]">
+        <div className="relative z-30 grid items-center gap-2 xl:grid-cols-[repeat(3,8.5rem)_minmax(0,1fr)_auto_repeat(3,8.5rem)_auto]">
           <div className="grid grid-cols-3 gap-2 xl:contents">
             <Button variant="primary" className="min-w-0 !px-1 !text-xs sm:!px-3 sm:!text-sm"
               onClick={() => {
@@ -530,8 +536,12 @@ export default function DatasetListPanel({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search"
                 aria-label="Find a dataset"
-                className="col-span-full min-w-0 w-full xl:col-span-1"
+                className="min-w-0 w-full md:col-span-2 xl:col-span-1"
               />
+              <Select aria-label="Sort datasets" value={sort} onChange={(e) => setSort(e.target.value)}
+                className="min-w-0 w-full md:col-span-2 xl:col-span-1">
+                {LIBRARY_SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </Select>
               <Button size="md" onClick={cycleTrainedFilter} className="min-w-0 w-full !px-1"
                 aria-label={`${trainedFilter} ${statusDatasets.length}. Switch to ${nextStatus}`}>
                 <span className="truncate whitespace-nowrap">{trainedFilter} {statusDatasets.length}</span>

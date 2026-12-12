@@ -22,6 +22,14 @@ const IMAGES = [
 ];
 const order = (list) => list.map((i) => i.id);
 
+test('oldest and file name sorts work without analysis and sink missing names', () => {
+  const rows = [{ id: 3 }, { id: 2, filename: 'beta.png' }, { id: 1, filename: 'Zeta.png' }];
+  assert.deepEqual(order(sortDatasetImages(rows, 'added_asc')), [1, 2, 3]);
+  assert.deepEqual(order(sortDatasetImages(rows, 'name_asc')), [2, 1, 3]);
+  assert.deepEqual(order(sortDatasetImages(rows, 'name_desc')), [1, 2, 3]);
+  assert.deepEqual(order(rows), [3, 2, 1]);
+});
+
 // ---- dataset: the central assertion ---------------------------------------
 
 test('face similarity sorts both ways and sinks the unscored to the END', () => {
@@ -110,7 +118,7 @@ test('dataset menu greys out an entry until the pass it reads has run', () => {
     'an entry needing two passes names the first one still missing');
 
   const all = byId(datasetSortOptions([img(1, 0.5, 'keep', 'face')]));
-  assert.deepEqual(Object.values(all).map((o) => o.disabled), [false, false, false, false, false]);
+  assert.ok(Object.values(all).every((o) => !o.disabled));
   assert.deepEqual(Object.keys(all), DATASET_SORTS.map((s) => s.id));
 });
 

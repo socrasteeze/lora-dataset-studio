@@ -85,6 +85,13 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-12-dataset-sorts',
+    date: '2026-12-12',
+    title: 'Find datasets by age, name or image count',
+    blurb: 'The library remembers your sort order. Inside a dataset, sort images by file name or show the oldest first.',
+    to: '/datasets',
+  },
+  {
     id: '2026-12-11-view-swap',
     date: '2026-12-11',
     title: 'Swap a head with Klein 9B',

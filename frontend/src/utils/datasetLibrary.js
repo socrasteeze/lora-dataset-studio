@@ -20,6 +20,31 @@ export const NOT_TRAINED = ['not-trained', 'Not trained yet', CircleDashed];
 // previews. The workspace image grid uses the same sizes.
 const LIBRARY_TILE_SIZES = ['S', 'M', 'L'];
 export const LIBRARY_PAGE_SIZES = [24, 48, 96];
+export const LIBRARY_SORTS = [
+  ['newest', 'Newest'], ['oldest', 'Oldest'],
+  ['name_asc', 'Name A-Z'], ['name_desc', 'Name Z-A'],
+  ['images', 'Most images'],
+];
+
+export function normalizeLibrarySort(value) {
+  return LIBRARY_SORTS.some(([id]) => id === value) ? value : 'newest';
+}
+
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+// The API returns last edited first. IDs preserve creation order after edits.
+export function sortDatasets(datasets, sort) {
+  return [...datasets].sort((a, b) => {
+    const newest = b.id - a.id;
+    if (sort === 'oldest') return -newest;
+    if (sort === 'images') return (b.images_total ?? 0) - (a.images_total ?? 0) || newest;
+    if (sort === 'name_asc' || sort === 'name_desc') {
+      const order = byName.compare(a.name || '', b.name || '');
+      return (sort === 'name_asc' ? order : -order) || newest;
+    }
+    return newest;
+  });
+}
 
 /** Clamp a stored tile-size preference to a valid value (default 'M'). */
 export function normalizeTileSize(v) {

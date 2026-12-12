@@ -245,21 +245,13 @@ const NEEDS = {
   },
 };
 
-/** Dataset sort entries.
- *
- *  Two families, and they answer different questions. The MEASURED one (face
- *  similarity) ranks the whole grid best-to-worst; the CATEGORICAL one (shot
- *  type) does not rank anything, it puts like next to like. Asked for by
- *  .samexit (Discord) three times over four days: the generated list mixes face,
- *  bust, body and back shots together, which is exactly the wrong arrangement
- *  for the only question being asked at that moment — "do I have too many of
- *  these, not enough of those, and which of these near-identical ones do I
- *  keep?". Nothing else a dataset row carries is offered here: aesthetics and
- *  sharpness are BANK columns, so a menu entry for them could only ever be
- *  greyed out. */
+/** Dataset sort entries. Addition order and file names need no analysis pass. */
 export const DATASET_SORTS = [
   { id: 'default', label: 'Newest first',
     title: 'Most recent first.' },
+  { id: 'added_asc', label: 'Oldest first', title: 'Show the earliest additions first.' },
+  { id: 'name_asc', label: 'Name A-Z', title: 'File name, ignoring case.' },
+  { id: 'name_desc', label: 'Name Z-A', title: 'Reverse file name order, ignoring case.' },
   { id: 'face_desc', label: 'Face similarity ↓', needs: ['face'],
     title: 'Closest to the reference first.' },
   { id: 'face_asc', label: 'Face similarity ↑', needs: ['face'],
@@ -285,10 +277,15 @@ const faceScore = (img) => {
   return (typeof v === 'number' && Number.isFinite(v)) ? v : null;
 };
 
+const fileName = (img) => img.filename?.toLowerCase() || null;
+
 /** Each entry is a LIST of ordering steps, applied in order, the next one
  *  breaking the ties the previous left. One step is the historical case; two is
  *  what turns a grouping into something you can also act on. */
 const DATASET_SORT_SPECS = {
+  added_asc: [{ value: (img) => img.id, direction: 'asc' }],
+  name_asc: [{ value: fileName, direction: 'asc' }],
+  name_desc: [{ value: fileName, direction: 'desc' }],
   face_desc: [{ value: faceScore, direction: 'desc' }],
   face_asc: [{ value: faceScore, direction: 'asc' }],
   shot: [{ value: framingRank, direction: 'asc' }],
@@ -323,7 +320,7 @@ export function sortDatasetImages(images, sortId) {
       const va = step.value(a);
       const vb = step.value(b);
       if ((va === null) !== (vb === null)) return va === null ? 1 : -1;
-      if (va !== null && va !== vb) return (va - vb) * dir;
+      if (va !== null && va !== vb) return (va < vb ? -1 : 1) * dir;
     }
     return (b.id || 0) - (a.id || 0);
   });
