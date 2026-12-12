@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-11-krea-v2',
+    date: '2026-12-11',
+    title: 'Install Identity Edit v2 once',
+    blurb: 'Krea 2 Edit keeps older weights selectable and preserves custom tuning.',
+  },
+  {
     id: '2026-12-11-triage-retry',
     date: '2026-12-11',
     title: 'Clear low scores or try again',

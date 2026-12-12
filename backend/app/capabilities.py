@@ -2369,7 +2369,7 @@ def _comfyui_caps_section(comfy, base_dir, comfy_dir, comfy_launcher,
     validity, launcher support, the model scan, and every per-engine gap
     list the Setup screen turns into a button."""
     from .services import lanpaint_helper as _lph
-    from .services import krea_sampler_helper as _ksh
+    from .services import krea_sampler_helper as _ksh, krea_edit_helper
     return {
         'reachable': comfy['ok'],
         # WHY it isn't reachable, when it isn't: 'ok' | 'slow' | 'unreachable'
@@ -2412,6 +2412,7 @@ def _comfyui_caps_section(comfy, base_dir, comfy_dir, comfy_launcher,
         # (krea_edit_helper.KREA_ASSETS) and the custom-node class_types this
         # ComfyUI doesn't expose. Empty + empty => the engine is ready.
         'krea_missing': krea_missing,
+        'krea_identity_v2': bool(krea_edit_helper._lora_abs('krea/krea2_identity_edit_v2.safetensors')),
         # The ComfyUI-relative name of the Krea base the next run WILL load
         # (pin honoured, else the election). '' = none on disk. Published so
         # the Settings field can name it instead of promising "auto".

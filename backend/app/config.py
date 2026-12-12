@@ -115,7 +115,7 @@ _prefer_env_file_secrets()
 # config.json, so a changed DEFAULTS value alone would never reach it. This
 # marker lets us distinguish that one-time profile migration from settings the
 # user changes after the new profile is available.
-KREA_CALIBRATION_VERSION = 5
+KREA_CALIBRATION_VERSION = 6
 _LEGACY_KREA_GROUNDING_PX = 1024.0
 _LEGACY_KREA_REF_BOOST = 4.0
 _PREVIOUS_KREA_GROUNDING_PX = 512.0
@@ -1054,21 +1054,11 @@ DEFAULTS = {
         # reference is shown to the vision text-encoder at. LOW = follows the
         # PROMPT (more variety, weaker likeness); HIGH = RESEMBLES the reference
         # (stronger likeness, but it starts copying the pose and the outfit you
-        # asked it to change). 1024 stays the identity-first grounding. It ships
-        # with ref_boost 2.0 (v5). v4 shipped this same grounding with ref_boost
-        # 4.0; only that exact stored triple is rewritten.
-        'grounding_px': 1024,
-        # 8 = the few-step count the Turbo graph is built for (cfg 1.0,
-        # euler/simple — the pack reference workflow's own, and the v3 default).
-        # v4 shipped 12, the count that calibration run used. cfg is pinned at
-        # 1.0 in code (guidance-distilled model) and is deliberately NOT a setting.
-        'steps': 8,
+        # asked it to change).
+        'grounding_px': 768,
+        'steps': 11,
         'identity_lora_strength': 1.0,
-        # How hard the source latent is pushed back into the model each step.
-        # 2.0 is the v5 pull, paired with grounding 1024. v4 shipped 4.0.
-        # See _migrate_krea_pose_profile: an untouched v4 triple moves here, and
-        # a value the user changed does not.
-        'ref_boost': 2.0,
+        'ref_boost': 3.0,
     },
     # The ✨ Upscale & improve pass — which engine runs it. Its own namespace
     # rather than a key under `klein`, because the whole point of the setting is
@@ -1322,6 +1312,7 @@ def _migrate_krea_pose_profile(conf: dict, stored: dict, incoming: dict | None =
       * v2: 512 / 1.0 / 10
       * v3: 512 / 0.25 / 8
       * v4: 1024 / 4.0 / 12
+      * v5: 1024 / 2.0 / 8 (migrate unchanged fields individually)
 
     Any other value is an intentional choice and is left alone. An explicit
     save of a calibration knob is also intentional and gets the marker rather
@@ -1342,6 +1333,13 @@ def _migrate_krea_pose_profile(conf: dict, stored: dict, incoming: dict | None =
     explicit_calibration = isinstance(incoming_krea, dict) and any(
         key in incoming_krea for key in ('grounding_px', 'ref_boost', 'steps'))
     if explicit_calibration:
+        krea['calibration_version'] = KREA_CALIBRATION_VERSION
+        return conf
+
+    if stored_version == 5:
+        for key, previous in (('grounding_px', 1024), ('ref_boost', 2.0), ('steps', 8)):
+            if _number_is(stored_krea.get(key), previous):
+                krea[key] = DEFAULTS['krea'][key]
         krea['calibration_version'] = KREA_CALIBRATION_VERSION
         return conf
 

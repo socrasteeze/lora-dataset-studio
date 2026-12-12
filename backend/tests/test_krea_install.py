@@ -133,7 +133,7 @@ def test_the_civitai_lora_never_receives_the_hugging_face_token(app, tmp_path, m
                             _FakeGet(payload=_safetensors(), capture=cap))
         setup_installer._runs['krea_identity_lora'] = setup_installer._new_run()
         rc = setup_installer._run_model_download('krea_identity_lora')
-    assert rc == 0
+    assert rc != 0  # Synthetic weights fail the published digest.
     assert 'civitai.com' in cap['url']
     assert not (cap['headers'] or {}).get('Authorization')
 
@@ -190,36 +190,29 @@ def test_a_login_page_served_as_200_is_rejected_and_deleted(app, tmp_path, monke
     assert 'not usable weights' in log
 
 
-def test_a_krea_asset_the_user_already_placed_is_never_re_downloaded(app, tmp_path, monkeypatch):
-    """Retrofit: someone who dropped the identity LoRA in loras/ under their own
-    name must not watch 1.8 GB download again. The engine's resolver is the
-    authority on "installed", not one hardcoded path.
-
-    The fixture is REAL safetensors now, because the resolver's answer alone is no
-    longer enough: "it resolves" had to become "it loads" or a hand-placed HTML
-    gate page kept certifying itself (test_setup_presence_integrity). A one-byte
-    placeholder is, correctly, a corrupted download."""
-    import json
-    import struct
-    from app import setup_installer, config
+def test_v2_installs_once_beside_v1(app, tmp_path, monkeypatch):
+    import hashlib
+    from app import setup_installer as setup, config
     base = _make_comfyui(tmp_path)
-    mine = base / 'models' / 'loras' / 'my-stuff'
-    mine.mkdir(parents=True)
-    _hdr = json.dumps({'w': {'dtype': 'F16', 'shape': [1], 'data_offsets': [0, 2]}}).encode()
-    (mine / 'krea2_identity_edit_renamed.safetensors').write_bytes(
-        struct.pack('<Q', len(_hdr)) + _hdr + b'\x00' * 64)
-
-    def _boom(*a, **kw):
-        raise AssertionError('a download was started for an asset already on disk')
-
+    action = 'krea_identity_lora'
+    spec = setup.model_download_spec(action)
+    assert spec['url'] == 'https://civitai.com/api/download/models/3409322?fileId=3301281'
+    assert spec['sha256'] == 'c53843f9451963a6cb3c22dc4975205056b93a6575fb9347dd2bc6e055ef9877'
+    assert spec['dest'] == ('loras', 'krea', 'krea2_identity_edit_v2.safetensors')
+    payload = _safetensors()
+    old = base / 'models' / 'loras' / 'krea' / 'krea2_identity_edit_v1_2.safetensors'
+    old.parent.mkdir(parents=True, exist_ok=True)
+    old.write_bytes(payload)
     with app.app_context():
         config.save_config({'comfyui': {'base_dir': str(base)}})
-        monkeypatch.setattr(setup_installer.requests, 'get', _boom)
-        setup_installer._runs['krea_identity_lora'] = setup_installer._new_run()
-        rc = setup_installer._run_model_download('krea_identity_lora')
-    assert rc == 0
-    assert any('already installed' in l
-               for l in setup_installer._runs['krea_identity_lora']['log'])
+        setup._runs[action] = setup._new_run()
+        monkeypatch.setattr(setup.requests, 'get', _FakeGet(payload=payload))
+        assert setup._run_model_download(action) != 0
+        monkeypatch.setitem(spec, 'sha256', hashlib.sha256(payload).hexdigest())
+        assert setup._run_model_download(action) == 0
+        monkeypatch.setattr(setup.requests, 'get', lambda *a, **kw: pytest.fail('duplicate download'))
+        assert setup._run_model_download(action) == 0
+        assert old.read_bytes() == payload
 
 
 def test_install_everything_does_not_silently_pull_20gb_of_krea():

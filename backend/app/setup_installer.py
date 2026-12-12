@@ -177,16 +177,13 @@ _KREA_DOWNLOADS = {
     # asserts: measured open on 2026-07-27 from one IP, and Civitai gates parts
     # of its catalogue (NSFW, early access, creator restrictions) with rules that
     # have changed before and vary by country. So: try without a key, send one
-    # when it exists, and turn a 401/403 into instructions. This is the older
-    # download name. The shipped krea.identity_lora default is the v2 file;
-    # when that name is absent, resolve_krea_identity_lora still accepts this
-    # krea2_identity_edit* file. The URL stays this model — the bytes are not
-    # renamed to v2.
+    # when it exists, and turn a 401/403 into instructions.
     'krea_identity_lora': {
-        'url': 'https://civitai.com/api/download/models/3139172',
-        'dest': ('loras', 'krea', 'krea2_identity_edit_v1_2.safetensors'),
+        'url': 'https://civitai.com/api/download/models/3409322?fileId=3301281',
+        'dest': ('loras', 'krea', 'krea2_identity_edit_v2.safetensors'),
         'min_free_gb': 3, 'gated': False, 'auth': 'civitai',
-        'min_bytes': 512 * 1024,
+        'min_bytes': 1743 * 1000 * 1000,
+        'sha256': 'c53843f9451963a6cb3c22dc4975205056b93a6575fb9347dd2bc6e055ef9877',
         'license_url': 'https://civitai.com/models/2761113',
     },
 }
@@ -1358,6 +1355,8 @@ def install_group_plan(group, caps=None) -> list:
     if not c.get('dir_valid'):
         return []                      # nowhere to install into — never guess a path
     missing_assets = _broken_or_missing(c.get(keys['missing']), c.get(keys['invalid']))
+    if group == 'krea' and c.get('krea_identity_v2') is False:
+        missing_assets.add('krea_identity_lora')
     # Does the pack need INSTALLING? Three states, and the difference matters:
     #   on disk                -> no. Missing nodes then mean a ComfyUI RESTART, and
     #                             re-running the installer would only log "already
@@ -3818,7 +3817,8 @@ def _run_primary_download(action) -> int:
         _drop_condemned(action, condemned)
         _append(action, 'already available via a configured extra_model_paths.yaml root - skipping download')
         return 0
-    if _krea_asset_already_installed(action):
+    # An older selectable identity LoRA does not satisfy a v2 install.
+    if action != 'krea_identity_lora' and _krea_asset_already_installed(action):
         _drop_condemned(action, condemned)
         _append(action, 'already installed · the engine already resolves this asset from a '
                         'file you have; skipping download')

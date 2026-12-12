@@ -36,12 +36,12 @@ export const KREA_GROUNDING_MIN = 512;
 export const KREA_GROUNDING_MAX = 1536;
 export const KREA_GROUNDING_STEP = 64;
 
-// Mirrors krea_edit_helper._steps()'s clamp: _clamp(..., 1, 50, 8.0).
+// Mirrors krea_edit_helper._steps()'s clamp: _clamp(..., 1, 50, 11.0).
 export const KREA_STEPS_MIN = 1;
 export const KREA_STEPS_MAX = 50;
 export const KREA_STEPS_STEP = 1;
 
-// Mirrors krea_edit_helper._ref_boost's clamp: _clamp(..., 0.0, 10.0, 0.25).
+// Mirrors krea_edit_helper._ref_boost's clamp: _clamp(..., 0.0, 10.0, 3.0).
 export const KREA_REF_BOOST_MIN = 0;
 export const KREA_REF_BOOST_MAX = 10;
 export const KREA_REF_BOOST_STEP = 0.25;
@@ -71,7 +71,7 @@ const round2 = (n) => Math.round(n * 100) / 100;
    config_defaults still lands on the value the graph would have used. */
 export const clampRefBoost = (v, fallback) =>
   round2(clampDial(v, KREA_REF_BOOST_MIN, KREA_REF_BOOST_MAX,
-    clampDial(fallback, KREA_REF_BOOST_MIN, KREA_REF_BOOST_MAX, 0.25)));
+    clampDial(fallback, KREA_REF_BOOST_MIN, KREA_REF_BOOST_MAX, 3)));
 
 export const clampIdentityStrength = (v, fallback) =>
   round2(clampDial(v, KREA_IDENTITY_STRENGTH_MIN, KREA_IDENTITY_STRENGTH_MAX,
@@ -81,15 +81,15 @@ export const clampIdentityStrength = (v, fallback) =>
    snaps to the same grid rather than showing a number the graph would move. */
 export const clampGrounding = (v, fallback) => {
   const raw = clampDial(v, KREA_GROUNDING_MIN, KREA_GROUNDING_MAX,
-    clampDial(fallback, KREA_GROUNDING_MIN, KREA_GROUNDING_MAX, 512));
+    clampDial(fallback, KREA_GROUNDING_MIN, KREA_GROUNDING_MAX, 768));
   return Math.round(raw / KREA_GROUNDING_STEP) * KREA_GROUNDING_STEP;
 };
 
-/* `8` is krea_edit_helper._steps()'s own fallback AND DEFAULTS['krea']['steps'],
+/* `11` is krea_edit_helper._steps()'s own fallback AND DEFAULTS['krea']['steps'],
    so a backend too old to send config_defaults still lands where the graph runs. */
 export const clampSteps = (v, fallback) => Math.round(
   clampDial(v, KREA_STEPS_MIN, KREA_STEPS_MAX,
-    clampDial(fallback, KREA_STEPS_MIN, KREA_STEPS_MAX, 8)));
+    clampDial(fallback, KREA_STEPS_MIN, KREA_STEPS_MAX, 11)));
 
 /** What the sampler-step count currently means. Krea 2 Turbo is
  *  guidance-distilled: past its calibrated window more steps buy waiting, not

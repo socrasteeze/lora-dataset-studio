@@ -758,15 +758,15 @@ def grounding_px():
     RESEMBLES it (stronger likeness, but it also starts copying the pose and the
     outfit it was told to change).
 
-    512 is the measured dataset default: it retains identity while allowing pose
+    768 is the dataset default: it retains identity while allowing pose
     and expression instructions to win. Clamped and snapped to a multiple of 64
     (the encoder's patch grid)."""
-    v = _clamp(cfg.get('krea.grounding_px'), GROUNDING_PX_MIN, GROUNDING_PX_MAX, 512.0)
+    v = _clamp(cfg.get('krea.grounding_px'), GROUNDING_PX_MIN, GROUNDING_PX_MAX, 768.0)
     return int(round(v / 64) * 64)
 
 
 def _steps():
-    return int(_clamp(cfg.get('krea.steps'), 1, 50, 8.0))
+    return int(_clamp(cfg.get('krea.steps'), 1, 50, 11.0))
 
 
 def _identity_strength():
@@ -774,7 +774,7 @@ def _identity_strength():
 
 
 def _ref_boost():
-    return _clamp(cfg.get('krea.ref_boost'), 0.0, 10.0, 0.25)
+    return _clamp(cfg.get('krea.ref_boost'), 0.0, 10.0, 3.0)
 
 
 # --- Optional always-on generation LoRAs -------------------------------------
@@ -924,9 +924,9 @@ def build_workflow(source_image, prompt, *, unet, clip, vae, lora_name,
     `extra_source_image` (optional): the ComfyUI input filename of a SECOND
     reference. The node pack exposes exactly one extra slot (`source_image_b` /
     `image_b`) — there is no third, so this is a single name, not a list."""
-    steps = 8 if steps is None else max(1, int(steps))
-    grounding = 512 if grounding is None else int(grounding)
-    ref_boost = 0.25 if ref_boost is None else float(ref_boost)
+    steps = 11 if steps is None else max(1, int(steps))
+    grounding = 768 if grounding is None else int(grounding)
+    ref_boost = 3.0 if ref_boost is None else float(ref_boost)
     lora_strength = 1.0 if lora_strength is None else float(lora_strength)
     g = {
         '1': {'class_type': 'UNETLoader',

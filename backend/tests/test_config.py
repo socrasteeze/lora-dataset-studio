@@ -221,18 +221,18 @@ def test_legacy_krea_default_pair_migrates_on_read_and_persists_on_next_save(tmp
 
     # Reads do not rewrite user configuration, but the corrected profile applies
     # immediately to generation on an upgraded install.
-    assert config.get('krea.grounding_px') == 1024
-    assert config.get('krea.ref_boost') == 2.0
-    assert config.get('krea.steps') == 8
+    assert config.get('krea.grounding_px') == 768
+    assert config.get('krea.ref_boost') == 3.0
+    assert config.get('krea.steps') == 11
     untouched = json.loads(path.read_text(encoding='utf-8'))
     assert untouched['krea'] == {'grounding_px': 1024, 'ref_boost': 4.0}
 
     # Its next ordinary Settings save records the one-time migration too.
     config.save_config({'server': {'port': 5051}})
     saved = json.loads(path.read_text(encoding='utf-8'))['krea']
-    assert saved['grounding_px'] == 1024
-    assert saved['ref_boost'] == 2.0
-    assert saved['steps'] == 8
+    assert saved['grounding_px'] == 768
+    assert saved['ref_boost'] == 3.0
+    assert saved['steps'] == 11
     assert saved['calibration_version'] == config.KREA_CALIBRATION_VERSION
 
 
@@ -243,9 +243,9 @@ def test_previous_krea_default_profile_migrates_but_a_v2_custom_profile_survives
         'calibration_version': 2, 'grounding_px': 512, 'ref_boost': 1.0, 'steps': 10,
     }}), encoding='utf-8')
     config = _fresh(monkeypatch, tmp_path)
-    assert config.get('krea.grounding_px') == 1024
-    assert config.get('krea.ref_boost') == 2.0
-    assert config.get('krea.steps') == 8
+    assert config.get('krea.grounding_px') == 768
+    assert config.get('krea.ref_boost') == 3.0
+    assert config.get('krea.steps') == 11
 
     path.write_text(json.dumps({'krea': {
         'calibration_version': 2, 'grounding_px': 512, 'ref_boost': 0.5, 'steps': 8,
@@ -306,9 +306,9 @@ def test_v3_krea_default_profile_migrates_but_a_v3_custom_profile_survives(
         'calibration_version': 3, 'grounding_px': 512, 'ref_boost': 0.25, 'steps': 8,
     }}), encoding='utf-8')
     config = _fresh(monkeypatch, tmp_path)
-    assert config.get('krea.grounding_px') == 1024
-    assert config.get('krea.ref_boost') == 2.0
-    assert config.get('krea.steps') == 8
+    assert config.get('krea.grounding_px') == 768
+    assert config.get('krea.ref_boost') == 3.0
+    assert config.get('krea.steps') == 11
 
     # One dial moved by hand = a profile the user owns. Untouched, in full.
     path.write_text(json.dumps({'krea': {
@@ -333,9 +333,9 @@ def test_v4_krea_default_profile_migrates_but_a_custom_profile_survives(
         'calibration_version': 4, 'grounding_px': 1024, 'ref_boost': 4.0, 'steps': 12,
     }}), encoding='utf-8')
     config = _fresh(monkeypatch, tmp_path)
-    assert config.get('krea.grounding_px') == 1024
-    assert config.get('krea.ref_boost') == 2.0
-    assert config.get('krea.steps') == 8
+    assert config.get('krea.grounding_px') == 768
+    assert config.get('krea.ref_boost') == 3.0
+    assert config.get('krea.steps') == 11
     untouched = json.loads(path.read_text(encoding='utf-8'))['krea']
     assert untouched['ref_boost'] == 4.0
     assert untouched['steps'] == 12
@@ -369,9 +369,16 @@ def test_a_fresh_install_gets_the_current_krea_profile(tmp_path, monkeypatch):
     """No config.json at all: what a brand-new install actually generates with."""
     config = _fresh(monkeypatch, tmp_path)
     assert config.get('krea.base_model') == ''
-    assert config.get('krea.grounding_px') == 1024
-    assert config.get('krea.ref_boost') == 2.0
-    assert config.get('krea.steps') == 8
+    assert config.get('krea.grounding_px') == 768
+    assert config.get('krea.ref_boost') == 3.0
+    assert config.get('krea.steps') == 11
     assert config.get('krea.identity_lora') == 'krea/krea2_identity_edit_v2.safetensors'
     assert config.get('krea.identity_lora_strength') == 1.0
-    assert config.get('krea.calibration_version') == 5
+    assert config.get('krea.calibration_version') == 6
+
+
+def test_krea_v5_preserves_custom_pull():
+    from app import config
+    stored = {'krea': dict(calibration_version=5, grounding_px=1024, ref_boost=1.25, steps=8)}
+    result = config._migrate_krea_pose_profile({'krea': dict(stored['krea'])}, stored)
+    assert result['krea'] == dict(calibration_version=6, grounding_px=768, ref_boost=1.25, steps=11)

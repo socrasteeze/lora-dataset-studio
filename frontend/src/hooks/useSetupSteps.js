@@ -801,7 +801,7 @@ export const INSTALL_ALL_ACTION_LABELS = {
   krea_model: 'Krea 2 base model (Turbo)',
   krea_text_encoder: 'Krea 2 text encoder',
   krea_vae: 'Krea 2 VAE',
-  krea_identity_lora: 'Krea 2 Identity Edit LoRA',
+  krea_identity_lora: 'Krea 2 Identity Edit v2',
   lanpaint_nodes: 'LanPaint sampler (masked Repair)',
 }
 
@@ -843,6 +843,7 @@ export function kreaInstallPlan(caps) {
   // absent — otherwise the one-click button silently plans nothing and the user is
   // left with a green screen and a dark engine.
   const missing = brokenOrMissing(cu.krea_missing, cu.krea_invalid)
+  if (cu.krea_identity_v2 === false) missing.push('krea_identity_lora')
   // On disk -> nothing to install (missing nodes then mean a RESTART). Reported
   // missing -> install. Reported present -> already there under another folder
   // name, never clone a duplicate. No answer at all (ComfyUI stopped: the node

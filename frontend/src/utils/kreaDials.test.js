@@ -52,10 +52,10 @@ test('the fallback comes from the server, and only then from the mirrored litera
   assert.equal(clampIdentityStrength(null, 0.8), 0.8);
   // A backend too old to send config_defaults: the literal mirrors the server's
   // own clamp fallback, so we land on the value the graph would have used.
-  assert.equal(clampRefBoost(null, undefined), 0.25);
+  assert.equal(clampRefBoost(null, undefined), 3);
   assert.equal(clampIdentityStrength(null, undefined), 1.0);
   // A nonsense default is not trusted either.
-  assert.equal(clampRefBoost(null, 'banana'), 0.25);
+  assert.equal(clampRefBoost(null, 'banana'), 3);
 });
 
 test('slider float noise is rounded, never accumulated', () => {
@@ -110,9 +110,9 @@ test('grounding and steps also fall back to the server default, not to 0', () =>
   assert.equal(clampGrounding(null, 768), 768);
   assert.equal(clampSteps(undefined, 12), 12);
   // Backend too old to send config_defaults: the mirrored literal is the
-  // server's OWN fallback (512 / 8), so we land where the graph would.
-  assert.equal(clampGrounding(null, undefined), 512);
-  assert.equal(clampSteps(null, undefined), 8);
+  // server's OWN fallback (768 / 11), so we land where the graph would.
+  assert.equal(clampGrounding(null, undefined), 768);
+  assert.equal(clampSteps(null, undefined), 11);
 });
 
 test('the two new dials get a phrase as well', () => {

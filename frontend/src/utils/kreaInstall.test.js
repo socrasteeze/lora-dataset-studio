@@ -180,3 +180,9 @@ test('the per-piece repair menu covers Krea too, pack included', () => {
   // exists at all — it was missing entirely, which is what made Krea invisible.
   assert.ok(cat.krea_nodes);
 });
+
+test('a working older identity LoRA still offers the v2 install', () => {
+  const installed = { dir_valid: true, reachable: true, krea_missing: [] }
+  assert.deepEqual(kreaInstallPlan(caps({ ...installed, krea_identity_v2: false })), ['krea_identity_lora'])
+  assert.deepEqual(kreaInstallPlan(caps({ ...installed, krea_identity_v2: true })), [])
+})

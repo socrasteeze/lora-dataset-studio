@@ -547,7 +547,7 @@ def test_the_sampler_settings_are_the_measured_ones():
     ks = next(n for n in g.values() if n['class_type'] == 'KSampler')['inputs']
     assert ks['cfg'] == 1.0, 'guidance-distilled: any other cfg is a mistake'
     assert (ks['sampler_name'], ks['scheduler']) == ('euler', 'simple')
-    assert ks['steps'] == 8
+    assert ks['steps'] == 11
 
 
 def test_the_krea_graph_defaults_favor_prompt_adherence_without_weakening_identity():
@@ -555,8 +555,8 @@ def test_the_krea_graph_defaults_favor_prompt_adherence_without_weakening_identi
     encodes = [n for n in g.values() if n['class_type'] == 'Krea2EditGroundedEncode']
     patch = next(n for n in g.values() if n['class_type'] == 'Krea2EditModelPatch')
     lora = next(n for n in g.values() if n['class_type'] == 'LoraLoaderModelOnly')
-    assert {n['inputs']['grounding_px'] for n in encodes} == {512}
-    assert patch['inputs']['ref_boost'] == 0.25
+    assert {n['inputs']['grounding_px'] for n in encodes} == {768}
+    assert patch['inputs']['ref_boost'] == 3.0
     assert lora['inputs']['strength_model'] == 1.0
 
 
@@ -602,8 +602,8 @@ def test_a_second_reference_does_not_move_the_boost_off_the_primary():
     user's tuned value would land on the extra and the primary would silently
     fall back to the hardcoded 1.0."""
     one, two = _patch_inputs(_graph()), _patch_inputs(_graph_with_extra())
-    assert (one['ref_boost'], one['ref_boost_a']) == (0.25, 1.0)
-    assert two['ref_boost'] == two['ref_boost_a'] == 0.25
+    assert (one['ref_boost'], one['ref_boost_a']) == (3.0, 1.0)
+    assert two['ref_boost'] == two['ref_boost_a'] == 3.0
 
 
 def test_no_second_reference_leaves_the_graph_exactly_as_it_was():
@@ -638,18 +638,17 @@ def test_no_loader_value_is_ever_hardcoded_in_the_graph_builder():
 
 def test_grounding_is_clamped_and_snapped_and_junk_degrades_to_the_default(krea):
     keh, _base, config = krea
-    # v5: grounding stays 1024, the pull ships at 2.0.
-    assert config.get('krea.grounding_px') == 1024
-    assert config.get('krea.ref_boost') == 2.0
-    assert config.get('krea.steps') == 8
-    assert keh.grounding_px() == 1024
-    assert keh._ref_boost() == 2.0
+    assert config.get('krea.grounding_px') == 768
+    assert config.get('krea.ref_boost') == 3.0
+    assert config.get('krea.steps') == 11
+    assert keh.grounding_px() == 768
+    assert keh._ref_boost() == 3.0
     config.save_config({'krea': {'grounding_px': 700}})
     assert keh.grounding_px() == 704, 'snapped to the 64px patch grid'
     config.save_config({'krea': {'grounding_px': 99999}})
     assert keh.grounding_px() == keh.GROUNDING_PX_MAX
     config.save_config({'krea': {'grounding_px': 'a lot'}})
-    assert keh.grounding_px() == 512
+    assert keh.grounding_px() == 768
 
 
 # --- prompt: negations the model ignores become positive directives ---------
