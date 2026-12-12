@@ -2299,6 +2299,10 @@ const TOPICS = [
   // recipe above: the question is not "what may I change?" but "why do my
   // previews look like sketches?", and the answer is a property of the BASE —
   // which is also why the searched words are symptoms, not setting names.
+  { id: 'training.disable_sampling', kind: 'setting', title: 'No previews',
+    keywords: ['disable_sampling', 'disable sampling', 'skip previews', 'save checkpoint', 'saves kept'],
+    guide: { chapter: 'settings-reference', anchor: 'checkpoints-and-previews' },
+    app: { route: '/datasets?section=training' } },
   { id: 'training.preview_quality', kind: 'setting',
     title: 'Preview quality · steps and CFG',
     keywords: ['preview', 'previews', 'sample', 'samples', 'sample steps', 'steps',

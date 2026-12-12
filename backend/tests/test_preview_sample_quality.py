@@ -154,7 +154,7 @@ _FAMILY_JOB_CASES = [
 ]
 
 
-def _sample_block(app, tmp_path, family, variant, settings):
+def _job_process(app, tmp_path, family, variant, settings):
     from app.services import face_dataset_service as svc
     from app.models import FaceDatasetImage
     from app.config import LOCAL_USER
@@ -176,13 +176,42 @@ def _sample_block(app, tmp_path, family, variant, settings):
         ds.train_settings = _json.dumps(settings)
         svc.db.session.commit()
         job = lt.build_job_config(ds, str(tmp_path), steps=1000)
-        return job['config']['process'][0]['sample']
+        return job['config']['process'][0]
+
+
+@pytest.mark.parametrize('family,variant', [*_FAMILY_JOB_CASES, ('qwenimage21', None)])
+def test_disable_sampling_reaches_train_config(app, tmp_path, family, variant):
+    process = _job_process(app, tmp_path, family, variant, {'disable_sampling': True})
+    assert process['train']['disable_sampling'] is True
+    assert 'disable_sampling' not in process['sample']
+
+
+def test_sampling_resume_and_reset(app):
+    from app.config import LOCAL_USER
+    from app.services import face_dataset_service as svc
+
+    with app.app_context():
+        ds = svc.create_dataset(LOCAL_USER, 'Sample test', 'sample_test')
+        for value in (True, False, 'auto', True, None):
+            patch = lt.validate_resume_overrides({'disable_sampling': value})
+            effective = lt.update_train_settings(LOCAL_USER, ds.id, patch)
+            assert effective['disable_sampling'] is (value is True)
+            stored = lt.snapshot_train_settings(LOCAL_USER, ds.id)
+            if isinstance(value, bool):
+                assert stored['disable_sampling'] is value
+            else:
+                assert 'disable_sampling' not in stored
+        for bad in (1, 'false'):
+            with pytest.raises(ValueError, match='disable_sampling'):
+                lt.validate_resume_overrides({'disable_sampling': bad})
+            with pytest.raises(ValueError, match='disable_sampling'):
+                lt.update_train_settings(LOCAL_USER, ds.id, {'disable_sampling': bad})
 
 
 @pytest.mark.parametrize('family,variant', _FAMILY_JOB_CASES)
 def test_the_override_reaches_the_emitted_sample_block(app, tmp_path, family, variant):
-    block = _sample_block(app, tmp_path, family, variant,
-                          {'sample_steps': 17, 'sample_guidance': 2.5})
+    block = _job_process(app, tmp_path, family, variant,
+                         {'sample_steps': 17, 'sample_guidance': 2.5})['sample']
     assert block['sample_steps'] == 17
     assert block['guidance_scale'] == 2.5
 
@@ -192,7 +221,9 @@ def test_without_an_override_the_emitted_block_is_the_shipped_default(
         app, tmp_path, family, variant):
     """The reproducibility half: same family, nothing stored, same two numbers as
     before this feature existed."""
-    block = _sample_block(app, tmp_path, family, variant, {})
+    process = _job_process(app, tmp_path, family, variant, {})
+    assert 'disable_sampling' not in process['train']
+    block = process['sample']
     ds = _DS(family, variant)
     steps, guidance = lt._sample_recipe_defaults(ds)
     assert block['sample_steps'] == steps

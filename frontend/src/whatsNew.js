@@ -85,6 +85,20 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-12-no-previews',
+    date: '2026-12-12',
+    title: 'Skip training previews',
+    blurb: 'Select No previews in Advanced to skip sample images without changing your preview settings.',
+    to: '/datasets?section=training',
+  },
+  {
+    id: '2026-12-12-checkpoint-choices',
+    date: '2026-12-12',
+    title: 'Keep up to 30 intermediate checkpoints',
+    blurb: 'LoRA presets also support saves every 150 or 350 steps. The default remains four saves.',
+    to: '/datasets?section=training',
+  },
+  {
     id: '2026-12-12-trained-cards',
     date: '2026-12-12',
     title: 'Mark a dataset trained from its card',

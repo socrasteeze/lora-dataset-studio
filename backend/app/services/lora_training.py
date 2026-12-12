@@ -1366,7 +1366,7 @@ _RES_CHOICES = {
     '1024': [1024],
     '768': [768],
 }
-_SAVE_CHOICES = (100, 250, 500, 1000)
+_SAVE_CHOICES = (100, 150, 250, 350, 500, 1000)
 # Expert settings preserve current behavior when absent.
 _DROPOUT_CHOICES = (0.05, 0.1, 0.15, 0.2, 0.3)          # network dropout; absent means off
 _ALPHA_CHOICES = (1, 2, 4, 8, 16, 24, 32, 48, 64)       # independent alpha; absent means derived
@@ -1866,10 +1866,15 @@ def _cache_text_embeddings_eff(ds, family) -> bool:
     return (family or '').lower() in DUAL_CAPTION_UNSUPPORTED_FAMILIES
 
 
+def _sampling_fields(settings) -> dict:
+    value = settings.get('disable_sampling')
+    return {'disable_sampling': value} if isinstance(value, bool) else {}
+
+
 def _train_serializer_fields(ds) -> dict:
     """Optional real TrainConfig fields, omitted for untouched datasets."""
     s = _train_settings(ds)
-    out = {}
+    out = _sampling_fields(s)
     decay = s.get('weight_decay')
     if (isinstance(decay, (int, float)) and not isinstance(decay, bool)
             and 0 <= float(decay) <= 1):
@@ -1889,7 +1894,7 @@ def _train_serializer_fields(ds) -> dict:
 
 _ATK_RECIPE_KEYS = (
     'min_lr', 'max_lr', 'ignore_if_contains', 'caption_dropout_rate',
-    'cache_latents', 'skip_first_sample', 'loss_sync_every',
+    'cache_latents', 'skip_first_sample', 'disable_sampling', 'loss_sync_every',
     'unload_text_encoder', 'bypass_guidance_embedding',
     'sample_width', 'sample_height', 'sample_seed', 'sample_walk_seed',
     'sample_negative_prompt',
@@ -2268,7 +2273,7 @@ def _save_every(ds) -> int:
 # Intermediate checkpoints retained during local/cloud training. ai-toolkit
 # deletes older saves above this limit; the former value of ten could consume
 # roughly 10 GB per Krea run.
-_MAX_SAVES_CHOICES = (2, 3, 4, 6, 10)
+_MAX_SAVES_CHOICES = (2, 3, 4, 5, 6, 8, 10, 20, 25, 30)
 
 
 def _max_step_saves(ds) -> int:
@@ -2550,6 +2555,7 @@ def launch_settings_snapshot(ds, family=None, masked=None) -> dict:
             'quantize_te': False,
             'low_vram': False,
             'sample_every': FULL_TRANSFORMER_SAMPLE_EVERY,
+            **_sampling_fields(_train_settings(dense_ds)),
             'guidance_scale': 4,
             'sample_steps': 25,
             'trigger': _training_trigger(dense_ds),
@@ -2859,8 +2865,10 @@ def effective_train_settings(ds, family=None) -> dict:
             'resolution_explicit': res in _RES_CHOICES,
             'effective_resolution': _effective_resolution(ds),
             'save_every': _save_every(ds),
+            'save_every_choices': list(_SAVE_CHOICES),
             'max_step_saves': _max_step_saves(ds),
             'max_step_saves_choices': list(_MAX_SAVES_CHOICES),
+            'disable_sampling': s.get('disable_sampling') is True,
             'sample_every': _sample_every(ds),
             # Preview steps / CFG (#46). Three values, same shape as the memory
             # levers above: `*_stored` is the raw override (None = "follow the
@@ -3394,7 +3402,7 @@ def _ts_apply_atk_recipe(patch, cur):
             raise ValueError(f'{key} must be finite, {lower}, and at most {hi:g}')
     if cur.get('min_lr', 1e-8) > cur.get('max_lr', 1e3):
         raise ValueError('Minimum LR must not exceed Maximum LR.')
-    for key in ('cache_latents', 'skip_first_sample', 'sample_walk_seed',
+    for key in ('cache_latents', 'skip_first_sample', 'disable_sampling', 'sample_walk_seed',
                 'unload_text_encoder', 'bypass_guidance_embedding'):
         if key not in patch:
             continue
@@ -3575,7 +3583,7 @@ TRAIN_SETTING_KEYS = ('rank', 'resolution', 'save_every', 'max_step_saves',
 # `sample_prompts`: they change what a PREVIEW looks like, never the weights, so
 # a resume can honour them without mismatching the checkpoint it continues.
 RESUME_SAFE_SETTING_KEYS = ('save_every', 'sample_every', 'sample_steps',
-                            'sample_guidance', 'sample_prompts',
+                            'sample_guidance', 'sample_prompts', 'disable_sampling',
                             'timestep_type', 'lr_factor')
 
 
@@ -3596,6 +3604,9 @@ def validate_resume_overrides(overrides) -> dict:
             'these settings cannot change when continuing a run · they must match '
             f'the checkpoint being resumed: {", ".join(sorted(forbidden))}')
     patch = {}
+    if 'disable_sampling' in overrides:
+        _ts_apply_atk_recipe({'disable_sampling': overrides['disable_sampling']}, patch)
+        patch.setdefault('disable_sampling', None)  # Forward a reset to update_train_settings.
     if 'save_every' in overrides:
         v = overrides['save_every']
         if v not in _SAVE_CHOICES:
@@ -5450,6 +5461,7 @@ def _build_job_config_krea(ds, dataset_folder: str, steps: int, training_folder=
                         **_mask_fields(dataset_folder),
                     }],
                     'train': {
+                        **_sampling_fields(_train_settings(ds)),
                         'batch_size': _batch_size_eff(ds),
                         'steps': steps,
                         'gradient_accumulation': 1,
@@ -9437,6 +9449,7 @@ def continue_training(user_id, dataset_id, extra_steps: int = 1000,
             'lr_factor' in override_patch
             or 'timestep_type' in override_patch
             or 'save_every' in override_patch
+            or 'disable_sampling' in override_patch
             or 'sample_every' in override_patch):
         raise ValueError(
             'full-state resume cannot change learning rate, timestep type, '

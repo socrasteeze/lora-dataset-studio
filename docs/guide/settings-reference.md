@@ -1274,6 +1274,17 @@ to compare in Test Studio, not as proof that a specific step will be best.
 
 - **Dual captions (long + short)** — off by default. When on, the run uses ai-toolkit's native `short_and_long_captions`: every image trains with **both** its full caption and a short one (text-side augmentation, so the LoRA leans less on any single wording). The short variant is **derived from the long caption** the next time you (re-)caption — text-only, via the local vision model, honouring the same kind rules (no trigger; the identity/concept/aesthetic stays omitted) — and you can edit it per image in the **⛶** caption editor. **Local training only for now:** the cloud pod's dataset upload doesn't carry the JSON caption file the short is read from, so cloud runs train on the long caption alone. **Ignored while the text embedding cache is on.** Anima and Krea 2 default that cache on and unload the text encoder, so no second caption can be encoded — the toggle is reported as ignored on the training panel and in the pre-launch check, and the run trains on the long caption alone (issue #22, reported by 1Tomber). Turn the cache off to train both captions.
 
+## Checkpoints and previews
+
+In **Training > Advanced**, **No previews** (`disable_sampling`) skips all
+preview images. Clear it to use the saved preview settings again.
+Weights-only continuation accepts a change. Full-state continuation keeps
+the original sampling schedule.
+
+For LoRA training, **Save checkpoint** (`save_every`) accepts 100, 150, 250,
+350, 500 or 1000 steps. The default is 250. **Saves kept** (`max_step_saves`)
+accepts 2, 3, 4, 5, 6, 8, 10, 20, 25 or 30. The default is 4.
+
 ## ATK recipe
 
 Open **Training > Advanced > ATK Recipe > Edit Recipe** to match an existing

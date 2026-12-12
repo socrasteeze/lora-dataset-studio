@@ -50,7 +50,7 @@ import { continueAttemptOutcome } from '../../utils/continueOutcome';
 import { HelpBadge } from '../../help/HelpMode';
 import { requestHelpTip } from '../../help/helpTips';
 import { useToast } from '../common/Toast';
-import ContinueDialog from './ContinueDialog';
+import ContinueDialog, { SAVE_CHOICES } from './ContinueDialog';
 import { graphContinueRefusal } from './lineageContinue.js';
 import RunLineageGraph from './RunLineageGraph';
 import LineageDetailPanel from './LineageDetailPanel';
@@ -795,6 +795,8 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
     '768,1024': '768+1024px', '512,768,1024': '512+768+1024px',
   }[advRes] || advRes;
   const advSave = adv?.save_every ?? 250;
+  const advSaveChoices = adv?.save_every_choices ?? SAVE_CHOICES;
+  const advMaxSavesChoices = adv?.max_step_saves_choices ?? [2, 3, 4, 5, 6, 8, 10, 20, 25, 30];
   const advSampleEvery = adv?.sample_every ?? 250;
   const advSampleEveryChoices = adv?.sample_every_choices ?? [100, 250, 500, 1000];
   // Preview steps / CFG (#46). The DEFAULTS come from the server because they
@@ -2542,10 +2544,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 <select value={String(advSave)} onChange={(e) => saveAdv({ save_every: Number(e.target.value) })}
                   aria-label="Checkpoint frequency"
                   className={fieldClass({ size: 'sm' })}>
-                  <option value="100">every 100 steps</option>
-                  <option value="250">every 250 steps</option>
-                  <option value="500">every 500 steps</option>
-                  <option value="1000">every 1000 steps</option>
+                  {advSaveChoices.map((n) => <option key={n} value={n}>every {n} steps</option>)}
                 </select>
               </div>
             </div>
@@ -2557,11 +2556,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   onChange={(e) => saveAdv({ max_step_saves: Number(e.target.value) })}
                   aria-label="Maximum intermediate saves kept"
                   className={fieldClass({ size: 'sm' })}>
-                  <option value="2">last 2</option>
-                  <option value="3">last 3</option>
-                  <option value="4">last 4</option>
-                  <option value="6">last 6</option>
-                  <option value="10">last 10</option>
+                  {advMaxSavesChoices.map((n) => <option key={n} value={n}>last {n}</option>)}
                 </select>
               </div>
             </div>
@@ -2570,12 +2565,20 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-content text-xs w-28 shrink-0">Preview every</span>
                 <select value={String(advSampleEvery)} onChange={(e) => saveAdv({ sample_every: Number(e.target.value) })}
+                  disabled={adv?.disable_sampling}
                   aria-label="Preview sample frequency"
                   className={fieldClass({ size: 'sm' })}>
                   {advSampleEveryChoices.map((n) => (
                     <option key={n} value={String(n)}>every {n} steps</option>
                   ))}
                 </select>
+                <label className="training-toggle-chip">
+                  <input type="checkbox" checked={Boolean(adv?.disable_sampling)}
+                    onChange={(e) => saveAdv({ disable_sampling: e.target.checked })}
+                    className="h-4 w-4 rounded border-border bg-surface accent-indigo-500" />
+                  <span>No previews</span>
+                </label>
+                <HelpBadge topic="training.disable_sampling" />
               </div>
 
               <div className="flex flex-col gap-0.5">

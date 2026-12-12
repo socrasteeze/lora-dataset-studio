@@ -250,6 +250,21 @@ def test_local_launch_blocks_persisted_full_and_forwards_explicit_lora_override(
     assert called[0][1]['training_mode'] == 'lora'
 
 
+def test_full_transformer_honors_disabled_previews(app, tmp_path):
+    from app.models import FaceDataset
+    from app.services import lora_training as lt
+
+    dataset_id = _dataset(app)
+    with app.app_context():
+        ds = db.session.get(FaceDataset, dataset_id)
+        ds.training_mode = 'full_transformer'
+        ds.train_variant = 'base'
+        ds.train_settings = json.dumps({'disable_sampling': True})
+        job = lt.build_job_config(ds, str(tmp_path), training_folder=str(tmp_path / 'runs'))
+        assert job['config']['process'][0]['train']['disable_sampling'] is True
+        assert lt.launch_settings_snapshot(ds)['disable_sampling'] is True
+
+
 def test_full_transformer_krea_config_is_dense_and_conservative(app, tmp_path):
     from app.models import FaceDataset
     from app.services import lora_training as lt

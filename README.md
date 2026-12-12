@@ -720,7 +720,8 @@ Inpainting is an **ML extra**. Clean can still crop border marks without it. The
 Click **Train** and [ai-toolkit](https://github.com/ostris/ai-toolkit) runs underneath. The recommended path needs no config file; **Advanced** exposes the levers for deliberate experiments.
 
 **ATK Recipe** adds editable learning rates, Automagic3 limits, layer exclusions,
-caption dropout, RAM latent caching and preview controls. Presets retain these
+caption dropout, RAM latent caching and preview controls. Select **No previews**
+in Advanced to skip all preview images during training. Presets retain these
 settings. Character and Concept triggers preserve punctuation while filenames
 stay safe. See the [settings reference](docs/guide/settings-reference.md#atk-recipe)
 and the [Anima Character example](docs/examples/training-presets/anima-character-automagic3.json).

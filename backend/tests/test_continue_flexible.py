@@ -687,6 +687,7 @@ def test_continue_full_state_rejects_unadvertised_bundle_before_identity(
 @pytest.mark.parametrize('key,value', [
     ('save_every', 500),
     ('sample_every', 500),
+    ('disable_sampling', True),
 ])
 def test_continue_full_state_rejects_cadence_override_before_identity(
         app, tmp_path, monkeypatch, key, value):

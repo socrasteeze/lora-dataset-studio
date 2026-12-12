@@ -65,6 +65,33 @@ def test_apply_is_schema_tolerant(client, app):
         assert stored == {'rank': 32, 'dropout': 0.1}
 
 
+def test_checkpoint_and_sampling_preset_round_trip(client, app, tmp_path):
+    from app.services import face_dataset_service as svc
+    from app.services import lora_training as lt
+
+    ds_id = _create_ds(client)
+    settings = {'save_every': 350, 'max_step_saves': 25, 'disable_sampling': True}
+    result = client.post(f'/api/dataset/{ds_id}/train/presets/apply',
+                         json={'settings': settings}).get_json()
+    assert result['ignored'] == result['rejected'] == []
+    effective = result['train_settings']
+    assert effective['save_every_choices'] == [100, 150, 250, 350, 500, 1000]
+    assert effective['max_step_saves_choices'] == [2, 3, 4, 5, 6, 8, 10, 20, 25, 30]
+    assert effective['disable_sampling'] is True
+    with app.app_context():
+        ds = svc.get_dataset('local', ds_id)
+        assert lt.snapshot_train_settings('local', ds_id) == settings
+        snapshot = lt.launch_settings_snapshot(ds)
+        assert {key: snapshot[key] for key in settings} == settings
+        job = lt.build_job_config(ds, str(tmp_path), training_folder=str(tmp_path / 'runs'))
+        save = job['config']['process'][0]['save']
+        assert (save['save_every'], save['max_step_saves_to_keep']) == (350, 25)
+        for count in (5, 8, 20, 30):
+            patch = {'save_every': 150, 'max_step_saves': count}
+            eff = lt.update_train_settings('local', ds_id, patch)
+            assert (eff['save_every'], eff['max_step_saves']) == (150, count)
+
+
 def test_apply_validates_then_commits_the_complete_replacement_once(app, monkeypatch):
     """A concurrent Train may see the old preset or the final one, never a prefix.
 
