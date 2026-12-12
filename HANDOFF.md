@@ -6,6 +6,16 @@
   Its 1.0.0 package stays excluded. Skipped the 807878eb4 catalog and 47734dd58
   announcement. The local 1.1.0 integration needs verification with that package.
 
+## Dataset library and training settings (2026-12-12)
+
+- Dataset cards use saved trained status. Creation order uses the dataset ID.
+  The family selector and readiness panel now have distinct React keys.
+- Training presets retain checkpoint limits and the preview switch. Full-state
+  continuation locks sampling changes with the other cadence controls.
+- Changed-file Ruff passed. ESLint found one existing unused handler.
+  Pytest and frontend tests remain unrun. The component spec uses Vitest and
+  jsdom outside the standard Node suite. The bundle rebuild is deferred.
+
 ## Dataset caption formats (2026-12-01)
 
 - Auto caption format follows the training family: SDXL and Anima booru, Krea 2 krea, others prose. Krea uses one or two sentences for characters and one sentence for styles and concepts. A saved per-dataset format overrides it.
