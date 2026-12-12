@@ -632,7 +632,14 @@ def test_improve_queues_a_repeat_edit(client, app, tmp_path, monkeypatch,
     monkeypatch.setattr(fds, '_improve_prompt', lambda: 'Default instruction')
     monkeypatch.setattr(fds, '_enqueue_improve', enqueue)
     monkeypatch.setattr(banks, '_await_queue_job', lambda *a, **kw: ('completed', 'result', None))
-    monkeypatch.setattr(banks, '_fetch_comfy_result', lambda filename: output.getvalue())
+    result = tmp_path / 'result.png'
+    result.write_bytes(output.getvalue())
+    monkeypatch.setattr(cluster, 'artifact_path', lambda job, name: result)
+    def local_result(filename):
+        assert not options.get('device_id')
+        return output.getvalue()
+
+    monkeypatch.setattr(banks, '_fetch_comfy_result', local_result)
     monkeypatch.setattr(banks, '_finish_improved_blob', lambda *a: None)
 
     response = client.post(f'/api/bank/{bank_id}/improve', json={

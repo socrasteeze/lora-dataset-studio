@@ -11706,6 +11706,18 @@ def _await_queue_job(job_id, timeout, *, should_cancel=None):
         time.sleep(_IMPROVE_POLL_SECONDS)
 
 
+def _improve_result(device_id, job_id, filename):
+    from . import cluster
+    if device_id and not cluster.is_backend_id(device_id) and filename:
+        # Without a shared Comfy output folder the bridge returns the artifact name.
+        if not filename.startswith(f'cluster_{job_id[:8]}_'):
+            try:
+                return cluster.artifact_path(job_id, filename).read_bytes()
+            except OSError:
+                return None
+    return _fetch_comfy_result(filename)
+
+
 def _fetch_comfy_result(filename) -> bytes | None:
     """The finished render's bytes: off disk when ComfyUI shares its output
     folder with us, over its /view API when it does not (a container or a remote
@@ -11949,7 +11961,7 @@ def _improve_job(bank_id, engine, statuses=None, ids=None, redo=False, prompt=No
                     if bank_jobs.cancelled(job):
                         break
                     continue
-                data = _fetch_comfy_result(filename)
+                data = _improve_result(device_id, job_id, filename)
                 row = _live_image(rid)
                 if row is None:
                     vanished += 1

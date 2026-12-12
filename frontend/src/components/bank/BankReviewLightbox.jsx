@@ -279,8 +279,7 @@ export default function BankReviewLightbox({
     if (!img || improveRun.current) return
     const target = id
     const before = img
-    const body = improveRequestBody(engine, target, prompt)
-    if (body) body.device_id = deviceId
+    const body = improveRequestBody(engine, target, prompt, deviceId)
     const base = `/api/bank/${bankId}`
     const controller = new AbortController()
     const { signal } = controller

@@ -12,9 +12,9 @@ export function improveSheetItems(engines) {
   })
 }
 
-export function improveRequestBody(engine, id, prompt = '') {
+export function improveRequestBody(engine, id, prompt = '', deviceId) {
   const instruction = prompt.trim()
-  return { engine, image_ids: [id], statuses: ['keep', 'pending', 'reject'], redo: true, ...(instruction && { prompt: instruction }) }
+  return { engine, ...(deviceId ? { device_id: deviceId } : {}), image_ids: [id], statuses: ['keep', 'pending', 'reject'], redo: true, ...(instruction && { prompt: instruction }) }
 }
 
 export function improveOutcome({ before, after, activity, queue_state }) {

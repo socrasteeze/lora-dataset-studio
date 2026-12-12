@@ -53,7 +53,7 @@ export default function BankImproveSheet({ busy, errorLine, onClose, onLaunch })
             {items.map((item) => (
               <button key={item.id} type="button" disabled={busy || item.disabled}
                 title={item.title ?? undefined} className={BUTTON}
-                onClick={() => item.id === 'edit' ? setEditing(true) : onLaunch(item.engine, null, deviceId)}>
+                onClick={() => item.id === 'edit' ? setEditing(true) : onLaunch(item.engine, '', deviceId)}>
                 {item.label}
               </button>
             ))}

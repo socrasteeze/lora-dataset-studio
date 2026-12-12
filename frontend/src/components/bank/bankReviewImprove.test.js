@@ -62,3 +62,9 @@ test('no change reports the activity error, detail, or fallback', () => {
   assert.deepEqual(improveOutcome({ before: {}, after: { edit_sequence: null, edit_generation: 0 } }),
     { kind: 'error', error: 'It finished without a change.' })
 })
+
+test('one-image improvements carry the chosen peer without an edit prompt', () => {
+  const body = improveRequestBody('seedvr2', 1, '', 'peer')
+  assert.equal(body.device_id, 'peer')
+  assert.equal(body.prompt, undefined)
+})
