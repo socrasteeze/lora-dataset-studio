@@ -3229,7 +3229,7 @@ def _base_model_dataset(user_id, family):
     trigger = f'studio_base_only_{family}'
     name = f"Test Studio · {_MODE_LABEL_BY_FAMILY.get(family, family)} (base model)"
     history = (FaceDataset.query.join(LoraTestImage)
-               .filter(FaceDataset.user_id == str(user_id),
+               .filter(_is_cell(), FaceDataset.user_id == str(user_id),
                        LoraTestImage.checkpoint == f'base-model-only/{family}').all())
     dataset = history[0] if len(history) == 1 else fds.create_dataset(
         user_id, name, trigger, train_type=family, folder_category='miscellaneous')
@@ -5162,6 +5162,37 @@ def delete_prompt(user_id, dataset_id, prompt) -> int:
     return n
 
 # --- Payload (poll) ------------------------------------------------------------
+def _with_improvements(payload):
+    """Attach results for display only. Keep ratings and run counts on original cells."""
+    cells = list(payload['cells'])
+    for variant in payload.get('stack_variants', []):
+        cells.extend(variant['cells'])
+    parents = {cell['id']: cell for cell in cells if cell.get('url')}
+    if not parents:
+        return payload
+    children = {}
+    ids = list(parents)
+    for start in range(0, len(ids), 500):
+        # lds-allow-bare-lora-test-query: display only the derived rows excluded by _cells.
+        rows = (LoraTestImage.query.filter(
+            LoraTestImage.parent_image_id.in_(ids[start:start + 500]),
+            LoraTestImage.derivation_kind == CANVAS_IMAGE_IMPROVE,
+            LoraTestImage.status.in_(('pending', 'done'))).order_by(LoraTestImage.id.desc()))
+        for row in rows:
+            parent = parents[row.parent_image_id]
+            if row.dataset_id != parent['dataset_id']:
+                continue
+            if row.status == 'pending':
+                payload['improving'] = True
+            children.setdefault(row.parent_image_id, []).append({
+                **_shared_cell(row), 'status': row.status, 'filename': row.filename,
+                'source_url': parent['url']})
+    for cell in cells:
+        if cell['id'] in children:
+            cell['improvements'] = children[cell['id']]
+    return payload
+
+
 def studio_payload(user_id, dataset_id, family=None) -> dict | None:
     """Everything the Studio panel needs in one poll, scoped to one family.
 
@@ -5224,7 +5255,7 @@ def studio_payload(user_id, dataset_id, family=None) -> dict | None:
     elif eff == 'zimage':
         from .trained_image_models import zimage_studio_readiness
         generation_state = {'generation_readiness': zimage_studio_readiness()}
-    return {
+    return _with_improvements({
         **generation_state,
         'checkpoints': list_test_checkpoints(ds, eff),
         'trigger_word': ds.trigger_word,
@@ -5301,7 +5332,7 @@ def studio_payload(user_id, dataset_id, family=None) -> dict | None:
         'comfyui_recovery': _unknown_submit_recovery(rows, activity),
         'comfyui_recovery_target': _comfyui_recovery_target(),
         'best_settings': best,
-    }
+    })
 
 
 def lora_net_scores(run_id) -> list[dict]:
@@ -5343,7 +5374,7 @@ def studio_payload_run(user_id, run_id) -> dict | None:
         return next((_basename(r.checkpoint).rsplit('.', 1)[0] for r in rows if r.dataset_id == d), str(d))
     def _name(d):
         ds = db.session.get(FaceDataset, d); return ds.name if ds else str(d)
-    return {
+    return _with_improvements({
         'run_id': run_id,
         'base_only': all(_base_model_family(r.checkpoint) for r in rows),
         'loras': [{'dataset_id': d, 'lora_label': _lbl(d), 'dataset_name': _name(d)}
@@ -5374,7 +5405,7 @@ def studio_payload_run(user_id, run_id) -> dict | None:
         'gpu_busy': gpu_busy_reason(),
         'comfyui_recovery': _unknown_submit_recovery(rows, activity),
         'comfyui_recovery_target': _comfyui_recovery_target(),
-    }
+    })
 
 
 def _recent_prompts(rows, limit=None) -> list[dict]:

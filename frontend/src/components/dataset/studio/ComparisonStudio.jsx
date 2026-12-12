@@ -531,7 +531,7 @@ export default function ComparisonStudio({ selection, baseOnly = false, baseMode
 
       <QuickVoteModal vote={vote} datasetId={vote.current?.dataset_id} fmt={fmt} />
       {lbImg && (
-        <StudioResultViewer img={lbImg} items={navImages}
+        <StudioResultViewer onRefresh={run.refresh} img={lbImg} items={navImages}
           onRate={rateLightbox} onNavigate={setLbImg} onClose={() => setLbImg(null)} />
       )}
 

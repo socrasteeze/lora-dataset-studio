@@ -44,7 +44,7 @@ export function useLoraTestStudio(datasetId, family = null) {
 
   // Poll while generations are in flight (pending cells fill the grid live).
   useEffect(() => {
-    if (!data?.pending) return undefined;
+    if (!data?.pending && !data?.improving) return undefined;
     const id = setInterval(refresh, 3000);
     return () => clearInterval(id);
   }, [data, refresh]);

@@ -110,7 +110,7 @@ function StudioBody({ datasetId, family, onFamilyChange, initialBase = null }) {
 
       <QuickVoteModal vote={vote} datasetId={datasetId} fmt={fmt} />
       {lbImg && (
-        <StudioResultViewer img={lbImg} items={lbItems}
+        <StudioResultViewer onRefresh={studio.refresh} img={lbImg} items={lbItems}
           onRate={rateLightbox} onNavigate={setLbImg} onClose={() => setLbImg(null)} />
       )}
     </div>

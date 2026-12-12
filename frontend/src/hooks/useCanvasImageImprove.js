@@ -29,7 +29,7 @@ import { improveEngine, improvementAvailable } from '../utils/improveEngines';
    somewhere else to find a picture already in front of them. The ROUTE is not
    configurable, on purpose: the address of the toast may vary by host, the
    address of the request may not. */
-export function useCanvasImageImprove({ launchMessage = null } = {}) {
+export function useCanvasImageImprove({ launchMessage = null, onQueued } = {}) {
   const toast = useToast();
   return useCallback(async (imageId, engineId) => {
     if (!improvementAvailable()) { toast.warning('Enable Improve & upscale to improve this image.'); return; }
@@ -44,8 +44,9 @@ export function useCanvasImageImprove({ launchMessage = null } = {}) {
       // claim the wrong pass ran.
       const say = launchMessage || canvasImproveLaunchMessage;
       toast.success(say(improveEngine(d.engine).label));
+      onQueued?.();
     } catch (err) {
       toast.error(err?.message || 'Could not start the improvement');
     }
-  }, [toast, launchMessage]);
+  }, [toast, launchMessage, onQueued]);
 }

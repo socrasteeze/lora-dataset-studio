@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-11-view-studio-compare',
+    date: '2026-12-11',
+    title: 'Compare an upscale at the same zoom',
+    blurb: 'Results shows the improvement beside its source. Open it and select Show source.',
+  },
+  {
     id: '2026-12-11-krea-adult',
     date: '2026-12-11',
     title: 'Select nine adult shots in Krea 2',

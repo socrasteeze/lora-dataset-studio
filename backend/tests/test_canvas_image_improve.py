@@ -577,3 +577,24 @@ def test_the_route_answers_ok_and_404s_an_id_this_table_does_not_hold(
     body = r.get_json()
     assert body['ok'] is True and body['engine'] == 'klein'
     assert client.post('/api/canvas/image/999999/improve', json={}).status_code == 404
+
+
+def test_studio_attaches_improvements_without_inflating_the_run(app):
+    from app.services import face_dataset_service as svc, lora_test_studio as studio
+    from app.models import LoraTestImage
+    with app.app_context():
+        ds, row = _board_image(svc)
+        child = LoraTestImage(dataset_id=ds.id, checkpoint=row.checkpoint, strength=row.strength,
+                              parent_image_id=row.id, derivation_kind=studio.CANVAS_IMAGE_IMPROVE,
+                              status='pending')
+        svc.db.session.add(child)
+        svc.db.session.commit()
+        assert studio.studio_payload_run('local', row.run_id)['improving']
+        child.status, child.filename = 'done', 'result.png'
+        svc.db.session.commit()
+        payload = studio.studio_payload_run('local', row.run_id)
+        source, = payload['cells']
+        improved, = source['improvements']
+        assert improved['source_url'] == source['url']
+        assert improved['id'] == child.id
+        assert not payload.get('improving')

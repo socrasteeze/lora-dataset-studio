@@ -17,6 +17,7 @@ export default function ResultTile({ cell, row, strength, variant, datasetId, on
     ? cell.queue_error.trim()
     : 'ComfyUI needs to be recovered before this tile can run.';
   return (
+    <>
     <div className="flex flex-col gap-1 items-center">
       {isStalled && (
         <div
@@ -119,5 +120,10 @@ export default function ResultTile({ cell, row, strength, variant, datasetId, on
         </div>
       )}
     </div>
+    {cell.improvements?.map(result => (
+      <ResultTile key={result.id} cell={result} row={{ label: 'Improved' }} strength={null}
+        variant={variant} datasetId={datasetId} onRate={onRate} onOpen={onOpen} fmt={fmt} />
+    ))}
+    </>
   );
 }

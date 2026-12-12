@@ -28,13 +28,14 @@ import { galleryImproveLaunchMessage } from '../../../utils/appGallery';
    unified viewer's image pane pinches and pans, and a horizontal drag IS a
    pan there — two meanings on one gesture would fight. ‹ ›, ← / → and the
    counter remain. */
-export default function StudioResultViewer({ img, items = [], onRate, onNavigate, onClose }) {
+export default function StudioResultViewer({ img, items = [], onRefresh, onRate, onNavigate, onClose }) {
   const improveImage = useCanvasImageImprove({
     // The result lands at the head of the Gallery feed — same wording as the
     // Gallery host, because it is the same destination.
-    launchMessage: galleryImproveLaunchMessage,
+    launchMessage: galleryImproveLaunchMessage, onQueued: onRefresh,
   });
   if (!img) return null;
+  items = items.flatMap(item => [item, ...(item.improvements || []).filter(child => child.url)]);
   const idx = items.findIndex((it) => it.id === img.id);
   const hasNav = !!onNavigate && idx >= 0 && items.length > 1;
   const go = (delta) => {

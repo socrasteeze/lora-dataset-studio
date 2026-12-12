@@ -242,6 +242,8 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
      hiding the details is a decision about the render in front of you, not a
      preference, and it survives flipping to the next image (this component
      stays mounted across `img` changes) which is the span that matters. */
+  const [sourceId, setSourceId] = useState(null);
+  const showSource = !!img?.source_url && sourceId === img.id;
   const [factsOpen, setFactsOpen] = useState(true);
   const showFacts = facts && factsOpen;
   const paneRef = useRef(null);
@@ -417,7 +419,7 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
             thumb reaches without aiming. Double-tap magnifies instead, and the
             press never reaches the backdrop, so neither can close the viewer by
             accident. */}
-        <img ref={imgRef} src={img.url} alt={label} draggable={false}
+        <img ref={imgRef} src={showSource ? img.source_url : img.url} alt={label} draggable={false}
           onClick={(e) => e.stopPropagation()}
           style={zoom.style}
           className={showFacts ? IMAGE_CLASS : IMAGE_CLASS_BARE} />
@@ -532,6 +534,13 @@ export default function GeneratedImageLightbox({ img, alt, actions = null,
                 hasRow={hasRow} disabled={busy}
                 itemProps={(item) => ({ onLayer: pluginLayersRef.current.onLayerFor(contributionKey(item)) })} />
             </span>
+            {img.source_url && (
+              <button type="button" aria-pressed={showSource}
+                className="min-h-10 whitespace-nowrap rounded-lg border border-white/25 px-3 text-xs text-white"
+                onClick={() => setSourceId(showSource ? null : img.id)}>
+                {showSource ? '◐ Show result' : '◐ Show source'}
+              </button>
+            )}
             {actions}
           </div>
           {dl.error && (
