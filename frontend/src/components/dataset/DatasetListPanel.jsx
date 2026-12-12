@@ -6,6 +6,7 @@ import ShotIllustration from './ShotIllustration';
 import FullBackupControls from './FullBackupControls';
 import ExternalRecaptionDialog from './ExternalRecaptionDialog.jsx';
 import QuickSetDialog from './QuickSetDialog.jsx';
+import { DatasetTrainedAction } from './DatasetTrainedControls';
 import { Button, Chip, Input, Select, btnClass, btnShape, fieldClass } from '../common/Controls.jsx';
 import Pagination from '../common/Pagination.jsx';
 import TileSizeControl from '../shared/TileSizeControl';
@@ -123,7 +124,7 @@ function tilePreviewName(d) {
 }
 
 /** Photo-first tile: the reference face IS the identity — lead with it. */
-function DatasetTile({ d, onOpen, onDelete, onRename, onExportZip, onExportBackup, showPreviews, compact = false }) {
+function DatasetTile({ d, onOpen, onDelete, onRename, onUpdateTrained, onExportZip, onExportBackup, showPreviews, compact = false }) {
   const canExportZip = (d.images_kept ?? 0) > 0;
   const previewName = tilePreviewName(d);
   // compact: S and M on a phone pack 5 / 4 tiles per row, too narrow for
@@ -177,7 +178,14 @@ function DatasetTile({ d, onOpen, onDelete, onRename, onExportZip, onExportBacku
           <span className={`text-2xs text-content-subtle ${phoneHidden}`}>{tileStats(d)}</span>
         </div>
       </button>
-      <div className={`library-card__actions library-card__actions--bar grid-cols-2 gap-1.5 border-t border-border bg-surface px-2 py-2 lg:grid-cols-[2fr_3fr] lg:gap-1 lg:px-1 xl:grid-cols-2 ${compact ? 'hidden sm:grid' : 'grid'}`}>
+      {onUpdateTrained && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/4] items-end p-1">
+          <DatasetTrainedAction dataset={d} quick
+            className={`${btnClass({ size: 'sm' })} pointer-events-auto w-10 !px-1 aria-pressed:bg-primary aria-pressed:text-gray-950 lg:w-7`}
+            updateTrained={(changes) => onUpdateTrained(d.id, changes)} />
+        </div>
+      )}
+      <div className={`library-card__actions library-card__actions--bar grid-cols-2 gap-1.5 border-t border-border bg-surface px-2 py-2 lg:gap-1 lg:px-1 ${compact ? 'hidden sm:grid' : 'grid'}`}>
         <button type="button"
           onClick={() => onExportZip?.(d.id)}
           disabled={!canExportZip}
@@ -415,7 +423,7 @@ function ListStatusNotice({ status, onRetry }) {
 }
 
 export default function DatasetListPanel({
-  datasets, listStatus = 'ready', onRetryList, onOpen, onCreate, onDelete, onRename, onRestore, onExportZip, onExportBackup, backup,
+  datasets, listStatus = 'ready', onRetryList, onOpen, onCreate, onDelete, onRename, onUpdateTrained, onRestore, onExportZip, onExportBackup, backup,
 }) {
   // Library-first: the creation form stays folded behind "+ New dataset" so the
   // page opens on the collection — except on an empty library, where creating
@@ -612,6 +620,7 @@ export default function DatasetListPanel({
                   <div className={GRID_COLS[tileSize]}>
                     {items.map((d) => (
                       <DatasetTile key={d.id} d={d} onOpen={onOpen} onDelete={onDelete} onRename={onRename}
+                        onUpdateTrained={onUpdateTrained}
                         onExportZip={onExportZip} onExportBackup={onExportBackup}
                         showPreviews={showPreviews} compact={tileSize !== 'L'} />
                     ))}

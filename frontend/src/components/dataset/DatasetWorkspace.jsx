@@ -2169,7 +2169,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
             <div id="gf-training" className="scroll-mt-20 flex flex-col gap-2">
               <div id="ds-training-launch" tabIndex={-1}
                 className="flex flex-col gap-2 scroll-mt-20">
-                <DatasetLoraFamily key={d.id} dataset={d}
+                <DatasetLoraFamily key={`family-${d.id}`} dataset={d}
                   updateTrained={(changes) => ds.updateTrained(d.id, changes)} />
                 {/*
                  * Readiness badge mirrors preflight. Limit refreshKey to relevant counters to

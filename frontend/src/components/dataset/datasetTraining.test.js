@@ -2,8 +2,22 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
-  canFinalizeCheckpoints, filterDatasetsByTrained, nextTrainedFilter, normalizeTrainedFilter,
+  canFinalizeCheckpoints, filterDatasetsByTrained, nextTrainedFilter, normalizeTrainedFilter, trainedPatch,
 } from './datasetTraining.js'
+import { groupDatasets } from '../../utils/datasetLibrary.js'
+
+test('quick mark and unmark move cards without changing run history or output', () => {
+  for (const trained of [true, false]) {
+    const patch = trainedPatch(trained, null, '')
+    assert.deepEqual(patch, { trained })
+    const row = { trained_families: trained ? [] : ['flux'], ...patch }
+    assert.deepEqual(filterDatasetsByTrained([row], 'Trained'), trained ? [row] : [])
+    assert.deepEqual(filterDatasetsByTrained([row], 'Active'), trained ? [] : [row])
+    assert.equal(groupDatasets([row])[0].family, trained ? 'trained' : 'not-trained')
+  }
+  assert.deepEqual(trainedPatch(false, false, 'unused'), { trained: false })
+  assert.deepEqual(trainedPatch(true, false, '  '), { trained: true, output_dir: null })
+})
 
 test('the trained filter restores a valid view and cycles like Banks', () => {
   assert.equal(normalizeTrainedFilter(null), 'Active')

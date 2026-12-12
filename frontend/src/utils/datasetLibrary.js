@@ -4,14 +4,7 @@
  * Extracted from the component so it runs under node --test without a DOM.
  */
 
-// The library is split in exactly TWO sections: datasets a LoRA has actually
-// been trained from, and the rest. Per-family sectioning (tried 2026-07-17)
-// fragmented the page into 1-3 tile groups while the per-tile family badges
-// already carry that information — the badges do the job, the sections only
-// answer "is this dataset trained work or still raw material?". Grouping reads
-// d.trained_families (real runs), NEVER the mutable d.train_type scalar: that
-// one is just the training panel's current pick and gets rewritten on a mere
-// dropdown change. First value = the section's collapse key.
+// The saved status controls the sections. Family badges still show run history.
 import { CircleDashed, GraduationCap } from 'lucide-react';
 export const TRAINED = ['trained', 'Trained', GraduationCap];
 export const NOT_TRAINED = ['not-trained', 'Not trained yet', CircleDashed];
@@ -127,9 +120,9 @@ export function kindsPresent(datasets = []) {
   return ['character', 'concept', 'style'].filter((k) => present.has(k));
 }
 
-/** True when at least one LoRA has actually been trained from this dataset
- *  (any family — the per-tile badges say which ones). */
+/** Older payloads only have run history. An explicit unmark takes precedence. */
 export function isTrained(d) {
+  if (typeof d?.trained === 'boolean') return d.trained;
   return Array.isArray(d?.trained_families) && d.trained_families.length > 0;
 }
 

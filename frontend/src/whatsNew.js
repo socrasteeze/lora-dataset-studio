@@ -85,6 +85,20 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-12-trained-cards',
+    date: '2026-12-12',
+    title: 'Mark a dataset trained from its card',
+    blurb: 'Select the graduation cap to move a dataset between Active and Trained. Its run history stays intact.',
+    to: '/datasets',
+  },
+  {
+    id: '2026-12-12-family-control',
+    date: '2026-12-12',
+    title: 'Choose the LoRA family in one place',
+    blurb: 'The family override stays on one row when you switch datasets.',
+    to: '/datasets?section=training',
+  },
+  {
     id: '2026-12-12-dataset-sorts',
     date: '2026-12-12',
     title: 'Find datasets by age, name or image count',

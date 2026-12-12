@@ -15,6 +15,11 @@ export function filterDatasetsByTrained(datasets, filter) {
   return datasets.filter((dataset) => (dataset?.trained === true) === (filter === 'Trained'))
 }
 
+export function trainedPatch(trained, linked, output) {
+  if (trained && linked === false) return { trained, output_dir: output.trim() || null }
+  return { trained }
+}
+
 export function canFinalizeCheckpoints(checkpoints) {
   return checkpoints.some((checkpoint) => checkpoint.starred)
 }

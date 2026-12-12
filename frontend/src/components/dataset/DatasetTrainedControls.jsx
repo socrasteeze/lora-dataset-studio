@@ -7,7 +7,7 @@ import { useUnsavedWork } from '../../hooks/useUnsavedWork'
 import { Button, Input, Select } from '../common/Controls.jsx'
 import { FolderBrowserModal } from '../common/FolderPicker'
 import { useToast } from '../common/Toast'
-import { LORA_FAMILIES } from './datasetTraining.js'
+import { LORA_FAMILIES, trainedPatch } from './datasetTraining.js'
 
 export function TrainingActionDialog({ title, onClose, blocked, children, footer }) {
   const dialogRef = useRef(null)
@@ -31,7 +31,7 @@ export function TrainingActionDialog({ title, onClose, blocked, children, footer
     </div>, document.body)
 }
 
-export function DatasetTrainedAction({ dataset, updateTrained, className }) {
+export function DatasetTrainedAction({ dataset, updateTrained, className, quick = false }) {
   const toast = useToast()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -55,32 +55,32 @@ export function DatasetTrainedAction({ dataset, updateTrained, className }) {
     setBusy(true)
     setError('')
     try {
-      await updateTrained({
-        trained,
-        ...(trained && linked === false ? { output_dir: output.trim() || null } : {}),
-      })
+      await updateTrained(trainedPatch(trained, linked, output))
       setOpen(false)
       toast.success(trained ? 'Dataset marked trained.' : 'Dataset unmarked.')
     } catch (err) {
-      if (trained) setError(err.message)
+      if (open) setError(err.message)
       else toast.error(err.message)
     } finally {
       setBusy(false)
     }
   }
 
+  const label = dataset.trained ? 'Unmark' : 'Mark Trained'
   return (
     <>
       <button type="button" className={`${className} whitespace-nowrap`} disabled={busy}
+        title={label} aria-label={quick ? `${label} ${dataset.name}` : undefined}
+        aria-pressed={quick ? dataset.trained : undefined}
         onClick={() => {
-          if (dataset.trained) { save(false); return }
+          if (quick || dataset.trained) { save(!dataset.trained); return }
           setOutput(dataset.trained_output_dir || '')
           setError('')
           setLinked(null)
           setOpen(true)
         }}>
         <GraduationCap aria-hidden="true" className="h-4 w-4" />
-        {dataset.trained ? 'Unmark' : 'Mark Trained'}
+        {!quick && label}
       </button>
       {open && (
         <TrainingActionDialog title="Mark Trained" onClose={dismiss} blocked={browsing}

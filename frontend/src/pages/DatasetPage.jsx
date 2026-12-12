@@ -24,6 +24,7 @@ export default function DatasetPage() {
               while leaving renameDataset live in useDataset. */}
           <DatasetListPanel datasets={ds.datasets} listStatus={ds.listStatus} onRetryList={ds.retryList} onOpen={ds.open} onCreate={ds.create}
             onDelete={ds.deleteDataset} onRename={ds.renameDataset} onRestore={ds.importBackup}
+            onUpdateTrained={ds.updateTrained}
             onExportZip={ds.exportZipFor} onExportBackup={ds.exportBackupFor}
             backup={{
               start: ds.backupEverything, job: ds.backupJob,

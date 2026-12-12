@@ -440,8 +440,8 @@ export function useDataset() {
     const fields = await patchJson(`/api/datasets/${id}/trained`, changes);
     if (currentIdRef.current === id) setData((data) => data?.id === id ? { ...data, ...fields } : data);
     setDatasets((rows) => rows.map((row) => row.id === id ? { ...row, ...fields } : row));
-    await Promise.all([refresh(id), fetchList()]);
-  }, [refresh, fetchList]);
+    if (currentIdRef.current === id) await refresh(id);
+  }, [refresh]);
 
   const deleteDataset = useCallback(async (id) => {
     const d = await postJson(`/api/dataset/${id}/delete`);

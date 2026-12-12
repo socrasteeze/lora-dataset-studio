@@ -312,8 +312,9 @@ checkpoints without expanding its run history.
 
 ## Mark a dataset trained
 
-Open the dataset and select **More → Mark Trained**. If it has no linked LDS
-run, enter or browse for the external **Output Folder**. Use **Training →
+Select the graduation cap on a dataset card to mark or unmark it.
+To link an external **Output Folder**, open a dataset with no linked LDS
+run and select **More → Mark Trained**. Use **Training →
 LoRA Family Override** to choose which family destination LDS uses.
 
 The Datasets filter cycles through **Active**, **Trained**, and **All**.
