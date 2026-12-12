@@ -106,3 +106,26 @@ def test_the_klein_lane_round_trips_its_facts(app, monkeypatch):
         assert meta and meta['engine'] == 'klein'
         assert meta['steps'] > 0
         assert 'aspect' in meta
+
+
+def test_retry_reuses_recorded_model_and_chain_twice(app, monkeypatch):
+    from app.config import LOCAL_USER
+    from app.services import krea_edit_helper as helper
+    calls = []
+    monkeypatch.setattr(helper, 'enqueue_krea_edit', lambda **kw: calls.append(kw) or 'queued')
+    with app.app_context():
+        ds = svc.create_dataset(LOCAL_USER, 'Test', 'trigger')
+        ds.ref_filename = 'ref.png'
+        chain = [{'file': 'layer.safetensors', 'strength': 0.7}]
+        img = svc.FaceDatasetImage(dataset_id=ds.id, source='generated', status='failed',
+                                   variation_prompt='portrait', klein_model='krea',
+                                   generation_meta=svc._generation_meta_json(
+                                       engine='krea', base_model='base.safetensors', loras=chain))
+        svc.db.session.add(img)
+        svc.db.session.commit()
+        for _ in range(2):
+            svc.regenerate_image(LOCAL_USER, img.id)
+            assert calls[-1]['krea_model'] == 'base.safetensors'
+            assert calls[-1]['generation_loras'] == chain
+            img.status = 'failed'
+            svc.db.session.commit()

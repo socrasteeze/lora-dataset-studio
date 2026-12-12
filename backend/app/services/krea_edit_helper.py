@@ -1078,6 +1078,8 @@ def enqueue_krea_edit(user_id, source_filename, edit_prompt, source_path=None,
     if not remote:
         preflight()
     unet = resolve_krea_unet(krea_model)
+    if krea_model and not unet:
+        raise ValueError("Recorded Krea base model is missing")
     clip = resolve_krea_text_encoder()
     vae = resolve_krea_vae()
     lora_name, _lora_path = resolve_krea_identity_lora()

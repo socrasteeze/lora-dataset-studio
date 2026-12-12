@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-11-regenerate-preset',
+    date: '2026-12-11',
+    title: 'Retry with the original model',
+    blurb: 'Regenerate reuses the base model and LoRA stack recorded on the image.',
+  },
+  {
     id: '2026-12-11-bank-peer-improve',
     date: '2026-12-11',
     title: 'Upscale Bank images on a peer',

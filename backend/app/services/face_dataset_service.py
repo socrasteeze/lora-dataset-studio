@@ -11539,6 +11539,8 @@ def generate_variations(user_id, dataset_id, variations, multiplier, klein_model
     # Optional generation LoRAs: resolve the picked preset from the config ONCE
     # (fail-closed — unknown name -> [] with a log). Same chain for every job.
     from .klein_edit_helper import resolve_generation_lora_preset
+    from .klein_edit_helper import resolve_klein_unet
+    run_model = klein_model or resolve_klein_unet()
     run_loras = resolve_generation_lora_preset(generation_lora_preset)
     ids = []
     # try/finally: advertise the live 'generate' indicator even if an enqueue
@@ -11552,11 +11554,9 @@ def generate_variations(user_id, dataset_id, variations, multiplier, klein_model
                 img = FaceDatasetImage(dataset_id=dataset_id, source='generated', status='pending',
                                        variation_label=v.get('label'), framing=v.get('framing'),
                                        variation_prompt=v['prompt'], klein_model=klein_model,
-                                       # ⚙ Stamped with what THIS enqueue knows; an
-                                       # empty klein_model (auto) is dropped rather
-                                       # than guessed — the stamp claims, never infers.
                                        generation_meta=_generation_meta_json(
-                                           engine='klein', base_model=klein_model,
+                                           engine='klein', base_model=run_model,
+                                           preset=generation_lora_preset,
                                            loras=run_loras or None,
                                            steps=_generation_steps(),
                                            reference_strength=lora_strength,
@@ -11785,6 +11785,7 @@ def generate_variations_krea(user_id, dataset_id, variations, multiplier,
     # Resolved ONCE per run, not per variation: every cell of a run gets the same
     # always-on stack (that is what "always-on" means), and one config read is
     # enough. Unknown/blank name -> [] (fail-closed, see the resolver).
+    run_model = keh.resolve_krea_unet()
     run_loras = keh.resolve_generation_lora_preset(generation_lora_preset)
     mult = max(1, int(multiplier))
     total = len(variations) * mult
@@ -11800,12 +11801,9 @@ def generate_variations_krea(user_id, dataset_id, variations, multiplier,
                                        framing=v.get('framing'),
                                        variation_prompt=v['prompt'],
                                        klein_model=KREA_ENGINE,
-                                       # ⚙ The Krea base is ELECTED inside the
-                                       # enqueue; the stamp claims only what this
-                                       # frame knows (pin, chained LoRAs, ratio).
                                        generation_meta=_generation_meta_json(
-                                           engine='krea',
-                                           base_model=(cfg.get('krea.base_model') or '').strip() or None,
+                                           engine='krea', base_model=run_model,
+                                           preset=generation_lora_preset,
                                            loras=run_loras or None,
                                            aspect=aspect))
                 db.session.add(img)
@@ -11830,7 +11828,7 @@ def generate_variations_krea(user_id, dataset_id, variations, multiplier,
                         # Krea v1.2 fit geometry accepts the catalog canvas even
                         # when it differs from the dataset reference.
                         aspect_ratio=aspect,
-                        generation_loras=run_loras,
+                        generation_loras=run_loras, krea_model=run_model,
                         extra_metadata={'is_dataset': True, 'dataset_id': dataset_id,
                                         'variation_label': v.get('label')},
                         device_id=device_id)
@@ -12779,6 +12777,13 @@ def _rgn_prepare_target(user_id, img, ds, target, engine, klein_model,
     # branch below IS carried — it is how a local plugin engine (qwen_dataset)
     # reaches regenerate, same as Klein and Krea.
     from . import local_dataset_engines
+    saved = parsed_generation_meta(img.generation_meta) or {}
+    if saved.get('engine', target) != target:
+        saved = {}
+    preset = generation_lora_preset if generation_lora_preset is not None else saved.get('preset')
+    loras = saved.get('loras') if generation_lora_preset is None else None
+    if not isinstance(loras, list) or not all(isinstance(row, dict) for row in loras):
+        loras = None
     if local_dataset_engines.is_plugin_engine(target):
         engine = target
         local_dataset_engines.preflight(user_id, ds.id, engine)
@@ -12793,7 +12798,11 @@ def _rgn_prepare_target(user_id, img, ds, target, engine, klein_model,
         engine = KREA_ENGINE
         from . import krea_edit_helper as _keh
         ref_path = os.path.join(_dataset_path(ds.id), ds.ref_filename)
+        model = saved.get('base_model') or _keh.resolve_krea_unet()
+        if loras is None:
+            loras = _keh.resolve_generation_lora_preset(preset)
         new_job_id = _keh.enqueue_krea_edit(
+            krea_model=model,
             user_id=str(user_id), source_filename=ds.ref_filename,
             source_path=ref_path,
             edit_prompt=wrap_variation_krea(
@@ -12803,7 +12812,7 @@ def _rgn_prepare_target(user_id, img, ds, target, engine, klein_model,
                 subject_type=subject_type_of(ds),
                 label=img.variation_label or ''),
             aspect_ratio=aspect_for_label(img.variation_label, img.framing),
-            generation_loras=_keh.resolve_generation_lora_preset(generation_lora_preset),
+            generation_loras=loras,
             extra_metadata={'is_dataset': True, 'dataset_id': img.dataset_id,
                             'variation_label': img.variation_label})
     else:
@@ -12833,7 +12842,9 @@ def _rgn_prepare_target(user_id, img, ds, target, engine, klein_model,
         # live: a removed cloud engine's tag is not in known_engine_ids() here,
         # so upstream's own check would pass it through AS a model filename.
         _tags = LEGACY_API_ENGINE_TAGS + tuple(e for e in known_engine_ids() if e != 'klein')
-        model = (img.klein_model if img.klein_model not in _tags
+        if loras is None:
+            loras = resolve_generation_lora_preset(preset)
+        model = saved.get('base_model') or (img.klein_model if img.klein_model not in _tags
                  else ((klein_model or '').strip() or dataset_klein_model(ds)))
         ref_path = os.path.join(_dataset_path(ds.id), ds.ref_filename)
         extra_paths = [os.path.join(_dataset_path(ds.id), fn)
@@ -12854,16 +12865,18 @@ def _rgn_prepare_target(user_id, img, ds, target, engine, klein_model,
             # produce a tile the same shape and size as its siblings.
             aspect_ratio=aspect_for_label(img.variation_label, img.framing),
             lora_strength=lora_strength, extra_ref_paths=extra_paths,
-            generation_loras=resolve_generation_lora_preset(generation_lora_preset),
+            generation_loras=loras,
             sampler_steps=_generation_steps(),
             base_lora_strength=_generation_base_lora_strength(),
             extra_metadata={'is_dataset': True, 'dataset_id': img.dataset_id,
                             'variation_label': img.variation_label})
-    return old_state, old_path, new_job_id, model, engine
+    stamp = _generation_meta_json(engine=target, base_model=model, preset=preset, loras=loras,
+                                  aspect=aspect_for_label(img.variation_label, img.framing))
+    return old_state, old_path, new_job_id, model, engine, stamp
 
 
 def _rgn_swap_row(user_id, img, edited, stored_prompt, target, engine,
-                  model, new_job_id, old_state):
+                  model, new_job_id, old_state, stamp):
     """The in-place row transition, moved verbatim: cancel the old
     unstarted job inside the same transaction, clear every per-image
     verdict with the file, stamp the new engine identity and job — and on
@@ -12894,7 +12907,7 @@ def _rgn_swap_row(user_id, img, edited, stored_prompt, target, engine,
         # its own model); the real model FILE for Klein.
         img.klein_model = (engine if target != 'klein'
                            else model)
-        img.generation_meta = _generation_meta_json(engine=target)
+        img.generation_meta = stamp
         img.filename = None
         # The row loses its file AND its words; the stamp goes with them, or the
         # regenerated image would be born already protected against captioning.
@@ -13001,12 +13014,12 @@ def regenerate_image(user_id, image_id, lora_strength=None, prompt=None, app=Non
     # Complete every fallible target-specific preflight before changing either
     # the row or its current file. Klein enqueue is itself part of preparation:
     # if the later DB transition fails, that exact new job is cancelled below.
-    (old_state, old_path, new_job_id, model, engine) = _rgn_prepare_target(
+    (old_state, old_path, new_job_id, model, engine, stamp) = _rgn_prepare_target(
         user_id, img, ds, target, engine, klein_model,
         generation_lora_preset, prompt, lora_strength)
 
     _rgn_swap_row(user_id, img, edited, stored_prompt, target, engine,
-                  model, new_job_id, old_state)
+                  model, new_job_id, old_state, stamp)
 
     _rgn_trash_old(user_id, img, image_id, old_path, old_state,
                    new_job_id)
