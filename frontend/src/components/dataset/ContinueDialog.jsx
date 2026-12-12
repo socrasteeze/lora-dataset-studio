@@ -28,7 +28,7 @@ import {
 } from '../../utils/trainingResumeState.js';
 import { initialResumeStep, resolveInitialLane, submitBlockedReason } from './lineageContinue.js';
 
-export const SAVE_CHOICES = [100, 150, 250, 350, 500, 1000];
+const SAVE_CHOICES = [100, 150, 250, 350, 500, 1000];
 const SAMPLE_EVERY_CHOICES = [100, 250, 500, 1000];
 // Mirrors the backend's _TIMESTEP_TYPE_CHOICES. '' = keep the run's weighting.
 const TIMESTEP_CHOICES = ['sigmoid', 'linear', 'weighted', 'shift'];

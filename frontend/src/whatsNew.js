@@ -85,35 +85,35 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
-    id: '2026-12-12-no-previews',
+    id: '2026-12-12-e-no-previews',
     date: '2026-12-12',
     title: 'Skip training previews',
     blurb: 'Select No previews in Advanced to skip sample images without changing your preview settings.',
     to: '/datasets?section=training',
   },
   {
-    id: '2026-12-12-checkpoint-choices',
+    id: '2026-12-12-d-checkpoint-choices',
     date: '2026-12-12',
     title: 'Keep up to 30 intermediate checkpoints',
     blurb: 'LoRA presets also support saves every 150 or 350 steps. The default remains four saves.',
     to: '/datasets?section=training',
   },
   {
-    id: '2026-12-12-trained-cards',
+    id: '2026-12-12-c-trained-cards',
     date: '2026-12-12',
     title: 'Mark a dataset trained from its card',
     blurb: 'Select the graduation cap to move a dataset between Active and Trained. Its run history stays intact.',
     to: '/datasets',
   },
   {
-    id: '2026-12-12-family-control',
+    id: '2026-12-12-b-family-control',
     date: '2026-12-12',
     title: 'Choose the LoRA family in one place',
     blurb: 'The family override stays on one row when you switch datasets.',
     to: '/datasets?section=training',
   },
   {
-    id: '2026-12-12-dataset-sorts',
+    id: '2026-12-12-a-dataset-sorts',
     date: '2026-12-12',
     title: 'Find datasets by age, name or image count',
     blurb: 'The library remembers your sort order. Inside a dataset, sort images by file name or show the oldest first.',

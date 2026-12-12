@@ -50,7 +50,7 @@ import { continueAttemptOutcome } from '../../utils/continueOutcome';
 import { HelpBadge } from '../../help/HelpMode';
 import { requestHelpTip } from '../../help/helpTips';
 import { useToast } from '../common/Toast';
-import ContinueDialog, { SAVE_CHOICES } from './ContinueDialog';
+import ContinueDialog from './ContinueDialog';
 import { graphContinueRefusal } from './lineageContinue.js';
 import RunLineageGraph from './RunLineageGraph';
 import LineageDetailPanel from './LineageDetailPanel';
@@ -795,7 +795,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
     '768,1024': '768+1024px', '512,768,1024': '512+768+1024px',
   }[advRes] || advRes;
   const advSave = adv?.save_every ?? 250;
-  const advSaveChoices = adv?.save_every_choices ?? SAVE_CHOICES;
+  const advSaveChoices = adv?.save_every_choices ?? [100, 150, 250, 350, 500, 1000];
   const advMaxSavesChoices = adv?.max_step_saves_choices ?? [2, 3, 4, 5, 6, 8, 10, 20, 25, 30];
   const advSampleEvery = adv?.sample_every ?? 250;
   const advSampleEveryChoices = adv?.sample_every_choices ?? [100, 250, 500, 1000];
