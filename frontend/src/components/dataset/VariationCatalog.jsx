@@ -8,7 +8,7 @@ import { useToast } from '../common/Toast';
 import SettingsLink from '../common/SettingsLink';
 import { btnClass, fieldClass } from '../common/controls';
 import { useCapabilities } from '../../context/CapabilitiesContext';
-import { apiFetch, putJson } from '../../api/fetchClient';
+import { apiFetch, postJson, putJson } from '../../api/fetchClient';
 import ShotIllustration, { contextEmoji } from './ShotIllustration';
 import { displayLabel } from '../../utils/labels';
 import { generationLoraPresetPayload, sanitizeGenerationLoraPresets, resolveDefaultPresetName } from '../../utils/generationLoras';
@@ -183,10 +183,11 @@ export function KreaDial({ id, label, topic, value, min, max, step, description,
   );
 }
 
-export default function VariationCatalog({ datasetId = null, onGenerate, busy, generating = null, hasRef, composition, images = [], bodyFidelity = false, promptSuffix = '', promptSuffixes = null, onSaveSuffixes = null, subjectType = 'human', onSaveSubjectType = null }) {
+export default function VariationCatalog({ trainType, datasetId = null, onGenerate, busy, generating = null, hasRef, composition, images = [], bodyFidelity = false, promptSuffix = '', promptSuffixes = null, onSaveSuffixes = null, subjectType = 'human', onSaveSubjectType = null }) {
   const toast = useToast();
   const { caps } = useCapabilities();
   const [catalog, setCatalog] = useState([]);
+  const [importing, setImporting] = useState(false);
   const [nsfwCatalog, setNsfwCatalog] = useState([]);
   const [presets, setPresets] = useState({});
   // Preset display metadata: the backend sends it for NON-human types (their
@@ -843,13 +844,13 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
   // Switching to an API engine drops any selected NSFW shots (Klein-only) —
   // catalog nsfw_ entries AND 🔞 custom cards alike.
   useEffect(() => {
-    if (localOnlyRun) return;
+    if (localOnlyRun && nsfwMode) return;
     const hotCustom = new Set(userShots.filter((c) => c.nsfw).map((c) => c.id));
     setSelected((s) => {
       const n = new Set([...s].filter((id) => !id.startsWith('nsfw_') && !hotCustom.has(id)));
       return n.size === s.size ? s : n;
     });
-  }, [localOnlyRun, userShots]);
+  }, [localOnlyRun, nsfwMode, userShots]);
 
   // "Already in the dataset" per variation label: live images (kept, pending or
   // still generating — not failed/rejected) → the green ✓×N state on the cards.
@@ -864,7 +865,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
 
   // Framing mix of each preset — feeds the mini composition bar on its card.
   const presetStats = useMemo(() => {
-    const framingById = new Map(catalog.map((e) => [e.id, e.framing]));
+    const framingById = new Map([...catalog, ...nsfwCatalog].map((e) => [e.id, e.framing]));
     const stats = {};
     Object.entries(presets).forEach(([key, ids]) => {
       const counts = { face: 0, bust: 0, body: 0, back: 0 };
@@ -872,7 +873,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
       stats[key] = { counts, total: (ids || []).length };
     });
     return stats;
-  }, [catalog, presets]);
+  }, [catalog, nsfwCatalog, presets]);
 
   // Which preset (if any) matches the current selection exactly → highlighted card.
   const activePreset = useMemo(() => {
@@ -907,7 +908,25 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
   // Never wipe the current selection when the preset is unavailable (M6).
   // Toggle: re-clicking the ACTIVE preset (exact selection match) clears the
   // whole selection instead of re-applying it.
+  const offerAdult = nsfwMode && localOnlyRun && subject === 'human' && trainType === 'krea';
+  const adult = offerAdult && activePreset === 'krea_adult';
+  const importModel = async () => {
+    setImporting(true);
+    try {
+      const path = '/api/setup/install/krea_desirex';
+      let data = await postJson(path, {});
+      while (['running', 'queued'].includes(data.state)) {
+        await new Promise(resolve => setTimeout(resolve, 2500));
+        data = await (await apiFetch(path + '/status')).json();
+      }
+      if (data.state !== 'success') throw new Error(data.error || 'Import failed. Check Setup.');
+      toast.success('DesireX X3 ready');
+    } catch (error) { toast.error(error.message); }
+    finally { setImporting(false); }
+  };
+
   const applyPreset = (key) => {
+    if (key === 'krea_adult') setEngines(['krea']);
     const ids = presets[key];
     if (!ids?.length) return;
     setSelected(activePreset === key ? new Set() : new Set(ids));
@@ -986,6 +1005,7 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
   });
 
   const go = async () => {
+    if (adult && (!isKrea || multiEngine)) return toast.error('Select only Krea 2 Edit.');
     const variations = catalog.filter((e) => selected.has(e.id))
       .map((e) => ({ label: e.label, prompt: e.prompt, framing: e.framing }));
     // NSFW shots: local Klein only (the toggle is gated on the Klein engine,
@@ -1034,8 +1054,10 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
     // explicit generator and a device_id — the "run it on another machine" lane
     // upstream does not have — so its shape stays. Upstream's new Krea preset
     // payload is legitimate local work and rides along in the same object.
-    onGenerate(toGen, multiplier, klein, loraStrength, 'klein',
-      { ...generationLoraPresetPayload({ isKlein: true, presetName: loraPresetName, presets: loraPresets }),
+    onGenerate(toGen, multiplier, klein, loraStrength, engines[0],
+      { engine_batches: engineBatches(toGen, engines, engineMode),
+        ...(adult ? { shot_preset: 'krea_adult', nsfw: true } : {}),
+        ...generationLoraPresetPayload({ isKlein, presetName: loraPresetName, presets: loraPresets }),
         ...kreaGenerationLoraPresetPayload({ isKrea, presetName: kreaLoraPresetName, presets: kreaLoraPresets }) },
       deviceId);
   };
@@ -1474,6 +1496,15 @@ export default function VariationCatalog({ datasetId = null, onGenerate, busy, g
           </span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+          {offerAdult && <div className="col-span-full grid grid-cols-2 gap-2">
+            <button type="button" className={`${btnClass({ size: 'sm' })} min-h-10 whitespace-nowrap`}
+              aria-pressed={adult} disabled={!krAvailable} title={kreaHint || '9 shots · DesireX X3'}
+              onClick={() => applyPreset('krea_adult')}>NSFW (Krea 2)</button>
+            <button type="button" className={`${btnClass({ size: 'sm' })} min-h-10 whitespace-nowrap`}
+              disabled={importing} onClick={importModel} title="DesireX X3 · 12,541 MB">
+              {importing ? 'Importing' : 'Import X3'}
+            </button>
+          </div>}
           {(presetMeta && presetMeta.length ? presetMeta : PRESET_META).map(({ key, name }) => {
             const st = presetStats[key];
             const active = activePreset === key;

@@ -1239,6 +1239,8 @@ for _entry in NSFW_VARIATION_CATALOG:
     _augment_prompt(_entry, allow_outfit=False)
 del _entry
 
+KREA_ADULT_SHOTS = tuple(entry['id'] for entry in NSFW_VARIATION_CATALOG
+                         if entry['framing'] in ('bust', 'body'))
 _NSFW_LABELS = {e['label'] for e in NSFW_VARIATION_CATALOG}
 
 

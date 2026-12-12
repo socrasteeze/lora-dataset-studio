@@ -11826,7 +11826,7 @@ def _with_camera_pose_phrase(img, text):
 
 
 def generate_variations_krea(user_id, dataset_id, variations, multiplier,
-                             generation_lora_preset=None, device_id=None):
+                             generation_lora_preset=None, device_id=None, adult_preset=False):
     """Krea 2 Identity Edit fan-out — the second LOCAL engine, same contract as
     `generate_variations` (Klein): one pending row committed BEFORE its job is
     enqueued, the whole batch preflighted up front, the created ids returned.
@@ -11863,7 +11863,13 @@ def generate_variations_krea(user_id, dataset_id, variations, multiplier,
     # Resolved ONCE per run, not per variation: every cell of a run gets the same
     # always-on stack (that is what "always-on" means), and one config read is
     # enough. Unknown/blank name -> [] (fail-closed, see the resolver).
-    run_model = keh.resolve_krea_unet()
+    if adult_preset:
+        from ..setup_installer import model_download_spec
+        run_model = keh.resolve_krea_unet(model_download_spec('krea_desirex')['dest'][-1])
+        if not run_model:
+            raise ValueError('Import DesireX X3 first.')
+    else:
+        run_model = keh.resolve_krea_unet()
     run_loras = keh.resolve_generation_lora_preset(generation_lora_preset)
     mult = max(1, int(multiplier))
     total = len(variations) * mult
@@ -11881,6 +11887,7 @@ def generate_variations_krea(user_id, dataset_id, variations, multiplier,
                                        klein_model=KREA_ENGINE,
                                        generation_meta=_generation_meta_json(
                                            engine='krea', base_model=run_model,
+                                           shot_preset='krea_adult' if adult_preset else None,
                                            preset=generation_lora_preset,
                                            loras=run_loras or None,
                                            aspect=aspect))
@@ -12949,6 +12956,7 @@ def _rgn_prepare_target(user_id, img, ds, target, engine, klein_model,
             extra_metadata={'is_dataset': True, 'dataset_id': img.dataset_id,
                             'variation_label': img.variation_label})
     stamp = _generation_meta_json(engine=target, base_model=model, preset=preset, loras=loras,
+                                  shot_preset=saved.get('shot_preset'),
                                   aspect=aspect_for_label(img.variation_label, img.framing))
     return old_state, old_path, new_job_id, model, engine, stamp
 

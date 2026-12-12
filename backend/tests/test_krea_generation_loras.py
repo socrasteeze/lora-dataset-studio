@@ -493,3 +493,32 @@ def test_regenerate_applies_the_krea_preset_by_name_not_by_rows(app, tmp_path, m
     assert wf['gen_lora_1']['inputs']['lora_name'] == os.path.join('krea', 'krea2filterbypass3.safetensors')
     assert wf['gen_lora_2']['inputs']['lora_name'] == os.path.join('krea', 'detail_slider.safetensors')
     assert wf['7']['inputs']['model'] == ['gen_lora_2', 0]
+
+
+def test_adult_preset_import_and_generation(app, client, monkeypatch):
+    from app import setup_installer as setup
+    from app.services import face_dataset_service as svc, krea_edit_helper as keh
+    monkeypatch.setattr(setup, '_civitai_key', lambda: None)
+    response = client.post('/api/setup/install/krea_desirex')
+    assert response.status_code == 400
+    assert 'Shared service access' in response.get_json()['error']
+    catalog = client.get('/api/dataset/variations').get_json()
+    shots = catalog['presets']['krea_adult']
+    assert len(set(shots)) == 9
+    assert set(shots) <= {row['id'] for row in catalog['nsfw_catalog']}
+    queued = []
+    monkeypatch.setattr(keh, 'preflight', lambda: None)
+    monkeypatch.setattr(keh, 'resolve_krea_unet', lambda selected=None: selected)
+    monkeypatch.setattr(keh, 'enqueue_krea_edit', lambda **kw: queued.append(kw) or 'test')
+    with app.app_context():
+        did = _krea_dataset(app, svc).id
+    body = {'generator': 'krea', 'shot_preset': 'krea_adult',
+            'variations': [{'prompt': 'portrait', 'label': 'test', 'nsfw': True}]}
+    url = f'/api/dataset/{did}/generate'
+    assert client.post(url, json=body).status_code == 400
+    response = client.post(url, json={**body, 'nsfw': True})
+    assert response.status_code == 200, response.get_json()
+    assert queued[0]['krea_model'] == 'BSS_DesireX3_INT8_ConvRot.safetensors'
+    with app.app_context():
+        img = svc.FaceDatasetImage.query.filter_by(dataset_id=did).one()
+        assert svc.parsed_generation_meta(img.generation_meta)['base_model'] == queued[0]['krea_model']

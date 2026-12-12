@@ -232,11 +232,13 @@ def dataset_variations():
     # render their preset cards and relabel the framing headers.
     st = normalize_subject_type(request.args.get('subject_type'))
     if st == 'human':
+        from ..services.face_variations import KREA_ADULT_SHOTS
         return jsonify({'catalog': VARIATION_CATALOG,
                         # NSFW entries ship separately: the UI only shows them behind
                         # the 🔞 toggle, and ONLY for the local Klein engine.
                         'nsfw_catalog': NSFW_VARIATION_CATALOG,
-                        'presets': {n: [e['id'] for e in select_preset(n)] for n in _PRESET_NAMES}})
+                        'presets': {**{n: [e['id'] for e in select_preset(n)] for n in _PRESET_NAMES},
+                                    'krea_adult': KREA_ADULT_SHOTS}})
     return jsonify({'catalog': variation_catalog(st),
                     'nsfw_catalog': nsfw_variation_catalog(st),
                     'presets': {n: [e['id'] for e in select_preset(n, st)] for n in presets_for(st)},
@@ -1052,6 +1054,12 @@ def dataset_generate(dataset_id):
     # first, since it ran the preflight itself).
     if not svc.get_dataset(LOCAL_USER, dataset_id):
         return jsonify({'ok': False, 'error': 'dataset not found'}), 400
+    adult = data.get('shot_preset') == 'krea_adult'
+    if adult:
+        ds = svc.get_dataset(LOCAL_USER, dataset_id)
+        if (svc.subject_type_of(ds) != 'human' or ds.train_type != 'krea'
+                or len(batches) != 1 or batches[0][0] != 'krea' or data.get('nsfw') is not True):
+            return jsonify(error='Select a human Krea 2 dataset and NSFW mode.'), 400
     # DIVERGENCE 6 — upstream gates the stalled-ComfyUI barrier on engine
     # locality (any(g in svc.local_engine_ids() ...)) here. That is the exact
     # D6a trap: it answers "is this engine local", not "will this machine run
@@ -1137,6 +1145,7 @@ def dataset_generate(dataset_id):
                 ids = svc.generate_variations_krea(
                     LOCAL_USER, dataset_id, variations, multiplier,
                     generation_lora_preset=data.get('krea_generation_lora_preset'),
+                    adult_preset=adult,
                     device_id=data.get('device_id'))
             elif generator == 'klein':
                 ids = svc.generate_variations(LOCAL_USER, dataset_id,

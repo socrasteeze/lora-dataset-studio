@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-11-krea-adult',
+    date: '2026-12-11',
+    title: 'Select nine adult shots in Krea 2',
+    blurb: 'NSFW mode offers a human preset with a separate DesireX X3 import.',
+  },
+  {
     id: '2026-12-11-reference-background',
     date: '2026-12-11',
     title: 'Preview a plain reference background',

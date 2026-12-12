@@ -311,7 +311,14 @@ _H3_DOWNLOADS = {
 from .services.trained_image_models import model_downloads as _studio_model_downloads
 
 _STUDIO_DOWNLOADS = _studio_model_downloads()
-_MODEL_DOWNLOADS = {**_KLEIN_DOWNLOADS, **_KREA_DOWNLOADS, **_SEEDVR2_DOWNLOADS,
+_DESIREX = {
+    'url': 'https://civitai.com/api/download/models/3411639?fileId=3303945',
+    'dest': ('diffusion_models', 'krea', 'BSS_DesireX3_INT8_ConvRot.safetensors'),
+    'auth': 'civitai', 'gated': False, 'min_free_gb': 14, 'min_bytes': 12_540_000_000,
+    'sha256': '6d56eeab33cadb9dd9cf5733dae2d91881cded161fac97094ab55cf7fce80f37',
+}
+
+_MODEL_DOWNLOADS = {'krea_desirex': _DESIREX, **_KLEIN_DOWNLOADS, **_KREA_DOWNLOADS, **_SEEDVR2_DOWNLOADS,
                     **_CAMERA_DOWNLOADS, **_H3_DOWNLOADS, **_STUDIO_DOWNLOADS}
 
 # Custom-node packs the app can install itself. The first git-cloned
@@ -3496,6 +3503,8 @@ def check_start_preconditions(action):
     """
     if not known_action(action):
         raise ValueError(f'unknown action: {action}')
+    if action == 'krea_desirex' and not _civitai_key():
+        raise Precondition('Add a Civitai key in Settings > Shared service access.')
     if action == 'ollama_model':
         _check_ollama_precondition()
     if model_download_spec(action) is not None:

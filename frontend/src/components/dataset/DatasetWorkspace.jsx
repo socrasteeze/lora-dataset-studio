@@ -1458,7 +1458,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                     onStop={ds.stopClassify} />
                   <div id="ds-add-generate" tabIndex={-1} className="scroll-mt-20">
                     <Suspense fallback={null}>
-                    <VariationCatalog key={`vc-${d.id}-${bodyFid}`} datasetId={d.id} busy={ds.generationBusy}
+                    <VariationCatalog trainType={d.train_type} key={`vc-${d.id}-${bodyFid}`} datasetId={d.id} busy={ds.generationBusy}
                       generating={act && act.kind === 'generate' ? act : null}
                       onGenerate={(...args) => {
                         // Guard-rail: a batch is already in flight — launching another one
