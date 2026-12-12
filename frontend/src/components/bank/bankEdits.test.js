@@ -167,3 +167,8 @@ test('revertOutcomeMessage: zero is reported as zero, not as a green success', (
 
 
 test.beforeEach(t => installRestorationOwners(t, { runtime: false }))
+
+test('a peer bypasses local preparation but respects Bank scope', () => {
+  assert.equal(bankImproveEngines({}, { deviceId: 'peer', todo: 1 })[0].disabled, false)
+  assert.equal(bankImproveEngines({}, { deviceId: 'peer', todo: 0 })[0].disabled, true)
+})

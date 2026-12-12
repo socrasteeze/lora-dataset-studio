@@ -275,11 +275,12 @@ export default function BankReviewLightbox({
     setImproveOpen(true)
   }, [])
 
-  const launchImprove = async (engine, prompt) => {
+  const launchImprove = async (engine, prompt, deviceId) => {
     if (!img || improveRun.current) return
     const target = id
     const before = img
     const body = improveRequestBody(engine, target, prompt)
+    if (body) body.device_id = deviceId
     const base = `/api/bank/${bankId}`
     const controller = new AbortController()
     const { signal } = controller

@@ -11781,8 +11781,27 @@ def improve_scope(user_id, bank_id, statuses=None, ids=None, redo=False, prompt=
     return want, total
 
 
+def improve_device(engine, device_id):
+    from . import cluster, face_dataset_service as fds
+    if device_id is not None and not isinstance(device_id, str):
+        raise ValueError('Invalid device')
+    device_id = cluster.normalize_device_id(device_id)
+    if device_id == cluster.LOCAL_DEVICE_ID:
+        fds._improve_preflight(engine)
+        return None
+    if cluster.is_backend_id(device_id):
+        backend = cluster.backend_by_id(device_id)
+        online = backend and cluster.probe_backend(backend['url'])
+    else:
+        peer = cluster.require_remote_device(device_id)
+        online = peer.to_dict(online_ttl_seconds=cluster.ONLINE_TTL_SECONDS)['online']
+    if not online:
+        raise RuntimeError('Selected device is offline')
+    return device_id
+
+
 def start_improve(app, user_id, bank_id, statuses=None, ids=None, engine=None,
-                  redo=False, prompt=None):
+                  redo=False, prompt=None, device_id=None):
     """✨ Upscale & improve every image in scope, in the Bank itself.
 
     Requested by nofaceman on Discord, in the same breath as the crop: the Bank
@@ -11802,13 +11821,14 @@ def start_improve(app, user_id, bank_id, statuses=None, ids=None, engine=None,
     engine = fds.resolve_improve_engine('klein' if prompt else engine)
     # Raises KleinNodesMissing / KleinModelsMissing / SeedVR2ModelsMissing, which
     # the route maps to its own actionable 409 — do not flatten them here.
-    fds._improve_preflight(engine)
-    reason = _gpu_busy_reason()
+    device_id = improve_device(engine, device_id)
+    reason = None if device_id else _gpu_busy_reason()
     if reason:
         raise RuntimeError(reason)
     return bank_jobs.start(app, bank_id, 'improve',
-                           _improve_job(bank_id, engine, want, ids, redo=redo, prompt=prompt),
-                           total=total)
+                           _improve_job(bank_id, engine, want, ids, redo=redo,
+                                        prompt=prompt, device_id=device_id),
+                           total=total, device_id=device_id, device_label=_device_label(device_id))
 
 
 def _finish_improved_blob(engine, dst, src, row_id):
@@ -11841,7 +11861,7 @@ def _finish_improved_blob(engine, dst, src, row_id):
         logger.exception('bank improve: finishing pass failed for image %s', row_id)
 
 
-def _improve_job(bank_id, engine, statuses=None, ids=None, redo=False, prompt=None):
+def _improve_job(bank_id, engine, statuses=None, ids=None, redo=False, prompt=None, device_id=None):
     def run(job):
         from . import face_dataset_service as fds
         bank = _detach_bank(db.session.get(ImageBank, bank_id))
@@ -11907,7 +11927,7 @@ def _improve_job(bank_id, engine, statuses=None, ids=None, redo=False, prompt=No
                         engine, user_id=bank.user_id, source=row,
                         source_path=src, prompt=instruction,
                         label=None, dataset=None,
-                        profile=edit_profile,
+                        profile=edit_profile, device_id=device_id,
                         extra_metadata={'is_bank_improve': True,
                                         'bank_id': bank_id,
                                         'bank_image_id': row.id, **timeout_metadata})

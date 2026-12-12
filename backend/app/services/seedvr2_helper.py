@@ -973,7 +973,7 @@ def _comfy_input_dir() -> str:
 
 
 def enqueue_seedvr2_upscale(user_id, source_filename, source_path=None,
-                            extra_metadata=None, model=None, seed=42):
+                            extra_metadata=None, model=None, seed=42, device_id=None):
     """Copy the source into ComfyUI's input folder, build the SeedVR2 graph
     against what is ACTUALLY installed, and enqueue it. Returns the app job_id.
 
@@ -994,16 +994,21 @@ def enqueue_seedvr2_upscale(user_id, source_filename, source_path=None,
     if not os.path.exists(source_path):
         raise ValueError(f'source image not found: {source_filename}')
 
-    preflight()
-    dit = resolve_seedvr2_dit(model)
-    vae = resolve_seedvr2_vae()
-
-    comfy_input_dir = comfy_fs.ensure_input_usable(_comfy_input_dir())
+    from . import cluster
+    remote = cluster.normalize_device_id(device_id) != cluster.LOCAL_DEVICE_ID
     uid = uuid.uuid4().hex[:8]
-    source_stem = os.path.splitext(os.path.basename(str(source_filename)))[0] or 'source'
-    staged_source = comfy_fs.stage_input_image(
-        source_path, f'seedvr2_source_{uid}_{source_stem}.png', comfy_input_dir)
-    comfy_input = os.path.basename(staged_source)
+    comfy_input = f'seedvr2_source_{uid}.png'
+    if remote:
+        dit = model or cfg.get('seedvr2.model') or CANONICAL_DIT
+        vae = cfg.get('seedvr2.vae') or CANONICAL_VAE
+        staged_source = source_path
+    else:
+        preflight()
+        dit = resolve_seedvr2_dit(model)
+        vae = resolve_seedvr2_vae()
+        staged_source = comfy_fs.stage_input_image(
+            source_path, comfy_input, comfy_fs.ensure_input_usable(_comfy_input_dir()))
+        comfy_input = os.path.basename(staged_source)
 
     # UNIQUE prefix per job: SaveImage numbers from what is currently in the
     # output folder and the app moves each result out right after completion,
@@ -1013,7 +1018,8 @@ def enqueue_seedvr2_upscale(user_id, source_filename, source_path=None,
     side = tile_size()
     src_w, src_h = _source_size(staged_source)
     lane = choose_lane(src_w, src_h, short_edge=short_edge,
-                       tiling_ok=tiling_available(), ceiling_mp=full_frame_ceiling_mp(),
+                       tiling_ok=not remote and tiling_available(),
+                       ceiling_mp=full_frame_ceiling_mp(None) if remote else full_frame_ceiling_mp(),
                        mode=tiling_mode(), tile_px=side,
                        tile_above=tile_threshold(side))
     if lane['notice']:
@@ -1036,7 +1042,9 @@ def enqueue_seedvr2_upscale(user_id, source_filename, source_path=None,
     if extra_metadata:
         meta.update(extra_metadata)
     meta['staged_inputs'] = [comfy_input]   # dropped again when the job ends
-    queue_manager.add_job(job_type='image', user_id=str(user_id),
+    if remote:
+        meta['staged_input_paths'] = {comfy_input: os.path.abspath(source_path)}
+    queue_manager.add_job(worker_id=device_id, job_type='image', user_id=str(user_id),
                           workflow_data=workflow, prompt='', job_id=job_id,
                           metadata=meta)
     return job_id

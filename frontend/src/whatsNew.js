@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-11-bank-peer-improve',
+    date: '2026-12-11',
+    title: 'Upscale Bank images on a peer',
+    blurb: 'Choose a device in Edits or Review for Klein or SeedVR2.',
+  },
+  {
     id: '2026-12-10-edit-in-bank-review', date: '2026-12-10',
     title: 'Edit Images During Bank Review',
     blurb: 'Upscale with SeedVR2 or Klein, or send Klein an edit prompt. Keep reviewing while the job runs.',

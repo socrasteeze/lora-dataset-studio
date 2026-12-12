@@ -1,3 +1,4 @@
+import DevicePicker, { loadSavedDeviceId } from '../common/DevicePicker'
 /**
  * ✂ Edits — cropping and upscaling done IN THE BANK, and the one button that
  * takes either of them back.
@@ -41,6 +42,7 @@ export default function BankEditPanel({
 }) {
   const { caps } = useCapabilities()
   const toast = useToast()
+  const [deviceId, setDeviceId] = useState(() => loadSavedDeviceId('comfy'))
   const [engine, setEngine] = useState(null)
   /* The launch window's scope lives HERE, not inside the dialog: closing a
      window must not silently undo a choice — the rule every other pass follows. */
@@ -72,7 +74,7 @@ export default function BankEditPanel({
       setOpen(true)
     }
   }, [counts.total])
-  const engines = bankImproveEngines(caps, { live, todo: eligible })
+  const engines = bankImproveEngines(caps, { deviceId, live, todo: eligible })
   const picked = engines.find((e) => e.id === engine) || engines.find((e) => !e.disabled) || null
   const kleinPicked = (picked?.id || engine) === 'klein'
 
@@ -82,6 +84,7 @@ export default function BankEditPanel({
      it — and so does the itemized 409 a missing engine returns. */
   const launchImprove = async ({ statuses, imageIds }) => {
     const body = {
+      device_id: deviceId,
       ...(picked?.id ? { engine: picked.id } : {}),
       ...(statuses ? { statuses } : {}),
       ...(imageIds === 'selection' && selectedIds.length
@@ -151,6 +154,7 @@ export default function BankEditPanel({
           <p className="text-xs text-content-subtle">
             {todo == null ? 'Counting' : `${todo} ${todo === 1 ? 'image' : 'images'}`}
           </p>
+          <DevicePicker kind="comfy" value={deviceId} onChange={setDeviceId} />
           <div role="group" aria-label="Upscale engine" className={`${SEGMENT_GROUP_CLASS} w-full`}>
             {engines.map((e) => (
               <button key={e.id} type="button" aria-pressed={picked?.id === e.id}

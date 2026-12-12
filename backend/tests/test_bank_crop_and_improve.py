@@ -593,6 +593,7 @@ def test_improve_refuses_an_empty_pool_before_it_starts_anything(client, app, tm
 
 
 @pytest.mark.parametrize(('options', 'engine', 'instruction', 'verb'), [
+    ({'redo': True, 'device_id': 'peer'}, 'seedvr2', 'Default instruction', 'improved'),
     ({'redo': True}, 'seedvr2', 'Default instruction', 'improved'),
     ({'prompt': '  Increase contrast.  ', 'redo': False}, 'klein', 'Increase contrast.', 'edited'),
 ])
@@ -613,9 +614,14 @@ def test_improve_queues_a_repeat_edit(client, app, tmp_path, monkeypatch,
     checked = []
     enqueued = []
     profiles = []
+    from types import SimpleNamespace
+    from app.services import cluster
+    monkeypatch.setattr(cluster, 'require_remote_device',
+                        lambda d: SimpleNamespace(to_dict=lambda **kw: {'online': d == 'peer'}))
 
     def enqueue(chosen_engine, *, source, prompt, profile=None, **kwargs):
         enqueued.append((chosen_engine, source.id, prompt))
+        assert kwargs.get('device_id') == options.get('device_id')
         profiles.append(profile)
         return 'test-job'
 
@@ -633,7 +639,7 @@ def test_improve_queues_a_repeat_edit(client, app, tmp_path, monkeypatch,
         'engine': 'seedvr2', 'image_ids': [image_id], **options,
     })
     assert response.status_code == 202, response.get_json()
-    assert checked == [engine, engine]
+    assert checked == ([] if options.get('device_id') else [engine, engine])
     assert enqueued == [(engine, image_id, instruction)]
     if options.get('prompt'):
         assert profiles[0]['output_megapixels'] == 1.5
@@ -695,3 +701,14 @@ def test_a_missing_engine_keeps_its_itemized_409(client, app, tmp_path, monkeypa
     # Not the bare "another pass is running" shape — this 409 carries assets.
     assert 'busy_kind' not in body
     assert body.get('missing') or body.get('error')
+
+
+def test_improve_offline(client, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from app.services import cluster
+    bank_id, _ = _mkbank(client, tmp_path, {'a.jpg': _photo()})
+    monkeypatch.setattr(cluster, 'require_remote_device',
+                        lambda d: SimpleNamespace(to_dict=lambda **kw: {'online': False}))
+    response = client.post(f'/api/bank/{bank_id}/improve', json={'device_id': 'peer'})
+    assert response.status_code == 503
+    assert 'offline' in response.get_json()['error']

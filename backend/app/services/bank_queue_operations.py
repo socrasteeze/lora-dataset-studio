@@ -94,7 +94,7 @@ def prepare(operation, user_id, bank_id, options):
     if operation == 'watermark_inpaint' and options.get('method', 'auto') != 'klein':
         device_id = LOCAL_DEVICE_ID
     if device_id != LOCAL_DEVICE_ID:
-        if operation != 'watermark_inpaint':
+        if operation not in ('watermark_inpaint', 'improve'):
             banks._remote_pass_device(device_id)
             step = 'faces' if operation == 'angles' else operation
             banks.refuse_steps_for_device(device_id, options.get('steps') or [step])

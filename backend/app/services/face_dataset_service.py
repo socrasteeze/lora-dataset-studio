@@ -12039,7 +12039,7 @@ def _improve_preflight(engine):
 
 
 def _enqueue_improve(engine, *, user_id, source, source_path, prompt, label,
-                     dataset, extra_metadata=None, profile=None):
+                     dataset, extra_metadata=None, profile=None, device_id=None):
     """Hand ONE improve off to the chosen engine and return its job id.
 
     The two engines take deliberately different arguments — Klein needs a prompt,
@@ -12065,7 +12065,8 @@ def _enqueue_improve(engine, *, user_id, source, source_path, prompt, label,
             else _improve_extra_metadata(source, label, engine=engine))
     source_filename = (getattr(source, 'filename', None)
                        or os.path.basename(str(source_path or '')))
-    provider = _registered_restore_provider(engine)
+    # Bundled providers stage locally. The core helpers publish inputs to peers.
+    provider = None if device_id else _registered_restore_provider(engine)
     if provider is not None:
         kwargs = {
             'user_id': str(user_id), 'source_filename': source_filename,
@@ -12093,14 +12094,14 @@ def _enqueue_improve(engine, *, user_id, source, source_path, prompt, label,
         from . import seedvr2_helper
         return seedvr2_helper.enqueue_seedvr2_upscale(
             user_id=str(user_id), source_filename=source_filename,
-            source_path=source_path, extra_metadata=meta)
+            source_path=source_path, extra_metadata=meta, device_id=device_id)
     from . import klein_edit_helper as keh
     # `profile` lets a caller that RECORDS what ran (improve_canvas_image
     # stores it on the candidate) hand over the very dict it stored — computed
     # twice, the two could disagree the moment a setting is saved in between.
     return keh.enqueue_klein_edit(
         user_id=str(user_id), source_filename=source_filename,
-        source_path=source_path, edit_prompt=prompt,
+        source_path=source_path, edit_prompt=prompt, device_id=device_id,
         **(profile if profile is not None else _improve_enqueue_profile(dataset)),
         extra_metadata=meta)
 

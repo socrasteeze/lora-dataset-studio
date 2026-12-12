@@ -1,3 +1,4 @@
+import DevicePicker, { loadSavedDeviceId } from '../common/DevicePicker'
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
@@ -9,7 +10,8 @@ const BUTTON = 'min-h-11 whitespace-nowrap rounded-lg border border-white/25 px-
 
 export default function BankImproveSheet({ busy, errorLine, onClose, onLaunch }) {
   const { caps } = useCapabilities()
-  const items = improveSheetItems(bankImproveEngines(caps, { live: false, todo: 1 }))
+  const [deviceId, setDeviceId] = useState(() => loadSavedDeviceId('comfy'))
+  const items = improveSheetItems(bankImproveEngines(caps, { deviceId, live: false, todo: 1 }))
   const [editing, setEditing] = useState(false)
   const [prompt, setPrompt] = useState('')
   const dialogRef = useRef(null)
@@ -23,11 +25,12 @@ export default function BankImproveSheet({ busy, errorLine, onClose, onLaunch })
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Edit / Improve" data-probe-layer
         onKeyDown={(e) => { if (e.key === 'Escape' && !busy) onClose() }}
         className="mx-2 mb-[env(safe-area-inset-bottom)] grid max-h-full w-full max-w-sm gap-2 overflow-auto rounded-t-xl bg-black p-3">
+        <DevicePicker kind="comfy" value={deviceId} onChange={setDeviceId} />
         {errorLine}
         {editing ? (
           <form className="grid gap-2" onSubmit={(e) => {
             e.preventDefault()
-            if (canSend) onLaunch('klein', prompt)
+            if (canSend) onLaunch('klein', prompt, deviceId)
           }}>
             <textarea autoFocus aria-label="Edit prompt" placeholder="Describe the edit"
               rows={3} value={prompt} onChange={(e) => setPrompt(e.target.value)}
@@ -50,7 +53,7 @@ export default function BankImproveSheet({ busy, errorLine, onClose, onLaunch })
             {items.map((item) => (
               <button key={item.id} type="button" disabled={busy || item.disabled}
                 title={item.title ?? undefined} className={BUTTON}
-                onClick={() => item.id === 'edit' ? setEditing(true) : onLaunch(item.engine)}>
+                onClick={() => item.id === 'edit' ? setEditing(true) : onLaunch(item.engine, null, deviceId)}>
                 {item.label}
               </button>
             ))}

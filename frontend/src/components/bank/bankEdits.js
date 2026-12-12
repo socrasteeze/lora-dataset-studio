@@ -116,9 +116,9 @@ export function editSummary(payload) {
  * improve REPLACES the image the bank shows. Saying "a separate candidate is
  * created" here would be false, and it would be false about the one thing the
  * user needs to know before spending GPU-minutes. */
-export function bankImproveEngines(caps, { engines = null, live = false, todo = null } = {}) {
+export function bankImproveEngines(caps, { deviceId = 'local', engines = null, live = false, todo = null } = {}) {
   return availableImproveEngines(caps).map((engine) => {
-    const blocked = improveEngineBlockedReason(engine.id, {
+    const blocked = deviceId === 'local' && improveEngineBlockedReason(engine.id, {
       caps, engines, eligibleCount: 1,
     });
     // `live` and an empty pool are not engine problems — they block both buttons

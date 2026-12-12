@@ -835,3 +835,23 @@ def test_missing_qwen_assets_return_a_manual_seedvr2_error(app, monkeypatch):
         assert status == 409
         assert response.json['downloading'] == []
         assert all(name in response.json['error'] for name in missing)
+
+
+def test_bank_peer_stages_without_local_input(app, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from PIL import Image
+    from app.services import face_dataset_service as svc, seedvr2_helper as helper
+    src = tmp_path / 'source.png'
+    Image.new('RGB', (320, 320)).save(src)
+    job = {}
+    monkeypatch.setattr(helper.queue_manager, 'add_job', lambda **kw: job.update(kw))
+    monkeypatch.setattr(helper, 'preflight', lambda: pytest.fail('local preflight'))
+    with app.app_context():
+        svc._enqueue_improve('seedvr2', user_id='local', source=SimpleNamespace(),
+                             source_path=str(src), prompt='', label=None, dataset=None,
+                             extra_metadata={'is_bank_improve': True}, device_id='peer')
+    assert job['worker_id'] == 'peer'
+    meta = job['metadata']
+    name, = meta['staged_inputs']
+    assert meta['staged_input_paths'] == {name: str(src)}
+    assert any(n['inputs'].get('image') == name for n in job['workflow_data'].values())

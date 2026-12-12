@@ -1180,7 +1180,7 @@ def bank_improve(bank_id):
     try:
         banks.improve_scope(LOCAL_USER, bank_id, **scope)
         engine = fds.resolve_improve_engine(engine)
-        fds._improve_preflight(engine)
+        device_id = banks.improve_device(engine, data.get('device_id'))
     except Exception as exc:
         engine_error = _improve_engine_error(exc)
         if engine_error:
@@ -1188,7 +1188,7 @@ def bank_improve(bank_id):
         if isinstance(exc, (ValueError, RuntimeError)):
             return jsonify(error=str(exc)), 400 if isinstance(exc, ValueError) else 503
         raise
-    return _queued_start('improve', _app(), LOCAL_USER, bank_id, engine=engine, **scope)
+    return _queued_start('improve', _app(), LOCAL_USER, bank_id, engine=engine, device_id=device_id, **scope)
 
 
 @bp.put('/bank/<int:bank_id>/image/<int:image_id>/watermark-regions')
