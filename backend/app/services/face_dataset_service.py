@@ -5758,6 +5758,7 @@ def dataset_payload(user_id, dataset_id):
                     # base_model, loras, steps, seed…). The lightbox's Made
                     # with block reads exactly this.
                     'generation_meta': parsed_generation_meta(i.generation_meta),
+                    'face_swapped': bool(i.face_swap_original and (i.filename or '').startswith('swap-')),
                     'source_metadata': normalize_source_metadata(i.source_metadata),
                     'upscale_ratio': i.upscale_ratio,
                     # Core creative prompt (generated tiles) → seeds the ✏ edit
@@ -12849,7 +12850,7 @@ def _rgn_prepare_target(user_id, img, ds, target, engine, klein_model,
             'filename', 'caption', 'status', 'fail_reason', 'job_id',
             'klein_model', 'variation_prompt', 'watermark_state',
             'watermark_bbox', 'watermark_regions', 'face_score', 'face_state',
-            'content_sig', 'content_sig_stat', 'generation_meta')
+            'content_sig', 'content_sig_stat', 'generation_meta', 'face_swap_original')
     }
     old_path = (os.path.join(_dataset_path(img.dataset_id), img.filename)
                 if img.filename else None)
@@ -12993,6 +12994,7 @@ def _rgn_swap_row(user_id, img, edited, stored_prompt, target, engine,
         # its own model); the real model FILE for Klein.
         img.klein_model = (engine if target != 'klein'
                            else model)
+        img.face_swap_original = None
         img.generation_meta = stamp
         img.filename = None
         # The row loses its file AND its words; the stamp goes with them, or the

@@ -1081,6 +1081,14 @@ export function useDataset() {
   /* ↩ One step back from a ✦ Repair. Distinct from restoreWatermarkImage, which
      undoes a 🧽 Clean and re-flags the image as 'detected' — a repair never
      claimed anything about a watermark, so undoing one must not either. */
+  const swapFace = useCallback((image) => wrap(async () => {
+    const undo = image.face_swapped ? '/undo' : '';
+    await postJson(`/api/dataset/${currentId}/image/${image.id}/face-swap${undo}`, {});
+    setNonces(m => ({ ...m, [image.id]: (m[image.id] || 0) + 1 }));
+    await refresh(currentId);
+    toast.success(undo ? 'Original restored' : 'Face swapped');
+  }, currentId), [currentId, refresh, wrap, toast]);
+
   const undoImageRepair = useCallback(async (imageId) => {
     const d = await postJson(`/api/dataset/${currentId}/image/${imageId}/repair/undo`, {});
     if (d.ok) {
@@ -1876,7 +1884,7 @@ export function useDataset() {
            nonces, mirroringIds, refNonce, scoringFaceIds, recaptioningIds, create, open,
            deleteDataset, renameDataset, updateSettings, moveFolder, setCurrentId, setRef, addExtraRef, removeExtraRef,
            generate, importFiles, scrapeImport, resolveSmallImageRescue, improveImage, reimproveImage, improveBatch, classify, stopClassify, caption, recaption, recaptionImages,
-           setStatus, setCaption, mirrorImage, rotateImage, crop, cropRef, cropExtraRef, recropRefAuto, editReference, retryReferenceEdit, canRetryReferenceEdit, keepEditedReference, discardEditedReference, setDatasetTrainType, setDatasetFidelity, deleteImage, batchImages, addTagToImages, replaceCaptions, writeCaptionFiles, openDatasetFolder, cancelPending, cancelCaption, regenerate, analyzeFaces, scoreFace,
+           swapFace, setStatus, setCaption, mirrorImage, rotateImage, crop, cropRef, cropExtraRef, recropRefAuto, editReference, retryReferenceEdit, canRetryReferenceEdit, keepEditedReference, discardEditedReference, setDatasetTrainType, setDatasetFidelity, deleteImage, batchImages, addTagToImages, replaceCaptions, writeCaptionFiles, openDatasetFolder, cancelPending, cancelCaption, regenerate, analyzeFaces, scoreFace,
            findWatermarks, cancelWatermarkScan, findText, cancelTextScan, cleanWatermarks, cleanWatermarkImages, restoreWatermarkImage, repairImageRegion, undoImageRepair, dismissWatermarks, saveWatermarkRegions,
            purgeUnused, exportZip, exportBackup, exportZipFor, exportBackupFor, importBackup, importDatasetZip, importDatasetFolder,
            backupEverything, backupJob, downloadBackup, openBackupsFolder, dismissBackup, restoreJob, dismissRestore,

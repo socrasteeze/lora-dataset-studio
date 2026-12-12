@@ -176,7 +176,7 @@ export default function DatasetLightbox({
      until now both buttons went to the same place, which is the definition of a
      button too many. (imageId, prompt, boxes, mask) -> the repair call. */
   onRepair,
-  onUndoRepair,
+  onUndoRepair, onSwapFace,
   busy = false,
   // ✨ Improve is queue work, not a write on this image: `improve_existing_image`
   // only refuses a candidate already in flight on THIS source, plus MAX_FANOUT.
@@ -862,6 +862,12 @@ export default function DatasetLightbox({
             aria-label={refused || 'Repair an area of this image'}
             className="min-h-10 lg:min-h-9 px-3 py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/35 text-sky-50 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45">
             ✦ Repair
+          </button>
+        )}
+        {onSwapFace && img.filename && (
+          <button type="button" disabled={pixelEditRefused || deciding} onClick={() => onSwapFace(img)}
+            className="min-h-10 whitespace-nowrap rounded-lg bg-white/10 px-3 text-xs font-semibold text-white disabled:opacity-45">
+            {img.face_swapped ? '↩ Undo' : 'Face swap'}
           </button>
         )}
         {onMirror && (

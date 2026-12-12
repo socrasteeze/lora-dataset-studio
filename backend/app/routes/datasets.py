@@ -1815,6 +1815,26 @@ def dataset_image_watermark_regions(dataset_id, image_id):
     return jsonify({'ok': True, **result})
 
 
+@bp.post('/dataset/<int:dataset_id>/image/<int:image_id>/face-swap')
+@bp.post('/dataset/<int:dataset_id>/image/<int:image_id>/face-swap/undo')
+def dataset_face_swap(dataset_id, image_id):
+    from ..services import face_swap
+    try:
+        return jsonify(face_swap.swap_dataset(LOCAL_USER, dataset_id, image_id,
+                                              undo=request.path.endswith('/undo')))
+    except Exception as exc:
+        return _map_error(exc)
+
+
+@bp.post('/face-swap')
+def picture_face_swap():
+    from ..services import face_swap
+    try:
+        return jsonify(face_swap.swap_pictures(LOCAL_USER, request.form, request.files))
+    except Exception as exc:
+        return _map_error(exc)
+
+
 @bp.post('/dataset/<int:dataset_id>/image/<int:image_id>/repair')
 def dataset_image_repair(dataset_id, image_id):
     """✦ Repaint the hand-drawn box(es) of ONE image from a FREE prompt, keeping

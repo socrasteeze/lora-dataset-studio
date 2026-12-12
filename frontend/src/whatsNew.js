@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-11-view-swap',
+    date: '2026-12-11',
+    title: 'Swap a head with Klein 9B',
+    blurb: 'Use the dataset reference and undo in place, or choose a face in Gallery or Face Swap.',
+  },
+  {
     id: '2026-12-11-view-studio-compare',
     date: '2026-12-11',
     title: 'Compare an upscale at the same zoom',
@@ -4681,7 +4687,7 @@ export function markAllSeen(storage, entries = WHATS_NEW) {
 
 // Param-less top-level routes (mirror App.jsx <Routes>).
 const TOP_LEVEL_ROUTES = new Set([
-  '/datasets', '/bank', '/video-bank', '/studio', '/cloud', '/canvas', '/gallery',
+  '/datasets', '/bank', '/video-bank', '/studio', '/cloud', '/canvas', '/gallery', '/face-swap',
   '/guide', '/help', '/setup', '/plugins',
 ]);
 

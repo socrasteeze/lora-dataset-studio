@@ -5489,3 +5489,35 @@ addresses and a QR code. A phone controls the host; it does not run the trainer.
 The mobile navigation menu closes on navigation and Escape. Newly typed secret
 fields have Show/Hide controls; stored secrets remain write-only. When the
 browser refuses clipboard access, LDS explains how to select and copy manually.
+
+## Face Swap
+
+Install Klein 9B and face scoring in Setup. Choose pictures with one visible
+face each. On a dataset tile or in its viewer, **Face swap** uses the dataset
+reference. The caption and status stay. Use **Undo** before further pixel edits.
+
+Open a Gallery render and choose **Face swap** to select a second render or a
+file. The result appears beside the source. The **Face Swap** page also accepts
+Bank and dataset images. Gallery targets create a new render. Other targets
+produce a download and leave the input alone.
+
+## Reference background
+
+The reference card needs the local Remove Background 1.1.0 plugin. Leave the
+description blank for the main subject, or enter what to keep. Choose grey,
+white or black. **Preview** leaves the reference alone. **Apply** keeps the
+previous file in the dataset folder.
+
+## Krea 2 adult preset
+
+On a human Krea 2 dataset, select only local engines and enable NSFW mode.
+**Import X3** requires a Civitai key in Settings > Shared service access.
+The 12,541 MB import runs only on request. Select **NSFW (Krea 2)** for nine
+adult catalog shots. Regenerate uses the recorded base model and LoRA stack.
+
+## Auto-triage by score
+
+Run **Analyze faces** from Auto-triage. **Delete** and **Regenerate** use the
+entire dataset, including images hidden by filters. Both skip kept and
+unscored images. Delete includes the files. Regenerate retries generated
+variations only and scores each finished attempt.

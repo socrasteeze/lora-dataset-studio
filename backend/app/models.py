@@ -366,6 +366,7 @@ class FaceDatasetImage(db.Model):
     # image payload (parsed, never raw JSON). Additive column
     # (_SCHEMA_ADDITIONS).
     generation_meta = db.Column(Text, nullable=True)
+    face_swap_original = db.Column(String(255), nullable=True)
     # Crop shortfall relative to training resolution: size / crop-box side,
     # for automatic import head crops and manual crops. NULL means uncropped
     # or an old row awaiting recalculation. Values above 1 mean a box smaller

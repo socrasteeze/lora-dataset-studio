@@ -121,7 +121,7 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
                                           curationBusy = undefined,
                                           busyReason = null,
                                           onScoreFace, scoreFaceBusy = false, faceScoringBusy = false, faceScoringBlocked = null,
-                                          onRegenerate, onReimprove, onView, nonce = 0, faceThresholds,
+                                          onRegenerate, onReimprove, onSwapFace, onView, nonce = 0, faceThresholds,
                                           selected = false, onToggleSelect, tileSize = 'M',
                                           datasetKind = 'character', dualCaptions = false,
                                           improvementState = undefined }) {
@@ -344,6 +344,13 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
               className="grid min-h-7 min-w-7 place-items-center rounded bg-black/60 text-2xs text-white disabled:cursor-not-allowed disabled:opacity-45">
               <span aria-hidden="true" className={scoreFaceBusy ? 'animate-pulse' : ''}>{scoreFaceBusy
                 ? '' : <Drama aria-hidden="true" className="h-3.5 w-3.5" />}</span>
+            </button>
+          )}
+          {url && onSwapFace && !isRescueDerived && (
+            <button type="button" disabled={pixelEditRefused || busy}
+              onClick={e => { e.stopPropagation(); onSwapFace(img); }}
+              className="min-h-10 whitespace-nowrap rounded bg-black/70 px-2 text-xs text-white disabled:opacity-45">
+              {img.face_swapped ? '↩ Undo' : 'Face swap'}
             </button>
           )}
           {canRegenerate && (

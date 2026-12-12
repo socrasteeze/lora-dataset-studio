@@ -30,6 +30,7 @@ const SettingsPage = lazyPage(() => import('./pages/SettingsPage'))
 const SetupPage = lazyPage(() => import('./pages/SetupPage'))
 const GuidePage = lazyPage(() => import('./pages/GuidePage'))
 const CloudRunsPage = lazyPage(() => import('./pages/CloudRunsPage'))
+const FaceSwapPage = lazyPage(() => import('./pages/FaceSwapPage'))
 const GalleryPage = lazyPage(() => import('./pages/GalleryPage'))
 import { usePeerActivity } from './hooks/usePeerActivity'
 import { useGlobalActivity } from './hooks/useGlobalActivity'
@@ -282,6 +283,9 @@ function NavBar() {
           </span>
         </NavLink>
       )}
+      <NavLink to="/face-swap" className={navItemClass} onClick={() => setOpen(false)}>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap"><Images aria-hidden="true" className="h-3.5 w-3.5" /> Face Swap</span>
+      </NavLink>
       <NavLink to="/studio" className={navItemClass} onClick={() => setOpen(false)}>
         <span className="inline-flex items-center gap-1"><FlaskConical aria-hidden="true" className="h-3.5 w-3.5" /> Test Studio</span>
       </NavLink>
@@ -534,6 +538,7 @@ function AppInner() {
             <Route path="/studio" element={<StudioPage />} />
             <Route path="/dataset/studio/:id" element={<StudioPage />} />
             <Route path="/cloud" element={<CloudRunsPage />} />
+            <Route path="/face-swap" element={<FaceSwapPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/settings/:section" element={<SettingsPage />} />

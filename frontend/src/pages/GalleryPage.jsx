@@ -1,3 +1,5 @@
+import { FaceSwapForm } from './FaceSwapPage'
+import { besideSources } from '../utils/faceSwap'
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Images, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
 import { apiFetch, postJson } from '../api/fetchClient';
@@ -181,7 +183,11 @@ export default function GalleryPage() {
         // tail the reader has paged into, and a page-1 cursor would send
         // "Load more" back over ground already on screen.
       }));
-      if (added > 0) setZoomIndex((i) => (i == null ? i : i + added));
+      if (added > 0 && d.images.some(row => row.derivation_kind === 'face_swap')) {
+        const previous = besideSources(before);
+        const ordered = besideSources(merged);
+        setZoomIndex(i => i == null ? i : ordered.findIndex(row => row.id === previous[i]?.id));
+      } else if (added > 0) setZoomIndex((i) => (i == null ? i : i + added));
       return added;
     } catch {
       return 0;                                 // the offline banner owns the outage story
@@ -265,7 +271,7 @@ export default function GalleryPage() {
     setFilters((f) => ({ ...f, ...patch }));
   };
 
-  const images = feed.images;
+  const images = besideSources(feed.images);
   const zoom = zoomIndex != null ? images[zoomIndex] ?? null : null;
 
   const runDelete = useCallback(async () => {
@@ -622,6 +628,14 @@ export default function GalleryPage() {
         img={zoom} alt={zoom ? imageFactsLine(zoom) || 'Generated image' : undefined}
         onClose={() => setZoomIndex(null)}
         onImprove={canImproveCanvasImage(zoom) ? improveImage : undefined}
+        actions={zoom && <details key={zoom.id} className="w-full min-w-0">
+          <summary className="min-h-10 cursor-pointer whitespace-nowrap py-2">Face swap</summary>
+          <FaceSwapForm render={zoom} onSaved={image => {
+            setFeed(cur => ({ ...cur, images: mergeGalleryHead(cur.images, [image]),
+              count: cur.count + (cur.images.some(row => row.id === image.id) ? 0 : 1) }));
+            setZoomIndex(null);
+          }} />
+        </details>}
         onUseImproveSettings={restoreImproveSettings}
         datasetId={zoom?.dataset_id ?? null}
         /* 📷 and ✦ are the VIEWER's own verbs now — this host used to wire the

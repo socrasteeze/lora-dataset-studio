@@ -9,6 +9,9 @@ This fork runs local generation and training. Image Sources adds operator-starte
 
 **A complete, self-hosted LoRA workflow in one browser tab:** source or generate a Character, Concept or Style dataset, curate it, caption it, clean watermarks, train it on your own GPU, then compare checkpoints before export.
 
+Face Swap uses Klein 9B with a head mask. Dataset swaps support undo.
+Gallery swaps create a separate render. See [Face Swap](docs/guide/using-the-app.md#face-swap).
+
 Use named [instance profiles](docs/guide/settings-reference.md#instance-profiles)
 to keep separate databases, settings and training files in one installation.
 The current instance stays **Default**. One profile runs at a time. The in-app

@@ -1376,7 +1376,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
                 <DatasetGrid images={gridImages} datasetId={d.id} datasetInstanceId={d.instance_id} onStatus={ds.setStatus} onCaption={ds.setCaption}
                   onCrop={setCropImg} onDelete={ds.deleteImage}
                   onMirror={ds.mirrorImage} mirroringIds={ds.mirroringIds}
-                  onAnalyzeFaces={ds.analyzeFaces} onScoreFace={ds.scoreFace} scoringFaceIds={ds.scoringFaceIds}
+                  onSwapFace={ds.swapFace} onAnalyzeFaces={ds.analyzeFaces} onScoreFace={ds.scoreFace} scoringFaceIds={ds.scoringFaceIds}
                   onRegenerate={(id, loraStrength, prompt, opts) => ds.regenerate(id, loraStrength, prompt, opts)}
                   onReimprove={ds.reimproveImage} onView={setViewImg}
                   /* ⟨ / ⟩ cross page boundaries, so the page underneath follows:
@@ -2314,6 +2314,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
           refNonce={ds.refNonce || 0}
           imageNonces={ds.nonces}
           onClose={() => setViewImg(null)}
+          onSwapFace={viewImgLive._rescueReviewPreview ? undefined : ds.swapFace}
           onMirror={viewImgLive._rescueReviewPreview ? undefined : ds.mirrorImage}
           onRotate={viewImgLive._rescueReviewPreview ? undefined : ds.rotateImage}
           mirrorBusy={Boolean(ds.mirroringIds?.has(viewImgLive.id))}

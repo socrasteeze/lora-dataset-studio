@@ -444,6 +444,7 @@ _SCHEMA_ADDITIONS = (
     ('face_dataset_image', 'camera_pose', 'VARCHAR(64)'),
     # ⚙ What a generated dataset row was made with (JSON, stamped at enqueue).
     ('face_dataset_image', 'generation_meta', 'TEXT'),
+    ('face_dataset_image', 'face_swap_original', 'VARCHAR(255)'),
     # Bank V2 scoring pass — the image_bank/bank_image tables shipped in the Beta,
     # so these columns need the additive path (db.create_all never ALTERs an
     # existing table).

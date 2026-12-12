@@ -269,7 +269,7 @@ function GridPager({ view, onGo, where }) {
 }
 
 export default function DatasetGrid({ images, datasetId, datasetInstanceId = null, onStatus, onCaption, onCrop, onDelete,
-                                      onMirror, onRegenerate, onScoreFace, scoringFaceIds, onAnalyzeFaces, onReimprove, onView, onBatch, onAddTag, busy,
+                                      onMirror, onRegenerate, onScoreFace, scoringFaceIds, onAnalyzeFaces, onSwapFace, onReimprove, onView, onBatch, onAddTag, busy,
                                       /* Queue-lane gates (GitHub #44). `busy` is every pass and still guards
                                          every WRITE; these two are only what refuses a NEW queued job, and there
                                          are TWO of them because the launches they gate are different work:
@@ -661,7 +661,7 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
         {view.items.map((img) => (
           <DatasetGridItem key={img.id} img={img} datasetId={datasetId} datasetInstanceId={datasetInstanceId} onStatus={onStatus} onCaption={onCaption}
             improvementState={improvementStates.get(img.id)}
-            onCrop={onCrop} onDelete={onDelete} onMirror={onMirror}
+            onSwapFace={onSwapFace} onCrop={onCrop} onDelete={onDelete} onMirror={onMirror}
             mirrorBusy={Boolean(mirroringIds?.has(img.id))} busy={bulkBusy}
             improveBusy={improveLaunchBusy} generateBusy={generateLaunchBusy}
             curationBusy={curationWriteBusy}

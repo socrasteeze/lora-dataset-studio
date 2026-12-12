@@ -52,7 +52,7 @@ const anchorsFor = (chapterId) => {
 
 const SETTINGS_IDS = new Set(SETTINGS_SECTIONS.map((s) => s.id))
 const WORKSPACE_IDS = new Set(WORKSPACE_SECTIONS.map((s) => s.id))
-const STATIC_ROUTES = new Set(['/datasets', '/bank', '/video-bank', '/setup', '/settings', '/studio', '/cloud', '/canvas', '/gallery', '/help', '/plugins'])
+const STATIC_ROUTES = new Set(['/datasets', '/bank', '/video-bank', '/setup', '/settings', '/studio', '/cloud', '/canvas', '/gallery', '/face-swap', '/help', '/plugins'])
 // /guide/:section opens one chapter; the ids are the Guide's own chapter ids.
 const GUIDE_CHAPTER_IDS = new Set([...read('src/pages/GuidePage.jsx')
   .matchAll(/\{ id: '([a-z0-9-]+)', num: '/g)].map((m) => m[1]))
