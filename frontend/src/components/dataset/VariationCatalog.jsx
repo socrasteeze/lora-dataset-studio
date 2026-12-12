@@ -917,7 +917,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
       let data = await postJson(path, {});
       while (['running', 'queued'].includes(data.state)) {
         await new Promise(resolve => setTimeout(resolve, 2500));
-        data = await (await apiFetch(path + '/status')).json();
+        data = await apiFetch(path + '/status');
       }
       if (data.state !== 'success') throw new Error(data.error || 'Import failed. Check Setup.');
       toast.success('DesireX X3 ready');
