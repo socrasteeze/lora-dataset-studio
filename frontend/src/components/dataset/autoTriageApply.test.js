@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
-  autoTriageFailureMessage,
+  belowThreshold, autoTriageFailureMessage,
   autoTriageOwnershipForResult,
   createAutoTriageRunGate,
   runAutoTriageBatches,
@@ -224,4 +224,11 @@ test('the shared Auto-triage busy disables bulk and every mutating tile decision
   assert.match(tile, /onStatus\(img\.id, img\.status === 'keep'[\s\S]*?disabled=\{curationRefused\}/)
   assert.match(tile, /onStatus\(img\.id, img\.status === 'reject'[\s\S]*?disabled=\{curationRefused\}/)
   assert.match(tile, /Permanently delete this image[\s\S]*?disabled=\{curationRefused\}/)
+})
+
+test('only low unkept scores qualify, only generated variations can retry', () => {
+  const row = { filename: 'image', face_state: 'scorable', face_score: .3, status: 'pending', source: 'generated' }
+  const rows = [{}, { status: 'keep' }, { face_score: null }, { face_score: .5 },
+    { source: 'imported' }, { status: 'reject' }].map((changes, id) => ({ ...row, id, ...changes }))
+  assert.deepEqual(belowThreshold(rows, .5), { delete: [0, 4, 5], regenerate: [0, 5] })
 })

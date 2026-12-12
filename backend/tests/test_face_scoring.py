@@ -945,3 +945,41 @@ def test_analyze_image_face_never_persists_after_pixel_edit(
         row = svc.db.session.get(FaceDatasetImage, image_id)
         assert (row.face_state, row.face_score) == (None, None)
         assert (row.content_sig, row.content_sig_stat) == (None, None)
+
+
+def test_triage_rechecks_status_score_and_source(app, monkeypatch):
+    from app.services import face_dataset_service as svc
+    from app.config import LOCAL_USER
+    deleted = []
+    monkeypatch.setattr(svc, 'delete_image', lambda user, ident: deleted.append(ident) or True)
+    with app.app_context():
+        ds, img = _scored_generated_image(svc, LOCAL_USER)
+        for status, score in [('keep', .1), ('pending', None), ('reject', .5)]:
+            img.status, img.face_score = status, score
+            svc.db.session.commit()
+            assert svc.triage_images(LOCAL_USER, ds.id, [img.id], 'delete', .5) == 0
+        img.source, img.face_score = 'imported', .2
+        svc.db.session.commit()
+        assert svc.triage_images(LOCAL_USER, ds.id, [img.id], 'regenerate', .5) == 0
+        assert svc.triage_images(LOCAL_USER, ds.id, [img.id], 'delete', .5) == 1
+        assert deleted == [img.id]
+
+
+def test_triage_scores_completed_retry(app, monkeypatch, tmp_path):
+    from app.services import face_dataset_service as svc, klein_edit_helper
+    from app.config import LOCAL_USER
+    monkeypatch.setattr(klein_edit_helper, 'enqueue_klein_edit', lambda **kw: 'retry')
+    monkeypatch.setattr(klein_edit_helper, 'klein_missing_nodes', lambda: [])
+    monkeypatch.setattr(svc.trash, 'send_to_trash', lambda *a, **kw: None)
+    monkeypatch.setattr(svc, '_comfy_output_dir', lambda: str(tmp_path))
+    scored = []
+    monkeypatch.setattr(svc, 'analyze_image_face', lambda user, ident: scored.append(ident))
+    with app.app_context():
+        ds, img = _scored_generated_image(svc, LOCAL_USER)
+        img.status, img.face_score = 'pending', .1
+        svc.db.session.commit()
+        assert svc.triage_images(LOCAL_USER, ds.id, [img.id], 'regenerate', .5) == 1
+        assert not scored
+        (tmp_path / 'output.png').write_bytes(_png())
+        svc.link_completed_dataset_image('retry', 'output.png')
+        assert scored == [img.id]

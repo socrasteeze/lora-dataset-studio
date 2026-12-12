@@ -157,3 +157,12 @@ export function autoTriageFailureMessage(result) {
     ? 'Auto-triage stopped part-way through. Some changes are already saved; retry the remaining images.'
     : 'Auto-triage could not be applied. No successful batch was recorded; try again.'
 }
+
+export function belowThreshold(images, threshold) {
+  const low = images.filter(i => i.filename && ['pending', 'reject'].includes(i.status)
+    && i.face_state === 'scorable' && Number.isFinite(i.face_score) && i.face_score < threshold)
+  return {
+    delete: low.map(i => i.id),
+    regenerate: low.filter(i => i.source === 'generated' && !i.derivation_kind).map(i => i.id),
+  }
+}

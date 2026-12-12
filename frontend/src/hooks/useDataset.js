@@ -1364,8 +1364,18 @@ export function useDataset() {
 
   // Multi-select curation: one request for the whole selection (grid checkboxes
   // + auto-triage). action: keep|reject|pending|delete|clear_caption.
-  const batchImages = useCallback(async (ids, action, { silent = false } = {}) => {
+  const batchImages = useCallback(async (ids, action, { silent = false, threshold } = {}) => {
     if (!ids || !ids.length) return 0;
+    if (threshold != null) {
+      try {
+        const result = await postJson(`/api/dataset/${currentId}/images/triage`, { ids, action, threshold });
+        if (!result.ok) { toast.error(result.error || 'Auto-triage failed'); return null; }
+        toast.success(`${result.affected} ${action === 'delete' ? 'deleted' : 'queued'}`);
+        return result.affected;
+      } finally {
+        await refresh(currentId);
+      }
+    }
     const d = await postJson(`/api/dataset/${currentId}/images/batch`, { ids, action });
     if (!d.ok) { toast.error(d.error || 'Unexpected error'); return null; }
     await refresh();

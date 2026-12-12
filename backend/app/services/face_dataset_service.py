@@ -4675,6 +4675,25 @@ def normalize_batch_image_ids(image_ids) -> list[int]:
 
 
 @_serialize_dataset_ingest
+def triage_images(user_id, dataset_id, image_ids, action, threshold):
+    if action not in ('delete', 'regenerate') or type(threshold) not in (float, int) or not -1 <= threshold <= 1:
+        raise ValueError('Invalid triage action or threshold')
+    count = 0
+    for image_id in normalize_batch_image_ids(image_ids):
+        img = db.session.get(FaceDatasetImage, image_id, populate_existing=True)
+        if (not img or img.dataset_id != dataset_id or not img.filename
+                or img.status not in ('pending', 'reject') or img.face_state != 'scorable'
+                or img.face_score is None or img.face_score >= threshold
+                or img.derivation_kind in _SMALL_IMAGE_DERIVATIONS):
+            continue
+        if action == 'delete':
+            count += bool(delete_image(user_id, image_id))
+        elif img.source == 'generated' and not img.derivation_kind:
+            count += bool(regenerate_image(user_id, image_id, rescore=True))
+    return count
+
+
+@_serialize_dataset_ingest
 def batch_image_action(user_id, dataset_id, image_ids, action):
     """Apply one whitelisted action to a set of this dataset's images in one call
     (the grid's multi-select). Ownership is checked once on the dataset; ids that
@@ -12964,7 +12983,7 @@ def _rgn_trash_old(user_id, img, image_id, old_path, old_state,
 
 
 def regenerate_image(user_id, image_id, lora_strength=None, prompt=None, app=None,
-                     engine=None, klein_model=None, generation_lora_preset=None):
+                     engine=None, klein_model=None, generation_lora_preset=None, rescore=False):
     """Re-enqueue a single generated variation IN PLACE (same row id): cancel any
     in-flight job, drop the old file, reset the row to pending with the new
     job_id. Returns the new job_id, or None if the image is not owned / not a
@@ -13018,6 +13037,8 @@ def regenerate_image(user_id, image_id, lora_strength=None, prompt=None, app=Non
         user_id, img, ds, target, engine, klein_model,
         generation_lora_preset, prompt, lora_strength)
 
+    if rescore:
+        stamp = _generation_meta_json(**json.loads(stamp), rescore=True)
     _rgn_swap_row(user_id, img, edited, stored_prompt, target, engine,
                   model, new_job_id, old_state, stamp)
 
@@ -13291,6 +13312,15 @@ def link_completed_dataset_image(job_id, filename, failed=False, reason=None):
         # the helper also preserves a later explicit return to Pending.
         _unkeep_parent_for_kept_improvement(img)
     db.session.commit()
+    if (not failed and img.filename and img.status == 'pending'
+            and (parsed_generation_meta(img.generation_meta) or {}).get('rescore')):
+        try:
+            result = analyze_image_face(db.session.get(FaceDataset, img.dataset_id).user_id, img.id)
+            if result and result.get('scoring_error'):
+                logger.warning('Auto-triage could not score image %s', img.id)
+        except Exception:
+            db.session.rollback()
+            logger.exception('Auto-triage scoring failed for job %s', job_id)
     # This job just left the in-flight set: reconcile the Klein 'generate'
     # indicator (clears it when this was the last job of the batch). Guarded — a
     # bookkeeping hiccup must never break completion linking; the TTL is the net.

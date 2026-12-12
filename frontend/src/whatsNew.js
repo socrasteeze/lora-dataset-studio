@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-11-triage-retry',
+    date: '2026-12-11',
+    title: 'Clear low scores or try again',
+    blurb: 'Analyze faces in Auto-triage. Delete low scores or retry generated shots and score them again.',
+  },
+  {
     id: '2026-12-11-regenerate-preset',
     date: '2026-12-11',
     title: 'Retry with the original model',

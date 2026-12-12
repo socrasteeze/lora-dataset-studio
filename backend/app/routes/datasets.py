@@ -56,6 +56,8 @@ def _hold_dataset_for_request():
     args = request.view_args or {}
     dataset_id = args.get('dataset_id')
     if dataset_id is None and 'image_id' in args and request.path.startswith('/api/dataset/'):
+        if args['image_id'] > svc._SQLITE_ID_MAX:
+            return jsonify(error='not found'), 404
         model = LoraTestImage if request.endpoint == 'datasets.lora_test_rate' else FaceDatasetImage
         image = db.session.get(model, args['image_id'])
         dataset_id = image.dataset_id if image else None
@@ -2417,6 +2419,21 @@ def dataset_captions_write_files(dataset_id):
     except Exception as e:
         return _map_error(e)
     return jsonify(res)
+
+
+@bp.post('/dataset/<int:dataset_id>/images/triage')
+def dataset_images_triage(dataset_id):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get('ids'), list):
+        return jsonify(error='Select images'), 400
+    if not svc.get_dataset(LOCAL_USER, dataset_id):
+        return jsonify(error='not found'), 404
+    try:
+        count = svc.triage_images(LOCAL_USER, dataset_id, data['ids'], data.get('action'),
+                                  data.get('threshold'))
+    except Exception as exc:
+        return _map_error(exc)
+    return jsonify(ok=True, affected=count)
 
 
 @bp.post('/dataset/<int:dataset_id>/images/batch')

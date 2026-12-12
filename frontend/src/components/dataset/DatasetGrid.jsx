@@ -27,7 +27,7 @@ import { useSelectionShortcuts } from '../../hooks/useSelectionShortcuts.js';
 import ShortcutKey from '../shared/ShortcutKey';
 import { READS_STAY_OPEN, datasetBusyReason } from './datasetBusyReason.js';
 import {
-  autoTriageFailureMessage,
+  belowThreshold, autoTriageFailureMessage,
   autoTriageOwnershipForResult,
   createAutoTriageRunGate,
   runAutoTriageBatches,
@@ -61,7 +61,7 @@ const TILE_SIZE_TITLE = {
    the same batch endpoint as the manual multi-select, which already allows a
    direct keep<->reject switch (no backend change). */
 function AutoTriageBar({ images, allImages, datasetId, faceThresholds, onBatch, busy,
-                         applying, onApplyingChange }) {
+                         applying, onApplyingChange, onAnalyzeFaces }) {
   const autoTriageRunGateRef = useRef(null);
   if (!autoTriageRunGateRef.current) {
     autoTriageRunGateRef.current = createAutoTriageRunGate(datasetId);
@@ -106,13 +106,17 @@ function AutoTriageBar({ images, allImages, datasetId, faceThresholds, onBatch, 
   // Keep the panel while there is anything to triage OR anything it still owns.
   // With nothing to do it STAYS and says why: three unrelated situations used to
   // render as the same silent absence (see autoTriageEmptyReason).
-  if (!replay.length) {
+  const targets = belowThreshold(allImages, t);
+  if (!replay.length && !belowThreshold(allImages, Infinity).delete.length) {
     const empty = autoTriageEmptyReason(images, allImages);
     if (!empty) return null;
     return (
       <div className="lds-section grid min-w-0 items-center gap-2 py-2 sm:grid-cols-[auto_minmax(0,1fr)]">
         <span className="inline-flex items-center gap-1.5 text-content-muted text-sm font-semibold shrink-0"><Target aria-hidden="true" className="h-4 w-4" /> Auto-triage</span>
-        <span role="status" className="text-xs text-content-subtle">{empty.message}</span>
+         {empty.kind === 'never_scored'
+          ? <button type="button" className={btnClass({ size: 'sm' })} disabled={busy}
+              onClick={onAnalyzeFaces}>Analyze faces</button>
+          : <span role="status" className="text-xs text-content-subtle">{empty.message}</span>}
       </div>
     );
   }
@@ -125,7 +129,7 @@ function AutoTriageBar({ images, allImages, datasetId, faceThresholds, onBatch, 
   const rejectIds = rejectTargets.filter((i) => i.status !== 'reject').map((i) => i.id);
   const nothingToDo = !keepIds.length && !rejectIds.length;
 
-  const apply = async () => {
+  const apply = async (action) => {
     const runGate = autoTriageRunGateRef.current;
     if (busy || runGate.hasActive(datasetId)) return;
     const token = runGate.begin(datasetId);
@@ -133,6 +137,14 @@ function AutoTriageBar({ images, allImages, datasetId, faceThresholds, onBatch, 
     onApplyingChange(datasetId, token, true);
     setApplyFailure(null);
     try {
+      if (action) {
+        const ids = targets[action];
+        const label = action === 'delete' ? 'Delete' : 'Regenerate';
+        if (window.confirm(`${label} ${ids.length} images below ${t.toFixed(2)} across this dataset? Files included.`)) {
+          await onBatch(ids, action, { threshold: t });
+        }
+        return;
+      }
       const result = await runAutoTriageBatches({
         onBatch,
         keepIds,
@@ -200,11 +212,20 @@ function AutoTriageBar({ images, allImages, datasetId, faceThresholds, onBatch, 
           ? ` (re-sort ${ownedImgs.length}${pending.length ? ` + ${pending.length} new` : ''})`
           : ` (of ${replay.length} undecided)`}
       </span>
-      <button type="button" onClick={apply} disabled={busy || applying || nothingToDo}
+      <button type="button" onClick={() => apply()} disabled={busy || applying || nothingToDo}
         title="Triage scored images. Manual decisions stay."
         className={btnClass({ size: 'sm' })}>
         {applying ? 'Applying' : isReplay ? 'Re-apply' : 'Apply'}
       </button>
+      <div className="col-span-full grid grid-cols-2 gap-2">
+        {['delete', 'regenerate'].map(action => (
+          <button key={action} type="button" onClick={() => apply(action)}
+            className={`${btnClass({ size: 'sm' })} min-h-10 whitespace-nowrap`}
+            disabled={busy || applying || !targets[action].length}>
+            {action === 'delete' ? 'Delete' : 'Regenerate'} {targets[action].length}
+          </button>
+        ))}
+      </div>
       <span role="status" aria-live="polite" aria-atomic="true"
         className="col-span-full text-xs text-emerald-400">
         {applying
@@ -248,7 +269,7 @@ function GridPager({ view, onGo, where }) {
 }
 
 export default function DatasetGrid({ images, datasetId, datasetInstanceId = null, onStatus, onCaption, onCrop, onDelete,
-                                      onMirror, onRegenerate, onScoreFace, scoringFaceIds, onReimprove, onView, onBatch, onAddTag, busy,
+                                      onMirror, onRegenerate, onScoreFace, onAnalyzeFaces, scoringFaceIds, onReimprove, onView, onBatch, onAddTag, busy,
                                       /* Queue-lane gates (GitHub #44). `busy` is every pass and still guards
                                          every WRITE; these two are only what refuses a NEW queued job, and there
                                          are TWO of them because the launches they gate are different work:
@@ -534,7 +555,7 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
       {onBatch && autoTriageAvailable(faceScoringBlocked) && (
         <AutoTriageBar images={images.filter((image) => !isSmallImageRescueRow(image))}
           allImages={unfilteredImages.filter((image) => !isSmallImageRescueRow(image))}
-          datasetId={datasetId} faceThresholds={faceThresholds} onBatch={onBatch}
+          datasetId={datasetId} faceThresholds={faceThresholds} onBatch={onBatch} onAnalyzeFaces={onAnalyzeFaces}
           busy={bulkBusy} applying={autoTriageApplying} onApplyingChange={setAutoTriageRun} />
       )}
       <div id="ds-images-bulk" tabIndex={-1}
