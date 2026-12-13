@@ -776,6 +776,28 @@ On 2026-12-08, upstream's default branch was v2 at 61a3ef12c45e59b1f72af5583395d
 
 Decision: no ports; record only. Do not merge upstream/v1 or upstream/v2. A later review starts after `61a3ef12c`.
 
+On 2026-12-13, upstream's default branch was v2 at d09966b25e7b39cfea1e74907eb1f65e85baebab. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after 61a3ef12c on fork `main` at de9890371. The window has 132 commits, 14 of them merges (v2026.11.16.2, LDS Cloud, Ideogram 4.6). Review first, port only what the owner picks. Classified from commit messages, file lists and trial three-way merges against fork `main`; the diffs of the rejected groups were not read line by line.
+
+| Upstream commits | Class and evidence |
+|---|---|
+| 41e86e32c, 4b6ffd5e9 and every `lds-cloud` commit through d09966b25, with c244f27a9, 204ce5dd8, ae4423dbc, 8a0495f37, 2f08106d7, 8f50dee28 | REJECT. LDS on a rented vast.ai GPU, its cloud profile, gated-model relay and settings sync to the machine. Divergences 4 and 12. |
+| 07352ea11, 1a02ceab8, 0d6f7a6c2, a1655bdc7, 7902a6d85, 85d91bc9d, 4f514baa3, 10324ea1f, a106ba286, 5608ac3a6 | REJECT. Usage-statistics causes; `usage_statistics.py` and `training_usage.py` do not exist here. Divergence 12. The crash classifier fixes a1655bdc7 and 7902a6d85 belong with ed8178cc0 if that is picked. |
+| bbfd61af9, 9fa30c9cc, 20a1783af, 284d9cbb6, cc6d3e33e, 3c0a97d67 | REJECT. Plugin store planning (added and reverted upstream) and model cleanup after a plugin removal; only the bundled plugins ship. Divergence 12. |
+| 348f9eed4, 8e3f2a4f4, 947756a5d, 1f60c39f0, 8f8a6eb37 | REJECT for now. One-click Ollama install and a vision model download started by Caption. Same reasoning as the skipped AI Toolkit installer; the owner runs their own backends. |
+| 97eaeb8c8, 93f2a97c9, a8a588139, f4821bd0a, 8411b3e37, 429c0c9ca, and the docs, help-anchor and What's New commits of the groups above | REJECT. README member text, Discord invites, the upstream release bump, and entries for features not carried. |
+| 00da4e0f2 | SKIP. Reports a container's memory limit; the fork runs on Windows outside a container. |
+| dc47a1d85 | CANDIDATE, applies cleanly. The fork has the bug: a stray comma in the `cannot re-prove training pid` warning makes logging raise and loses the reason a Stop kept the GPU fence. One line. |
+| 50404aa7b | CANDIDATE, applies cleanly. Redirects to LDS's own host become relative, so they survive a reverse proxy that rewrites Host. 34 lines with its test. |
+| f36e31097 | CANDIDATE. Lasso, polygon, rectangle and ellipse in the Repair mask, browser side only. Conflicts in `RepairDialog.jsx` and `whatsNew.js`. |
+| c6892afef | CANDIDATE. Nine more Studio formats and correct SDXL and Qwen-Image 2.1 sizes. Conflict in `whatsNew.js` only. |
+| 861e66e22 | CANDIDATE. Drop a picture on the Studio prompt to reuse its prompt; reads local records and metadata only. Conflicts in `PromptField.jsx`, `StudioRunSetup.jsx`, the guide and `whatsNew.js`. |
+| ed8178cc0, c8ed1d199, 39f30a28d, e8a869d0e, 63e5f4e37 | CANDIDATE, PORT + DIVERGENCE. Names why a local training run crashed or a launch was refused, and keeps the crash on screen for a week. Conflicts in `lora_training.py` and `TrainingPanel.jsx`; the statistics half is dropped. |
+| 641940dfd, d42e3e6de, d486bb476, dc528b49c, 4da35e42c | CANDIDATE, low value. Starts a stopped local LM Studio and names what the vision engine or a Krea 2 base lacks. Conflicts in six backend files. |
+| e8e813b7d, 9741d069d, 35f2459e2, afa01e168, bd9c1452a, 931e13ef1, 77fd3bb7b, d547274c8, 170dfa904 | NEEDS DECISION. Ideogram 4.6 in the Studio through the local ComfyUI 0.48.0 or newer. Local, so no divergence forbids it, but the fork has no Ideogram code and the model is gated. Needs f36e31097 and c6892afef first. |
+| every commit that touches only `frontend/dist` | SKIP-BUILD. |
+
+Decision: no ports yet; record only. The candidates wait for the owner's pick. Do not merge upstream/v1 or upstream/v2. A later review starts after `d09966b25`.
+
 ## Performance: bank navigation speed (added 2026-11-18)
 
 ### Problem
