@@ -23,10 +23,18 @@
    firing at once (a page mount fanning out six failing requests). */
 export const MAX_VISIBLE_TOASTS = 4;
 
+export const CONNECTION_LOST_MESSAGE = 'Connection lost. Please check your network.';
+export const NETWORK_ERROR = 'Network error';
+export const CONNECTION_BACK_MESSAGE = 'Back online.';
+
+function isConnectionError({ message }) {
+  return message === CONNECTION_LOST_MESSAGE || message === NETWORK_ERROR;
+}
+
 /** Two toasts are "the same notification" when they say the same thing in the
  *  same tone. Nothing else — an id is per-emission and must not enter this. */
 function isSame(a, b) {
-  return a.type === b.type && a.message === b.message;
+  return a.type === b.type && (a.message === b.message || (isConnectionError(a) && isConnectionError(b)));
 }
 
 /* A merged toast must not vanish on the FIRST occurrence's timer while
@@ -43,12 +51,18 @@ function laterExpiry(a, b) {
  * appending a duplicate. Returns a NEW array; never mutates `list`.
  */
 export function pushToast(list, entry) {
+  if (entry.message === CONNECTION_BACK_MESSAGE) {
+    list = list.filter((t) => !isConnectionError(t));
+  } else if (isConnectionError(entry)) {
+    list = list.filter((t) => t.message !== CONNECTION_BACK_MESSAGE);
+  }
   const existing = list.findIndex((t) => isSame(t, entry));
   if (existing >= 0) {
     const prev = list[existing];
     const next = list.slice();
     next[existing] = {
       ...prev,
+      message: entry.message === CONNECTION_LOST_MESSAGE ? entry.message : prev.message,
       count: (prev.count || 1) + 1,
       expiresAt: laterExpiry(prev.expiresAt, entry.expiresAt),
     };

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, createContext, useContext } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, createContext, useContext } from 'react'
 import { pushToast, dropToast, sweepToasts, toastLabel } from '../../utils/toastQueue'
 import { ImprovePathLinks } from './ImprovePreparationLinks.jsx'
 
@@ -16,9 +16,9 @@ const SWEEP_MS = 250
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
 
-  const addToast = useCallback((message, type = 'info', duration = 4000, missingFiles) => {
+  const addToast = useCallback((message, type = 'info', duration, missingFiles) => {
     const id = ++_nextId
-    const expiresAt = duration > 0 ? Date.now() + duration : null
+    const expiresAt = Date.now() + (duration > 0 ? Math.min(duration, 6000) : type === 'error' ? 6000 : 4000)
     setToasts((prev) => pushToast(prev, { id, message, type, expiresAt, missingFiles }))
     return id
   }, [])
@@ -40,7 +40,7 @@ export function ToastProvider({ children }) {
   const toast = useMemo(() => ({
     info: (msg, d) => addToast(msg, 'info', d),
     success: (msg, d) => addToast(msg, 'success', d),
-    error: (msg, d, missingFiles) => addToast(msg, 'error', d ?? 6000, missingFiles),
+    error: (msg, d, missingFiles) => addToast(msg, 'error', d, missingFiles),
     warning: (msg, d) => addToast(msg, 'warning', d),
   }), [addToast])
 
@@ -78,6 +78,7 @@ const ICONS = {
 }
 
 function ToastContainer({ toasts, onRemove }) {
+  const touchStart = useRef(null)
   if (!toasts.length) return null
 
   // Plain positioning wrapper — NOT a live region. Each toast is its own live
@@ -95,7 +96,7 @@ function ToastContainer({ toasts, onRemove }) {
        typed into it. A notification that cannot be seen is worse than none —
        keep this the highest layer, and let TOAST_Z in Toast.contract.test.js
        fail the build if a new overlay ever climbs past it. */
-    <div className="fixed top-[calc(env(safe-area-inset-top,0px)+4rem)] right-4 left-4 sm:left-auto z-[10000] flex flex-col gap-2 sm:max-w-sm">
+    <div className="pointer-events-none fixed top-[calc(env(safe-area-inset-top,0px)+4rem)] right-4 left-4 sm:left-auto z-[10000] flex flex-col items-end gap-1 sm:max-w-sm">
       {toasts.map((t) => (
         <div
           key={t.id}
@@ -103,7 +104,16 @@ function ToastContainer({ toasts, onRemove }) {
           aria-live={t.type === 'error' ? 'assertive' : 'polite'}
           aria-atomic="true"
           title={toastLabel(t)}
-          className={`flex items-start gap-2 border rounded-lg px-4 py-3 shadow-lg animate-slideIn ${
+          onClick={() => onRemove(t.id)}
+          onTouchStart={(e) => { touchStart.current = e.touches.length === 1 ? e.touches[0] : null }}
+          onTouchEnd={(e) => {
+            const start = touchStart.current
+            const end = e.changedTouches[0]
+            if (start && (Math.abs(end.clientX - start.clientX) >= 32 || start.clientY - end.clientY >= 32)) {
+              onRemove(t.id)
+            }
+          }}
+          className={`pointer-events-auto touch-pinch-zoom flex max-w-full items-center gap-1.5 border rounded-lg pl-2 pr-1 py-1 text-xs shadow-lg animate-slideIn ${
             TYPE_STYLES[t.type] || TYPE_STYLES.info
           }`}
         >
@@ -114,7 +124,7 @@ function ToastContainer({ toasts, onRemove }) {
               merged twelve times would otherwise be twelve announcements,
               exactly the noise the merging was meant to remove. Sighted users
               see "(12×)", assistive tech hears the sentence once. */}
-          <div className="text-sm flex-1 break-words">
+          <div className="min-w-0 flex-1 break-words">
             {t.message}
             <ImprovePathLinks files={t.missingFiles} />
           </div>
@@ -126,9 +136,8 @@ function ToastContainer({ toasts, onRemove }) {
           )}
           <button
             type="button"
-            onClick={() => onRemove(t.id)}
             aria-label="Close notification"
-            className="flex-shrink-0 text-content-muted hover:text-content ml-2"
+            className="h-8 w-8 flex-shrink-0 text-base text-content-muted hover:text-content"
           >
             <span aria-hidden="true">&times;</span>
           </button>

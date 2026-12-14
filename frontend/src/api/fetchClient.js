@@ -4,6 +4,9 @@
 /* Extension spelled out: this module is imported directly by `node --test`
    (api/fetchClientBackground.test.js), and Node's ESM resolver does not guess. */
 import { reportRequestFailure, reportRequestSuccess } from '../utils/connectionStatus.js';
+import { CONNECTION_LOST_MESSAGE, CONNECTION_BACK_MESSAGE, NETWORK_ERROR } from '../utils/toastQueue.js';
+
+export { CONNECTION_BACK_MESSAGE };
 
 let toastRef = null;
 
@@ -90,11 +93,6 @@ export async function fetchWithCsrfRetry(url, options = {}) {
   return res;
 }
 
-/* The two sentences the network layer is allowed to say out loud. Exported so
-   the tests and the offline indicator quote the same strings. */
-const CONNECTION_LOST_MESSAGE = 'Connection lost. Please check your network.';
-export const CONNECTION_BACK_MESSAGE = 'Back online.';
-
 /**
  * @param {string} url
  * @param {RequestInit & { background?: boolean }} options
@@ -136,7 +134,7 @@ export async function apiFetch(url, options = {}) {
     // One banner per outage, from the foreground only. Ten failed polls used to
     // mean ten stacked banners covering the app on a phone.
     if (reportRequestFailure({ background })) toastRef?.error(CONNECTION_LOST_MESSAGE);
-    throw new Error('Network error');
+    throw new Error(NETWORK_ERROR);
   }
 
   // Any response proves the server is reachable — a 500 closes the outage just

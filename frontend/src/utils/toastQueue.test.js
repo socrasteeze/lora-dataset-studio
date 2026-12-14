@@ -17,6 +17,24 @@ test('ten identical failures produce ONE banner carrying the count', () => {
   assert.equal(toastLabel(list[0]), 'Connection lost. Please check your network. (10×)');
 });
 
+test('connection failures merge in either order and refresh the preferred message', () => {
+  const lost = 'Connection lost. Please check your network.';
+  for (const [first, second] of [[lost, 'Network error'], ['Network error', lost]]) {
+    const list = pushToast([], entry(first));
+    const merged = pushToast(list, entry(second, 'error', 2, 6000));
+    assert.deepEqual(merged, [{ ...entry(lost, 'error', 1, 6000), count: 2 }]);
+  }
+});
+
+test('recovery clears both connection errors and leaves unrelated notices alone', () => {
+  const saved = entry('Saved', 'success', 3);
+  const online = entry('Back online.', 'success', 4);
+  const list = [entry('Connection lost. Please check your network.'), entry('Network error', 'error', 2), saved];
+  const recovered = pushToast(list, online);
+  assert.deepEqual(recovered, [saved, { ...online, count: 1 }]);
+  assert.deepEqual(pushToast(recovered, entry('Network error')), [saved, { ...entry('Network error'), count: 1 }]);
+});
+
 test('a merged toast keeps the id of the first emission (its ✕ still works)', () => {
   let list = pushToast([], entry('Boom', 'error', 7));
   list = pushToast(list, entry('Boom', 'error', 8));

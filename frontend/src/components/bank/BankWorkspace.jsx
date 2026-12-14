@@ -2467,12 +2467,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
         <div className="space-y-2">
           <button type="button" onClick={toggleCurate} aria-expanded={curateShown}
             aria-controls="bank-curate"
-            className={`min-h-10 lg:min-h-0 flex items-center gap-1.5 rounded-md text-2xs font-semibold uppercase tracking-wide text-content-muted ${FILTER_HOVER}`}>Curate<span aria-hidden>{curateShown ? '▾' : '▸'}</span>
-            {!curateShown && (
-              <span className="font-normal normal-case tracking-normal">
-                · pick diverse, balanced, similar, find by text, coverage advice
-              </span>
-            )}
+            className={`inline-flex min-h-10 w-full items-center justify-start gap-1.5 whitespace-nowrap rounded-md border px-2 text-xs font-medium lg:min-h-0 lg:h-7 ${FILTER_HOVER} ${FILTER_IDLE}`}>Curate<span aria-hidden>{curateShown ? '▾' : '▸'}</span>
           </button>
           {curateShown && (
           <div id="bank-curate" className="grid grid-cols-2 gap-2">

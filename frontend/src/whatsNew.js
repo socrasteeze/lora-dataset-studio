@@ -85,6 +85,18 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-14-compact-notices',
+    date: '2026-12-14',
+    title: 'Clear notices with a tap or swipe',
+    blurb: 'Smaller notices clear automatically. One connection warning replaces duplicate errors.',
+  },
+  {
+    id: '2026-12-14-bank-curate-row',
+    date: '2026-12-14',
+    title: 'Tap anywhere on the Curate row',
+    blurb: 'Curate now spans the full width of the Bank panel.',
+  },
+  {
     id: '2026-12-14-bank-trim-progress',
     date: '2026-12-14',
     title: 'Track border trimming in Bank',
