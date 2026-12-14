@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-14-siglip2-index-fresh-install',
+    date: '2026-12-14',
+    title: 'The SigLIP 2 index counts on a fresh install',
+    blurb: 'A new installation now includes the numpy package that Bank needs to count a SigLIP 2 index and run Pick diverse. An index you already built counts without a rebuild.',
+  },
+  {
     id: '2026-12-14-compact-notices',
     date: '2026-12-14',
     title: 'Clear notices with a tap or swipe',
