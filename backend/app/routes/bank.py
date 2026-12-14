@@ -1098,12 +1098,14 @@ def bank_image_crop(bank_id, image_id):
 
 @bp.post('/bank/<int:bank_id>/trim-borders')
 def bank_trim_borders(bank_id):
-    """Trim flat solid-colour borders: {image_ids} for those images, or none to
-    walk the flagged ones {after_id, limit} until the answer says done."""
+    """Trim selected images inline or start a pass over all flagged images."""
     data = request.get_json(silent=True) or {}
     try:
+        if not data.get('image_ids'):
+            total = banks.start_trim_borders(_app(), LOCAL_USER, bank_id)
+            return jsonify({'ok': True, 'total': total}), 202
         result = banks.trim_borders(
-            LOCAL_USER, bank_id, data.get('image_ids') or None,
+            LOCAL_USER, bank_id, data['image_ids'],
             after_id=data.get('after_id') or 0, limit=data.get('limit') or 25)
     except bank_jobs.BankJobBusy as e:
         return _busy(e)

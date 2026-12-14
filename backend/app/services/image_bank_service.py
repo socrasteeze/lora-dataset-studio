@@ -7028,7 +7028,35 @@ def _border_trim_box(bank, row):
         return None
 
 
-def trim_borders(user_id, bank_id, image_ids=None, *, after_id=0, limit=25) -> dict:
+def _border_candidates(bank_id):
+    return BankImage.query.filter(_curated(bank_id), _flag_filter('bars', thresholds()))
+
+
+def start_trim_borders(app, user_id, bank_id) -> int:
+    if not get_bank(user_id, bank_id):
+        raise ValueError('bank not found')
+    total = _border_candidates(bank_id).count()
+
+    def _run(job):
+        after_id = trimmed = failed = 0
+        while not bank_jobs.cancelled(job):
+            page = trim_borders(user_id, bank_id, after_id=after_id, job=job)
+            trimmed += page['trimmed']
+            failed += page['failed']
+            if page['done']:
+                break
+            after_id = page['last_id']
+        stopped = bank_jobs.cancelled(job)
+        detail = f'{trimmed} image(s) trimmed' if trimmed or failed or stopped else 'Nothing to trim'
+        if failed:
+            detail += f', {failed} failed'
+        bank_jobs.progress(job, detail=('Stopped. ' if stopped else '') + detail)
+
+    bank_jobs.start(app, bank_id, 'trim_borders', _run, total=total)
+    return total
+
+
+def trim_borders(user_id, bank_id, image_ids=None, *, after_id=0, limit=25, job=None) -> dict:
     """Cut the flat solid-colour borders (the ``bars`` flag) off images, as a
     plain ``crop_image`` per image, so it is one undoable edit like any crop.
 
@@ -7046,29 +7074,32 @@ def trim_borders(user_id, bank_id, image_ids=None, *, after_id=0, limit=25) -> d
         rows.sort(key=lambda r: ids.index(r.id))
         done = True
     else:
-        rows = (BankImage.query
-                .filter(BankImage.bank_id == bank_id, _curated(bank_id),
-                        _flag_filter('bars', thresholds()),
-                        BankImage.id > int(after_id))
+        rows = (_border_candidates(bank_id)
+                .filter(BankImage.id > int(after_id))
                 .order_by(BankImage.id.asc()).limit(limit + 1).all())
         done = len(rows) <= limit
         rows = rows[:limit]
     trimmed, skipped, failed, images = 0, 0, 0, []
     for row in rows:
+        if job is not None and bank_jobs.cancelled(job):
+            break
         box = _border_trim_box(bank, row)
         if box is None:
             skipped += 1
-            continue
-        try:
-            state = crop_image(user_id, bank_id, row.id, *box)
-        except bank_jobs.BankJobBusy:
-            raise
-        except ValueError:
-            failed += 1
-            continue
-        if state:
-            trimmed += 1
-            images.append(state)
+        else:
+            try:
+                state = crop_image(user_id, bank_id, row.id, *box,
+                                   _bank_lease=_job_bank_capability(job))
+            except bank_jobs.BankJobBusy:
+                raise
+            except ValueError:
+                failed += 1
+            else:
+                if state:
+                    trimmed += 1
+                    images.append(state)
+        if job is not None:
+            bank_jobs.bump(job)
     return {'trimmed': trimmed, 'skipped': skipped, 'failed': failed,
             'last_id': rows[-1].id if rows else int(after_id), 'done': done,
             'images': images}

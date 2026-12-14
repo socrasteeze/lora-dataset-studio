@@ -44,12 +44,21 @@ def test_bulk_trim_walks_flagged_and_undo_restores(client, app, tmp_path):
     _scan(client, bank_id)
     before = _sizes(app, bank_id)
     assert before['b_white.png'][1:] == (200, 210)
-    d = client.post(f'/api/bank/{bank_id}/trim-borders', json={}).get_json()
-    assert d['ok'] and d['trimmed'] == 2 and d['done'] is True
+    response = client.post(f'/api/bank/{bank_id}/trim-borders', json={})
+    assert response.status_code == 202
+    assert response.json['ok'] and response.json['total'] == 2
+    activity = client.get(f'/api/bank/{bank_id}/activity').json['activity']
+    assert activity['kind'] == 'trim_borders'
+    assert activity['finished'] and not activity['error']
+    assert activity['done'] == activity['total'] == 2
+    assert activity['detail'] == '2 image(s) trimmed'
     after = _sizes(app, bank_id)
     assert after['b_white.png'][1:] == (200, 150)
     assert after['c_black.png'][1:] == (200, 150)
     assert after['a_white.png'][1:] == (200, 150)
+    empty = client.post(f'/api/bank/{bank_id}/trim-borders', json={})
+    assert empty.status_code == 202 and empty.json['total'] == 0
+    assert client.get(f'/api/bank/{bank_id}/activity').json['activity']['detail'] == 'Nothing to trim'
     # A pure cut: the kept pixels are the original ones.
     with app.app_context():
         from app.routes.bank import LOCAL_USER
@@ -64,6 +73,26 @@ def test_bulk_trim_walks_flagged_and_undo_restores(client, app, tmp_path):
     assert u.status_code == 200, u.get_json()
     with app.app_context():
         assert _row(app, ids[0]).edit_method is None
+
+
+def test_bulk_trim_stops_between_images(client, tmp_path, monkeypatch):
+    from app.services import bank_jobs
+
+    bank_id, _ = _bank(client, tmp_path)
+    _scan(client, bank_id)
+    bump = bank_jobs.bump
+
+    def stop_after_first(job):
+        bump(job)
+        bank_jobs.cancel(bank_id)
+
+    monkeypatch.setattr(bank_jobs, 'bump', stop_after_first)
+    response = client.post(f'/api/bank/{bank_id}/trim-borders', json={})
+    assert response.status_code == 202
+    activity = client.get(f'/api/bank/{bank_id}/activity').json['activity']
+    assert activity['finished'] and activity['cancelled']
+    assert (activity['done'], activity['total']) == (1, 2)
+    assert activity['detail'] == 'Stopped. 1 image(s) trimmed'
 
 
 def test_trim_by_image_ids_and_nothing_to_trim(client, app, tmp_path):

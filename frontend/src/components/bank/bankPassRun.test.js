@@ -268,11 +268,13 @@ test('only OUR finished snapshot is quoted in the outcome', () => {
   assert.equal(settledActivity(null, 'scan'), null);
 });
 
-test('the progress bar names the destructive pass instead of "Job running"', () => {
+test('the progress bar names border trimming and rejected file deletion', () => {
   // The bar keeps its OWN kind->label map (it renders shorter, un-emoji'd
   // wording); a kind missing from it falls through to the anonymous fallback,
   // which is the last thing a delete should do.
   const src = bankTreeSource();
+  assert.match(src, /trim_borders: 'Trimming borders'/);
+  assert.equal(jobLabel('trim_borders'), 'Trimming borders');
   assert.match(src, /delete_rejected: 'Deleting rejected files'/);
   assert.equal(jobLabel('delete_rejected'), '\u{1F5D1} Delete rejected');
 });

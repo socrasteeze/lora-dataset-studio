@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-14-bank-trim-progress',
+    date: '2026-12-14',
+    title: 'Track border trimming in Bank',
+    blurb: 'See how many images Bank has checked and stop between images.',
+  },
+  {
     id: '2026-12-12-e-no-previews',
     date: '2026-12-12',
     title: 'Skip training previews',

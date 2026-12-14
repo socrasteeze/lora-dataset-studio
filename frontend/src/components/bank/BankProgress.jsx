@@ -129,6 +129,7 @@ export function ProgressBar({ activity, onCancel, offline = false }) {
               // that costs an hour must not sit under the anonymous fallback.
               improve: 'Upscale & improve',
               bank_promote: 'Copying into the new bank',
+              trim_borders: 'Trimming borders',
               // The one destructive pass: it must NAME itself in the bar, not
               // ride under the anonymous "Job running" fallback.
               delete_rejected: 'Deleting rejected files' }[kind] || 'Job') + ' running'}

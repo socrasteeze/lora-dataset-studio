@@ -71,6 +71,7 @@ export const JOB_LABELS = {
   'folder-preflight': '👤 Folder check',
   'folder-scan': '🔎 Folder scan',
   'folder-check': '🔍 Folder sample check',
+  trim_borders: 'Trimming borders',
   delete_rejected: '🗑 Delete rejected',
 };
 
