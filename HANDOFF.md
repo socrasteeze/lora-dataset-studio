@@ -798,6 +798,19 @@ On 2026-12-13, upstream's default branch was v2 at d09966b25e7b39cfea1e74907eb1f
 
 Decision: no ports yet; record only. The candidates wait for the owner's pick. Do not merge upstream/v1 or upstream/v2. A later review starts after `d09966b25`.
 
+On 2026-12-14, upstream's default branch was v2 at 5da21f33c5a5fb1e83331421ace99194781fcb8a. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after d09966b25 on fork `main` at e541cbb06. The window has 10 commits, no merges (v2026.11.16.3). The diffs of the two ports and of `full_backup.py` were read; the rest is classified from commit messages and file lists.
+
+| Upstream commits | Class and evidence |
+|---|---|
+| c8ff9db28 | PORT as `adb9baaf4`. The fork has the bug: `bank_semantic_engine.py` and `bank_curation.py` import numpy in the app process, and `backend/requirements.txt` did not name it, so a fresh install shows 0 semantic-ready and Pick diverse fails. Conflicts in `requirements-dev.txt` (kept the fork's ASCII text) and `whatsNew.js` (entry shortened). |
+| 47f35c690 | PORT as `4a1b751b9`, applied cleanly. Needed by the row above: the SDK package tool refused a name listed twice, and numpy now has one line per Python range. |
+| 90cd67c8e, 85d4b550e, 069ff24b5 | NEEDS DECISION, with the Ideogram 4.6 group of 2026-12-13. Extend and Reframe prompt and layout fixes; the fork has no Ideogram code. |
+| 5da21f33c | REJECT. LDS Cloud backup check before a rented machine is destroyed. Its `full_backup.py` half only acts on a cloud machine. Divergence 4. |
+| 7a3dc142a | REJECT. Upstream release bump; the fork keeps its `+fork` version. |
+| 146fe1e76, 4b13c3aa6, c5d33576f | SKIP-BUILD. |
+
+Decision: 2 ports on branch `upstream-review/2026-12-14`, with the bundle in `a57820122`. Tests were not authorized for this run. Passed: `npm run lint` (0 errors), `npm run build`, `py_compile` on the 3 changed Python files and `git diff --check`. `ruff check .` reports one finding, an unused `off_src` in `backend/tests/test_bank_watermark_clean_scope.py` that is already on `main`. Not run: pytest, `node --test` and the delivery gate. The 2026-12-13 candidates still wait for the owner's pick. Do not merge upstream/v1 or upstream/v2. A later review starts after `5da21f33c`.
+
 ## Performance: bank navigation speed (added 2026-11-18)
 
 ### Problem
