@@ -22,7 +22,7 @@ function review(watermarkState) {
 
 test('Review starts with the normal controls and compact crop tools', () => {
   const markup = review('unchecked')
-  assert.doesNotMatch(markup, /Dup &amp; Crop/)
+  assert.match(markup, /<button[^>]*>Trim borders<\/button><button[^>]*disabled=""[^>]*>Dup &amp; Crop<\/button>/)
   assert.match(markup, /Back<kbd[^>]*>↓<\/kbd>/)
   assert.match(markup, /✕ Reject[\s\S]*⏭ Skip[\s\S]*✓ Keep/)
   assert.match(markup, /aria-label="Crop aspect ratio"/)
@@ -43,13 +43,13 @@ test('standalone crop shows the active landscape label and hides presets when lo
   assert.doesNotMatch(render(CropModal, { lockSquare: true }), /Crop aspect ratio|>Flip</)
 })
 
-test('drawing switches to five equal action buttons and Cancel restores review', () => {
+test('drawing switches to four equal action buttons and Cancel restores review', () => {
   const reviewSource = readSource('src/components/bank/BankReviewLightbox.jsx')
   const editorSource = readSource('src/components/dataset/CropModal.jsx')
   const row = reviewSource.match(/\{hasSelection && <div ([\s\S]*?)<\/div>\}/)[1]
-  assert.match(row, /\bgrid grid-cols-5\b/)
+  assert.match(row, /\bgrid grid-cols-4 gap-2\b/)
   assert.deepEqual([...row.matchAll(/\$\{EDIT_BUTTON\}[^>]*>([^<]+)<\/button>/g)]
-    .map((match) => match[1]), ['Reject', 'Cancel', 'Crop', 'Keep', 'Dup &amp; Crop'])
+    .map((match) => match[1]), ['Reject', 'Cancel', 'Crop', 'Keep'])
   assert.match(reviewSource, /EDIT_BUTTON = '[^']*min-h-11[^']*whitespace-nowrap/)
   assert.match(reviewSource, /inert=\{hasSelection\}[^\n]*hasSelection \? 'invisible'/)
   assert.match(row, /onClick=\{cancel\}/)
@@ -67,12 +67,19 @@ test('Dup & Crop copies first, crops the same image and then keeps it', async (t
   function CaptureActions() {
     const popup = BankReviewLightbox({ bankId: 7, ids: [1], onDuplicated: () => calls.push('refresh') })
     const editor = Children.toArray(popup.props.children).find(child => child.props?.renderActions)
-    const actions = editor.props.renderActions({ hasSelection: true, confirm: action => action(box) })
-    const grid = Children.toArray(actions.props.children).at(-1)
-    const row = Children.toArray(grid.props.children).at(-1)
+    const actions = editor.props.renderActions({ hasSelection: true, busy: false, confirm: action => action(box) })
+    const block = Children.toArray(actions.props.children).at(-1)
+    const [, row, grid] = Children.toArray(block.props.children)
+    assert.equal(row.props.className, 'grid grid-cols-2 gap-2')
+    assert.ok(!block.props.inert && !row.props.inert)
     const buttons = Children.toArray(row.props.children)
-    assert.deepEqual(buttons.slice(-2).map(button => button.props.children), ['Keep', 'Dup & Crop'])
-    click = buttons.at(-1).props.onClick
+    assert.deepEqual(buttons.map(button => button.props.children), ['Trim borders', 'Dup & Crop'])
+    assert.equal(buttons[1].props.className, buttons[0].props.className)
+    assert.equal(buttons[1].props.disabled, false)
+    const cropRow = Children.toArray(grid.props.children).at(-1)
+    assert.deepEqual(Children.map(cropRow.props.children, button => button.props.children),
+      ['Reject', 'Cancel', 'Crop', 'Keep'])
+    click = buttons[1].props.onClick
     return null
   }
   render(CaptureActions)

@@ -585,9 +585,9 @@ export default function BankReviewLightbox({
           {!improveOpen && errorLine}
           {busy && <p role="status" className="text-center text-xs text-white/60">Saving</p>}
           {improveLine}
-          <div className="grid">
+          <div className="space-y-2">
           {/* Keep the image frame still when the first drag switches action rows. */}
-          <div inert={hasSelection} className={`col-start-1 row-start-1 space-y-2 ${hasSelection ? 'invisible' : ''}`}>
+          <div inert={hasSelection} className={`space-y-2 ${hasSelection ? 'invisible' : ''}`}>
           <Facts img={img} />
           {canRestore && (
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -613,11 +613,17 @@ export default function BankReviewLightbox({
               <Sparkles aria-hidden="true" className="h-4 w-4" />Edit / Improve{shortcut('E')}
             </button>
           </div>
-          <button type="button" onClick={trimCurrent} disabled={controlsBusy || !img}
-            title="Trim flat borders"
-            className={`${EDIT_BUTTON} ${EDIT_TONE} w-full`}>
-            Trim borders
-          </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={trimCurrent} disabled={controlsBusy || !img}
+              title="Trim flat borders"
+              className={`${EDIT_BUTTON} ${EDIT_TONE}`}>Trim borders</button>
+            <button type="button" onClick={() => confirm((box) => cropCurrent(box, true, true))}
+              disabled={controlsBusy || !hasSelection}
+              className={`${EDIT_BUTTON} ${EDIT_TONE}`}>Dup &amp; Crop</button>
+          </div>
+          <div className="grid">
+          <div inert={hasSelection} className={`col-start-1 row-start-1 space-y-2 ${hasSelection ? 'invisible' : ''}`}>
           <div className="grid grid-cols-3 gap-2">
             <button type="button" onClick={goBack} disabled={controlsBusy || session.pos === 0}
               title="Previous image (↓)"
@@ -685,7 +691,7 @@ export default function BankReviewLightbox({
             </button>
           </div>
           </div>
-          {hasSelection && <div className="sticky bottom-0 col-start-1 row-start-1 grid grid-cols-5 gap-1 self-end bg-black [container-type:inline-size]">
+          {hasSelection && <div className="sticky bottom-0 col-start-1 row-start-1 grid grid-cols-4 gap-2 self-end bg-black">
             <button type="button" onClick={() => sendDecision('reject')} disabled={controlsBusy}
               aria-keyshortcuts="R ArrowLeft" className={`${EDIT_BUTTON} ${REJECT_TONE}`}>Reject</button>
             <button type="button" onClick={cancel} disabled={controlsBusy}
@@ -694,9 +700,8 @@ export default function BankReviewLightbox({
               className={`${EDIT_BUTTON} ${CROP_TONE}`}>Crop</button>
             <button type="button" onClick={keepCurrent} disabled={controlsBusy}
               aria-keyshortcuts="K ArrowRight" className={`${EDIT_BUTTON} ${KEEP_TONE}`}>Keep</button>
-            <button type="button" onClick={() => confirm((box) => cropCurrent(box, true, true))} disabled={controlsBusy}
-              className={`${EDIT_BUTTON} ${KEEP_TONE} !px-0 !text-[clamp(9px,2.9cqi,14px)] tracking-tight`}>Dup &amp; Crop</button>
           </div>}
+          </div>
           </div>
           </>} />
       )}
