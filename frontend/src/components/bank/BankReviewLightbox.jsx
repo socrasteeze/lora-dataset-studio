@@ -127,7 +127,7 @@ function Facts({ img }) {
 }
 
 export default function BankReviewLightbox({
-  bankId, ids, startId = null, seedImages = [], onDecided, onRotated, onEdited, onClose,
+  bankId, ids, startId = null, seedImages = [], onDecided, onRotated, onEdited, onDuplicated, onClose,
   collectionId = null, sourceWriteBlock = null, startCrop = false,
 }) {
   const [session, setSession] = useState(() => createSession(ids, { startId }))
@@ -336,13 +336,19 @@ export default function BankReviewLightbox({
     }
   }
 
-  const cropCurrent = useCallback(async (box, keep = false) => {
+  const cropCurrent = useCallback(async (box, keep = false, duplicate = false) => {
     const target = id
     if (target == null || busy || writeInFlight.current) return false
     writeInFlight.current = true
     setBusy(true)
     setError(null)
+    let duplicated = false
     try {
+      if (duplicate) {
+        const copy = await postJson(`/api/bank/${bankId}/image/${target}/duplicate`, {}, { replay: false })
+        if (!copy?.ok || !copy.id) throw new Error(copy?.error || 'Could not duplicate the image.')
+        duplicated = true
+      }
       const d = await postJson(`/api/bank/${bankId}/image/${target}/crop`, box)
       if (d?.ok === false) throw new Error(d.error || 'Could not save the crop.')
       applyEdit(target, d)
@@ -357,8 +363,9 @@ export default function BankReviewLightbox({
     } finally {
       writeInFlight.current = false
       setBusy(false)
+      if (duplicated) onDuplicated?.()
     }
-  }, [applyEdit, bankId, busy, id, saveDecision, toast])
+  }, [applyEdit, bankId, busy, id, onDuplicated, saveDecision, toast])
 
   const trimCurrent = useCallback(async () => {
     const target = id
@@ -678,7 +685,7 @@ export default function BankReviewLightbox({
             </button>
           </div>
           </div>
-          {hasSelection && <div className="sticky bottom-0 col-start-1 row-start-1 grid grid-cols-4 gap-2 self-end bg-black">
+          {hasSelection && <div className="sticky bottom-0 col-start-1 row-start-1 grid grid-cols-5 gap-1 self-end bg-black [container-type:inline-size]">
             <button type="button" onClick={() => sendDecision('reject')} disabled={controlsBusy}
               aria-keyshortcuts="R ArrowLeft" className={`${EDIT_BUTTON} ${REJECT_TONE}`}>Reject</button>
             <button type="button" onClick={cancel} disabled={controlsBusy}
@@ -687,6 +694,8 @@ export default function BankReviewLightbox({
               className={`${EDIT_BUTTON} ${CROP_TONE}`}>Crop</button>
             <button type="button" onClick={keepCurrent} disabled={controlsBusy}
               aria-keyshortcuts="K ArrowRight" className={`${EDIT_BUTTON} ${KEEP_TONE}`}>Keep</button>
+            <button type="button" onClick={() => confirm((box) => cropCurrent(box, true, true))} disabled={controlsBusy}
+              className={`${EDIT_BUTTON} ${KEEP_TONE} !px-0 !text-[clamp(9px,2.9cqi,14px)] tracking-tight`}>Dup &amp; Crop</button>
           </div>}
           </div>
           </>} />

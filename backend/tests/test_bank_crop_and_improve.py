@@ -96,6 +96,61 @@ def _seed_measurements(app, image_id):
 
 # --- ✂ Crop -----------------------------------------------------------------
 
+def test_duplicate_preserves_full_frame_and_metadata(client, app, tmp_path):
+    from app.extensions import db
+    from app.models import BankImage
+
+    bank_id, src = _mkbank(client, tmp_path, {'sub/01.jpg': _photo()})
+    image_id, = _ids(app, bank_id)
+    original = src / 'sub/01.jpg'
+    before = _fingerprint(original)
+    occupied = original.with_name(f'copy-{image_id}-1.jpg')
+    occupied.write_bytes(b'occupied')
+    values = dict(caption='Example', tags='["sample"]', status='keep',
+                  width=1000, height=600, quality_state='ok', blur_score=123.0,
+                  aesthetic_score=7.5, dup_group=4)
+    with app.app_context():
+        row = db.session.get(BankImage, image_id)
+        for key, value in values.items():
+            setattr(row, key, value)
+        db.session.commit()
+        instance = row.instance_id
+
+    url = f'/api/bank/{bank_id}/image/{image_id}'
+    response = client.post(f'{url}/duplicate')
+    assert response.status_code == 201
+    new_id = response.get_json()['id']
+    assert _ids(app, bank_id) == [image_id, new_id]
+    duplicate = _row(app, new_id)
+    assert duplicate.instance_id and duplicate.instance_id != instance
+    assert {key: getattr(duplicate, key) for key in values} == values
+    path = src / duplicate.relpath
+    assert path.parent == original.parent and path != original
+    assert path.read_bytes() == before[0]
+    assert occupied.read_bytes() == b'occupied'
+    assert _fingerprint(original) == before
+    assert _row(app, image_id).instance_id == instance
+    assert client.post(f'{url}/crop', json=dict(x=0, y=0, w=300, h=200)).status_code == 200
+    assert _row(app, image_id).width == 300
+    assert _row(app, new_id).width == 1000
+    assert path.read_bytes() == before[0]
+
+
+def test_duplicate_refuses_unknown_busy_and_protected_sources(client, app, tmp_path):
+    from app.services import bank_jobs
+
+    bank_id, src = _mkbank(client, tmp_path, {'01.jpg': _photo()})
+    image_id, = _ids(app, bank_id)
+    url = f'/api/bank/{bank_id}/image/{image_id}/duplicate'
+    assert client.post(f'/api/bank/{bank_id}/image/999999/duplicate').status_code == 404
+    with bank_jobs.mutation_lease(bank_id, 'scan'):
+        assert client.post(url).status_code == 409
+    assert client.patch(f'/api/bank/{bank_id}/read-only', json={'read_only': True}).status_code == 200
+    assert client.post(url).status_code == 403
+    assert _ids(app, bank_id) == [image_id]
+    assert list(src.iterdir()) == [src / '01.jpg']
+
+
 def test_crop_never_writes_to_the_users_folder(client, app, tmp_path):
     bank_id, src = _mkbank(client, tmp_path, {'a.jpg': _photo()})
     image_id = _ids(app, bank_id)[0]

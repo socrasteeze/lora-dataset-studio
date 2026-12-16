@@ -173,6 +173,7 @@ export default function BankGroupComparison({ bankId, group, live = false, suspe
       {detailId != null && <BankReviewLightbox bankId={bankId} collectionId={collectionId}
         ids={pageIds.filter((id) => meta[id] && !missing.has(id))} startId={detailId}
         seedImages={pageIds.map((id) => meta[id]).filter(Boolean)}
+        onDuplicated={onChanged}
         onDecided={(id, status) => { setMeta((old) => ({ ...old, [id]: { ...old[id], status } })); onChanged?.(); }}
         onClose={() => { setDetailId(null); setRetry((old) => old + 1); }} />}
     </div>

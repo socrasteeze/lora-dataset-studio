@@ -3039,6 +3039,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
         <BankReviewLightbox bankId={bankId} ids={review.ids} startId={review.startId}
           startCrop={review.startCrop} seedImages={page.images} onDecided={onReviewDecided}
           sourceWriteBlock={payload?.source_write_block}
+          onDuplicated={() => { refreshImages(); refreshPayloadSoon() }}
           onRotated={onReviewRotated} onEdited={onReviewEdited} onClose={closeReview} />
       )}
 

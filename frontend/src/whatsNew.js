@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-16-bank-dup-crop',
+    date: '2026-12-16',
+    title: 'Keep the full image for another crop',
+    blurb: 'Draw a crop in Bank review and select Dup & Crop. Bank saves a full copy beside the source, then crops the current image and marks it as kept.',
+  },
+  {
     id: '2026-12-14-siglip2-index-fresh-install',
     date: '2026-12-14',
     title: 'The SigLIP 2 index counts on a fresh install',

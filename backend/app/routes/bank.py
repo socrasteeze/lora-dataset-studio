@@ -1072,6 +1072,19 @@ def bank_watermark_undo(bank_id):
     return jsonify({'ok': True, 'restored': n})
 
 
+@bp.post('/bank/<int:bank_id>/image/<int:image_id>/duplicate')
+def bank_image_duplicate(bank_id, image_id):
+    try:
+        new_id = banks.duplicate_image(LOCAL_USER, bank_id, image_id)
+    except banks.BankSourceReadOnly:
+        raise
+    except (OSError, ValueError):
+        return jsonify({'error': 'Could not copy the image. Check the source folder and free space.'}), 400
+    if new_id is None:
+        return jsonify({'error': 'not found'}), 404
+    return jsonify({'ok': True, 'id': new_id}), 201
+
+
 @bp.post('/bank/<int:bank_id>/image/<int:image_id>/crop')
 def bank_image_crop(bank_id, image_id):
     """✂ Cut ONE bank image to {x, y, w, h}, in the pixels of the image as the

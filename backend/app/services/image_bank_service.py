@@ -6935,6 +6935,51 @@ def _measure_edited_blob(row: BankImage, blob: Path) -> None:
         pass   # an unreadable edit keeps the stored dimensions: size is a fact, not a guess
 
 
+@_serialized_bank_mutation('duplicate')
+def duplicate_image(user_id, bank_id, image_id, *, _bank_lease=None):
+    """Save the displayed frame as an independent source before a crop."""
+    bank = get_bank(user_id, bank_id)
+    if not bank:
+        return None
+    row = BankImage.query.filter_by(bank_id=bank_id, id=image_id).first()
+    if row is None:
+        return None
+    _require_writable_source(bank)
+    original = abs_image_path(bank, row)
+    if not original or not os.path.isfile(original):
+        raise ValueError('The source image is unavailable.')
+    frame = resolved_image_path(bank, row)
+    if not frame:
+        raise ValueError('The image is unavailable.')
+    payload = _read_safe_bank_source_bytes(frame)
+    # The resolved pixels already include rotation, cleaning and earlier edits.
+    fields = (*bank_transfer_metadata.BANK_DIRECT_COPY_ANALYSIS_FIELDS,
+              'width', 'height', 'caption', 'caption_origin', 'source_metadata',
+              'tags', 'tags_text', 'tags_state', 'status', 'reject_reason',
+              'text_state', 'bars_version', 'analysis_fingerprint', 'watermark_fingerprint',
+              'identity_snapshot', 'transfer_metadata')
+    copy = BankImage(bank_id=bank_id, file_size=len(payload),
+                     **{key: getattr(row, key) for key in fields})
+    for number in itertools.count(1):
+        target = Path(original).with_name(f'copy-{image_id}-{number}{Path(frame).suffix}')
+        relpath = os.path.relpath(target, os.path.realpath(bank.source_path))
+        if BankImage.query.filter_by(bank_id=bank_id, relpath=relpath).first():
+            continue
+        try:
+            with target.open('xb') as output:
+                output.write(payload)
+        except FileExistsError:
+            continue
+        break
+    copy.relpath = relpath
+    if not copy.width or not copy.height:
+        _measure_edited_blob(copy, target)
+    db.session.add(copy)
+    db.session.commit()
+    reset_score_memo()
+    return copy.id
+
+
 @_serialized_bank_mutation('crop')
 def crop_image(user_id, bank_id, image_id, x, y, w, h, *,
                _bank_lease=None) -> dict | None:
