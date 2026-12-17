@@ -811,6 +811,17 @@ On 2026-12-14, upstream's default branch was v2 at 5da21f33c5a5fb1e83331421ace99
 
 Decision: 2 ports on branch `upstream-review/2026-12-14`, with the bundle in `a57820122`. Tests were not authorized for this run. Passed: `npm run lint` (0 errors), `npm run build`, `py_compile` on the 3 changed Python files and `git diff --check`. `ruff check .` reports one finding, an unused `off_src` in `backend/tests/test_bank_watermark_clean_scope.py` that is already on `main`. Not run: pytest, `node --test` and the delivery gate. The 2026-12-13 candidates still wait for the owner's pick. Do not merge upstream/v1 or upstream/v2. A later review starts after `5da21f33c`.
 
+On 2026-12-16, upstream's default branch was v2 at 6688f9530ec01f290bb16de196db2373b7604ebe. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after 5da21f33c on fork `main` at 134fd8185. The window has 6 commits, no merges. All source diffs were read; the build commits were classified from their file lists.
+
+| Upstream commits | Class and evidence |
+|---|---|
+| d6e0a1863, 1b3e7a088 | CANDIDATE, owner's pick. PORT + DIVERGENCE. The fork has the bug: node 4 of `image_real_HQ.json` carries a fixed negative that lists anime, cartoon, manga and drawing, `generation_capabilities` leaves SDXL out of the negative prompt families, and so every SDXL Test Studio cell above CFG 1 pushes away from drawn styles with no way to see or change it. Upstream shows the text, lets it be cleared, and starts Anime datasets empty. Does not apply cleanly (`routes/studio.py`, `lora_test_studio.py`, `ComparisonStudio.jsx`, `settings-reference.md`). The `help/topics/pages.js` topic goes by hand into `helpRegistry.js` (Divergence 10). |
+| 6688f9530 | CANDIDATE, owner's pick, after the row above. The fork has the bug: node 58 is a `BasicGuider`, which takes only the positive prompt, so the detail pass ignores CFG and the negative. It also stops forcing LCM and DMD2 on guided Illustrious checkpoints. Changes how guided SDXL tests look, so old and new grids will not compare. |
+| 69b821d12 | CANDIDATE, small. `comfyui_node_install.py` runs `pip check` on the whole ComfyUI environment even for a pack that only copies files, so an unrelated package conflict blocks the copy. The fork has both calls. Does not apply cleanly. |
+| 7ddffe71e, 1787305a6 | SKIP-BUILD. |
+
+Decision: no ports yet; record only. The candidates wait for the owner's pick, with those of 2026-12-13. No tests, lint or build ran; nothing changed but this file. Do not merge upstream/v1 or upstream/v2. A later review starts after `6688f9530`.
+
 ## Performance: bank navigation speed (added 2026-11-18)
 
 ### Problem
