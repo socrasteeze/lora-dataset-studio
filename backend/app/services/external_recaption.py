@@ -1,17 +1,12 @@
-"""Recaption a folder LDS did not build, as Anima character booru tags.
+"""Recaption a folder LDS did not build, as Anima tags or Krea prose.
 
-Writes one ``<image stem>.txt`` per image into a separate OUTPUT folder. The
-source folder is only read: no caption is written beside the images, and no
-image is copied or moved. The configured vision model uses the Anima booru
-prompt. Identity and signature tags are stripped so they bind to the trigger.
-
-One more file, named after the output folder, holds the summary line: the
-trigger, the usual count tags and the signature traits. It is what the trigger
-now carries, ready to use as a default prompt.
+Write captions to a separate output folder and leave the source untouched.
+Anima also writes a summary with the trigger, count tags and signature traits.
 """
 from __future__ import annotations
 
 import os
+import re
 from collections import Counter
 
 _IMAGE_EXTS = ('.jpg', '.jpeg', '.png', '.webp')
@@ -44,20 +39,23 @@ def _summary_name(output_dir, paths) -> str:
     return name + '.txt'
 
 
-def recaption_external_folder(source_dir, output_dir, trigger, *, signature_tags=None,
-                              ollama_model=None, progress=None) -> dict:
+def recaption_external_folder(source_dir, output_dir, trigger, *, format='anima',
+                              signature_tags=None, ollama_model=None, progress=None) -> dict:
     """Caption every image directly inside ``source_dir`` into ``output_dir``.
 
-    ``signature_tags`` None uses the suggested list (traits in 60% of the
-    drafts); a list, even an empty one, is used as given. A tag equal to the
-    trigger is dropped, so the trigger is written once. Returns {written,
-    skipped, output_dir, suggested_signature_tags, signature_tags,
-    summary_file, summary}; the summary is None when nothing was written.
+    Anima uses the suggested traits when ``signature_tags`` is None. Krea uses
+    explicit traits only. Both formats prefix the trigger once. Only Anima
+    writes a summary, and only when at least one caption was written.
     """
     from .anima_booru import anima_character_tags, count_tags, normalize_anima_tag
-    from .face_dataset_service import normalize_signature_tags
-    from .face_variations import (APPEARANCE_DEFAULTS, drop_identity_tags, drop_signature_tags,
-                                  suggest_signature_tags)
+    from .face_dataset_service import (
+        caption_appearance_defaults, caption_paths, normalize_signature_tags,
+    )
+    from .face_variations import (
+        APPEARANCE_DEFAULTS, clean_krea_character_caption, drop_identity_tags,
+        drop_signature_sentences, drop_signature_tags, krea_character_caption_prompt,
+        signature_omit_rule, suggest_signature_tags,
+    )
     trigger = ' '.join(str(trigger or '').split())
     if not trigger:
         raise ValueError('Enter a trigger word.')
@@ -74,26 +72,42 @@ def recaption_external_folder(source_dir, output_dir, trigger, *, signature_tags
     if not paths:
         raise ValueError('The source folder has no images.')
     given = None if signature_tags is None else normalize_signature_tags(signature_tags)
-    drafts = _draft_tags(paths, signature_tags=given or (), ollama_model=ollama_model,
-                         progress=progress)
-    suggested = suggest_signature_tags(list(drafts.values()))
-    chosen = suggested if given is None else given
+    if format == 'krea':
+        appearance = caption_appearance_defaults(None, 'krea')
+        suggested = []
+        chosen = given or []
+        drafts = caption_paths(
+            paths, prompt=krea_character_caption_prompt(appearance) + signature_omit_rule(chosen),
+            backend='qwen3vl', progress=progress)
+        trigger_prefix = re.compile(rf'^(?:{re.escape(trigger)}\s*[,;:]\s*)+', re.IGNORECASE)
+    else:
+        drafts = _draft_tags(paths, signature_tags=given or (), ollama_model=ollama_model,
+                             progress=progress)
+        suggested = suggest_signature_tags(list(drafts.values()))
+        chosen = suggested if given is None else given
+        trigger_tag = normalize_anima_tag(trigger)
     os.makedirs(output_dir, exist_ok=True)
-    trigger_tag = normalize_anima_tag(trigger)
     lines = []
     for path in paths:
-        tags = anima_character_tags(drop_signature_tags(
-            drop_identity_tags(drafts.get(path) or '', keep_count_tags=True,
-                               appearance=APPEARANCE_DEFAULTS), chosen))
-        tags = ', '.join(t for t in tags.split(', ') if t and t != trigger_tag)
-        if not tags:
+        draft = drafts.get(path) or ''
+        if format == 'krea':
+            draft = trigger_prefix.sub('', draft.lstrip())
+            caption = drop_signature_sentences(
+                clean_krea_character_caption(draft, trigger, name='', appearance=appearance),
+                chosen)
+        else:
+            tags = anima_character_tags(drop_signature_tags(
+                drop_identity_tags(draft, keep_count_tags=True,
+                                   appearance=APPEARANCE_DEFAULTS), chosen))
+            caption = ', '.join(t for t in tags.split(', ') if t and t != trigger_tag)
+        if not caption:
             continue
         stem = os.path.splitext(os.path.basename(path))[0]
         with open(os.path.join(output_dir, stem + '.txt'), 'w', encoding='utf-8') as fh:
-            fh.write(f'{trigger}, {tags}\n')
-        lines.append(tags)
+            fh.write(f'{trigger}, {caption}\n')
+        lines.append(caption)
     summary_file = summary = None
-    if lines:
+    if format == 'anima' and lines:
         usual = Counter(tuple(count_tags(line)) for line in lines).most_common(1)[0][0]
         shared = anima_character_tags(', '.join([*usual, *chosen]))
         summary = f'{trigger}, {shared}' if shared else trigger

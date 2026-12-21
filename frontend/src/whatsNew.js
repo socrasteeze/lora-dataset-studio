@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-21-krea-outside-folder',
+    date: '2026-12-21',
+    title: 'Caption Folder offers Anima and Krea',
+    blurb: 'Choose Anima for booru tags or Krea for prose captions with the local Qwen3-VL engine.',
+  },
+  {
     id: '2026-12-21-bank-rotate-orientation',
     date: '2026-12-21',
     title: 'Bank rotation shows the right way in the grid and Review',

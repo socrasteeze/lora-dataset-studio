@@ -2,6 +2,7 @@
 external-folder recaption. Every value here is invented."""
 import json
 import os
+from contextlib import nullcontext
 
 import pytest
 from PIL import Image
@@ -224,3 +225,47 @@ def test_external_recaption_refuses_the_source_folder_as_output(folder, monkeypa
         recaption_external_folder(str(folder), str(folder), 't')
     with pytest.raises(ValueError):
         recaption_external_folder(str(folder), str(folder) + '_out', '')
+
+
+@pytest.mark.parametrize('traits', [None, '', 'armor'])
+def test_external_recaption_krea(client, folder, tmp_path, monkeypatch, traits):
+    from app.routes import datasets
+
+    sentence = 'A woman with brown hair stands by a window.'
+    signature_sentence = 'She wears black armor.'
+    seen = _fake_ollama(monkeypatch, [
+        f'ZCHAR_X, zchar_x, {sentence} {signature_sentence}',
+        signature_sentence, '', '', '',
+    ])
+    monkeypatch.setattr(datasets, 'gpu_exclusive_vision_window', lambda **_: nullcontext())
+    before = {path.name: path.read_bytes() for path in folder.iterdir()}
+    out = tmp_path / 'out'
+    body = {'source': str(folder), 'output': str(out), 'trigger': 'zchar_x', 'format': 'krea'}
+    if traits is not None:
+        body['signature_tags'] = traits
+    response = client.post('/api/captions/external-recaption', json=body)
+    assert response.status_code == 200
+    result = response.get_json()
+
+    signatures = ['armor'] if traits else []
+    appearance = {**fv.APPEARANCE_DEFAULTS, 'hair': 'describe'}
+    assert seen['backend'] == 'qwen3vl'
+    assert seen['prompt'] == (fv.krea_character_caption_prompt(appearance)
+                              + fv.signature_omit_rule(signatures))
+    expected = {'img-00.txt': f'zchar_x, {sentence}\n'}
+    if not traits:
+        expected['img-00.txt'] = f'zchar_x, {sentence} {signature_sentence}\n'
+        expected['img-01.txt'] = f'zchar_x, {signature_sentence}\n'
+    assert {path.name: path.read_text(encoding='utf-8') for path in out.iterdir()} == expected
+    assert result['written'] == len(expected) and result['skipped'] == 5 - len(expected)
+    assert result['signature_tags'] == signatures
+    assert result['suggested_signature_tags'] == []
+    assert result['summary'] is None and result['summary_file'] is None
+    assert {path.name: path.read_bytes() for path in folder.iterdir()} == before
+
+
+@pytest.mark.parametrize('value', ['prose', None])
+def test_external_recaption_rejects_invalid_formats(client, value):
+    response = client.post('/api/captions/external-recaption', json={'format': value})
+    assert response.status_code == 400
+    assert 'format' in response.get_json()['error']

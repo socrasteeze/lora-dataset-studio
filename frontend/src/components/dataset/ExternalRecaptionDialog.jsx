@@ -2,20 +2,12 @@ import { useState } from 'react';
 import { CheckCircle2, Loader2, Tags } from 'lucide-react';
 import { postJson } from '../../api/fetchClient';
 import { Button, Input } from '../common/Controls.jsx';
+import { SEGMENT_CLASS, SEGMENT_GROUP_CLASS } from '../common/controls.js';
 import FolderPickerField from '../common/FolderPicker.jsx';
 import { HelpBadge } from '../../help/HelpMode';
 
-/** Caption a folder LDS did not build, as Anima character booru tags
- * (POST /api/captions/external-recaption). The source folder is only read:
- * one .txt per image goes to the OUTPUT folder, and no image is copied or moved.
- *
- * The call is synchronous (the vision model runs over every image before it
- * answers), so the dialog shows a busy state, not a per-image count, and stays
- * open until the answer arrives. A blank traits field OMITS the key: an empty
- * list means "strip nothing", while no key means "apply the suggested list".
- * The answer also names the summary file (trigger, count tags, traits) the
- * service writes beside the captions, and its line, ready to copy. */
 export default function ExternalRecaptionDialog({ onClose }) {
+  const [format, setFormat] = useState('anima');
   const [source, setSource] = useState('');
   const [output, setOutput] = useState('');
   const [trigger, setTrigger] = useState('');
@@ -31,6 +23,7 @@ export default function ExternalRecaptionDialog({ onClose }) {
     setError('');
     setResult(null);
     const body = { source: source.trim(), output: output.trim(), trigger: trigger.trim() };
+    if (format === 'krea') body.format = format;
     if (traits.trim()) body.signature_tags = traits;
     try {
       setResult(await postJson('/api/captions/external-recaption', body));
@@ -57,8 +50,7 @@ export default function ExternalRecaptionDialog({ onClose }) {
           <HelpBadge topic="external-folder-recaption" />
         </h2>
         <p className="text-sm text-content-muted">
-          Writes Anima character booru tags (<code>trigger, 1girl, solo, ...</code>) for
-          each image directly inside a folder LDS did not build.
+          Anima writes booru tags. Krea writes prose captions.
         </p>
         <p className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
           Captions go only to the output folder, never beside the source images.
@@ -66,12 +58,29 @@ export default function ExternalRecaptionDialog({ onClose }) {
         </p>
 
         <fieldset disabled={busy} className="space-y-3 disabled:opacity-60">
+          <div role="group" aria-label="Caption format" className={`${SEGMENT_GROUP_CLASS} w-full`}>
+            {['Anima', 'Krea'].map((label) => {
+              const value = label.toLowerCase();
+              return (
+                <button key={value} type="button" aria-pressed={format === value}
+                  className={`${SEGMENT_CLASS} max-lg:!min-h-11 max-lg:!text-base`}
+                  onClick={() => {
+                    if (format === value) return;
+                    setFormat(value);
+                    setError('');
+                    setResult(null);
+                  }}>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
           <FolderPickerField id="external-recaption-source" label="Source folder"
             value={source} onChange={setSource} required
             hint="Images directly inside it. Subfolders are not read." />
           <FolderPickerField id="external-recaption-output" label="Output folder"
             value={output} onChange={setOutput} required
-            hint="Gets one .txt per image, plus a summary .txt named after this folder. A .txt with the same name is replaced. Type a new path to create it." />
+            hint={`Gets one .txt per caption${format === 'anima' ? ', plus a summary .txt named after this folder' : ''}. A .txt with the same name is replaced. Type a new path to create it.`} />
           <div>
             <label htmlFor="external-recaption-trigger" className="block text-sm font-medium text-content">Trigger word</label>
             <Input id="external-recaption-trigger" value={trigger} required
@@ -87,7 +96,7 @@ export default function ExternalRecaptionDialog({ onClose }) {
               placeholder="red eyes, armor" className="mt-1 w-full" />
             <p className="mt-1 text-xs text-content-muted">
               Comma-separated. Kept out of every caption so they bind to the trigger.
-              Leave empty to apply the suggested list.
+              {format === 'anima' && ' Leave empty to apply the suggested list.'}
             </p>
           </div>
         </fieldset>
@@ -112,7 +121,9 @@ export default function ExternalRecaptionDialog({ onClose }) {
             <p className="text-xs text-content-muted break-all">
               Output: <span className="font-mono">{result.output_dir}</span>
             </p>
-            <p className="text-xs text-content-muted">Suggested traits: {list(result.suggested_signature_tags)}</p>
+            {format === 'anima' && (
+              <p className="text-xs text-content-muted">Suggested traits: {list(result.suggested_signature_tags)}</p>
+            )}
             <p className="text-xs text-content-muted">Applied traits: {list(result.signature_tags)}</p>
             {result.summary && (
               <div className="pt-1">
@@ -125,7 +136,7 @@ export default function ExternalRecaptionDialog({ onClose }) {
               </div>
             )}
             {result.skipped > 0 && (
-              <p className="text-xs text-content-subtle">A skipped image got no tags, so no .txt was written for it.</p>
+              <p className="text-xs text-content-subtle">A skipped image got no caption, so no .txt was written for it.</p>
             )}
           </div>
         )}

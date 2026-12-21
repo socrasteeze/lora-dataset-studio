@@ -565,10 +565,9 @@ to the captions instead.
 
 ## Caption a folder outside LDS
 
-**Datasets ▸ Caption Folder** writes Anima character booru tags for a folder of
-images that LDS did not build. You do not need a dataset for it. Each caption is
-one line: your trigger word, then the tags, for example
-`trigger, 1girl, solo, ...`.
+**Datasets ▸ Caption Folder** captions images outside LDS. Choose **Anima** for
+booru tags from the configured vision model or **Krea** for prose from the local
+Qwen3-VL engine. Each line starts with your trigger word.
 
 1. **Source folder**: the folder that holds the images. Only the images directly
    inside it are captioned; subfolders are not read.
@@ -578,15 +577,14 @@ one line: your trigger word, then the tags, for example
 3. **Trigger word**: required. It starts every line.
 4. **Signature traits** (optional): a comma-separated list such as
    `red eyes, armor`. These traits are kept out of every caption, so the LoRA
-   binds them to the trigger. Leave the field empty and the app applies a
-   suggested list: the hair, eye, mark, accessory and outfit traits found in
-   most of the images.
+   binds them to the trigger. If the field is empty, Anima suggests and applies
+   traits found in most images. Krea uses only the traits you enter.
 
-Each line holds every tag once. Repeats, case and underscore variants
+Each Anima caption holds every tag once. Repeats, case and underscore variants
 (`Long Hair`, `long_hair`) collapse to one tag, and a tag equal to the trigger
 is dropped, so the trigger appears only at the start.
 
-**The summary file.** Next to the captions, the run writes one more `.txt`
+**Anima summary file.** Next to the captions, Anima writes one more `.txt`
 named after the output folder: the trigger, the usual count tags and the
 signature traits, for example `trigger, 1girl, solo, long hair, red eyes,
 armor`. That line is what the trigger now carries, so you can use it as your
@@ -600,15 +598,14 @@ another computer on your network.
 **Captions go only to the output folder.** Nothing is written beside the source
 images, and no image is copied or moved.
 
-The run takes the vision model for the whole folder and the dialog stays busy
-until it finishes. Tags come from your configured vision model. The result shows how many captions were written, how
-many images were skipped, the suggested traits, the traits that were applied,
-and the summary file with its line.
+The dialog stays busy until the run finishes. The result shows how many captions
+were written, how many images were skipped, and which traits were applied.
+Anima also shows the suggested traits and the summary when it writes one.
 
 Limits:
 
-- A skipped image got no tags, so no `.txt` was written for it.
-- The suggested list is a starting point. A trait seen only from some angles
+- A skipped image got no caption, so no `.txt` was written for it.
+- Anima's suggested list is a starting point. A trait seen only from some angles
   can fall below the threshold; check the list and run again with your own.
 - The run does not start while another vision task or training holds the GPU.
   The dialog says what is running; try again when it finishes.
