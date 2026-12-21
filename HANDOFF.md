@@ -822,6 +822,17 @@ On 2026-12-16, upstream's default branch was v2 at 6688f9530ec01f290bb16de196db2
 
 Decision: no ports yet; record only. The candidates wait for the owner's pick, with those of 2026-12-13. No tests, lint or build ran; nothing changed but this file. Do not merge upstream/v1 or upstream/v2. A later review starts after `6688f9530`.
 
+On 2026-12-20, upstream's default branch was v2 at 17eace110b4ab0aee00fef2185cb68021c0129dd. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after 6688f9530 on fork `main` at 1de420cfb. The window has 9 commits, no merges. All source diffs were read; the build commits were classified from their file list.
+
+| Upstream commits | Class and evidence |
+|---|---|
+| 42fc0ee50, 8bbca711d | REJECT. Divergence 12: adds MoBack to the signed online plugin store, and its setup test. The fork ships only the plugins in `fork-plugins.json` and has no store. |
+| ef59fb999, d7879ac40 | CANDIDATE, owner's pick. PORT + DIVERGENCE. Local only, no outbound calls: a Similar images button in the dataset grid and a near-duplicate pair review, with saved rejections, replacing the duplicate list in the training preflight. Divergence 10: its `help/topics/actions.js` lines must be hand-ported into `helpRegistry.js`. Its What's New entry comes with it. |
+| eba6176bd | REJECT. Version: an upstream `release:` bump. |
+| e7ccf147e, 17eace110 | REJECT. README text about the 16 store plugins and member features the fork does not ship. |
+| b9d99f205, ea157044c | SKIP-BUILD. |
+
+Decision: no ports yet; record only. The candidates wait for the owner's pick, with those of 2026-12-13 and 2026-12-16. No tests, lint or build ran; nothing changed but this file. Do not merge upstream/v1 or upstream/v2. A later review starts after `17eace110`.
 ## Performance: bank navigation speed (added 2026-11-18)
 
 ### Problem
