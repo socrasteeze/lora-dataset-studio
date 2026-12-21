@@ -77,7 +77,7 @@ test('the dataset grid tile is deliberately NOT given rotate buttons', () => {
 test('the bank rotates a selection without ever writing to the user folder', () => {
   assert.ok(bankWorkspace.includes('`/api/bank/${bankId}/rotate`'));
   assert.match(bankWorkspace, /const rotateSelection = async \(degrees\)/);
-  assert.match(bankWorkspace, /return rotation == null \? image : \{ \.\.\.image, \.\.\.bankRotationPatch\(image, rotation\) \}/);
+  assert.match(bankWorkspace, /return rotation == null \? image : \{ \.\.\.image, \.\.\.bankRotationPatch\(image, rotation\), rotationVersion \}/);
   // The buttons that call it live in the pinned selection bar, not inline.
   assert.match(bankDecisionBar, /onClick=\{onRotateLeft\}/);
   assert.match(bankWorkspace, /onRotateLeft=\{\(\) => rotateSelection\(-90\)\}/);

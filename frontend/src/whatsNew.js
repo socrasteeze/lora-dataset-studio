@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-21-bank-rotate-orientation',
+    date: '2026-12-21',
+    title: 'Bank rotation shows the right way in the grid and Review',
+    blurb: 'Rotating an image you cropped or improved in a Bank now turns it. Grid thumbnails no longer keep an old or sideways orientation, and phone photos with a rotation tag show upright.',
+  },
+  {
     id: '2026-12-21-bank-queue-all-filter',
     date: '2026-12-21',
     title: 'Queue all follows the Banks filter',

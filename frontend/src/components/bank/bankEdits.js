@@ -38,13 +38,14 @@ const EDIT_LABEL = {
  *     `edit_method`.
  * The server reads neither: they are cache keys, not parameters. */
 export function imageVersionQuery(img) {
-  const parts = [];
+  if (!img) return '';
+  const parts = ['orientation=2'];
   if (img?.rotation) parts.push(`r=${img.rotation}`);
   if (img?.rotationVersion) parts.push(`rv=${img.rotationVersion}`);
   if (img?.edit_generation) parts.push(`e=${img.edit_generation}`);
   if (img?.edit_sequence) parts.push(`v=${img.edit_sequence}`);
   if (img?.watermark_state === 'cleaned') parts.push('watermark=cleaned');
-  return parts.length ? `?${parts.join('&')}` : '';
+  return `?${parts.join('&')}`;
 }
 
 export function bankRotationPatch(image, rotation) {

@@ -1442,12 +1442,13 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
     const d = await act(() => postJson(`/api/bank/${bankId}/rotate`, { ids, degrees }),
       null)
     if (d?.rotated) {
+      const rotationVersion = Date.now()
       if (activeBankRef.current === bankId) {
         setPage((prev) => ({
           ...prev,
           images: prev.images.map((image) => {
             const rotation = d.rotations?.[image.id]
-            return rotation == null ? image : { ...image, ...bankRotationPatch(image, rotation) }
+            return rotation == null ? image : { ...image, ...bankRotationPatch(image, rotation), rotationVersion }
           }),
         }))
       }

@@ -26,7 +26,7 @@ test('comparison loads the last input, not the uncropped original', () => {
   })
   assert.match(html, /Before last edit/)
   assert.match(html, /Current version/)
-  assert.match(html, /file\/7\?e=2&amp;v=3&amp;previous=1/)
+  assert.match(html, /file\/7\?orientation=2&amp;e=2&amp;v=3&amp;previous=1/)
   assert.doesNotMatch(html, /original=1/)
 })
 

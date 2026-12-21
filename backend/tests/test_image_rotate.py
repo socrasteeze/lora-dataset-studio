@@ -361,9 +361,15 @@ def test_bank_rotated_cache_rebuilds_after_live_source_replacement(
         row = banks.db.session.get(BankImage, image_id, populate_existing=True)
         first = Path(banks.analysis_image_path(bank, row, refresh_rotation=True))
         first_payload = first.read_bytes()
+        first_thumb = banks.ensure_thumb(bank, row)
+        assert first_thumb.is_file()
 
         _corner_marked(source, 'JPEG', size=(71, 123))
         second = Path(banks.analysis_image_path(bank, row, refresh_rotation=True))
+        second_thumb = banks.ensure_thumb(bank, row)
+        assert first_thumb.is_file() and second_thumb != first_thumb
+        with Image.open(second_thumb) as thumb:
+            assert thumb.width > thumb.height
         assert second != first
         assert second.read_bytes() != first_payload
         with Image.open(second) as image:
@@ -398,3 +404,122 @@ def test_bank_promotion_carries_the_rotation_into_the_dataset(app, client, tmp_p
             blob = fh.read()
     with Image.open(io.BytesIO(blob)) as image:
         assert image.size == (40, 96)
+
+
+def test_bank_turn_after_crop_survives_recrop_undo_and_revert(app, client, tmp_path):
+    from app.config import LOCAL_USER
+    from app.models import BankImage
+    from app.services import image_bank_service as banks
+
+    bank_id, image_id, _ = _seed_bank(app, client, tmp_path)
+    with app.app_context():
+        bank = banks.get_bank(LOCAL_USER, bank_id)
+        row = banks.db.session.get(BankImage, image_id)
+        banks.rotate_images(LOCAL_USER, bank_id, [image_id], 90)
+        banks.crop_image(LOCAL_USER, bank_id, image_id, 0, 0, 32, 80)
+        edited = banks.resolved_image_path(bank, row)
+        sequence = row.edit_sequence
+        preview = f'/api/bank/{bank_id}/file/{image_id}?crop_preview=1'
+        assert client.get(preview).headers['X-Crop-Source-Size'] == '32x80'
+        banks.rotate_images(LOCAL_USER, bank_id, [image_id], 90)
+        turned = banks.resolved_image_path(bank, row)
+        assert turned != edited and banks.analysis_image_path(bank, row) == turned
+        assert client.get(preview).headers['X-Crop-Source-Size'] == '80x32'
+        for path in (turned, banks.ensure_thumb(bank, row)):
+            with Image.open(path) as image:
+                assert image.size == (80, 32)
+        banks.rotate_images(LOCAL_USER, bank_id, [image_id], -90)
+        assert row.edit_sequence == sequence + 2
+        assert banks.resolved_image_path(bank, row) == edited
+        assert client.get(preview).headers['X-Crop-Source-Size'] == '32x80'
+        with Image.open(banks.ensure_thumb(bank, row)) as image:
+            assert image.size == (32, 80)
+        banks.rotate_images(LOCAL_USER, bank_id, [image_id], 90)
+        state = banks.crop_image(LOCAL_USER, bank_id, image_id, 0, 0, 75, 30)
+        assert (state['width'], state['height']) == (75, 30)
+        assert row.edit_baked_rotation == 180 and not row.rotation
+        assert banks.undo_edits(LOCAL_USER, bank_id, [image_id])['restored'] == 1
+        assert banks.resolved_image_path(bank, row) == turned
+        banks.revert_edits(LOCAL_USER, bank_id, [image_id])
+        assert row.rotation == 180
+
+
+def test_bank_failed_turn_does_not_poison_thumbnail(app, client, tmp_path, monkeypatch):
+    from app.config import LOCAL_USER
+    from app.models import BankImage
+    from app.services import image_bank_service as banks
+
+    bank_id, image_id, _ = _seed_bank(app, client, tmp_path)
+    with app.app_context():
+        bank = banks.get_bank(LOCAL_USER, bank_id)
+        row = banks.db.session.get(BankImage, image_id)
+        banks.crop_image(LOCAL_USER, bank_id, image_id, 0, 0, 80, 32)
+        edited = banks.resolved_image_path(bank, row)
+        banks.rotate_images(LOCAL_USER, bank_id, [image_id], 270)
+        with monkeypatch.context() as patch:
+            patch.setattr(banks, '_ensure_rotated', lambda *args: edited)
+            assert banks.analysis_image_path(bank, row) is None
+            with pytest.raises(ValueError, match='could not be read'):
+                banks.crop_image(LOCAL_USER, bank_id, image_id, 0, 0, 20, 20)
+            fallback = banks.ensure_thumb(bank, row)
+            assert '.r270' not in fallback.name
+        turned = banks.ensure_thumb(bank, row)
+        assert turned != fallback
+        with Image.open(turned) as image:
+            assert image.size == (32, 80)
+
+
+@pytest.mark.parametrize('orientation', [6, 8])
+def test_bank_thumbnails_follow_exif(app, client, tmp_path, orientation):
+    from app.config import LOCAL_USER
+    from app.models import BankImage
+    from app.services import image_bank_service as banks
+
+    bank_id, image_id, source = _seed_bank(app, client, tmp_path)
+    exif = Image.Exif()
+    exif[274] = orientation
+    Image.new('RGB', (96, 40)).save(source, exif=exif)
+    with app.app_context():
+        bank = banks.get_bank(LOCAL_USER, bank_id)
+        row = banks.db.session.get(BankImage, image_id)
+        legacy = banks._thumbs_dir(bank_id) / f'{image_id}.webp'
+        legacy.parent.mkdir(parents=True, exist_ok=True)
+        Image.new('RGB', (96, 40)).save(legacy)
+        lazy = banks.ensure_thumb(bank, row)
+        assert lazy != legacy and legacy.is_file()
+        scan = tmp_path / lazy.name
+        banks._scan_one(str(source.parent), tmp_path, (image_id, source.name))
+        for path in (lazy, scan):
+            with Image.open(path) as image:
+                assert image.size == (40, 96)
+
+
+def test_bank_promotes_turned_improvement(app, client, tmp_path, monkeypatch):
+    from app.config import LOCAL_USER
+    from app.models import BankImage
+    from app.services import face_dataset_service as datasets, image_bank_service as banks
+
+    bank_id, image_id, _ = _seed_bank(app, client, tmp_path)
+    with app.app_context():
+        dataset_id = datasets.create_dataset(LOCAL_USER, 'Example', 'example').id
+        row = banks.db.session.get(BankImage, image_id)
+        row.edit_method = 'improve'
+        row.edit_generation = row.edit_sequence = 1
+        edited = banks.edited_image_path(bank_id, image_id, 1)
+        edited.parent.mkdir(parents=True, exist_ok=True)
+        _corner_marked(edited, 'WEBP', size=(240, 120))
+        banks.db.session.commit()
+        banks.rotate_images(LOCAL_USER, bank_id, [image_id], 270)
+
+    seen = []
+
+    def capture(user_id, dataset_id, blobs, **kwargs):
+        seen.extend(blobs)
+        return [1], 0
+
+    monkeypatch.setattr(banks, 'import_images', capture)
+    client.post(f'/api/bank/{bank_id}/images/status', json={'ids': [image_id], 'status': 'keep'})
+    response = client.post(f'/api/bank/{bank_id}/promote', json={'dataset_id': dataset_id})
+    assert response.status_code == 202
+    with Image.open(io.BytesIO(seen[0])) as image:
+        assert image.size == (120, 240)

@@ -9,11 +9,15 @@ import {
 
 /* --- the cache key, which is the whole reason an edit is VISIBLE ----------- */
 
-test('imageVersionQuery: an untouched image asks for no cache key at all', () => {
-  assert.equal(imageVersionQuery({ id: 1 }), '');
+test('upright thumbnails bypass legacy URLs even on untouched rows', () => {
+  assert.equal(imageVersionQuery({ id: 1 }), '?orientation=2');
   assert.equal(imageVersionQuery(null), '');
-  // 0 is "no edit" and "no turn", not a version worth busting the cache for.
-  assert.equal(imageVersionQuery({ rotation: 0, edit_generation: 0 }), '');
+});
+
+test('refreshed rows keep distinct URLs for repeated angles and zero', () => {
+  const keys = [0, 90, 0, 90].map((rotation, edit_sequence) =>
+    imageVersionQuery({ id: 1, rotation, edit_sequence }));
+  assert.equal(new Set(keys).size, keys.length);
 });
 
 test('imageVersionQuery: a SECOND crop of the same image gets its own URL', () => {
@@ -22,17 +26,17 @@ test('imageVersionQuery: a SECOND crop of the same image gets its own URL', () =
   // an hour — a re-crop that reads as "the button did nothing".
   const first = imageVersionQuery({ edit_method: 'crop', edit_generation: 1 });
   const second = imageVersionQuery({ edit_method: 'crop', edit_generation: 2 });
-  assert.equal(first, '?e=1');
-  assert.equal(second, '?e=2');
+  assert.equal(first, '?orientation=2&e=1');
+  assert.equal(second, '?orientation=2&e=2');
   assert.notEqual(first, second);
 });
 
 test('imageVersionQuery: a turn made ON TOP of an edit keeps both keys', () => {
-  assert.equal(imageVersionQuery({ rotation: 90, edit_generation: 3 }), '?r=90&e=3');
+  assert.equal(imageVersionQuery({ rotation: 90, edit_generation: 3 }), '?orientation=2&r=90&e=3');
 });
 
 test('every saved Review turn has a fresh URL, including a return to zero', () => {
-  assert.equal(imageVersionQuery({ rotation: 0, rotationVersion: '10-4' }), '?rv=10-4');
+  assert.equal(imageVersionQuery({ rotation: 0, rotationVersion: '10-4' }), '?orientation=2&rv=10-4');
   assert.notEqual(imageVersionQuery({ rotation: 90, rotationVersion: '10-1' }),
     imageVersionQuery({ rotation: 90, rotationVersion: '10-5' }));
 });

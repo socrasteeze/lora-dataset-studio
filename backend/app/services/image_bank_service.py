@@ -530,13 +530,17 @@ def _prune_edited_generations(bank_id, image_id, keep: Path | None, *, retained=
         pass   # already gone or locked: a stale thumb owes nothing
 
 
+def _total_rotation(row):
+    return ((row.edit_baked_rotation or 0) + (row.rotation or 0)) % 360 or None
+
+
 def _drop_edited_blob(bank_id, row) -> None:
     """Forget a bank-side edit: delete every generation of its blob, give the
     baked turn back to the row and clear the markers so the readers fall back to
     the clean/source chain. No commit (the caller owns the transaction)."""
     _prune_edited_generations(bank_id, row.id, None)
     if row.edit_method:
-        row.rotation = row.edit_baked_rotation or None
+        row.rotation = _total_rotation(row)
     row.edit_method = None
     row.edit_generation = None
     row.edit_baked_rotation = None
@@ -787,11 +791,14 @@ def _ensure_rotated(bank_id, row: BankImage, source: str) -> str:
             _prune_rotated_generations(dst, row.id)
         return str(dst)
     except (ValueError, OSError) as e:
+        # Windows can lock the winner of two simultaneous grid and Review requests.
+        if dst.is_file():
+            return str(dst)
         logger.warning('bank image %s could not be rotated: %s', row.id, e)
         return source
 
 
-def resolved_image_path(bank: ImageBank, row: BankImage) -> str | None:
+def resolved_image_path(bank: ImageBank, row: BankImage, *, require_turn=False) -> str | None:
     """THE path every reader must use: the watermark-cleaned version when one
     exists, the untouched source otherwise — turned by the row's manual rotation
     when it carries one.
@@ -804,27 +811,27 @@ def resolved_image_path(bank: ImageBank, row: BankImage) -> str | None:
     abs_image_path() directly would silently serve the watermarked original —
     test_bank_watermark_clean.py asserts these three go through here.
 
-    A bank-side ✂ crop / ✨ improve wins over both: it was made FROM whatever
-    this resolver returned at the time (cleaned and turned included), so its blob
-    already contains those transforms and re-applying them would apply them
-    twice. Fails open like the rest — a missing edited blob serves the chain
-    below rather than a 404."""
+    An edit already contains earlier turns. Only subsequent turns remain on the row.
+    """
+    path = _display_source(bank, row)
+    if path is None or not getattr(row, 'rotation', None):
+        return path
+    turned = _ensure_rotated(bank.id, row, path)
+    # A write must never bake a temporary display fallback into a permanent edit.
+    return None if require_turn and _same_resolved_path(turned, path) else turned
+
+
+def _display_source(bank, row):
+    """Prefer the edit, then the clean copy, then the source."""
     if row.edit_method:
         edited = edited_image_path(bank.id, row.id, row.edit_generation)
         if edited.is_file():
             return str(edited)
-    path = None
     if row.watermark_clean_method and row.watermark_clean_method not in IN_PLACE_WATERMARK_CLEANS:
         cleaned = clean_image_path(bank.id, row.id)
         if cleaned.is_file():
-            path = str(cleaned)
-    if path is None:
-        # The source pixels: the user's file, or the decoded copy of a HEIC/HEIF or
-        # AVIF one (the browser could not show it). Fails open to the raw file.
-        path = source_image_path(bank, row, fail_open=True)
-    if path is None or not getattr(row, 'rotation', None):
-        return path
-    return _ensure_rotated(bank.id, row, path)
+            return str(cleaned)
+    return source_image_path(bank, row, fail_open=True)
 
 
 def analysis_image_path(bank: ImageBank, row: BankImage, *,
@@ -849,7 +856,9 @@ def analysis_image_path(bank: ImageBank, row: BankImage, *,
     # is exactly the silent mismatch this variant exists to prevent.
     if row.edit_method:
         edited = edited_image_path(bank.id, row.id, row.edit_generation)
-        return str(edited) if edited.is_file() else None
+        if not edited.is_file():
+            return None
+        return _analysis_rotation(bank, row, str(edited), refresh_rotation)
     # From here the decoded copy IS the source of a HEIC/HEIF or AVIF row, so the
     # watermark attestation below binds to the same bytes its lanes measured.
     raw = _decoded_source(bank.id, row, raw, materialize=materialize)
@@ -866,6 +875,10 @@ def analysis_image_path(bank: ImageBank, row: BankImage, *,
             if not cleaned.is_file():
                 return None
             path = str(cleaned)
+    return _analysis_rotation(bank, row, path, refresh_rotation)
+
+
+def _analysis_rotation(bank, row, path, refresh_rotation):
     if getattr(row, 'rotation', None):
         if refresh_rotation:
             try:
@@ -4564,23 +4577,22 @@ def facet_counts(user_id, bank_id, **f) -> dict | None:
 
 
 # --- thumbnails -------------------------------------------------------------
-def _thumb_path(bank_id, row: BankImage) -> Path:
-    """Where this image's thumbnail lives. A watermark-cleaned or manually
-    TURNED image gets its OWN thumbnail file, named after the cleaning method and
-    the angle: the cached source thumbnail is never overwritten (so an undo — or
-    a fourth quarter turn — instantly shows the original again) and the grid can
-    never serve a stale pre-clean crop or a sideways tile. Deleting a cached
-    thumbnail in place would be the fragile version of this — on Windows the file
-    may still be held open by the response that just served it."""
+def _thumb_path(bank_id, row: BankImage, source=None) -> Path | None:
+    """Version upright thumbnails separately from legacy, untransposed files."""
     suffix = f'.{row.watermark_clean_method}' if row.watermark_clean_method else ''
-    if getattr(row, 'rotation', None):
-        suffix += f'.r{int(row.rotation)}'
+    if source is not None and row.rotation:
+        # Stat the input, so a warm grid never hashes or decodes the full image.
+        generation = _file_generation(source)
+        if generation is None:
+            return None
+        key = hashlib.sha256(str(generation).encode()).hexdigest()[:24]
+        suffix += f'.r{int(row.rotation)}.{key}'
     # A bank-side edit replaces the whole chain above, and each RE-edit must get
     # its own name too: re-cropping produces different pixels under an unchanged
     # method, so keying on the method alone would serve the first crop forever.
     if getattr(row, 'edit_method', None):
         suffix += f'.e{int(row.edit_generation or 0)}'
-    return _thumbs_dir(bank_id) / f'{row.id}{suffix}.webp'
+    return _thumbs_dir(bank_id) / f'{row.id}{suffix}.v2.webp'
 
 
 def drop_derived(bank_id, image_id) -> None:
@@ -4879,16 +4891,27 @@ def ensure_thumb(bank: ImageBank, row: BankImage) -> Path | None:
     """The image's grid thumbnail, generated lazily when the scan hasn't made
     it yet (so the grid is browsable straight after inventory). Built from the
     RESOLVED path, so a cleaned image shows clean in the grid."""
-    tpath = _thumb_path(bank.id, row)
-    if tpath.is_file():
-        return tpath
-    src = resolved_image_path(bank, row)
-    if not src or not os.path.isfile(src):
-        return None
     try:
+        base = _display_source(bank, row) if row.rotation else None
+        if row.rotation and not base:
+            return None
+        tpath = _thumb_path(bank.id, row, base)
+        if tpath is None:
+            return None
+        if tpath.is_file():
+            return tpath
+        src = resolved_image_path(bank, row)
+        if not src or not os.path.isfile(src):
+            return None
+        if row.rotation and _same_resolved_path(src, base):
+            # A failed turn can serve the base thumbnail, never publish it as turned.
+            tpath = _thumb_path(bank.id, row)
+            if tpath.is_file():
+                return tpath
         tpath.parent.mkdir(parents=True, exist_ok=True)
         with safe_bank_source(src, label='bank thumbnail') as im:
             im.draft(None, (THUMB_MAX_SIDE * 2, THUMB_MAX_SIDE * 2))
+            ImageOps.exif_transpose(im, in_place=True)
             im = im.convert('RGB')
             im.thumbnail((THUMB_MAX_SIDE, THUMB_MAX_SIDE), Image.LANCZOS)
             im.save(tpath, 'WEBP', quality=72)
@@ -4905,10 +4928,10 @@ def _scan_one(src_root: str, thumbs: Path, item: tuple) -> dict:
     if len(item) == 2:  # compatibility for the pure worker unit test
         image_id, relpath = item
         path = os.path.join(src_root, relpath)
-        tpath = thumbs / f'{image_id}.webp'
+        tpath = thumbs / f'{image_id}.v2.webp'
     else:
         image_id, path, thumb_path = item
-        tpath = Path(thumb_path)
+        tpath = Path(thumb_path) if thumb_path else None
     out = {'id': image_id, 'quality_state': 'unreadable', 'width': None,
            'height': None, 'file_size': None, 'dhash': None, 'metrics': None,
            'provenance': None, 'fingerprint': None, 'path': path}
@@ -4947,8 +4970,9 @@ def _scan_one(src_root: str, thumbs: Path, item: tuple) -> dict:
                 # it would double the I/O of a 36 000-image pass for nothing.
                 out['provenance'] = provenance_metrics(im)
                 out['dhash'] = f'{_dhash(im):016x}'
-                if not tpath.is_file():
+                if tpath and not tpath.is_file():
                     tpath.parent.mkdir(parents=True, exist_ok=True)
+                    ImageOps.exif_transpose(im, in_place=True)
                     t = im.convert('RGB')
                     t.thumbnail((THUMB_MAX_SIDE, THUMB_MAX_SIDE), Image.LANCZOS)
                     t.save(tpath, 'WEBP', quality=72)
@@ -5222,11 +5246,12 @@ def _scan_job(bank_id, rescan, regroup=False, statuses=None, ids=None, *, reject
             return
         rows = (_scan_pool(bank_id, rescan, statuses, ids)
                 .order_by(BankImage.id.asc()).all())
-        items = [
-            (row.id, analysis_image_path(bank, row, refresh_rotation=True),
-             str(_thumb_path(bank_id, row)))
-            for row in rows
-        ]
+        items = []
+        for row in rows:
+            base = _display_source(bank, row) if row.rotation else None
+            thumb = _thumb_path(bank_id, row, base)
+            path = analysis_image_path(bank, row, refresh_rotation=True)
+            items.append((row.id, path, thumb))
         bank_jobs.progress(job, done=0, total=len(items), detail='quality scan')
         thumbs = _thumbs_dir(bank_id)
         thumbs.mkdir(parents=True, exist_ok=True)
@@ -6899,6 +6924,7 @@ def rotate_images(user_id, bank_id, ids, delta, *, _bank_lease=None) -> dict:
         for r in rows:
             r.rotation = (int(r.rotation or 0) + step) % 360 or None
             _invalidate_effective_analysis(r)
+            r.edit_sequence = bank_edit_history.next_generation(r)
             rotations[r.id] = int(r.rotation or 0)
     db.session.commit()
     reset_score_memo()
@@ -7028,13 +7054,12 @@ def crop_image(user_id, bank_id, image_id, x, y, w, h, *,
     # The box was drawn on what the ONE resolver serves — cleaned and turned
     # included — so that is what has to be cut, and the turn is baked in by the
     # same move (see BankImage.edit_baked_rotation).
-    src = resolved_image_path(bank, row)
+    src = resolved_image_path(bank, row, require_turn=True)
     if not src or not os.path.isfile(src):
         raise ValueError('the image could not be read from its folder')
     generation = bank_edit_history.next_generation(row)
     previous_state = bank_edit_history.snapshot(row, src)
-    baked = (row.edit_baked_rotation if row.edit_method
-             else (int(row.rotation or 0) % 360 or None))
+    baked = _total_rotation(row)
     try:
         dst = _cut_edited_copy(bank_id, row, src, generation, box)
     except _EmptyCropBox:
@@ -11990,15 +12015,14 @@ def _improve_job(bank_id, engine, statuses=None, ids=None, redo=False, prompt=No
                     vanished += 1
                     bank_jobs.bump(job)
                     continue
-                src = resolved_image_path(bank, row)
+                src = resolved_image_path(bank, row, require_turn=True)
                 if not src or not os.path.isfile(src):
                     unreadable += 1
                     bank_jobs.bump(job)
                     continue
                 generation = bank_edit_history.next_generation(row)
                 previous_state = bank_edit_history.snapshot(row, src)
-                baked = (row.edit_baked_rotation if row.edit_method
-                         else (int(row.rotation or 0) % 360 or None))
+                baked = _total_rotation(row)
                 # Nothing of ours may hold a write transaction while a multi-minute
                 # GPU round-trip runs: the poll below reads across threads, and a
                 # held SQLite lock is how a long pass starves everything else.
@@ -17322,7 +17346,7 @@ def _promote_rows(job, bank, ids, user_id, dataset_id, stats, dedupe_seen=None):
         for r in chunk:
             # RESOLVED path: a watermark-cleaned image must reach the dataset
             # cleaned, otherwise the two cleaning levels were run for nothing.
-            p = resolved_image_path(bank, r)
+            p = resolved_image_path(bank, r, require_turn=True)
             try:
                 blobs.append(_read_safe_bank_source_bytes(
                     p, label='bank dataset promotion'))

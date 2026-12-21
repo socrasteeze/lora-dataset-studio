@@ -44,6 +44,15 @@ def previous_path(bank, row):
     state = states[-1]
     if state.get('edit_method'):
         path = str(banks.edited_image_path(bank.id, row.id, state['edit_generation']))
+        if not os.path.isfile(path):
+            return None
+        if state.get('rotation'):
+            # Older edits saved unturned input even when a turn was pending.
+            expected = state.get('fingerprint')
+            if expected and bank_transfer_metadata.content_fingerprint_path(path) == expected:
+                return path
+            previous = SimpleNamespace(id=row.id, rotation=state['rotation'])
+            path = banks._ensure_rotated(bank.id, previous, path)
     else:
         previous = SimpleNamespace(**{c.name: getattr(row, c.name)
                                       for c in row.__table__.columns})

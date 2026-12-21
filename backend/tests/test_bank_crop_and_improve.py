@@ -458,12 +458,13 @@ def test_a_crop_bakes_the_turn_in_and_revert_hands_it_back(client, app, tmp_path
     r = client.post(f'/api/bank/{bank_id}/image/{image_id}/crop',
                     json={'x': 0, 'y': 0, 'w': 600, 'h': 900})
     assert r.status_code == 200, r.get_json()
+    generation = r.get_json()['edit_generation']
     assert r.get_json()['rotation'] == 0
     # The blob's size is the witness that the TURNED pixels were cut: on the
     # untouched 1000×600 source the same box would clamp to 600×600.
     assert (r.get_json()['width'], r.get_json()['height']) == (600, 900)
     with app.app_context():
-        with Image.open(str(banks.edited_image_path(bank_id, image_id, 1))) as im:
+        with Image.open(str(banks.edited_image_path(bank_id, image_id, generation))) as im:
             assert im.size == (600, 900)
 
     with app.app_context():
@@ -478,7 +479,7 @@ def test_a_crop_bakes_the_turn_in_and_revert_hands_it_back(client, app, tmp_path
         row = db.session.get(BankImage, image_id)
         assert row.edit_method is None
         assert row.rotation == 90              # given back, not silently dropped
-        assert not banks.edited_image_path(bank_id, image_id, 1).exists()
+        assert not banks.edited_image_path(bank_id, image_id, generation).exists()
 
 
 def test_revert_puts_every_reader_back_on_the_source(client, app, tmp_path):
