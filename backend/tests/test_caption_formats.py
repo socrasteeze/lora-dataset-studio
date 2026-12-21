@@ -184,7 +184,7 @@ def test_krea_character_prompt_and_signature_cleanup():
 def test_krea_character_uses_default_appearance(saved):
     ds = SimpleNamespace(train_type='krea', kind='character')
     prompt, clean = svc._dataset_caption_recipe(ds, saved)
-    assert 'including its colour, length, style, or how it falls' in prompt
+    assert 'Always state the specific hair colour' in prompt
     assert 'Describe any visible makeup' in prompt
     assert 'Only name clearly visible products.' in prompt
     assert 'Omit facial hair' in prompt
@@ -194,6 +194,24 @@ def test_krea_character_uses_default_appearance(saved):
         'A woman with long dark brown hair tied up and glasses sits in a blue jacket.')
 
 
+def test_krea_describe_hair_requests_colour_and_style():
+    prompt = fv.krea_character_caption_prompt({'hair': 'describe'})
+    assert 'specific hair colour' in prompt and 'not just dark or light' in prompt
+    assert 'highlights, ombre or two-tone hair' in prompt
+    assert 'roots from ends' in prompt
+    assert 'length, texture (straight, wavy, curly) and arrangement' in prompt
+    assert fv.KREA_CHARACTER_SENTENCE_RULE in prompt
+
+
+@pytest.mark.parametrize('caption', [
+    'A woman with dark brown hair with blonde highlights smiles.',
+    'A person with hair tied in a bun smiles.',
+    'Her long wavy ombre hair fades from brown roots to blonde ends.',
+])
+def test_krea_describe_keeps_hair_details(caption):
+    assert fv.clean_krea_character_caption(caption, appearance={'hair': 'describe'}) == caption
+
+
 @pytest.mark.parametrize('appearance', [{'hair': 'omit'}, {'makeup': 'describe'}])
 def test_krea_saved_policy_keeps_hair_omit_in_prompt_and_cleaner(appearance):
     ds = SimpleNamespace(train_type='krea', kind='character', caption_options=json.dumps({
@@ -201,6 +219,7 @@ def test_krea_saved_policy_keeps_hair_omit_in_prompt_and_cleaner(appearance):
     }))
     prompt, clean = svc._dataset_caption_recipe(ds, svc.caption_options(ds))
     assert 'Omit hairstyle, hair length, hair colour, and how hair falls.' in prompt
+    assert 'Always state the specific hair colour' not in prompt
     assert clean('A woman with long dark brown hair waves.') == 'A woman waves.'
 
 
@@ -215,7 +234,7 @@ def test_character_hair_default_follows_format_or_family(train_type, format_over
     }))
     opts = svc.caption_options(ds)
     prompt, clean = svc._dataset_caption_recipe(ds, opts)
-    expected_prompt = ('including its colour, length, style, or how it falls'
+    expected_prompt = ('Always state the specific hair colour'
                        if format_override == 'krea' else fv.caption_prompt_for(
                            'prose', appearance={**fv.APPEARANCE_DEFAULTS, 'hair': hair}))
     assert expected_prompt in prompt
@@ -235,9 +254,9 @@ def test_krea_character_uses_saved_appearance_in_prompt_and_cleaner():
     prompt, clean = svc._dataset_caption_recipe(ds, {'appearance': {
         'hair': 'describe', 'makeup': 'omit', 'facial_hair': 'describe', 'glasses': 'omit',
     }})
-    assert 'including its colour, length, style, or how it falls' in prompt
+    assert 'Always state the specific hair colour' in prompt
     assert 'Omit eye colour, skin tone, face shape, age, ethnicity, names' in prompt
-    assert 'hair colour' not in prompt
+    assert 'Omit hairstyle' not in prompt
     assert 'Omit glasses and sunglasses' in prompt
     assert 'Omit makeup and nails.' in prompt
     assert 'beard, stubble, or a clean-shaven face' in prompt
@@ -254,16 +273,10 @@ def test_krea_character_uses_saved_appearance_in_prompt_and_cleaner():
     ({'hair': 'describe'}, 'An Asian woman named SAMPLE123 with long dark brown hair tied up '
      'wears a coat. A 24-year-old woman with pale skin sits by the window.',
      'A woman with long dark brown hair tied up wears a coat. A woman sits by the window.'),
-    ({'hair': 'omit'}, 'A woman with bangs and a red hair clip sits under soft light.',
-     'A woman with a red hair clip sits under soft light.'),
-    ({'hair': 'omit'}, 'A woman wears a blue bow in her hair.',
-     'A woman wears a blue bow in her hair.'),
-    ({'hair': 'omit'}, 'A woman sits in a coat, her hair is tied up with a blue ribbon.',
-     'A woman sits in a coat with a blue ribbon.'),
+    ({'hair': 'omit'}, 'A woman with bangs sits under soft light.',
+     'A woman sits under soft light.'),
     ({'hair': 'omit'}, 'A woman with her hair tied into a bun sits on a bench.',
      'A woman sits on a bench.'),
-    ({'hair': 'omit'}, 'Her hair is tied up with a red ribbon. A woman sits on a bench.',
-     'She wears a red ribbon. A woman sits on a bench.'),
     ({'hair': 'omit'}, 'A woman wears glasses. Her hair falls around her shoulders.',
      'A woman wears glasses.'),
     ({'hair': 'omit'}, 'A woman with long hair. She waves.',

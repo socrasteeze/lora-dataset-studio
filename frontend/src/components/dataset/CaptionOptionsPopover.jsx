@@ -41,10 +41,6 @@ export const OLLAMA_RELEVANT = new Set(['', 'auto', 'ollama']);
 
 export const CAPTION_FORMAT_LABELS = { prose: 'Prose', booru: 'Booru', krea: 'Krea' };
 
-// Optional Krea 2 companion preset. This is deliberately a per-dataset override:
-// the global 8B abliterated default remains the safer NSFW captioning choice.
-export const KREA_2_OLLAMA_MODEL = 'qwen3-vl:4b-instruct';
-
 // Vocabulary register for nude/sexual content. '' = leave the model to its own wording.
 // 'explicit' is the NSFW lane — pair it with an abliterated Ollama vision model.
 export const VOCABULARY_OPTIONS = [
@@ -114,7 +110,6 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
   const pollRef = useRef(null);
   const mountedRef = useRef(false);
   const pollGenerationRef = useRef(0);
-  const selectOllamaAfterPullRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -155,7 +150,6 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
       pollGenerationRef.current += 1;
       clearTimeout(pollRef.current);
       pollRef.current = null;
-      selectOllamaAfterPullRef.current = false;
     };
   }, [datasetId, toast]);
 
@@ -183,7 +177,6 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
       catch (error) {
         if (!isCurrent()) return;
         const message = error?.message || 'Could not check Ollama pull status';
-        selectOllamaAfterPullRef.current = false;
         setPull((current) => ({
           ...(current || {}),
           state: 'error',
@@ -200,16 +193,12 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
         return;
       }
       if (s.state === 'success') {
-        const selectOllamaBackend = selectOllamaAfterPullRef.current;
-        selectOllamaAfterPullRef.current = false;
         await refreshModels(isCurrent);
         if (!isCurrent()) return;
         toast.success(`Pulled ${s.model}`);
         setOllamaModel(s.model);   // use what we just pulled
-        if (selectOllamaBackend) setBackend('ollama');
         setPullName('');
       } else if (s.state === 'error') {
-        selectOllamaAfterPullRef.current = false;
         toast.error(s.error || 'The pull failed');
       }
     };
@@ -217,13 +206,12 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
     pollRef.current = setTimeout(checkPull, 1200);
   };
 
-  const startPullByName = async (rawName, selectOllamaBackend = false) => {
+  const startPullByName = async (rawName) => {
     const name = rawName.trim();
     if (!name) return;
     const r = await postJson('/api/ollama/pull', { model: name }).catch(() => null);
     if (!mountedRef.current || !r) return;
     if (!r.ok) { toast.error(r.error || 'Could not start the pull'); return; }
-    selectOllamaAfterPullRef.current = selectOllamaBackend;
     setPull({ state: 'running', model: name, progress: r.progress ?? null, log: r.log || [], error: null });
     poll();
   };
@@ -290,17 +278,6 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
   // Keep a model that isn't in the live list (pulled elsewhere) selectable.
   const modelChoices = ollamaModel && !models.includes(ollamaModel)
     ? [ollamaModel, ...models] : models;
-  const kreaModelInstalled = models.includes(KREA_2_OLLAMA_MODEL);
-  const kreaModelSelected = backend === 'ollama' && ollamaModel === KREA_2_OLLAMA_MODEL;
-  const kreaModelPulling = pulling && pull?.model === KREA_2_OLLAMA_MODEL;
-  const chooseKreaModel = () => {
-    if (kreaModelInstalled) {
-      setBackend('ollama');
-      setOllamaModel(KREA_2_OLLAMA_MODEL);
-      return;
-    }
-    startPullByName(KREA_2_OLLAMA_MODEL, true);
-  };
   const inputCls = `${fieldClass()} w-full min-w-0 !text-base`;
   const effectiveFormat = format || defaultFormat;
   const showAppearance = kind !== 'concept' && kind !== 'style';
@@ -308,6 +285,13 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
   const flipAppearance = (id, value) => {
     setAppearance({ ...shownAppearance, [id]: value });
     setAppearanceDirty(true);
+  };
+
+  const kreaSelected = backend === 'qwen3vl' && shownAppearance.hair === 'describe';
+  const chooseKreaPreset = () => {
+    setBackend('qwen3vl');
+    setOllamaModel('');
+    flipAppearance('hair', 'describe');
   };
 
   return (
@@ -356,6 +340,22 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
               </select>
             </div>
 
+            {trainType === 'krea' && (
+              <section aria-labelledby="krea-caption-model-title"
+                className="flex flex-col gap-3 whitespace-nowrap rounded-lg border border-sky-400/30 bg-sky-500/10 p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h4 id="krea-caption-model-title" className="text-sm font-semibold text-content">
+                    Krea 2 companion preset
+                  </h4>
+                  <p className="mt-0.5 text-xs text-sky-300">Qwen3-VL (local)</p>
+                </div>
+                <button type="button" onClick={chooseKreaPreset} aria-pressed={kreaSelected}
+                  className="min-h-11 shrink-0 rounded-lg border border-sky-400/40 bg-sky-500/20 px-3 py-2 text-xs font-semibold text-sky-100 hover:bg-sky-500/30">
+                  {kreaSelected ? 'Selected' : 'Use'}
+                </button>
+              </section>
+            )}
+
             {/* Ollama model + pull */}
             <div className={`flex flex-col gap-1 ${OLLAMA_RELEVANT.has(backend) ? '' : 'opacity-50'}`}>
               <label htmlFor="cap-opt-model" className="text-sm font-medium text-content">{picker.modelLabel}</label>
@@ -366,35 +366,6 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
               </select>
               {!modelsReachable && (
                 <p className="text-xs text-amber-400/90">{picker.down}</p>
-              )}
-              {trainType === 'krea' && (
-                <section aria-labelledby="krea-caption-model-title"
-                  className="mt-2 rounded-lg border border-sky-400/30 bg-sky-500/10 p-3">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <h4 id="krea-caption-model-title" className="text-sm font-semibold text-content">
-                        Krea 2 companion preset
-                      </h4>
-                      <p className="mt-0.5 break-all font-mono text-xs text-sky-300">
-                        {KREA_2_OLLAMA_MODEL}
-                      </p>
-                    </div>
-                    <button type="button" onClick={chooseKreaModel}
-                      disabled={pulling || (!kreaModelInstalled && !modelsReachable)}
-                      aria-describedby="krea-caption-model-note"
-                      aria-pressed={kreaModelInstalled ? kreaModelSelected : undefined}
-                      aria-busy={kreaModelPulling}
-                      className="w-full shrink-0 rounded-lg border border-sky-400/40 bg-sky-500/20 px-3 py-2 text-xs font-semibold text-sky-100 hover:bg-sky-500/30 disabled:opacity-40 sm:w-auto">
-                      {kreaModelSelected ? 'Selected'
-                        : kreaModelPulling ? 'Pulling'
-                        : kreaModelInstalled ? 'Use'
-                        : 'Pull & use'}
-                    </button>
-                  </div>
-                  <p id="krea-caption-model-note" className="mt-2 text-xs text-content-subtle">
-                    Qwen3-VL-4B Instruct may refuse explicit content.
-                  </p>
-                </section>
               )}
               {!canPull && (
                 <p className="text-xs text-content-subtle">

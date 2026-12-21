@@ -2771,10 +2771,11 @@ def _appearance_caption_prompt(mode, appearance) -> str:
 def krea_character_caption_prompt(appearance) -> str:
     rules = {
         'hair': (
-            'Omit hairstyle, hair length, hair colour, and how hair falls. '
-            'Describe visible hair accessories.',
-            'Work the visible hair into the caption, including its colour, length, style, '
-            'or how it falls (hair down, a ponytail, or hair tied up).'),
+            'Omit hairstyle, hair length, hair colour, and how hair falls.',
+            'Always state the specific hair colour (e.g. black or dark brown, not just dark or light). '
+            'Describe highlights, ombre or two-tone hair and distinguish roots from ends when they differ. '
+            'Give the length, texture (straight, wavy, curly) and arrangement (down, ponytail, bun, '
+            'braids, bangs, tied up or loose).'),
         'makeup': (
             'Omit makeup and nails.',
             'Describe any visible makeup and nail polish. Only name clearly visible products.'),

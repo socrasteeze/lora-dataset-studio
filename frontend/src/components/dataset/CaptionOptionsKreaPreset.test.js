@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const popover = readFileSync(new URL('./CaptionOptionsPopover.jsx', import.meta.url), 'utf8');
 const workspace = readFileSync(new URL('./DatasetWorkspace.jsx', import.meta.url), 'utf8');
 
-test('the Krea 2 Ollama suggestion is gated by the dataset train type', () => {
+test('the Krea 2 preset is gated by the dataset train type', () => {
   assert.match(
     workspace,
     /<CaptionOptionsPopover datasetId=\{d\.id\} trainType=\{d\.train_type\} kind=\{d\.kind\}/,
@@ -18,24 +18,24 @@ test('the Krea 2 Ollama suggestion is gated by the dataset train type', () => {
   assert.doesNotMatch(popover, /\{trainType !== 'sdxl' && \(/);
 });
 
-test('an installed Krea companion selects Ollama and the exact 4B model', () => {
-  assert.match(
-    popover,
-    /export const KREA_2_OLLAMA_MODEL = 'qwen3-vl:4b-instruct';/,
-  );
-  assert.match(
-    popover,
-    /const kreaModelInstalled = models\.includes\(KREA_2_OLLAMA_MODEL\);/,
-  );
-  assert.match(
-    popover,
-    /if \(kreaModelInstalled\) \{\s*setBackend\('ollama'\);\s*setOllamaModel\(KREA_2_OLLAMA_MODEL\);\s*return;/,
-  );
+test('the Krea preset forces local Qwen3-VL and saves Hair as Describe', () => {
+  const preset = popover.match(/const chooseKreaPreset = \(\) => \{([^}]+)\}/)[1];
+  assert.match(preset, /setBackend\('qwen3vl'\);/);
+  assert.match(preset, /setOllamaModel\(''\);/);
+  assert.match(preset, /flipAppearance\('hair', 'describe'\);/);
+  assert.doesNotMatch(preset, /pull|setBackend\('ollama'\)/i);
+  assert.match(popover, /setAppearance\(\{ \.\.\.shownAppearance, \[id\]: value \}\);\s*setAppearanceDirty\(true\);/);
+  assert.match(popover, /if \(appearanceDirty\) \{\s*payload.appearance = shownAppearance;/);
+  assert.match(popover, /const kreaSelected = backend === 'qwen3vl' && shownAppearance.hair === 'describe';/);
+  const section = popover.match(/<section aria-labelledby="krea-caption-model-title"[\s\S]*?<\/section>/)[0];
+  assert.match(section, /Qwen3-VL \(local\)/);
+  assert.match(section, /onClick=\{chooseKreaPreset\} aria-pressed=\{kreaSelected\}/);
+  assert.match(section, /kreaSelected \? 'Selected' : 'Use'/);
+  assert.doesNotMatch(section, /pull|ollama|modelsReachable/i);
+  assert.doesNotMatch(popover, /qwen3-vl:4b-instruct|KREA_2_OLLAMA_MODEL/i);
 });
 
-test('an absent companion offers Pull & use and selects Ollama only after success', () => {
-  assert.match(popover, /: 'Pull & use'}/);
-  assert.match(popover, /startPullByName\(KREA_2_OLLAMA_MODEL, true\);/);
+test('a generic pull selects the downloaded model without changing engines', () => {
   assert.match(popover, /postJson\('\/api\/ollama\/pull', \{ model: name \}\)/);
   assert.match(popover, /apiFetch\('\/api\/ollama\/pull', \{ background: true \}\)/);
 
@@ -44,7 +44,7 @@ test('an absent companion offers Pull & use and selects Ollama only after succes
     popover.indexOf("} else if (s.state === 'error')"),
   );
   assert.match(success, /setOllamaModel\(s\.model\);/);
-  assert.match(success, /if \(selectOllamaBackend\) setBackend\('ollama'\);/);
+  assert.doesNotMatch(success, /setBackend/);
 });
 
 test('pull polling is sequential and ignores stale or unmounted responses', () => {
@@ -90,7 +90,6 @@ test('a pull status GET failure becomes retryable instead of staying running', (
   );
 
   assert.match(polling, /catch \(error\) \{[\s\S]*state: 'error'/);
-  assert.match(polling, /selectOllamaAfterPullRef\.current = false;/);
   assert.match(polling, /toast\.error\(message\);/);
   assert.doesNotMatch(failure, /state: 'running'/);
 });

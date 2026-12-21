@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-21-krea-hair',
+    date: '2026-12-21',
+    title: 'Get more precise hair descriptions in Krea captions',
+    blurb: 'The Krea 2 preset selects local Qwen3-VL and sets Hair to Describe. It asks for specific hair colours and styles.',
+  },
+  {
     id: '2026-12-16-bank-dup-crop',
     date: '2026-12-16',
     title: 'Keep the full image for another crop',
