@@ -1537,7 +1537,7 @@ def bank_queue_remove(bank_id):
 
 @bp.post('/bank-queue/all')
 def bank_queue_all():
-    """Queue EVERY bank that still has undecided images, one entry each.
+    """Queue banks with pending work in the requested archive scope.
 
     Always 202, even when nothing was eligible: nothing was refused — there was
     simply nothing to do, and a 4xx there would read as an error. The body
@@ -1548,6 +1548,9 @@ def bank_queue_all():
     Still one bank at a time per machine — this queues twelve entries, it does
     not start twelve runs. Everything aimed at this machine is one lane."""
     data = request.get_json(silent=True) or {}
+    archived = data.get('archived')
+    if archived is not None and not isinstance(archived, bool):
+        return jsonify({'error': 'archived must be a boolean'}), 400
     try:
         # Eligibility is "has pending work for a selected pass", not "has
         # undecided images". The old rule hid a fully triaged bank that had
@@ -1555,6 +1558,11 @@ def bank_queue_all():
         skip_completed = data.get('skip_completed', True) is not False
         bank_ids = banks.banks_needing_work(LOCAL_USER, data.get('steps'),
                                             skip_completed=skip_completed)
+        if archived is not None and bank_ids:
+            from ..models import ImageBank
+            scope = ImageBank.query.filter_by(user_id=LOCAL_USER, archived=archived)
+            bank_ids = [row.id for row in scope.with_entities(ImageBank.id)
+                        .filter(ImageBank.id.in_(bank_ids)).order_by(ImageBank.id)]
         out = bank_queue.enqueue_many(
             _app(), LOCAL_USER, bank_ids,
             steps=data.get('steps'), reject_flags=data.get('reject_flags'),

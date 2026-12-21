@@ -139,6 +139,33 @@ def test_the_route_reports_the_servers_own_counts(app, client, tmp_path,
     assert len(body['queued']) == 2 and body['skipped'] == []
 
 
+@pytest.mark.parametrize('scope, expected', [
+    ({'archived': False}, ['a']),
+    ({'archived': True}, ['b']),
+    ({'archived': None}, ['a', 'b']),
+    ({}, ['a', 'b']),
+])
+def test_queue_all_archive_scope(app, client, tmp_path, monkeypatch, scope, expected):
+    from app.services import bank_queue, image_bank_service as banks
+
+    _freeze_worker(monkeypatch)
+    with app.app_context():
+        ids = {name: _bank(tmp_path, name) for name in ('a', 'b')}
+        banks.set_archived('local', ids['b'], True)
+    r = client.post('/api/bank-queue/all', json={'steps': ['scan'], **scope})
+    assert r.status_code == 202
+    assert r.get_json()['eligible'] == len(expected)
+    with app.app_context():
+        assert [q['bank_id'] for q in bank_queue.snapshot()['items']] == [
+            ids[name] for name in expected]
+
+
+def test_queue_all_rejects_non_boolean_archive_filter(client):
+    r = client.post('/api/bank-queue/all', json={'steps': ['scan'], 'archived': 0})
+    assert r.status_code == 400
+    assert r.get_json()['error'] == 'archived must be a boolean'
+
+
 def test_nothing_eligible_is_still_202_because_nothing_was_refused(app, client):
     r = client.post('/api/bank-queue/all', json={'steps': ['scan']})
     assert r.status_code == 202

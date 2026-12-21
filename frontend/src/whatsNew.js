@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-21-bank-queue-all-filter',
+    date: '2026-12-21',
+    title: 'Queue all follows the Banks filter',
+    blurb: 'Queue all on the Banks page queues only active banks, or only archived banks when the filter shows Archived. Set the filter to All to queue both.',
+  },
+  {
     id: '2026-12-21-krea-hair',
     date: '2026-12-21',
     title: 'Get more precise hair descriptions in Krea captions',

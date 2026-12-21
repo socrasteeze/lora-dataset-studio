@@ -420,12 +420,10 @@ export default function BankPage() {
     setCurrentId(null)
   }
 
-  // How many banks "Queue all" would take. Same rule the server uses
-  // (banks_needing_triage), so the button's number matches what it queues.
-  // Deliberately counted over ALL banks, never the filtered view: the button
-  // queues what the SERVER decides, and a number that shrank when you typed
-  // would be a lie about what pressing it does.
-  const queueAllCount = queueAllCandidates(banks, queue).length
+  // Queue all respects archive status across all pages, regardless of search.
+  const archived = archiveFilter === 'All' ? null : archiveFilter === 'Archived'
+  const queueCandidates = queueAllCandidates(banks, queue, archiveFilter)
+  const queueAllCount = queueCandidates.length
   const detailsPending = banks?.length > 0 && banks[0].total == null
 
   // Filter by archive status before searching, sorting, grouping and paging.
@@ -636,7 +634,6 @@ export default function BankPage() {
     const lead = dialogScope?.bankId
     setDialogScope(null)
     try {
-      const archived = archiveFilter === 'All' ? null : archiveFilter === 'Archived'
       const d = await postJson(`/api/bank-group/${lead}/queue`, { ...config, archived })
       toast.success(`${(d.queued || []).length} bank(s) queued · they run one at a time.`)
     } catch (e) {
@@ -652,8 +649,7 @@ export default function BankPage() {
    *  anything is posted. Both dialog actions land here in the 'all' scope: with
    *  twelve banks there is no honest "run now".  */
   const queueAll = async (config) => {
-    const candidates = queueAllCandidates(banks, queue)
-    const confirm = queueAllConfirm(candidates, config.steps)
+    const confirm = queueAllConfirm(queueCandidates, config.steps)
     if (!confirm) {
       setDialogScope(null)
       toast.info('Nothing to queue · every bank is fully triaged.')
@@ -665,7 +661,7 @@ export default function BankPage() {
       // The toast is built from the SERVER's counts: the client's idea of what
       // is eligible can differ (a bank triaged in another tab), and a
       // disagreement must be reported rather than papered over.
-      const note = queueAllResult(await postJson('/api/bank-queue/all', config))
+      const note = queueAllResult(await postJson('/api/bank-queue/all', { ...config, archived }))
       toast[note.type](note.text)
     } catch (e) {
       toast.error(e?.message || 'Could not queue the banks.')

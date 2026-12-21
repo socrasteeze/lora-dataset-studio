@@ -12,6 +12,16 @@ test('only banks with undecided images are candidates', () => {
   assert.deepEqual(queueAllCandidates(rows, null).map((b) => b.id), [1])
 })
 
+test('queue all counts eligible banks within the archive filter', () => {
+  const rows = [bank(1, { archived: false }), bank(2, { archived: true }),
+    bank(3, { archived: true, total: 0 }), bank(4)]
+  const queue = { items: [{ bank_id: 4 }] }
+  const ids = (filter) => queueAllCandidates(rows, queue, filter).map((b) => b.id)
+  assert.deepEqual(ids('Active'), [1])
+  assert.deepEqual(ids('Archived'), [2])
+  assert.deepEqual(ids('All'), [1, 2])
+})
+
 test('a bank already in the queue is not counted again', () => {
   const rows = [bank(1), bank(2)]
   const queue = { items: [{ bank_id: 1, state: 'running' }] }

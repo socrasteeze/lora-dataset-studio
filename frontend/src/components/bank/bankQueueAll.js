@@ -8,14 +8,13 @@
  * one more lane, not twelve.
  */
 
+import { filterBanksByArchive } from './bankArchiveFilter.js'
 import { untriagedCount } from './bankSort.js'
 
-/** Banks worth queueing: the ones with undecided images that are not already in
- *  the queue. The SERVER decides for real (banks_needing_triage); this is what
- *  the confirm counts, so it must use the same rule or the sentence lies. */
-export function queueAllCandidates(banks, queue) {
+/** Estimate the count before the server checks pending work for each pass. */
+export function queueAllCandidates(banks, queue, archiveFilter = 'All') {
   const inQueue = new Set((queue?.items || []).map((i) => i.bank_id))
-  return (banks || []).filter(
+  return filterBanksByArchive(banks || [], archiveFilter).filter(
     (b) => untriagedCount(b) > 0 && !inQueue.has(b.id))
 }
 
