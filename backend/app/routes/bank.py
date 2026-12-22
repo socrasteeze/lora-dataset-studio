@@ -2233,7 +2233,13 @@ def bank_thumb(bank_id, image_id):
     tpath = banks.ensure_thumb(bank, row)
     if not tpath:
         return jsonify({'error': 'unreadable'}), 404
-    return send_file(tpath, mimetype='image/webp', max_age=3600)
+    resp = send_file(tpath, mimetype='image/webp', max_age=3600)
+    # Versioned grid URLs (imageVersionQuery always sends orientation=2 and
+    # wm=<clean method>) change whenever the pixels change, so the browser may
+    # keep them and skip revalidation. Bare URLs can change in place.
+    if 'orientation' in request.args and 'wm' in request.args:
+        resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    return resp
 
 
 @bp.get('/bank/<int:bank_id>/file/<int:image_id>')

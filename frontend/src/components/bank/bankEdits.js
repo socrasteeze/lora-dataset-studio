@@ -45,6 +45,9 @@ export function imageVersionQuery(img) {
   if (img?.edit_generation) parts.push(`e=${img.edit_generation}`);
   if (img?.edit_sequence) parts.push(`v=${img.edit_sequence}`);
   if (img?.watermark_state === 'cleaned') parts.push('watermark=cleaned');
+  // The clean METHOD names the thumbnail file, and blob cleans do not bump
+  // edit_sequence: undo + redo with another method would otherwise reuse a URL.
+  parts.push(`wm=${encodeURIComponent(img?.watermark_clean_method || '')}`);
   return `?${parts.join('&')}`;
 }
 

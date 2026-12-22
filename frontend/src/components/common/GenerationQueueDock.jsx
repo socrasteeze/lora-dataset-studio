@@ -57,9 +57,20 @@ export default function GenerationQueueDock() {
 
   useEffect(() => {
     aliveRef.current = true
-    poll()
-    const timer = setInterval(poll, open ? OPEN_POLL_MS : IDLE_POLL_MS)
-    return () => { aliveRef.current = false; clearInterval(timer) }
+    let timer
+    const onVisibility = () => {
+      clearInterval(timer)
+      if (document.hidden) return
+      poll()
+      timer = setInterval(poll, open ? OPEN_POLL_MS : IDLE_POLL_MS)
+    }
+    onVisibility()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      aliveRef.current = false
+      document.removeEventListener('visibilitychange', onVisibility)
+      clearInterval(timer)
+    }
   }, [poll, open])
 
   // An empty queue collapses the dock as well as hiding it: reopening on the

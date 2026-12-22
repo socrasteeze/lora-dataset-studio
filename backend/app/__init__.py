@@ -1,4 +1,6 @@
+import gzip
 import os
+import re
 import logging
 import mimetypes
 import sqlite3
@@ -1125,7 +1127,42 @@ def create_app(config_object=None):
 
     @app.get('/assets/<path:filename>')
     def assets(filename):
-        return send_from_directory(FRONTEND_DIST / 'assets', filename)
+        response = send_from_directory(FRONTEND_DIST / 'assets', filename)
+        if re.search(r'-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$', filename):
+            response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        return response
+
+    @app.after_request
+    def _gzip_response(resp):
+        if (resp.status_code not in (200, 304) or 'Content-Encoding' in resp.headers
+                or not (resp.mimetype.startswith('text/') or resp.mimetype in {
+                    'application/json', 'application/javascript', 'image/svg+xml',
+                    'application/manifest+json'})):
+            return resp
+        # Only buffer file wrappers for the UI. Leave streaming endpoints alone.
+        if resp.is_streamed and not (
+                resp.direct_passthrough and request.endpoint in ('assets', 'index')):
+            return resp
+        resp.vary.add('Accept-Encoding')
+        if not request.accept_encodings['gzip']:
+            return resp
+        if resp.status_code == 200:
+            if resp.content_length is not None and resp.content_length <= 1024:
+                return resp
+            resp.direct_passthrough = False
+            body = resp.get_data()
+            if len(body) <= 1024:
+                return resp
+            encoded = gzip.compress(body, compresslevel=6, mtime=0)
+            if len(encoded) >= len(body):
+                return resp
+            resp.set_data(encoded)
+            resp.headers['Content-Encoding'] = 'gzip'
+        # send_file already evaluated If-None-Match against the original tag.
+        tag, _ = resp.get_etag()
+        if tag is not None:
+            resp.set_etag(tag, weak=True)
+        return resp
 
     @app.after_request
     def _refresh_csrf_cookie(resp):

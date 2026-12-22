@@ -917,6 +917,18 @@ def test_thumb_and_file_endpoints(client, tmp_path):
     img_id = client.get(f'/api/bank/{bank_id}/images').get_json()['images'][0]['id']
     r = client.get(f'/api/bank/{bank_id}/thumb/{img_id}')   # lazy — no scan yet
     assert r.status_code == 200
+    assert r.cache_control.max_age == 3600
+    assert not r.cache_control.immutable
+    # Versioned grid URLs carry the clean method, so they change with the pixels.
+    legacy = client.get(f'/api/bank/{bank_id}/thumb/{img_id}?orientation=2&watermark=cleaned')
+    assert legacy.cache_control.max_age == 3600
+    assert not legacy.cache_control.immutable
+    legacy.close()
+    versioned = client.get(f'/api/bank/{bank_id}/thumb/{img_id}?orientation=2&wm=klein')
+    assert versioned.status_code == 200
+    assert versioned.cache_control.max_age == 31536000
+    assert versioned.cache_control.immutable
+    versioned.close()
     with Image.open(io.BytesIO(r.data)) as t:
         assert max(t.size) <= 320
     r = client.get(f'/api/bank/{bank_id}/file/{img_id}')

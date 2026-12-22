@@ -360,9 +360,19 @@ export default function BankPage() {
   // instead, so it stays current for free.
   useEffect(() => {
     if (currentId != null || bulkDialog === 'profile') return undefined
-    refreshQueue()
-    const t = setInterval(refreshQueue, 2000)
-    return () => clearInterval(t)
+    let timer
+    const onVisibility = () => {
+      clearInterval(timer)
+      if (document.hidden) return
+      refreshQueue()
+      timer = setInterval(refreshQueue, 2000)
+    }
+    onVisibility()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      clearInterval(timer)
+    }
   }, [currentId, refreshQueue, bulkDialog])
   // bank_id -> {state, position} from the polled queue, falling back to the
   // server's queue_state on the bank row (first paint, before the first poll).

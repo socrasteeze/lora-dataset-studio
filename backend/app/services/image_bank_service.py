@@ -61,6 +61,7 @@ from sqlalchemy import JSON, and_, case, func, literal, or_, select, text, type_
 from .. import config as cfg
 from ..generation_limits import improve_timeout_seconds
 from ..timeout_settings import processing_timeout
+from flask import current_app
 from ..extensions import db
 from ..models import (BankDupDistinct, BankImage, FaceDataset, FaceDatasetImage,
                       ImageBank)
@@ -3789,8 +3790,34 @@ def _bank_list_counters(user_id):
                 func.max(BankImage.created_at))
             .join(ImageBank, ImageBank.id == BankImage.bank_id)
             .filter(ImageBank.user_id == user_id)
-            .group_by(BankImage.bank_id).all())
+            .group_by(ImageBank.id).all())
     }
+
+
+def _coverage_and_counters(user_id):
+    """Run the two independent full-table aggregates at the same time.
+
+    Each is a read-only scan of every bank image, so on a large library they
+    dominate the bank list. Separate sessions on separate connections (WAL)
+    let them overlap; any failure falls back to running them in turn.
+    """
+    try:
+        app = current_app._get_current_object()
+
+        def run(fn):
+            with app.app_context():
+                try:
+                    return fn(user_id)
+                finally:
+                    db.session.remove()
+
+        with ThreadPoolExecutor(2) as pool:
+            cov = pool.submit(run, bank_pass_coverage)
+            cnt = pool.submit(run, _bank_list_counters)
+            return cov.result(), cnt.result()
+    except Exception:  # noqa: BLE001 - the sequential path is always correct
+        db.session.rollback()
+        return bank_pass_coverage(user_id), _bank_list_counters(user_id)
 
 
 def list_banks(user_id, dataset_id=None, *, cards_only=False) -> list:
@@ -3800,8 +3827,10 @@ def list_banks(user_id, dataset_id=None, *, cards_only=False) -> list:
     Dataset promotion still gets the exact count for each bank in one request.
     """
     promotable = _promotable_counts(user_id, dataset_id) if dataset_id is not None else None
-    coverage = {} if cards_only else bank_pass_coverage(user_id)
-    counters = {} if cards_only else _bank_list_counters(user_id)
+    if cards_only:
+        coverage, counters = {}, {}
+    else:
+        coverage, counters = _coverage_and_counters(user_id)
     out = []
     cards = (db.session.query(ImageBank, _card_preview_ids())
              .filter(ImageBank.user_id == user_id)
@@ -3915,10 +3944,14 @@ def bank_pass_coverage(user_id, bank_ids=None) -> dict:
     folders = case((func.json_type(valid) == 'array', valid), else_='[]')
     hidden = func.json_each(folders).table_valued('value', 'type').alias('coverage_hidden')
     prefix = func.trim(func.trim(func.replace(hidden.c.value, '\\', '/')), '/')
-    hidden_row = select(1).select_from(hidden).where(
-        hidden.c.type == 'text',
-        func.lower(func.substr(_relpath_posix_col(), 1, func.length(prefix) + 1))
-        == func.lower(prefix.concat('/')),
+    # DISTINCT keeps SQLite from flattening the prefix lookup into the per-image scan.
+    prefixes = (select(ImageBank.id, func.lower(prefix).label('path'))
+                .join(hidden, hidden.c.type == 'text')
+                .where(ImageBank.user_id == user_id).distinct().subquery())
+    hidden_row = select(1).select_from(prefixes).where(
+        prefixes.c.id == BankImage.bank_id,
+        func.lower(func.substr(_relpath_posix_col(), 1, func.length(prefixes.c.path) + 1))
+        == prefixes.c.path.concat('/'),
     ).correlate(ImageBank, BankImage).exists()
     # Skip the correlated JSON subquery when no folders are excluded.
     hidden_row = case(
@@ -3945,7 +3978,7 @@ def bank_pass_coverage(user_id, bank_ids=None) -> dict:
 
     out = {}
     for q in queries:
-        for row in q.group_by(BankImage.bank_id).all():
+        for row in q.group_by(ImageBank.id).all():
             total = int(row.total or 0)
             cov = {}
             for step in PASS_PENDING:
