@@ -833,6 +833,19 @@ On 2026-12-20, upstream's default branch was v2 at 17eace110b4ab0aee00fef2185cb6
 | b9d99f205, ea157044c | SKIP-BUILD. |
 
 Decision: no ports yet; record only. The candidates wait for the owner's pick, with those of 2026-12-13 and 2026-12-16. No tests, lint or build ran; nothing changed but this file. Do not merge upstream/v1 or upstream/v2. A later review starts after `17eace110`.
+
+On 2026-12-22, upstream's default branch was v2 at 775f2399936a7216bc40cdab3b7797e761cd7c23. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after 17eace110 on fork `main` at bdf2e3fb0. The window has 30 commits, no merges. Source diffs were read for the commits that touch files the fork has; the LDS Cloud, build and test commits were classified from their messages and file lists.
+
+| Upstream commits | Class and evidence |
+|---|---|
+| e18f2b8b6 | CANDIDATE, owner's pick, recommended. PORT + DIVERGENCE. The fork has the bug: `face_dataset_service.py` still caps a dataset backup at 600 rows, 1400 files and 2 GB, while one action takes up to 10,000 images, and one missing picture file makes the whole dataset backup fail. Upstream raises the caps, leaves lost pictures out with a log line, and checks free space before a restore. Conflicts in `face_dataset_service.py` and `full_backup.py`; needs an `ensure_free_space` the fork does not have. Its `lds_cloud/worker.py` half is dropped. |
+| d2cb28d6f, 22b1de8b5, 4d369edf2 | REJECT. Divergence 4. The `full_backup.py` and `lora_training.py` changes serve the backup of a rented machine. |
+| 1d06bfa01, 731cfa054, 895be85bc, 96bcb8102, f90e0cfb2, c5e4830fc, 0c36c9716, 65faa5e19, 284e709b1, 42beb3510, e56cb89dc, 93cce5fc5, f4d94b403, 6c72a2f25, b824e2bcc, e02326fb5, a9cb7a629, fc047923d, b45e8db3a, 862a26135 | REJECT. Divergence 4: LDS Cloud rentals, their page, docs and tests. The fork has no `lds_cloud` package. |
+| 45415367f | REJECT. Divergence 12: usage statistics. |
+| 642a7dedc | REJECT. README text about cloud rental and store plugins the fork does not ship. |
+| 7e0e796bc, 81e64921b, fa80c676e, 775f23999 | SKIP-BUILD. |
+
+Decision: no ports yet; record only. The candidates wait for the owner's pick, with those of 2026-12-13, 2026-12-16 and 2026-12-20. No tests, lint or build ran; nothing changed but this file. Do not merge upstream/v1 or upstream/v2. A later review starts after `775f23999`.
 ## Performance: bank navigation speed (added 2026-11-18)
 
 ### Problem
