@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GraduationCap } from 'lucide-react'
-import { apiFetch } from '../../api/fetchClient'
+import { apiFetch, postJson } from '../../api/fetchClient'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useUnsavedWork } from '../../hooks/useUnsavedWork'
 import { Button, Input, Select } from '../common/Controls.jsx'
@@ -116,7 +116,56 @@ export function DatasetTrainedAction({ dataset, updateTrained, className, quick 
   )
 }
 
-export function DatasetLoraFamily({ dataset, updateTrained }) {
+function LinkJob({ datasetId, onLinked }) {
+  const [job, setJob] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useUnsavedWork(!!job)
+
+  const dismiss = () => {
+    if (busy) return
+    setJob(null)
+    setError('')
+  }
+  const link = async (event) => {
+    event.preventDefault()
+    if (busy || !job.trim()) return
+    setBusy(true)
+    setError('')
+    try {
+      await postJson(`/api/dataset/${datasetId}/train/link-job`, { job: job.trim() })
+      setJob(null)
+      onLinked()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <Button className="whitespace-nowrap" onClick={() => setJob('')}>Link job</Button>
+      {job !== null && (
+        <TrainingActionDialog title="Link job" onClose={dismiss}
+          footer={<>
+            <Button disabled={busy} onClick={dismiss}>Cancel</Button>
+            <Button variant="primary" type="submit" form="link-job" disabled={busy || !job.trim()}>Link</Button>
+          </>}>
+          <form id="link-job" onSubmit={link} className="space-y-1">
+            <label htmlFor="job-name" className="block whitespace-nowrap text-sm">Job name or output folder</label>
+            <Input id="job-name" className="w-full !text-base" value={job} disabled={busy}
+              autoComplete="off" autoCapitalize="none" spellCheck={false}
+              onChange={(event) => setJob(event.target.value)} />
+            {error && <p role="alert" className="break-words text-sm text-red-300">{error}</p>}
+          </form>
+        </TrainingActionDialog>
+      )}
+    </>
+  )
+}
+
+export function DatasetLoraFamily({ dataset, updateTrained, onLinked }) {
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const selection = dataset.lora_family_override || ''
@@ -134,8 +183,8 @@ export function DatasetLoraFamily({ dataset, updateTrained }) {
   }
 
   return (
-    <div className="grid min-w-0 gap-1 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-2">
-      <label htmlFor="dataset-lora-family" className="whitespace-nowrap text-sm font-medium text-content">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[auto_minmax(0,14rem)_auto] sm:justify-start">
+      <label htmlFor="dataset-lora-family" className="col-span-2 whitespace-nowrap text-sm font-medium text-content sm:col-span-1">
         LoRA Family Override
       </label>
       <Select id="dataset-lora-family" value={selection} className="w-full min-w-0 sm:max-w-56"
@@ -145,6 +194,7 @@ export function DatasetLoraFamily({ dataset, updateTrained }) {
           <option key={key} value={key}>{label}</option>
         ))}
       </Select>
+      <LinkJob datasetId={dataset.id} onLinked={onLinked} />
     </div>
   )
 }

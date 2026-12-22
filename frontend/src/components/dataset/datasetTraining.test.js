@@ -6,6 +6,12 @@ import {
 } from './datasetTraining.js'
 import { groupDatasets } from '../../utils/datasetLibrary.js'
 
+test('Link job submits the trimmed job and refreshes run history', () => {
+  const controls = readFileSync(new URL('./DatasetTrainedControls.jsx', import.meta.url), 'utf8')
+  assert.match(controls, /await postJson\(.*\/train\/link-job.*job: job\.trim\(\)[\s\S]*?onLinked\(\)/)
+  assert.match(controls, /<Input id="job-name"[^>]*!text-base/)
+})
+
 test('quick mark and unmark move cards without changing run history or output', () => {
   for (const trained of [true, false]) {
     const patch = trainedPatch(trained, null, '')

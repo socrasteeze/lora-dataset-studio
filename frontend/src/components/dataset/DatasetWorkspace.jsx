@@ -361,6 +361,11 @@ export default function DatasetWorkspace({ ds, onBack }) {
   const [savingAllowCrop, setSavingAllowCrop] = useState(false);  // write-through of the auto-crop pref
   const [checkpointCount, setCheckpointCount] = useState(0);
   const [checkpointRevision, setCheckpointRevision] = useState(0);
+  const refreshRuns = () => {
+    setCheckpointRevision((value) => value + 1);
+    ds.refresh(d.id);
+    ds.retryList();
+  };
   const [checkpointHost, setCheckpointHost] = useState(null);
   const [trainingNavigation, setTrainingNavigation] = useState({ ready: false, queueCount: 0 });
   // Continue anyway: acknowledgment from the readiness badge bypasses the quality safeguard,
@@ -2169,7 +2174,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
             <div id="gf-training" className="scroll-mt-20 flex flex-col gap-2">
               <div id="ds-training-launch" tabIndex={-1}
                 className="flex flex-col gap-2 scroll-mt-20">
-                <DatasetLoraFamily key={`family-${d.id}`} dataset={d}
+                <DatasetLoraFamily key={`family-${d.id}`} dataset={d} onLinked={refreshRuns}
                   updateTrained={(changes) => ds.updateTrained(d.id, changes)} />
                 {/*
                  * Readiness badge mirrors preflight. Limit refreshKey to relevant counters to
@@ -2209,11 +2214,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
             <div id="gf-checkpoints" className="scroll-mt-20 flex flex-col gap-2">
               <DatasetKeepers key={d.id} dataset={d} visible={section === 'checkpoints'}
                 checkpointCount={checkpointCount}
-                onChanged={() => {
-                  setCheckpointRevision((value) => value + 1);
-                  ds.refresh(d.id);
-                  ds.retryList();
-                }} />
+                onChanged={refreshRuns} />
               <div id="ds-checkpoints-manager" ref={setCheckpointHost} tabIndex={-1}
                 className="scroll-mt-20" />
             </div>

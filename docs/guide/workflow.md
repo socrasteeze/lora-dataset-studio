@@ -231,6 +231,8 @@ If this machine has no suitable card, train the LoRA elsewhere and bring the `.s
 
 ### The Runs hub
 
+In the dataset's **Training** section, select **Link job** and enter a finished AI-Toolkit job name or its absolute output folder.
+
 **Runs** places every training job together with its stage, progress, ETA, logs, samples, exact recipe, stop/retry/continue/download actions and a paste-safe **Share config** summary. A run can open its dataset's Test Studio directly.
 
 <p align="center">

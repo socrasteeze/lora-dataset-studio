@@ -16,8 +16,10 @@ import hashlib
 import json
 import logging
 import os
+from pathlib import Path
 
 from sqlalchemy import and_, or_
+from werkzeug.exceptions import BadRequest, Conflict, NotFound
 
 from ..extensions import db
 from ..models import FaceDatasetImage, TrainingRunRecord
@@ -212,7 +214,7 @@ def record_generation_identity(record):
 def register_launch(user_id, dataset_id, family, source, base_model='',
                     variant=None, masked=True, steps=None, cloud_run_id=None,
                     settings=None, parent_record_id=None, resumed_from=None,
-                    prepared=None, local_run_name=None):
+                    prepared=None, local_run_name=None, note=None):
     """Record a training launch and return its TrainingRunRecord (or None on
     failure — provenance must never block a launch).
 
@@ -245,7 +247,7 @@ def register_launch(user_id, dataset_id, family, source, base_model='',
         rec = TrainingRunRecord(
             dataset_id=dataset_id, family=family, source=source, local_run_name=local_run_name,
             cloud_run_id=cloud_run_id, base_model=base_model or '',
-            variant=variant, masked=bool(masked), steps=steps,
+            variant=variant, masked=bool(masked), steps=steps, note=note,
             settings=json.dumps(settings) if settings else None,
             fingerprint=fp, manifest=json.dumps(manifest), version=version,
             snapshot=json.dumps(snapshot, separators=(',', ':')) if snapshot else None,
@@ -266,6 +268,87 @@ def register_launch(user_id, dataset_id, family, source, base_model='',
         logger.exception('training run registration failed (launch continues)')
         db.session.rollback()
         return None
+
+
+def _job_config(folder):
+    import yaml
+
+    for filename in ('.job_config.json', 'config.yaml'):
+        try:
+            config = yaml.safe_load((folder / filename).read_text(encoding='utf-8-sig'))
+            config = config.get('config', config)
+            arch = config['process'][0]['model']['arch']
+            if isinstance(arch, str) and arch.strip():
+                return config.get('name'), arch.strip().lower()
+        except (OSError, UnicodeError, yaml.YAMLError, AttributeError, KeyError, IndexError, TypeError):
+            continue
+    return None, ''
+
+
+def link_finished_job(user_id, dataset_id, job):
+    """Register an external save against today's manifest without archiving images."""
+    from .. import config as cfg
+    from . import lora_merge
+    from . import lora_training as lt
+
+    if not isinstance(job, str) or not job.strip() or '\x00' in job:
+        raise BadRequest('Enter a job name or output folder.')
+    job = job.strip()
+    folder = Path(job)
+    if not folder.is_absolute():
+        if job in ('.', '..') or folder.name != job or any(c in job for c in '/\\:'):
+            raise BadRequest('Use an absolute output folder.')
+        root = cfg.aitoolkit_path('output')
+        if not root:
+            raise NotFound('Job not found. Use the output folder.')
+        folder = root / job
+    if not folder.is_dir():
+        raise NotFound('Job folder not found.')
+    try:
+        folder = folder.resolve()
+        saves = [folder / row['filename'] for row in reversed(lt.saved_checkpoint_rows(folder))]
+        for output in dict.fromkeys([*saves, *folder.glob('*.safetensors')]):
+            try:
+                header = lora_merge.read_header(output)
+            except lora_merge.MergeError:
+                continue
+            if lora_merge.lora_modules(header) or any('.lokr_w' in k for k in header):
+                break
+        else:
+            raise BadRequest('No .safetensors LoRA found.')
+    except OSError:
+        raise BadRequest('Cannot read the job folder.') from None
+
+    name, arch = _job_config(folder)
+    if not isinstance(name, str) or not name.strip():
+        name = folder.name
+    metadata = header.get('__metadata__')
+    version = metadata.get('ss_base_model_version') if isinstance(metadata, dict) else None
+    for value in (arch, str(version or '').strip().lower()):
+        family = value if value in fds.TRAIN_TYPES else lt._family_from_base_model_version(value)
+        if family:
+            break
+    with fds._dataset_ingest_lock(user_id, dataset_id):
+        ds = fds.get_dataset(user_id, dataset_id)
+        if ds is None:
+            raise NotFound('Dataset not found.')
+        records = TrainingRunRecord.query.filter_by(dataset_id=dataset_id)
+        for (raw,) in records.with_entities(TrainingRunRecord.settings):
+            try:
+                settings = json.loads(raw or '{}')
+            except ValueError:
+                continue
+            if not isinstance(settings, dict):
+                continue
+            path = settings.get('output_path')
+            if (settings.get('atk_job_name') == name
+                    or (isinstance(path, str) and folder in (Path(path), Path(path).parent))):
+                raise Conflict('Job already linked to this dataset.')
+        return register_launch(
+            user_id, dataset_id, family or fds.normalize_train_type(ds.train_type), 'legacy',
+            settings={'imported_from': 'ai-toolkit', 'atk_job_name': name, 'output_path': str(output)},
+            note=f'Registered from completed AI-Toolkit job {name}',
+            prepared={'ds': ds, 'manifest': dataset_manifest(dataset_id)})
 
 
 def latest_record(dataset_id, family):

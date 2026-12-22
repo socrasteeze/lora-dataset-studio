@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-22-link-job',
+    date: '2026-12-22',
+    title: 'Add a finished AI-Toolkit job to dataset history',
+    blurb: 'Use Link job in Training to register a run by job name or output folder.',
+  },
+  {
     id: '2026-12-21-krea-outside-folder',
     date: '2026-12-21',
     title: 'Caption Folder offers Anima and Krea',

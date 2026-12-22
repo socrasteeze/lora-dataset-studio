@@ -32,6 +32,7 @@ test('bank header keeps the Back button and truncated name above two pressed tog
   assert.equal(toggles.match(/aria-pressed=\{checked\}/g).length, 2)
   assert.equal(toggles.match(/checked \? PRESSED_CLASS/g).length, 2)
   assert.match(toggles, /compact \? 'Read-only' : 'Read-only Source'/)
+  assert.match(toggles, /checked \? 'Archived' : 'Archive'/)
 })
 
 test('a newly finished successful promotion offers the archive action once', () => {

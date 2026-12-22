@@ -25,7 +25,7 @@ export function BankArchivedToggle({ checked, onChange, disabled }) {
   return (
     <Button aria-pressed={checked} disabled={disabled} onClick={() => onChange(!checked)}
       className={`w-full !px-1 ${checked ? PRESSED_CLASS : ''}`}>
-      Archived
+      {checked ? 'Archived' : 'Archive'}
     </Button>
   )
 }

@@ -35,6 +35,62 @@ def ds_with_images(app, client):
     return ds_id, ids
 
 
+@pytest.mark.parametrize('config_file,version', [
+    ('config.yaml', 'anima'), ('.job_config.json', 'anima'), (None, 'krea2'), (None, ''),
+])
+def test_link_job(app, client, ds_with_images, tmp_path, monkeypatch, config_file, version):
+    from app import config as cfg
+    from app.models import FaceDataset, TrainingRunRecord
+    from app.services.checkpoint_registry import link_finished_job
+
+    dataset_id, ids = ds_with_images
+    url = f'/api/dataset/{dataset_id}/train/link-job'
+    folder = tmp_path / 'sample-run'
+    folder.mkdir()
+    output = folder / 'sample-run.safetensors'
+    header = json.dumps({
+        '__metadata__': {'ss_base_model_version': version},
+        'block.lora_A.weight': {'dtype': 'F32', 'shape': [1, 1], 'data_offsets': [0, 4]},
+        'block.lora_B.weight': {'dtype': 'F32', 'shape': [1, 1], 'data_offsets': [4, 8]},
+    }).encode()
+    output.write_bytes(len(header).to_bytes(8, 'little') + header + bytes(8))
+    if config_file == 'config.yaml':
+        (folder / config_file).write_text('config:\n  process:\n    - model:\n        arch: krea2\n')
+    elif config_file:
+        (folder / config_file).write_text(json.dumps({
+            'config': {'process': [{'model': {'arch': 'krea2'}}]}}))
+    with app.app_context():
+        original = db.session.get(FaceDataset, dataset_id).train_type
+    expected = 'krea' if version else original
+    result = client.post(url, json={'job': str(folder)})
+    assert result.status_code == 201
+    with app.app_context():
+        record = db.session.get(TrainingRunRecord, result.json['record_id'])
+        assert (record.family, record.source, record.version) == (expected, 'legacy', 1)
+        assert record.fingerprint and [row[0] for row in json.loads(record.manifest)] == ids
+        assert json.loads(record.settings)['output_path'] == str(output)
+        assert db.session.get(FaceDataset, dataset_id).train_type == original
+    assert client.get(url.replace('link-job', 'lineage')).json['nodes']
+    assert client.get('/api/dataset/train/runs').json['recent'][0]['record_id'] == result.json['record_id']
+    assert client.get('/api/dataset/list').json['datasets'][0]['trained_families'] == [expected]
+    other = client.post('/api/dataset/create', json={'name': 'Other', 'trigger_word': 'other'}).json['id']
+    monkeypatch.setattr(cfg, 'aitoolkit_path', lambda kind: tmp_path)
+    assert client.post(url, json={'job': folder.name}).status_code == 409
+    with app.app_context():
+        linked = link_finished_job(LOCAL_USER, other, folder.name)
+        assert linked.dataset_id == other
+        linked.settings = json.dumps({'atk_job_name': 'renamed', 'output_path': str(output)})
+        db.session.commit()
+    assert client.post(f'/api/dataset/{other}/train/link-job', json={'job': str(folder)}).status_code == 409
+
+
+def test_link_job_requires_output(client, ds_with_images, tmp_path):
+    url = f'/api/dataset/{ds_with_images[0]}/train/link-job'
+    assert client.post(url, json={'job': str(tmp_path / 'missing')}).status_code == 404
+    assert client.post(url, json={'job': str(tmp_path)}).status_code == 400
+    assert client.post(url, json={'job': '../outside'}).status_code == 400
+
+
 def test_register_allocates_versions_by_fingerprint(app, ds_with_images):
     from app.services import checkpoint_registry as reg
     ds_id, ids = ds_with_images

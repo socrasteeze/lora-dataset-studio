@@ -3234,6 +3234,21 @@ def train_canvas_layouts_delete(preset_id):
         return jsonify({'error': 'not found'}), 404
 
 
+@bp.post('/dataset/<int:dataset_id>/train/link-job')
+def dataset_train_link_job(dataset_id):
+    from werkzeug.exceptions import HTTPException
+    from ..services.checkpoint_registry import link_finished_job
+
+    body = request.get_json(silent=True)
+    try:
+        record = link_finished_job(LOCAL_USER, dataset_id, body.get('job') if isinstance(body, dict) else None)
+    except HTTPException as exc:
+        return jsonify(error=exc.description), exc.code
+    if record is None:
+        return jsonify(error='Could not register the job.'), 500
+    return jsonify(record_id=record.id, family=record.family, version=record.version), 201
+
+
 @bp.get('/dataset/<int:dataset_id>/train/lineage')
 def dataset_train_dataset_lineage(dataset_id):
     """🌳 Genealogy forest of ALL this dataset's runs (every launch + its
