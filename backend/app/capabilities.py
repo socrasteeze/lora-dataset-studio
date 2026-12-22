@@ -1409,10 +1409,12 @@ def _watermark_clean_options() -> dict:
     silently clamps to 4, which is the failure mode `watermark_detect_threshold`
     above exists to avoid."""
     from .services import watermark_klein
+    custom = bool(watermark_klein.custom_clean_workflow_path())
+    cap = watermark_klein.custom_clean_max_mp() if custom else watermark_klein.clean_max_mp()
     return {'prompt': watermark_klein.clean_prompt(),
-            'max_mp': watermark_klein.clean_max_mp(),
+            'max_mp': 'native' if cap is None else cap,
             'output': watermark_klein.clean_output_mode(),
-            'custom': bool(watermark_klein.custom_clean_workflow_path())}
+            'custom': custom}
 
 
 def watermark_detect_weights_present() -> bool:

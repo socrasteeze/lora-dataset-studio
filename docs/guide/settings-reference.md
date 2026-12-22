@@ -914,8 +914,11 @@ In Bank → Watermarks, select Klein and use **Klein Workflow** to change the sa
 setting. **Built-in** clears the path. Save an API export to select a workflow
 marked **UI export**.
 The workflow needs exactly one `LoadImage` connected to one `SaveImage` or
-`PreviewImage`. It supplies its own models, prompt, and processing size. LDS
-uses the selected Output Size and saves the cleaned pixels at the job image's
+`PreviewImage`. It supplies its own models and prompt. **Processing Size** offers
+Native, 1, 1.25, 1.5 and 2 MP. Native sends the exact source dimensions and
+stores `native` in `watermark_clean.klein_max_mp`. The built-in workflow uses
+2 MP for that value. Both workflows share numeric caps and **Output Size**.
+LDS saves the cleaned pixels at the job image's
 path. The write-once `.orig` sibling supports Restore Original in Dataset and
 Undo Cleaning in Bank. Bank source protection applies. Sources that Bank can
 only decode to a separate copy, such as HEIC, cannot be replaced in place.
@@ -1872,7 +1875,7 @@ A flat cheat-sheet of the main `config.json` keys, for quick lookup or hand-edit
 | `watermark.allow_crop` | When `true` (default), a border watermark is cropped off; when `false`, it is repainted instead. Also editable in the Clean bar. |
 | `text_scan.score_min` | Confidence floor the 🔤 **Find text** pass keeps an OCR line at, `0`–`1`, default `0.5`. Lower catches fainter or more stylised lettering and pays for it in false zones; higher reads only what the engine is sure of. Written through from the **Sensitivity** slider in the pass's own launch window rather than from a Settings card — one stored value, read by the bank pass and the dataset pass alike, so a sensitivity judged on a sample governs the run that follows it. It does **not** move the video bank's own safe-zone measurements: those feed crop decisions and keep their own floor (`TEXT_SCORE_MIN`). |
 | `watermark_clean.klein_prompt` | The instruction the 🧽 Klein clean sends when it re-renders the photo (default `remove watermark`). Empty = that default. Edited next to the Klein model choice on both the Bank panel and the dataset Clean bar; never routed into the ✦ Repair lane. |
-| `watermark_clean.klein_max_mp` | Megapixels the photo is scaled to before Klein re-renders it (default `2.0`, clamped 0.5–4.0). Higher = finer regenerated detail, more VRAM and more time. Never enlarges a smaller photo. The ✦ Repair lane keeps its own fixed cap. |
+| `watermark_clean.klein_max_mp` | Processing cap in MP (default `2.0`, clamped 0.5–4.0). Numeric caps snap dimensions to multiples of 16. With `native`, custom workflows receive the source dimensions and built-in cleaning uses 2 MP. Repair keeps its own fixed cap. |
 | `watermark_clean.klein_output` | What size the cleaned file is written at: `original` (default — resampled back to your file's own dimensions) or `render` (written at the render's size, so **the file changes dimensions**). |
 | `watermark_clean.custom_workflow` | Host path to a [custom ComfyUI API workflow](#watermark-inpainting). Leave blank to use the shipped workflow. |
 | `zimage.vae` | Pins the Z-Image VAE (blank = the app resolves it itself, any spelling, any sub-folder). |

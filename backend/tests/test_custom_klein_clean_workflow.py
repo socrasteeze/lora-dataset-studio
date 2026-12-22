@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from app import config
+from app import capabilities, config
 from app.extensions import db
 from app.models import BankImage, ImageBank
 from app.services import image_bank_service as banks, watermark_klein as klein
@@ -95,7 +95,7 @@ def test_custom_workflow_patches_detected_ports(app, tmp_path, workflow, mock_co
     assert ok, error
     job, = mock_comfy
     graph = job['workflow_data']
-    assert job['uploaded_size'] == (31, 27)
+    assert job['uploaded_size'] == klein._mask_frame_size(31, 27)
     assert job.get('worker_id') == device
     assert bool(job['metadata'].get('staged_input_paths')) == bool(device)
     assert graph['32']['inputs']['image'].startswith('wmklein_crop_')
@@ -107,6 +107,37 @@ def test_custom_workflow_patches_detected_ports(app, tmp_path, workflow, mock_co
     if has_prompt:
         assert graph['76']['inputs']['text'] == (override or 'Workflow prompt')
     assert json.loads(path.read_text(encoding='utf-8')) == workflow
+
+
+@pytest.mark.parametrize('cap,output,sent_size', [
+    (2, 'original', (1232, 1632)),
+    (2, 'render', (1232, 1632)),
+    ('native', 'original', (3072, 4096)),
+])
+def test_custom_clean_sizes(client, tmp_path, workflow, monkeypatch, cap, output, sent_size):
+    path = _configure(workflow, tmp_path)
+    response = client.put('/api/settings', json={'config': {'watermark_clean': {
+        'klein_max_mp': cap, 'klein_output': output,
+    }}})
+    assert response.status_code == 200
+    assert capabilities._watermark_clean_options()['max_mp'] == cap
+    assert klein.clean_max_mp() == 2
+    original = (3072, 4096)
+    source = tmp_path / 'sample.png'
+    Image.new('RGB', original).save(source)
+    sent = []
+
+    def render(user_id, frame, **kwargs):
+        sent.append(frame.size)
+        return frame, None
+
+    monkeypatch.setattr(klein, 'clean_available', lambda _: True)
+    monkeypatch.setattr(klein, '_run_klein_job', render)
+    ok, error = klein.inpaint_watermark_klein('local', source, [], custom_path=str(path))
+    assert ok, error
+    assert sent == [sent_size]
+    with Image.open(source) as result:
+        assert result.size == (original if output == 'original' else sent_size)
 
 
 @pytest.mark.parametrize('remove,add,message', [

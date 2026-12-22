@@ -33,6 +33,7 @@ import KleinCompareDialog from '../shared/KleinCompareDialog'
 import { useCapabilities } from '../../context/CapabilitiesContext'
 import { useToast } from '../common/Toast'
 import { KLEIN_CLEAN_SHORT, kleinCleanTitle } from '../../utils/watermarkCleanEngine.js'
+import { customCleanNote } from '../../utils/kleinCleanOptions.js'
 import {
   cropLevelState, findLevelState, hasCleanedImages, inpaintLevelState,
   levelCounts, maskNote, progressSummary, rescanNote,
@@ -439,7 +440,7 @@ export default function BankWatermarkPanel({
                 {method === 'klein' ? 'Klein' : 'LaMa'}
               </span>{method === 'klein'
                 ? (customWorkflow
-                  ? '. The custom workflow replaces each source image and preserves the original for undo.'
+                  ? customCleanNote(cleanCaps)
                   : KLEIN_CLEAN_SHORT)
                 : ' · fast; a mark on the subject stays flagged instead of being smeared.'}
               {target !== 'all' && (

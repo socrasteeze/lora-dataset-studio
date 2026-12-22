@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-22-custom-clean-size',
+    date: '2026-12-22',
+    title: 'Reduce processing time for large watermark cleans',
+    blurb: 'Bank and Dataset now send custom workflows up to 2 MP by default. Choose Native for full resolution. Output Size controls the saved dimensions.',
+  },
+  {
     id: '2026-12-22-link-job',
     date: '2026-12-22',
     title: 'Add a finished AI-Toolkit job to dataset history',

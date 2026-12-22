@@ -337,6 +337,11 @@ def clean_max_mp(override=None) -> float:
     return KLEIN_MASK_MAX_MP
 
 
+def custom_clean_max_mp(override=None) -> float | None:
+    value = cfg.get('watermark_clean.klein_max_mp') if override is None else override
+    return None if value == 'native' else clean_max_mp(value)
+
+
 def clean_output_mode(override=None) -> str:
     """'original' (resample the render back to the file's own dimensions, what
     shipped) or 'render' (write the render as it came back — the file CHANGES
@@ -1482,11 +1487,11 @@ def _clean_full_frame(user_id, image_path, original, norm=None, *, seed=None,
       CHANGES DIMENSIONS. That is the user's choice to make, said in those words on
       every surface that offers it."""
     W, H = original.size
-    max_mp = clean_max_mp(klein_max_mp)
     output_mode = clean_output_mode(klein_output)
     custom = custom_workflow is not None
+    max_mp = custom_clean_max_mp(klein_max_mp) if custom else clean_max_mp(klein_max_mp)
     prompt = klein_prompt if custom else clean_prompt(klein_prompt)
-    sent_size = (W, H) if custom else _mask_frame_size(W, H, max_mp=max_mp)
+    sent_size = (W, H) if max_mp is None else _mask_frame_size(W, H, max_mp=max_mp)
     frame = original if original.size == sent_size else original.resize(sent_size, Image.LANCZOS)
 
     if norm and not custom:
@@ -1510,8 +1515,9 @@ def _clean_full_frame(user_id, image_path, original, norm=None, *, seed=None,
     # render, so a job that fails or times out still says what it was asked to do. No
     # file path: this line ends up in pasted diagnostics.
     if custom:
-        logger.info('watermark_klein custom clean: sent %d×%d · write-back %s',
-                    W, H, output_mode)
+        cap = 'native' if max_mp is None else f'{max_mp:.2f} MP'
+        logger.info('watermark_klein custom clean: sent %d×%d (cap %s) · write-back %s',
+                    *sent_size, cap, output_mode)
     else:
         logger.info('watermark_klein clean: prompt=%r · sent %d×%d (cap %.2f MP) · '
                     'write-back %s', prompt, sent_size[0], sent_size[1], max_mp, output_mode)

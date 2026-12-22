@@ -3,7 +3,7 @@ import test from 'node:test'
 import {
   CLEAN_MAX_MP_DEFAULT, CLEAN_MAX_MP_MAX, CLEAN_MAX_MP_MIN, CLEAN_MP_CHOICES,
   CLEAN_OUTPUT_MODES, CLEAN_PROMPT_DEFAULT, cleanPromptText, clampMaxMp, formatMp,
-  maxMpChoices, normalizeOutput, outputNote, sentPromptLine,
+  customCleanNote, maxMpChoices, normalizeOutput, outputNote, sentPromptLine,
 } from './kleinCleanOptions.js'
 
 /* These clamps MIRROR the backend (watermark_klein.clean_prompt / clean_max_mp /
@@ -61,6 +61,18 @@ test('only render size has a short warning about changing dimensions', () => {
   assert.ok(render.length < 50)
   assert.equal(outputNote('original'), '')
   assert.equal(outputNote('nonsense'), '')
+})
+
+test('Native applies only to custom workflows and shared numeric caps survive switches', () => {
+  assert.equal(clampMaxMp('native', true), 'native')
+  assert.equal(formatMp('native'), 'native')
+  assert.equal(clampMaxMp('native'), 2)
+  assert.deepEqual(maxMpChoices('native', true), ['native', 1, 1.25, 1.5, 2])
+  assert.deepEqual(maxMpChoices(3, true), ['native', 1, 1.25, 1.5, 2, 3])
+  assert.equal(clampMaxMp('1.25', true), 1.25)
+  assert.match(customCleanNote({}), /up to 2 MP.*original size/)
+  assert.match(customCleanNote({ watermark_clean_max_mp: 'native', watermark_clean_output: 'render' }),
+    /native size.*render size/)
 })
 
 test('formatMp writes a number a user would type', () => {

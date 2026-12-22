@@ -44,6 +44,16 @@ test('both clean surfaces mount the SHARED dials component, exactly once', () =>
   }
 })
 
+test('custom workflows hide only the prompt and keep both size selects', () => {
+  const src = read('components/shared/KleinCleanOptions.jsx')
+  assert.match(src, /const custom = caps\.watermark_clean_custom/)
+  const [prompt, sizes] = src.split('{!custom && (')[1].split(/\n      \)\}/)
+  assert.match(prompt, /Clean Prompt[\s\S]*<textarea[\s\S]*Save[\s\S]*Reset to Default/)
+  assert.doesNotMatch(prompt, /<Select/)
+  assert.match(sizes, /Processing Size[\s\S]*<Select[\s\S]*Output Size[\s\S]*<Select/)
+  assert.match(read(SURFACES.bank), /customCleanNote\(cleanCaps\)/)
+})
+
 test('the dials are written through to the config keys the backend reads', () => {
   const src = read('components/shared/KleinCleanOptions.jsx')
   assert.match(src, /putJson\('\/api\/settings', \{ config: \{ watermark_clean: patch \} \}\)/,

@@ -34,7 +34,8 @@ export default function KleinCleanOptions({ caps = {}, disabled = false, classNa
      the probe lands after the first render. */
   const [saved, setSaved] = useState({});
   const prompt = cleanPromptText(saved.klein_prompt ?? caps.watermark_clean_prompt);
-  const maxMp = clampMaxMp(saved.klein_max_mp ?? caps.watermark_clean_max_mp);
+  const custom = caps.watermark_clean_custom;
+  const maxMp = clampMaxMp(saved.klein_max_mp ?? caps.watermark_clean_max_mp, custom);
   const output = normalizeOutput(saved.klein_output ?? caps.watermark_clean_output);
 
   /* null = "the box shows the stored value". Keeping the draft OUT of state until the
@@ -72,7 +73,7 @@ export default function KleinCleanOptions({ caps = {}, disabled = false, classNa
 
   return (
     <div className={`grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,max(18rem,45%)),1fr))] gap-2 text-xs text-content-subtle ${className}`}>
-      {caps.watermark_clean_custom ? null : <>
+      {!custom && (
       <div className="col-span-full min-w-0">
         <label className="block">
           <span className="font-medium text-content">Clean Prompt</span>
@@ -110,21 +111,21 @@ export default function KleinCleanOptions({ caps = {}, disabled = false, classNa
           </Button>
         </div>
       </div>
+      )}
 
       <label className="block min-w-0">
         <span className="font-medium text-content">Processing Size</span>
           <Select value={formatMp(maxMp)} disabled={disabled || saving}
             aria-label="Klein clean processing size in megapixels"
-            onChange={(e) => save({ klein_max_mp: Number(e.target.value) })}
+            onChange={(e) => save({ klein_max_mp: clampMaxMp(e.target.value, custom) })}
             className="mt-1 block w-full min-w-0">
-            {maxMpChoices(maxMp).map((mp) => (
+            {maxMpChoices(maxMp, custom).map((mp) => (
               <option key={mp} value={formatMp(mp)}>
-                {formatMp(mp)} MP{mp === 2 ? ' (default)' : ''}
+                {mp === 'native' ? 'Native' : `${formatMp(mp)} MP`}{mp === 2 ? ' (default)' : ''}
               </option>
             ))}
           </Select>
       </label>
-      </>}
 
       <label className="block min-w-0">
         <span className="font-medium text-content">Output Size</span>

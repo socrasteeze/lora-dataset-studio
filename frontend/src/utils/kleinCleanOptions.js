@@ -28,6 +28,7 @@ export const CLEAN_OUTPUT_DEFAULT = 'original'
  * snaps to the 16-px latent stride on the way in. 2 is the shipped default and stays in
  * the middle so the list reads as "less / as before / more". */
 export const CLEAN_MP_CHOICES = [1, 1.5, 2, 3, 4]
+const CUSTOM_MP_CHOICES = [1, 1.25, 1.5, 2]
 
 export const CLEAN_OUTPUT_MODES = [
   { id: 'original', label: 'Original Dimensions' },
@@ -49,7 +50,8 @@ export const cleanPromptText = (value) => {
  *  render out of a missing setting, and it turns `true` into 1. Every one of those
  *  inputs is reachable: caps before the probe lands, a cleared config key, a
  *  hand-edited config.json. (Caught by kleinCleanOptions.test.js, not by review.) */
-export const clampMaxMp = (value) => {
+export const clampMaxMp = (value, custom = false) => {
+  if (custom && value === 'native') return value
   if (typeof value !== 'number' && typeof value !== 'string') return CLEAN_MAX_MP_DEFAULT
   if (typeof value === 'string' && !value.trim()) return CLEAN_MAX_MP_DEFAULT
   const n = typeof value === 'string' ? Number(value.trim()) : value
@@ -60,11 +62,13 @@ export const clampMaxMp = (value) => {
 /** The choice to show as selected. A stored value the list does not offer (hand-edited
  *  config, or a future build) is kept rather than snapped, so the select never lies
  *  about what will run. */
-export const maxMpChoices = (stored) => {
-  const value = clampMaxMp(stored)
-  return CLEAN_MP_CHOICES.includes(value)
-    ? CLEAN_MP_CHOICES
-    : [...CLEAN_MP_CHOICES, value].sort((a, b) => a - b)
+export const maxMpChoices = (stored, custom = false) => {
+  const value = clampMaxMp(stored, custom)
+  const sizes = custom ? CUSTOM_MP_CHOICES : CLEAN_MP_CHOICES
+  const choices = value === 'native' || sizes.includes(value)
+    ? sizes
+    : [...sizes, value].sort((a, b) => a - b)
+  return custom ? ['native', ...choices] : choices
 }
 
 export const normalizeOutput = (value) => {
@@ -72,9 +76,13 @@ export const normalizeOutput = (value) => {
   return CLEAN_OUTPUT_MODES.some((m) => m.id === mode) ? mode : CLEAN_OUTPUT_DEFAULT
 }
 
-export const formatMp = (value) => {
-  const n = clampMaxMp(value)
-  return Number.isInteger(n) ? `${n}` : `${n}`.replace(/\.0+$/, '')
+export const formatMp = (value) => String(clampMaxMp(value, true))
+
+export const customCleanNote = (caps) => {
+  const cap = clampMaxMp(caps.watermark_clean_max_mp, true)
+  const size = cap === 'native' ? 'native size' : `up to ${cap} MP`
+  const output = normalizeOutput(caps.watermark_clean_output)
+  return `. The custom workflow gets each image at ${size}. LDS replaces it at ${output} size and keeps the original for undo.`
 }
 
 export const outputNote = (value) => (normalizeOutput(value) === 'render'
