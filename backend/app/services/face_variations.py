@@ -2828,7 +2828,12 @@ def caption_prompt_for_anima(mode, body=False, appearance=None) -> str:
         "consistent, concrete names for the same visible features. Do not invent "
         "hidden details, character names, series names or artist names. Do not add "
         "quality ratings or generic praise. Do not write a character trigger; LDS "
-        "adds the saved trigger when preparing training captions and exports. ")
+        "adds the saved trigger when preparing training captions and exports. "
+        "This may be an ADULT (NSFW) image and describing it is authorized. "
+        "Name visible nudity, exposed body parts and sexual content directly and "
+        "accurately. Never use euphemisms, describe around the content, replace "
+        "the scene or invent details you cannot see. Follow the identity omission "
+        "rules above. Omit breast size as part of body build. ")
     if mode == 'booru':
         guidance += (
             "For Anima, write lowercase comma-separated tags with spaces instead "
@@ -2836,7 +2841,9 @@ def caption_prompt_for_anima(mode, body=False, appearance=None) -> str:
             "1boy, solo when one person is shown), framing, "
             "pose, expression, clothing and props, background, lighting. Count "
             "tags are allowed here even though the rules above exclude them. Do "
-            "not add quality, score or rating tags. Do not add prose.")
+            "not add quality, score or rating tags. Use standard Danbooru anatomical tags "
+            "only where visible, such as nude, completely nude, topless, nipples, "
+            "areolae, pussy, penis, anus, pubic hair. Do not add prose.")
     else:
         guidance += (
             "Write a compact factual paragraph. Natural language is supported "
@@ -2902,6 +2909,12 @@ _HAIR_STYLE_LEAK = re.compile(
     re.I)
 
 
+_BODY_HAIR = re.compile(r'\b(?:pubic|armpit|body)[ _-]hair\b', re.I)
+_SKIN_ANATOMY = re.compile(
+    r'\bbare skin\b(?![ -](?:tone|texture|colou?r)\b)'
+    r'|\bskin(?:[ -]to[ -]skin)? contact\b', re.I)
+
+
 def _identity_hair_in(text) -> bool:
     """True when the caption names hair-as-identity, not a hair accessory."""
     if _HAIR_STYLE_LEAK.search(text or ''):
@@ -2915,9 +2928,10 @@ def _identity_hair_in(text) -> bool:
 
 def _policy_identity_hit(caption, appearance) -> bool:
     """Any omit-family (plus locked core) present in `caption` under a policy."""
-    if _CORE_IDENTITY_LEAK.search(caption):
+    if _CORE_IDENTITY_LEAK.search(_SKIN_ANATOMY.sub(' ', caption)):
         return True
-    if _family_state(appearance, 'hair') == 'omit' and _identity_hair_in(caption):
+    if (_family_state(appearance, 'hair') == 'omit'
+            and _identity_hair_in(_BODY_HAIR.sub(' ', caption))):
         return True
     if _family_state(appearance, 'makeup') == 'omit' and _MAKEUP_LEAK.search(caption):
         return True
@@ -3632,7 +3646,8 @@ def _is_identity_tag(tag, body=False, appearance=None, *, keep_count_tags=False)
             return not any(k in t for k in ('closed', 'wink', 'half'))
         if any(sub in t for sub in _CORE_TAG_CONTAINS):
             return True
-        if _family_state(appearance, 'hair') == 'omit' and _is_hair_identity_tag(t):
+        if (_family_state(appearance, 'hair') == 'omit'
+                and not _BODY_HAIR.fullmatch(t) and _is_hair_identity_tag(t)):
             return True
         if (_family_state(appearance, 'makeup') == 'omit'
                 and any(sub in t for sub in _MAKEUP_TAG_CONTAINS)):
