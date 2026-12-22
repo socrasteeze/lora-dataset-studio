@@ -1,7 +1,40 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ancestorExcluded, sortFolders, toggleExcluded } from './bankFolderExclude.js'
+import { ancestorExcluded, pendingFolderSave, saveFolders, sortFolders, toggleExcluded } from './bankFolderExclude.js'
+
+test('rapid changes save only the first and latest lists and refresh after each', async () => {
+  const first = Promise.withResolvers()
+  const writes = []
+  const saved = []
+  const save = (list) => saveFolders(1, list, async (next) => {
+    writes.push(next)
+    if (writes.length === 1) await first.promise
+    return next
+  }, (next, latest) => saved.push([next, latest]), assert.fail)
+
+  save(['one'])
+  save(['one', 'two'])
+  save([])
+  const closing = pendingFolderSave(1)
+  assert.deepEqual(writes, [['one']])
+  first.resolve()
+  await closing
+  assert.deepEqual(writes, [['one'], []])
+  assert.deepEqual(saved, [[['one'], false], [[], true]])
+  assert.equal(pendingFolderSave(1), undefined)
+})
+
+test('a failed write only reverts the draft if no newer change is pending', async () => {
+  const errors = []
+  const save = (list) => saveFolders(2, list, async () => {
+    throw new Error('Save failed')
+  }, assert.fail, (error, latest) => errors.push([error.message, latest]))
+  save(['one'])
+  await save(['two'])
+  assert.deepEqual(errors, [['Save failed', false], ['Save failed', true]])
+  assert.equal(pendingFolderSave(2), undefined)
+})
 
 test('unchecking a folder stores it and drops folders already under it', () => {
   const next = toggleExcluded('alice', ['alice/indoor', 'bob'], false)

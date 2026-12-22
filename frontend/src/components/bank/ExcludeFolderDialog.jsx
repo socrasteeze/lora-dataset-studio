@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { apiFetch, putJson } from '../../api/fetchClient'
 import { Button } from '../common/Controls.jsx'
-import { ancestorExcluded, sortFolders, toggleExcluded } from './bankFolderExclude.js'
+import { ancestorExcluded, pendingFolderSave, saveFolders, sortFolders, toggleExcluded } from './bankFolderExclude.js'
 
 /** Exclude folder — hide nested folders from this open bank.
  *
@@ -13,33 +13,35 @@ import { ancestorExcluded, sortFolders, toggleExcluded } from './bankFolderExclu
 export default function ExcludeFolderDialog({ bankId, onClose, onChanged }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const [draft, setDraft] = useState(null)
+  const url = `/api/bank/${bankId}/folder-exclusions`
 
   useEffect(() => {
     let live = true
-    apiFetch(`/api/bank/${bankId}/folder-exclusions`)
+    Promise.resolve(pendingFolderSave(bankId))
+      .then(() => live && apiFetch(url))
       .then((d) => { if (live) setData(d) })
       .catch((e) => { if (live) setError(e?.message || 'Could not list the folders.') })
     return () => { live = false }
-  }, [bankId])
+  }, [bankId, url])
 
-  const save = async (next) => {
-    if (busy) return
-    setBusy(true)
+  const save = (next) => {
+    setDraft(next)
     setError(null)
-    try {
-      const d = await putJson(`/api/bank/${bankId}/folder-exclusions`, { excluded: next })
-      setData(d)
-      onChanged?.()
-    } catch (e) {
-      setError(e?.message || 'Could not update the folders.')
-    } finally {
-      setBusy(false)
-    }
+    saveFolders(bankId, next, (excluded) => putJson(url, { excluded }),
+      (saved, latest) => {
+        setData(saved)
+        if (latest) setDraft(null)
+        onChanged?.()
+      },
+      (e, latest) => {
+        setError(e?.message || 'Could not update the folders.')
+        if (latest) setDraft(null)
+      })
   }
 
-  const folders = sortFolders(data?.folders || [])
-  const excluded = data?.excluded || []
+  const folders = useMemo(() => sortFolders(data?.folders), [data?.folders])
+  const excluded = new Set(draft ?? data?.excluded)
   const rootImages = Number(data?.root_images) || 0
 
   return (
@@ -69,7 +71,6 @@ export default function ExcludeFolderDialog({ bankId, onClose, onChanged }) {
           <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto" aria-label="Nested folders">
             {folders.map((folder) => {
               const ancestor = ancestorExcluded(folder.path, excluded)
-              const disabled = busy || !!ancestor
               return (
                 <li key={folder.path}>
                   <label
@@ -81,8 +82,8 @@ export default function ExcludeFolderDialog({ bankId, onClose, onChanged }) {
                     <input
                       type="checkbox"
                       className="h-5 w-5 shrink-0"
-                      checked={!!folder.included && !ancestor}
-                      disabled={disabled}
+                      checked={!ancestor && !excluded.has(folder.path)}
+                      disabled={!!ancestor}
                       aria-label={folder.path}
                       onChange={(e) => save(toggleExcluded(folder.path, excluded, e.target.checked))}
                     />

@@ -3056,7 +3056,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
       )}
 
       {excludingFolders && (
-        <ExcludeFolderDialog bankId={bankId}
+        <ExcludeFolderDialog key={bankId} bankId={bankId}
           onClose={() => setExcludingFolders(false)}
           onChanged={onExclusionsChanged} />
       )}

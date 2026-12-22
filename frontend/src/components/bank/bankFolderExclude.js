@@ -9,7 +9,7 @@
 /** The excluded ancestor of `path`, or null when the folder itself is the
  *  choice (or nothing above it is hidden). */
 export function ancestorExcluded(path, excluded) {
-  const set = new Set(excluded || [])
+  const set = excluded instanceof Set ? excluded : new Set(excluded || [])
   const parts = String(path || '').split('/')
   let acc = ''
   for (let i = 0; i < parts.length - 1; i += 1) {
@@ -49,4 +49,42 @@ export function toggleExcluded(path, excluded, include) {
     }
   }
   return [...set].sort()
+}
+
+// A reopened dialog must wait for the previous dialog's final write.
+const saves = new Map()
+
+export function pendingFolderSave(bankId) {
+  return saves.get(bankId)?.done
+}
+
+export function saveFolders(bankId, excluded, put, onSaved, onError) {
+  const active = saves.get(bankId)
+  if (active) {
+    active.next = excluded
+    return active.done
+  }
+
+  const queue = { next: excluded }
+  saves.set(bankId, queue)
+  async function drain() {
+    try {
+      while (queue.next) {
+        const list = queue.next
+        queue.next = null
+        let data
+        try {
+          data = await put(list)
+        } catch (error) {
+          onError(error, !queue.next)
+          continue
+        }
+        onSaved(data, !queue.next)
+      }
+    } finally {
+      saves.delete(bankId)
+    }
+  }
+  queue.done = drain()
+  return queue.done
 }
