@@ -846,6 +846,23 @@ On 2026-12-22, upstream's default branch was v2 at 775f2399936a7216bc40cdab3b779
 | 7e0e796bc, 81e64921b, fa80c676e, 775f23999 | SKIP-BUILD. |
 
 Decision: no ports yet; record only. The candidates wait for the owner's pick, with those of 2026-12-13, 2026-12-16 and 2026-12-20. No tests, lint or build ran; nothing changed but this file. Do not merge upstream/v1 or upstream/v2. A later review starts after `775f23999`.
+
+On 2026-12-23, upstream's default branch was v2 at bb1715a5b6c3ae278ef1fb9aeeeb8fbe65285215. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after 775f23999 on fork `main` at a5647ce86. The window has 31 commits, no merges. Source diffs were read for 16426fd36, 12eddcc7a, 660663f91 and 5ba38c7ba; the rest was classified from messages and file lists.
+
+| Upstream commits | Class and evidence |
+|---|---|
+| 5ba38c7ba | CANDIDATE, small, recommended. Requires `certifi>=2026.10.19`, because older releases trust an authority whose intermediate keys were compromised (GHSA-6q48-6c7w-9gw2). The fork's requirements do not name certifi; the `.venv` on this machine already has 2026.10.19, so only a fresh or old install is exposed. |
+| 12eddcc7a | CANDIDATE, small. PORT + DIVERGENCE. `setup_installer.py` fails a model download on the first HTTP 429; upstream waits as long as the host asks, twice. Its `hf_link.py` and `lds_cloud` halves are dropped. |
+| 16426fd36 | SKIP. The fork already keeps a restored LoRA from claiming a local run: `_restore_loras` renames the tag to `_source-r`. Not carried: upstream also renames the LoRAs that pinned best settings name. |
+| 660663f91 | REJECT. Checksums for packages from upstream's own download server; `plugin_tool_sources.py` and `ollama_runtime.py` do not exist here. |
+| 25b4e7e8f, 0731aad28 | REJECT. Divergence 12: the signed plugin store and its 360 Panorama plugin. |
+| c6afdf5c3 | REJECT. Divergence 4: the trainer image of a rented GPU. |
+| ef8a7de9a, 21170214d, ed3425c7b, 9aed13bd6, 25b8057ba, 652e17523, f05d31790, 617e84d6e, b465a656c, 15985dcf0, c51413286, 79b976cf7, 1549a3ed5, 514e9c482, 3f483dfc6 | REJECT. Divergence 4: LDS Cloud rentals. The fork has no `lds_cloud` package. |
+| bb1715a5b | REJECT. Divergence 12: usage statistics. |
+| 4ff7f173f, 2903e1f4e, dac2ba279 | REJECT. README member text and the `docs/site` and `docs/faq` pages the fork does not carry. |
+| 180b8b381, 284f31d90, 99d84139d, fef491a1e, 8140e3d72 | SKIP-BUILD. |
+
+Decision: no ports yet; record only. The candidates wait for the owner's pick, with those of 2026-12-13, 2026-12-16, 2026-12-20 and 2026-12-22. No tests, lint or build ran; nothing changed but this file. Do not merge upstream/v1 or upstream/v2. A later review starts after `bb1715a5b`.
 ## Performance: bank navigation speed (added 2026-11-18)
 
 ### Problem
