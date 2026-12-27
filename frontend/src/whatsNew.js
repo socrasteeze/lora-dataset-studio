@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-27-bank-threshold-actions',
+    date: '2026-12-27',
+    title: 'Adjust Bank thresholds more easily on a phone',
+    blurb: 'Re-run and reset share one row. Save and discard share another. Status messages appear below the buttons.',
+  },
+  {
     id: '2026-12-26-pwa-install-icons',
     date: '2026-12-26',
     title: 'Use the LDS icon on your home screen',

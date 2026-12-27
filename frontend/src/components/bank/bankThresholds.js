@@ -88,13 +88,13 @@ export const APPLIES = {
    minutes. This button asks for the grouping on purpose, so it keeps working on
    a bank where the scan itself has nothing to do. */
 export const PASS_RERUN = {
-  scan: { endpoint: 'scan', body: { regroup: true }, label: '↻ Re-group duplicates',
+  scan: { endpoint: 'scan', body: { regroup: true }, label: '↻ Regroup dupes',
     note: 'Regroups from the stored hashes · nothing is decoded again.' },
-  faces: { endpoint: 'faces', label: '↻ Re-run the face pass',
+  faces: { endpoint: 'faces', label: '↻ Re-run faces',
     note: 'Re-clusters from the cached face embeddings.' },
-  score: { endpoint: 'score', label: '↻ Re-run the score pass',
+  score: { endpoint: 'score', label: '↻ Re-run score',
     note: 'Needs the score extra; re-clusters styles.' },
-  dedup: { endpoint: 'semantic-dedup', label: '↻ Re-find the same shots',
+  dedup: { endpoint: 'semantic-dedup', label: '↻ Re-find shots',
     note: 'Instant · runs off the cached embeddings.' },
 }
 

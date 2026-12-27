@@ -32,6 +32,7 @@ export default function ResetToDefault({
   setField,
   value,          // OPTIONAL: the edited value when it isn't config[section][field]
   className = '',
+  buttonClassName,
 }) {
   const def = defaultValueAt(configDefaults, section, field);
   // No default known (a backend older than config_defaults, or a hand-added
@@ -39,16 +40,15 @@ export default function ResetToDefault({
   if (def === undefined) return null;
   const current = value !== undefined ? value : ((config || {})[section] || {})[field];
   if (isAtDefault(current, def)) return null;
-  return (
-    <div className={`mt-1 flex justify-end ${className}`}>
-      <button
-        type="button"
-        onClick={() => setField(section, field, detach(def))}
-        aria-label={resetAriaLabel(label, def)}
-        className={RESET_BTN}
-      >
-        <span aria-hidden="true">↺ </span>{RESET_TO_DEFAULT_TEXT}
-      </button>
-    </div>
+  const button = (
+    <button
+      type="button"
+      onClick={() => setField(section, field, detach(def))}
+      aria-label={resetAriaLabel(label, def)}
+      className={buttonClassName ?? RESET_BTN}
+    >
+      <span aria-hidden="true">↺ </span>{RESET_TO_DEFAULT_TEXT}
+    </button>
   );
+  return buttonClassName ? button : <div className={`mt-1 flex justify-end ${className}`}>{button}</div>;
 }

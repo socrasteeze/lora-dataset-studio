@@ -263,6 +263,18 @@ test('a non-instant threshold offers to run the pass that would apply it', () =>
     'the scan route must read the regroup intent out of the body');
 });
 
+test('threshold actions divide the row between visible buttons and keep notices below', () => {
+  assert.match(panel, /const ACTION_ROW = 'grid grid-flow-col auto-cols-fr /);
+  assert.match(panel, /<ResetToDefault\s+buttonClassName=\{SMALL_BTN\}/);
+  assert.match(panel, /\{reset\}\s*<\/RerunButton>/);
+  const [, field, footer] = panel.split('<div className={ACTION_ROW}>');
+  assert.match(field, /className=\{SMALL_BTN\}/);
+  assert.match(field, /<\/button>\s*\{children\}\s*<\/div>\s*\{why && <p id=\{reasonId\}/);
+  assert.match(field, /<p id=\{outcomeId\} role="status"/);
+  assert.match(footer, /onClick=\{save\}.*Discard changes\s*<\/button>\s*\)\}\s*<\/div>/s);
+  assert.match(footer, /aria-live="polite" className="block /);
+});
+
 test('a re-run button cannot be pressed while a pass owns the bank', () => {
   // A bank runs ONE job at a time, so this click could only ever have produced
   // the server's "a scan job is already running on this bank". The gating and

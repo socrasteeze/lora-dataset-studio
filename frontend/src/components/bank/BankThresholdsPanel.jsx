@@ -61,6 +61,7 @@ const PREVIEW_DEBOUNCE_MS = 350
 
 const INPUT = `${fieldClass({ size: 'md' })} mt-1 w-full tabular-nums focus:border-indigo-400 focus:outline-none`
 
+const ACTION_ROW = 'grid grid-flow-col auto-cols-fr gap-2 [&>button]:px-1 max-lg:[&>button]:min-h-11'
 const SMALL_BTN = btnClass({ size: 'sm' })
 
 /** One collapsible group of thresholds. A folded group still advertises how
@@ -83,12 +84,7 @@ function Group({ group, open, onToggle, customised, children }) {
       </button>
       {open && (
         <div id={panelId} className="space-y-3 border-t border-border px-3 py-3">
-          {/* ONE column below ~640 px. Twelve numeric fields two-abreast on a
-              400 px phone is precisely the layout that stops being readable.
-              On a wide window the rail is still a narrow column, so a field
-              with nothing beside it — the last of an odd group, or a group of
-              one — spans the row instead of leaving the right half empty. */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&>*:last-child:nth-child(odd)]:sm:col-span-2">{children}</div>
+          <div className="grid grid-cols-1 gap-4">{children}</div>
         </div>
       )}
     </section>
@@ -115,7 +111,7 @@ const SETTLE_GRACE_MS = 2500
  *  anything. `role="status"` announces it once, when it appears — the reason
  *  line next to it is plain text, since it changes on every progress tick and a
  *  live region there would talk over the whole page. */
-function RerunButton({ rerun, field, activity, offline, phase, outcome, onRun }) {
+function RerunButton({ rerun, field, activity, offline, phase, outcome, onRun, children }) {
   const reasonId = `bank-th-${field}-rerun-why`
   const outcomeId = `bank-th-${field}-rerun-outcome`
   const state = passButtonState({ activity, offline, pending: phase !== 'idle' })
@@ -131,10 +127,8 @@ function RerunButton({ rerun, field, activity, offline, phase, outcome, onRun })
   const tone = outcome?.tone === 'error' ? 'text-rose-300'
     : outcome?.tone === 'warn' ? 'text-amber-300' : 'text-emerald-300'
   return (
-    <div className="mt-1 space-y-1">
-      {/* The explanation sits on its OWN line: at 400 px the label and a
-          progress sentence cannot share a row. */}
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="mt-1 space-y-1 text-left">
+      <div className={ACTION_ROW}>
         <button type="button" className={SMALL_BTN} onClick={onRun}
           disabled={state.disabled}
           // A greyed-out button must say WHY, not merely be grey — the reason
@@ -143,6 +137,7 @@ function RerunButton({ rerun, field, activity, offline, phase, outcome, onRun })
           title={why || rerun.note}>
           {label}
         </button>
+        {children}
       </div>
       {why && <p id={reasonId} className="text-2xs text-amber-300"><span aria-hidden>⏳ </span>{why}</p>}
       {outcome && (
@@ -357,6 +352,18 @@ export default function BankThresholdsPanel({
             const invalid = edits[t.field] !== undefined && !isValidValue(t, edits[t.field])
             const effect = effectLine(t, previewFlags, baseFlags)
             const rerun = rerunFor(t)
+            const reset = (
+              <ResetToDefault
+                buttonClassName={SMALL_BTN}
+                label={t.label}
+                section={BANK_SECTION}
+                field={t.field}
+                config={{ [BANK_SECTION]: candidate }}
+                configDefaults={configDefaults}
+                setField={setField}
+                value={value}
+              />
+            )
             return (
               <div key={t.field}>
                 <label htmlFor={`bank-th-${t.field}`}
@@ -392,43 +399,40 @@ export default function BankThresholdsPanel({
                 <span id={`bank-th-${t.field}-effect`} className="sr-only">
                   {effect ? `${effect}. ${directionSummary(t)}` : directionSummary(t)}
                 </span>
-                {rerun && (
+                {rerun ? (
                   <RerunButton rerun={rerun} field={t.field}
                     activity={activity} offline={offline}
                     phase={starting === rerun.endpoint ? 'starting'
                       : run?.endpoint === rerun.endpoint ? 'running' : 'idle'}
                     outcome={outcome?.endpoint === rerun.endpoint ? outcome : null}
-                    onRun={() => runPass(rerun.endpoint, rerun.body)} />
+                    onRun={() => runPass(rerun.endpoint, rerun.body)}>
+                    {reset}
+                  </RerunButton>
+                ) : (
+                  <div className={`${ACTION_ROW} mt-1 empty:hidden`}>{reset}</div>
                 )}
-                <ResetToDefault
-                  label={t.label}
-                  section={BANK_SECTION}
-                  field={t.field}
-                  config={{ [BANK_SECTION]: candidate }}
-                  configDefaults={configDefaults}
-                  setField={setField}
-                  value={value}
-                />
               </div>
             )
           })}
         </Group>
       ))}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={save} disabled={busy || dirty.length === 0}
-          className={btnClass({ size: 'lg', variant: 'primary' })}>
-          {busy ? 'Saving' : `Save${dirty.length ? ` (${dirty.length})` : ''}`}
-        </button>
-        {dirty.length > 0 && (
-          <button type="button" onClick={() => { setEdits({}); setPreviewFlags(null) }}
-            className={btnClass({ size: 'lg' })}>
-            Discard changes
+      <div className="space-y-1 text-left">
+        <div className={ACTION_ROW}>
+          <button type="button" onClick={save} disabled={busy || dirty.length === 0}
+            className={btnClass({ size: 'lg', variant: 'primary' })}>
+            {busy ? 'Saving' : `Save${dirty.length ? ` (${dirty.length})` : ''}`}
           </button>
-        )}
+          {dirty.length > 0 && (
+            <button type="button" onClick={() => { setEdits({}); setPreviewFlags(null) }}
+              className={btnClass({ size: 'lg' })}>
+              Discard changes
+            </button>
+          )}
+        </div>
         {/* A two-state sentence, not a running count: it changes when you start
             and when you stop having unsaved work, never as a value is nudged. */}
-        <span aria-live="polite" className="text-xs text-content-subtle">
+        <span aria-live="polite" className="block text-xs text-content-subtle">
           {dirty.length === 0 ? 'No unsaved threshold changes.' : 'You have unsaved threshold changes.'}
         </span>
       </div>
