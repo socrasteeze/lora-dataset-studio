@@ -222,13 +222,13 @@ const DISABLED_ATTR = / disabled=""/
 test('the lightbox renders both arrows and the position, in the middle', () => {
   const html = lightbox({})
   assert.match(html, />2 \/ 3</, 'the "where am I" counter must be on screen')
-  const prev = buttonAround(html, 'Previous image (←)')
-  const next = buttonAround(html, 'Next image (→)')
+  const prev = buttonAround(html, 'Previous Image (←)')
+  const next = buttonAround(html, 'Next Image (→)')
   assert.doesNotMatch(prev, DISABLED_ATTR)
   assert.doesNotMatch(next, DISABLED_ATTR)
   // The keyboard is invisible; the arrows are where it gets announced.
-  assert.match(prev, /aria-label="Previous image \(←\)"/)
-  assert.match(next, /aria-label="Next image \(→\)"/)
+  assert.match(prev, /aria-label="Previous Image \(←\)"/)
+  assert.match(next, /aria-label="Next Image \(→\)"/)
 })
 
 test('an end is a disabled button that says which end, in BOTH channels', () => {
@@ -240,7 +240,7 @@ test('an end is a disabled button that says which end, in BOTH channels', () => 
   // SOMEWHERE would pass while one of the two silently reverted.
   assert.match(prev, /title="You are on the first of the 3 images shown here\."/)
   assert.match(prev, /aria-label="You are on the first of the 3 images shown here\."/)
-  assert.doesNotMatch(buttonAround(html, 'Next image (→)'), DISABLED_ATTR)
+  assert.doesNotMatch(buttonAround(html, 'Next Image (→)'), DISABLED_ATTR)
 
   const lastHtml = lightbox({ img: IMAGES[2] })
   const next = buttonAround(lastHtml, 'You are on the last of the 3 images shown here.')
@@ -252,8 +252,8 @@ test('no shown list, no arrows — nothing is invented for a rescue preview', ()
   for (const props of [{ images: null, onNavigate: null }, { images: [], onNavigate: () => {} },
     { images: IMAGES, onNavigate: null }]) {
     const html = lightbox(props)
-    assert.doesNotMatch(html, /Previous image/)
-    assert.doesNotMatch(html, /Next image/)
+    assert.doesNotMatch(html, /Previous Image/)
+    assert.doesNotMatch(html, /Next Image/)
     assert.doesNotMatch(html, />\d+ \/ \d+</)
   }
 })
@@ -264,8 +264,8 @@ test('a running pass leaves navigation open and removes the crop surface', () =>
   // writes to the dataset.
   const reason = datasetBusyReason({ kind: 'generate', done: 12, total: 64, started_at: 0 })
   const html = lightbox({ busy: true, busyReason: reason, onStatus: () => {}, onApplyCrop: () => {} })
-  assert.doesNotMatch(buttonAround(html, 'Previous image (←)'), DISABLED_ATTR)
-  assert.doesNotMatch(buttonAround(html, 'Next image (→)'), DISABLED_ATTR)
+  assert.doesNotMatch(buttonAround(html, 'Previous Image (←)'), DISABLED_ATTR)
+  assert.doesNotMatch(buttonAround(html, 'Next Image (→)'), DISABLED_ATTR)
   // …and the writes in the same bar are still refused, so this is not a test
   // that would pass on a lightbox with no lock at all.
   assert.doesNotMatch(html, /Auto-Crop|Crop aspect ratio|touch-none/)
@@ -283,7 +283,7 @@ test('the lightbox still renders in every view state it has, with arrows on', ()
     { improvePending: true }, { improveReady: true }, { mirrorBusy: true },
     { onApplyCrop: () => {}, onStatus: () => {}, onMirror: () => {}, onRotate: () => {}, onImprove: () => {} }]) {
     const html = lightbox(props)
-    assert.match(html, /Next image \(→\)/)
+    assert.match(html, /Next Image \(→\)/)
   }
 })
 

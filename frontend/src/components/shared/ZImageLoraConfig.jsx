@@ -172,7 +172,7 @@ export default function ZImageLoraConfig({ loras = [], onChange, zModel = '', is
             )}
             {c.enabled && batchToggle && (
               <label className="flex items-center gap-1.5 cursor-pointer text-2xs text-content-muted"
-                title="Checked: this LoRA becomes a test AXIS · each config runs once WITHOUT it and once WITH it, instead of applying to every cell.">
+                title="Runs each configuration with and without this LoRA.">
                 <input type="checkbox" checked={!!c.batch}
                   onChange={() => setCfg((cur) => ({
                     ...cur,
@@ -181,7 +181,7 @@ export default function ZImageLoraConfig({ loras = [], onChange, zModel = '', is
                   aria-label={`Test ${l.displayName} as a batch axis (with/without)`}
                   className="accent-amber-400 w-3.5 h-3.5" />
                 <span className={c.batch ? 'text-amber-300 font-semibold' : ''}>
-                  ⚖ Batch axis (compare with / without)
+                  ⚖ Batch Axis
                 </span>
               </label>
             )}

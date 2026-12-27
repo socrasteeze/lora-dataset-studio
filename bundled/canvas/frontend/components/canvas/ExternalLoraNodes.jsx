@@ -44,7 +44,7 @@ export const ExternalLoraCard = forwardRef(function ExternalLoraCard(
           </span>
         )}
         <button type="button" onClick={() => onRemove(node.filename)}
-          title="Remove this external LoRA from the board"
+          title="Remove LoRA"
           aria-label={`Remove ${baseName(node.filename)}`}
           className="shrink-0 text-content-subtle hover:text-red-300">×</button>
       </div>
@@ -139,11 +139,11 @@ export function ExternalLoraAddFlow({ nodes = [], onNodesChange, family = 'zimag
       <button type="button" onClick={addNode}
         disabled={!pickText.trim() || nodes.length >= MAX_EXTERNAL_LORAS}
         className="mt-1.5 w-full rounded-md border border-cyan-400/50 bg-cyan-500/10 px-2 py-1 text-2xs font-semibold text-cyan-100 disabled:opacity-40">
-        Add to board
+        Add to Board
       </button>
       {nodes.length >= MAX_EXTERNAL_LORAS && (
         <p className="mt-1 text-2xs text-amber-300">
-          Limit of {MAX_EXTERNAL_LORAS} external LoRAs reached · remove one to add another.
+          Limit of {MAX_EXTERNAL_LORAS} external LoRAs. Remove one to add another.
         </p>
       )}
     </div>,

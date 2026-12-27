@@ -55,14 +55,14 @@ export default function PromptOverrideField({
         value={promptBoxText(value, defaultText)}
         disabled={disabled}
         onChange={(e) => onChange(normalizePromptOverride(e.target.value, defaultText))}
-        placeholder={defaultText || 'Leave empty to use the built-in default.'}
+        placeholder={defaultText || 'Blank uses the default.'}
         className={`${BOX_CLASS} font-mono leading-relaxed disabled:opacity-50`}
       />
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-content-subtle">
           {custom
-            ? 'Custom override'
-            : 'Following the built-in default'}
+            ? 'Custom Override'
+            : 'Built-In Default'}
         </span>
         {custom && !disabled && (
           <button type="button" onClick={() => onChange('')} className={RESET_BTN}>

@@ -8,11 +8,11 @@ import { peerVersionNote } from './peerVersionNote.js'
 
 const ROLES = [
   { id: 'standalone', label: 'Standalone',
-    help: 'Single machine · today’s behaviour. No peers.' },
-  { id: 'primary', label: 'Primary (hub)',
-    help: 'Owns datasets. Other installs join as compute peers over Tailscale.' },
-  { id: 'peer', label: 'Peer (worker)',
-    help: 'Rents this machine’s GPU to a Primary. Open the Primary’s URL in the browser to edit datasets.' },
+    help: 'No peers' },
+  { id: 'primary', label: 'Primary (Hub)',
+    help: 'Hosts datasets for Tailscale peers.' },
+  { id: 'peer', label: 'Peer (Worker)',
+    help: 'Runs GPU jobs for the Primary.' },
 ]
 
 export default function DevicesSection({ config, setField, handleSave, configDefaults }) {
@@ -82,7 +82,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
       if (!(await handleSave())) return
       const d = await postJson('/api/cluster/join-tokens', { label: joinLabel || undefined })
       setMinted(d)
-      toast.success('Join token created · copy it to the peer install')
+      toast.success('Copy the join token to the peer.')
       await refresh()
     } catch (e) {
       toast.error(e.message || 'Could not create join token')
@@ -104,7 +104,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
         name: peerName.trim() || undefined,
       })
       if (!d.ok) { toast.error(d.error || 'Join failed'); return }
-      toast.success('Joined Primary · this machine will pull GPU jobs')
+      toast.success('Joined Primary')
       setPeerToken('')
       await refresh()
     } catch (e) {
@@ -151,8 +151,8 @@ export default function DevicesSection({ config, setField, handleSave, configDef
         { name: backendName.trim(), url: backendUrl.trim() })
       if (d.error) { toast.error(d.error); return }
       toast.success(d.online
-        ? 'Backend added · it appears in the Run on picker'
-        : 'Backend added, but it is not answering · check the URL and --listen')
+        ? 'Backend added'
+        : 'Backend offline. Check the URL and --listen.')
       setBackendName(''); setBackendUrl(''); setBackendTest(null)
       await refresh()
     } catch (e) {
@@ -210,22 +210,20 @@ export default function DevicesSection({ config, setField, handleSave, configDef
       </Card>
 
       {role !== 'peer' && (
-        <Card id="remote-comfyui-backends" title="Remote ComfyUI backends"
-          help="The lighter way to rent a GPU: the other box runs ONLY ComfyUI (started with --listen), no second app install. This machine sends inputs and fetches results over ComfyUI's own API. Works in any role, Primary account not needed.">
+        <Card id="remote-comfyui-backends" title="Remote ComfyUI Backends">
           {/* The two remote models look alike in the picker and are not
               interchangeable — one runs bank passes, the other cannot. Say so
               HERE, where the user is choosing between them. */}
           <p className="mb-3 text-xs text-content-muted">
-            <strong className="text-content">Generation only.</strong> Bank passes need a compute
-            peer. No auth · trusted network or Tailscale only.
+            <strong className="text-content">Generation only.</strong> Bank passes need peers. No authentication. Use a trusted network or Tailscale.
           </p>
           {backends === null ? (
             <p className="text-sm text-content-muted">Loading</p>
           ) : backends.length === 0 ? (
             <p className="text-sm text-content-muted">
-              No backends yet. Start ComfyUI on the other machine with
+              Start remote ComfyUI with
               <code className="mx-1 rounded bg-surface-raised px-1">--listen</code>
-              and add its URL below.
+              and enter its URL.
             </p>
           ) : (
             <ul className="space-y-1">
@@ -274,13 +272,11 @@ export default function DevicesSection({ config, setField, handleSave, configDef
       )}
 
       {role === 'primary' && (
-        <Card title="Compute peers"
-          help="Generate a join token on this Primary, then paste it into the peer install (Settings → Devices → Peer). Tailscale MagicDNS hostnames work best.">
+        <Card title="Compute Peers">
           {/* The counterpart of the note on the backends card — the two are not
               interchangeable and the picker cannot show that on one line. */}
           <p className="mb-3 text-xs text-content-muted">
-            Runs Score, Faces, Framing, Watermarks, and Captions on the peer.
-            Scan and auto-reject run here.
+            Scanning and auto-rejection stay on the Primary.
           </p>
           <div className="settings-wide flex flex-wrap items-end gap-2">
             <div>
@@ -325,8 +321,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
                 {/* Only ever shown for an explicit disagreement — see
                     peerVersionNote.js for why silence is the default. */}
                 {peerVersionNote(p.capabilities, status?.local_capabilities) && (
-                  <span className="text-xs text-amber-400"
-                    title="A peer on a different build still works; the two just disagree.">
+                  <span className="text-xs text-amber-400">
                     {peerVersionNote(p.capabilities, status?.local_capabilities)}
                   </span>
                 )}
@@ -341,7 +336,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
           </ul>
           {status?.pending_remote_jobs > 0 && (
             <p className="mt-2 text-xs text-amber-400">
-              {status.pending_remote_jobs} remote job(s) waiting for a peer to pull.
+              {status.pending_remote_jobs} remote jobs waiting for a peer
             </p>
           )}
         </Card>
@@ -349,7 +344,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
 
       {role === 'peer' && (
         <Card title="Join a Primary"
-          help="Paste the Primary’s Tailscale URL and a join token. After joining, use the Primary’s web UI from this laptop · datasets stay on the Primary; this box only runs GPU work.">
+          help="Use the Primary’s Tailscale URL. Datasets stay on the Primary.">
           <div className="settings-fields space-y-3">
             <div>
               <label htmlFor="peer-primary-url" className="block text-sm font-medium text-content">Primary URL</label>
@@ -374,10 +369,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
                 judge it, so it is stated at the moment of the decision — not in a
                 doc they will read afterwards. */}
             <p className="text-xs text-amber-300/90">
-              ⚠️ Joining lets that Primary start GPU work on this machine. This box only ever
-              runs its own installed scripts with its own Python · never a file the Primary
-              names · but <strong>join a Primary you control</strong>. Revoke from the Primary’s
-              Devices card at any time.
+              ⚠️ <strong>Join only a Primary you control.</strong> It can start GPU jobs here.
             </p>
             <button type="button" disabled={busy || !peerUrl.trim() || !peerToken.trim()}
               onClick={connectPeer}
@@ -393,7 +385,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
                   ? ' · connected' : ' · not connected'}
                 {live?.busy && <span className="text-emerald-300"> · working now</span>}
               </dd>
-              <dt className="text-content-muted">Current job</dt>
+              <dt className="text-content-muted">Current Job</dt>
               <dd className="text-xs">
                 {live?.busy
                   ? `${live.kind || 'job'}${live.phase ? ` · ${live.phase}` : ''}`
@@ -406,7 +398,7 @@ export default function DevicesSection({ config, setField, handleSave, configDef
               </dd>
               {status.peer_worker.last_error && (
                 <>
-                  <dt className="text-content-muted">Last error</dt>
+                  <dt className="text-content-muted">Last Error</dt>
                   <dd className="text-rose-400 text-xs">{status.peer_worker.last_error}</dd>
                 </>
               )}

@@ -127,7 +127,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
     : vdnPicked
       ? 'Off while VDN-H3 is picked: both patch the same attention path.'
     : referenceMode && value.sparse
-      ? 'Trades some attention within the generated video for speed. References and audio stay dense; compare identity, motion and prompt adherence.'
+      ? 'References and audio retain dense attention.'
       : SPARSE_CHOICES.find((c) => c.value === value.sparse)?.hint;
 
   return (
@@ -171,7 +171,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
             icon={Flame} label="10Eros base" cost="its own faces"
             disabled={fused || (options && !options.eros_available)}
             disabledHint="Not on this machine · the official base is used."
-            hint="A third-party finetune in place of the official base; works against an identity test." />
+            hint="Third-party model. Identity may change." />
           {/* 🪶 The official weights at 4-bit (W4A8 ConvRot): 12.5 GB instead of
               21, the same seconds per clip, 3.8 GB less VRAM at the peak once
               resident, level on the first clip after a swap — measured, twice.
@@ -185,12 +185,12 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
             icon={Feather} label="Lighter base (W4A8)" cost="−3.8 GB VRAM resident"
             disabled={fused || lightOff}
             disabledHint={options?.light?.hint || 'Not on this machine · Setup can fetch it.'}
-            hint="The official weights at 4-bit: no slower, 3.8 GB less VRAM once loaded, 12.5 GB on disk. Not seed-compatible with the full base." />
+            hint="12.5 GB on disk. Saves 3.8 GB VRAM. Seeds give different results." />
           <Toggle checked={value.latentUpscale && !off('latent_upscale')}
             onChange={(v) => set({ latentUpscale: v })}
             icon={Maximize2} label="Latent upscale ×2" cost="+ minutes"
             disabled={off('latent_upscale')} disabledHint={need('latent_upscale')}
-            hint="Enlarges before decoding, audio untouched. This is the pass that costs the time." />
+            hint="Upscaling preserves audio but takes longer." />
           </>}
           <label className={`flex flex-col gap-1 rounded-lg border px-2.5 py-2 ${
             off('sparse') || vdnPicked ? 'border-border opacity-60' : value.sparse ? 'border-primary/60 bg-primary/5' : 'border-border'}`}>
@@ -216,9 +216,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
         </div>
         {!referenceMode && value.sparse && value.sparse !== 'max' && value.latentUpscale && (
           <p className="rounded-lg border border-border bg-app px-2.5 py-1.5 text-2xs leading-snug text-content-muted">
-            With the upscale on, the first pass stays dense and only the upscale
-            samples sparse · the prompt keeps its say where it sets the
-            composition. Pick <strong>Max</strong> to accelerate both.
+            Only upscaling uses sparse attention. Select <strong>Max</strong> to accelerate both.
           </p>
         )}
       </div>
@@ -325,8 +323,7 @@ export default function VideoOptionsPanel({ options, value, onChange, referenceM
         </div>
         <p className="text-2xs leading-snug text-content-subtle">
           {seconds ? `${value.frames} frames at ${fps} fps · a ${seconds}s clip. ` : ''}
-          Faces sharpen up to about 1 MP; past that the machine that runs the job
-          decides whether it fits.
+          Above 1 MP, memory may run out.
         </p>
       </div>
     </section>

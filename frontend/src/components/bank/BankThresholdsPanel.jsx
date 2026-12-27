@@ -339,7 +339,7 @@ export default function BankThresholdsPanel({
       {canResetAll && (
         <button type="button" onClick={() => setEdits(resetAll)}
           className={btnClass({ size: 'md' })}>
-          <span aria-hidden>↺ </span>Reset all to defaults
+          <span aria-hidden>↺ </span>Restore Defaults
         </button>
       )}
 
@@ -426,7 +426,7 @@ export default function BankThresholdsPanel({
           {dirty.length > 0 && (
             <button type="button" onClick={() => { setEdits({}); setPreviewFlags(null) }}
               className={btnClass({ size: 'lg' })}>
-              Discard changes
+              Discard Changes
             </button>
           )}
         </div>

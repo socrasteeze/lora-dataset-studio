@@ -33,19 +33,19 @@ export default function VideoPreviewResults({ previews, filterKey = null, onClea
         className="max-h-[45vh] w-full rounded-lg bg-black" />
       <p className="mt-1 text-2xs text-content-muted">Seed {p.seed} · {p.generation_settings?.steps ?? '?'} steps · {p.generation_settings?.frames ?? '?'} frames</p>
       <p className="mt-1 whitespace-pre-wrap break-words text-xs text-content-muted">{p.prompt}</p>
-      <details className="mt-1 text-xs text-content-subtle"><summary className="min-h-10 cursor-pointer lg:min-h-0">Render settings</summary>
+      <details className="mt-1 text-xs text-content-subtle"><summary className="min-h-10 cursor-pointer lg:min-h-0">Render Settings</summary>
         <pre className="whitespace-pre-wrap break-all">{JSON.stringify(p.generation_settings || {}, null, 2)}</pre>
       </details>
     </figure>
   )
   return <div className="flex min-w-0 flex-col gap-3">
-    {filterKey && <button type="button" className="min-h-10 self-start rounded border border-border px-3 text-xs text-content lg:min-h-0" onClick={onClearFilter}>Show all checkpoints</button>}
-    {!previews.length && <p className="text-sm text-content-muted">No rendered preview yet. Training samples remain available from each checkpoint.</p>}
+    {filterKey && <button type="button" className="min-h-10 self-start rounded border border-border px-3 text-xs text-content lg:min-h-0" onClick={onClearFilter}>Show All Checkpoints</button>}
+    {!previews.length && <p className="text-sm text-content-muted">No rendered previews.</p>}
     {active && <section className="lds-section py-3" aria-label="Preview playback">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-content-muted">
         <span>{compare ? 'Compare A / B · A controls both players' : 'Rendered preview'}</span>
-        {compare && active.batch_id !== compare.batch_id && <span className="text-amber-200">Different batches · check prompts and settings.</span>}
-        <button type="button" onClick={() => { setActiveId(null); setCompareId(null) }} className="ml-auto min-h-10 rounded border border-border px-2 lg:min-h-0">Close player</button>
+        {compare && active.batch_id !== compare.batch_id && <span className="text-amber-200">Different batches. Check prompts and settings.</span>}
+        <button type="button" onClick={() => { setActiveId(null); setCompareId(null) }} className="ml-auto min-h-10 rounded border border-border px-2 lg:min-h-0">Close Player</button>
       </div>
       <div className={compare ? 'grid min-w-0 gap-3 md:grid-cols-2' : ''}>{play(active)}{compare && play(compare, true)}</div>
     </section>}

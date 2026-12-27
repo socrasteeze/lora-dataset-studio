@@ -68,7 +68,7 @@ test('the studio viewer renders the shared facts and its own verdict', async () 
   assert.match(html, /data-testid="lightbox-download"/)
   // The Studio's extras: the verdict pair and the loop counter.
   assert.match(html, /👍 Like/)
-  assert.match(html, /👎 Not a fan/)
+  assert.match(html, /👎 Dislike/)
   assert.match(html, /1 \/ 2/)
   // Both chevrons: the comparison set wraps, so neither end loses one.
   assert.match(html, /aria-label="Previous image"/)

@@ -57,9 +57,7 @@ export default function BankGroupPromoteDialog({ row, archived, onClose, onStart
         <div>
           <h2 className="text-base font-bold text-content">⬆ Promote “{row.name}”</h2>
           <p className="mt-1 text-sm text-content-muted">
-            Every kept image across the {row.members.length} banks in this group goes
-            into one dataset · {row.keep} kept in total. The banks keep their images;
-            promotion copies. Images held by more than one of them are imported once.
+            {row.keep} kept across {row.members.length} banks. Promotion copies each image once.
           </p>
         </div>
 
@@ -76,7 +74,7 @@ export default function BankGroupPromoteDialog({ row, archived, onClose, onStart
 
         {datasets && datasets.length === 0 && (
           <p className="text-xs text-content-muted">
-            No dataset yet · create one first, then come back.
+            Create a dataset first.
           </p>
         )}
 

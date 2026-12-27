@@ -92,7 +92,7 @@ test('the Setup wizard OFFERS the choice, on the default install too', () => {
   // LM Studio and no Ollama was walked through installing and starting Ollama,
   // with no hint there was a choice — on the screen a new install trusts most.
   const page = read('pages/SetupPage.jsx')
-  assert.match(page, /Which local LLM do you run\?/,
+  assert.match(page, /<p className="text-sm font-medium text-content">Local LLM<\/p>/,
     'the Setup step no longer offers the provider choice')
   assert.match(page, /\[\['ollama', 'Ollama'\], \['lmstudio', 'LM Studio'\]\]/,
     'the picker no longer lists both providers')
@@ -137,7 +137,7 @@ test('the Setup step describes the provider this install actually uses', () => {
   // trusts most.
   const step = read('hooks/useSetupSteps.js')
   assert.match(step, /isLmStudio/, 'ollamaStep does not know which provider is selected')
-  assert.match(step, /LM Studio · captioning & auto-framing/, 'the step title still names only Ollama')
+  assert.match(step, /title: isLmStudio \? 'LM Studio Captioning'/, 'the step title still names only Ollama')
   assert.match(step, /has no usable model loaded/,
     'the gate does not explain LM Studio\'s own readiness question (loaded, not pulled)')
 

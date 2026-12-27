@@ -172,7 +172,7 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
       <div className="w-full max-w-3xl mx-auto my-auto flex flex-col gap-3
                       bg-surface-overlay border border-border rounded-2xl shadow-2xl p-4 sm:p-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-content text-base font-semibold">✦ Edit reference</h2>
+          <h2 className="text-content text-base font-semibold">✦ Edit Reference</h2>
           <button type="button" onClick={onClose} disabled={busy}
             aria-label="Close" className="px-2 py-1 rounded-lg bg-surface text-content text-sm disabled:opacity-40">✕</button>
         </div>
@@ -186,7 +186,7 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
         {phase === 'running' ? (
           <div className="flex flex-col items-center gap-3 py-6">
             <span className="inline-block w-8 h-8 border-2 border-indigo-400/40 border-t-indigo-400 rounded-full animate-spin" aria-hidden />
-            <p className="text-content text-sm">Editing the reference with the selected engines</p>
+            <p className="text-content text-sm">Editing Reference</p>
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2" aria-live="polite">
               {candidates.length ? candidates.map((candidate) => {
                 const label = engineLabel(candidate.engine);
@@ -207,15 +207,15 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
                   </div>
                 );
               }) : (
-                <p className="text-content-muted text-xs text-center sm:col-span-2">Starting engines</p>
+                <p className="text-content-muted text-xs text-center sm:col-span-2">Starting Engines</p>
               )}
             </div>
             <p className="text-content-muted text-2xs text-center">
-              This runs on the server · you can close this tab and come back; the Before/After will be here.
+              Editing continues if you close this tab.
             </p>
             <button type="button" onClick={() => discard(true)} disabled={busy}
               className="px-4 py-2 rounded-lg bg-surface text-content text-sm disabled:opacity-40">
-              Cancel edit
+              Cancel Edit
             </button>
           </div>
         ) : phase === 'ready' ? (
@@ -271,19 +271,18 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
             )}
             {!canRetryExact && (
               <p className="text-2xs text-content-subtle">
-                Retry keeps temporary reference files only for this browser session. After reopening
-                this page, use Try another prompt to attach them again.
+                Retry keeps references for this session only. Reattach them after reopening.
               </p>
             )}
             <div className="flex gap-2 justify-end flex-wrap">
               <button type="button" onClick={() => discard(false)} disabled={busy}
                 className="mr-auto px-4 py-2 rounded-lg bg-surface text-content text-sm disabled:opacity-40">
-                Try another prompt
+                Change Prompt
               </button>
               <button type="button" onClick={retryEdit} disabled={busy || !canRetryExact}
                 title={canRetryExact ? undefined : 'The original temporary references are no longer available'}
                 className="px-4 py-2 rounded-lg bg-surface text-content text-sm disabled:opacity-40">
-                ↻ Retry same edit
+                ↻ Retry Edit
               </button>
               <button type="button" onClick={() => discard(true)} disabled={busy}
                 className="px-4 py-2 rounded-lg bg-surface text-content text-sm disabled:opacity-40">
@@ -299,7 +298,7 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
             </div>
 
             <label className="flex flex-col gap-1">
-              <span className="text-content-subtle text-xs">What should change?</span>
+              <span className="text-content-subtle text-xs">Edit Prompt</span>
               <textarea ref={promptRef} value={prompt} onChange={(e) => setPrompt(e.target.value)}
                 rows={3} disabled={busy}
                 placeholder="e.g. plain studio-grey background, add glasses, warmer lighting"
@@ -312,7 +311,7 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
             <div role="group" aria-label="Edit engines"
               className="flex items-center gap-1.5 flex-wrap min-w-0">
               <span className="text-content-subtle text-xs w-full sm:w-auto">
-                Engines (select one or more)
+                Select Engines
               </span>
               {options.map((o) => (
                 <button key={o.engine} type="button" onClick={() => toggleEngine(o.engine)} disabled={busy}
@@ -351,8 +350,7 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
                 reads these bytes and another does not. */}
             {canAddRefs && selectedLocalEngines.some((e) => !acceptsExtraEditRefs(e)) && (
               <p className="text-2xs text-sky-300 bg-sky-500/10 border border-sky-500/30 rounded-lg px-2.5 py-1.5">
-                Images added below go to the engines that read them. The rest use the
-                reference support described above.
+                Only supported engines use extra references.
               </p>
             )}
             {/* Optional extra reference images — transient inputs to THIS edit only,
@@ -361,7 +359,7 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
                 dataset's angles from the reference card. */}
             {canAddRefs && (
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-content-subtle text-xs">Add reference images (optional)</span>
+              <span className="text-content-subtle text-xs">Add References</span>
               {editRefs.map((f, i) => (
                 <div key={i} className="relative w-12 h-12 rounded-lg overflow-hidden bg-black shrink-0">
                   <img src={URL.createObjectURL(f)} alt="edit reference" className="w-full h-full object-cover" />
@@ -411,7 +409,7 @@ export default function ReferenceEditModal({ datasetId, refFilename, nonce = 0,
                 <button type="button" onClick={retryEdit} disabled={busy || !canRetryExact}
                   title={canRetryExact ? undefined : 'The original temporary references are no longer available'}
                   className="px-4 py-2 rounded-lg bg-surface text-content text-sm disabled:opacity-40">
-                  ↻ Retry same edit
+                  ↻ Retry Edit
                 </button>
               )}
               <button type="button" onClick={runEdit} disabled={busy || !!blocked}

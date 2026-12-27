@@ -260,7 +260,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
         initialAppearanceRef.current, r.options?.appearance);
       if (policyMoved) {
         toast.success(
-          'Appearance policy saved · re-caption to apply it to existing captions',
+          'Re-caption to apply the saved policy.',
           10000);
       } else {
         toast.success('Caption options saved');
@@ -302,7 +302,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
         className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-xl border border-border bg-surface-overlay p-4 shadow-2xl flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h3 className="text-content font-semibold text-sm">⚙️ Caption method · this dataset</h3>
+          <h3 className="text-content font-semibold text-sm">⚙️ Caption Method</h3>
           <button type="button" onClick={onClose} aria-label="Close"
             className="text-content-subtle hover:text-content text-xl leading-none">×</button>
         </div>
@@ -325,7 +325,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
             </div>
             {/* Engine */}
             <div className="flex flex-col gap-1">
-              <label htmlFor="cap-opt-engine" className="text-sm font-medium text-content">Caption engine</label>
+              <label htmlFor="cap-opt-engine" className="text-sm font-medium text-content">Caption Engine</label>
               <select id="cap-opt-engine" value={backend} onChange={(e) => setBackend(e.target.value)}
                 className={inputCls}>
                 {!ENGINE_OPTIONS.some((o) => o.id === backend) && (
@@ -361,7 +361,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
               <label htmlFor="cap-opt-model" className="text-sm font-medium text-content">{picker.modelLabel}</label>
               <select id="cap-opt-model" value={ollamaModel} onChange={(e) => setOllamaModel(e.target.value)}
                 className={inputCls}>
-                <option value="">Use default (Settings ▸ Captioning)</option>
+                <option value="">Use Default</option>
                 {modelChoices.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
               {!modelsReachable && (
@@ -399,7 +399,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
             {/* Vocabulary preset (NSFW register) */}
             <div className="flex flex-col gap-1">
               <label htmlFor="cap-opt-vocab" className="text-sm font-medium text-content">Vocabulary</label>
-              <select id="cap-opt-vocab" title="Explicit wording requires an uncensored vision model." value={vocabulary} onChange={(e) => setVocabulary(e.target.value)}
+              <select id="cap-opt-vocab" title="Explicit wording requires an uncensored model." value={vocabulary} onChange={(e) => setVocabulary(e.target.value)}
                 className={inputCls}>
                 {VOCABULARY_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
               </select>
@@ -407,8 +407,8 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
 
             {/* Caption length preset */}
             {effectiveFormat !== 'krea' && <div className="flex flex-col gap-1">
-              <label htmlFor="cap-opt-length" className="text-sm font-medium text-content">Caption length</label>
-              <select id="cap-opt-length" title="Length is a target. Standard uses the engine default." value={length} onChange={(e) => setLength(e.target.value)}
+              <label htmlFor="cap-opt-length" className="text-sm font-medium text-content">Caption Length</label>
+              <select id="cap-opt-length" title="Standard uses the engine default. Other lengths are targets." value={length} onChange={(e) => setLength(e.target.value)}
                 className={inputCls}>
                 {CAPTION_LENGTH_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
               </select>
@@ -419,7 +419,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
                 move a family between columns — these toggles can. */}
             {showAppearance && (
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-content">Appearance in captions</span>
+              <span className="text-sm font-medium text-content">Caption Appearance</span>
               {!policyActive && !appearanceDirty && (
                 <p className="text-xs text-content-subtle leading-relaxed">
                   Default policy active.
@@ -449,7 +449,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
                 })}
               </div>
               <p className="text-xs text-content-subtle leading-relaxed">
-                Always omitted: {APPEARANCE_LOCKED.join(', ')}.
+                Always Omitted {APPEARANCE_LOCKED.join(', ')}.
               </p>
             </div>
             )}
@@ -457,7 +457,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
             {/* Signature traits (character only): stripped from every caption. */}
             {showAppearance && (
             <div className="flex flex-col gap-1">
-              <label htmlFor="cap-opt-signatures" className="text-sm font-medium text-content">Signature traits</label>
+              <label htmlFor="cap-opt-signatures" className="text-sm font-medium text-content">Signature Traits</label>
               <textarea id="cap-opt-signatures" value={signatureTags} rows={2}
                 onChange={(e) => setSignatureTags(e.target.value)}
                 placeholder="e.g. tattoo, scar, earring, armor"
@@ -472,7 +472,7 @@ export default function CaptionOptionsPopover({ datasetId, trainType, kind, onCl
 
             {/* Extra instructions */}
             <div className="flex flex-col gap-1">
-              <label htmlFor="cap-opt-instructions" className="text-sm font-medium text-content">Extra instructions</label>
+              <label htmlFor="cap-opt-instructions" className="text-sm font-medium text-content">Extra Instructions</label>
               <textarea id="cap-opt-instructions" value={instructions} rows={3}
                 onChange={(e) => setInstructions(e.target.value)}
                 placeholder="e.g. Always name the visible clothing colors and the time of day."

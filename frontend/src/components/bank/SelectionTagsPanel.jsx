@@ -32,13 +32,13 @@ export default function SelectionTagsPanel({ tagRow, tagPicked, onToggle, onClea
       </div>
       {tagRow.frozen && (
         <p className="m-0 text-2xs text-content-subtle">
-          Held from the selection you filtered on.
+          From previous selection
         </p>
       )}
       {tagRow.rows.length === 0 ? (
         !(tagRow.uncaptioned > 0 && tagRow.counted === 0) && (
           <p className="m-0 text-xs leading-snug text-content-muted">
-            No caption here has a word worth filtering on.
+            No caption keywords.
           </p>
         )
       ) : (
@@ -65,7 +65,7 @@ export default function SelectionTagsPanel({ tagRow, tagPicked, onToggle, onClea
       ))}
       {tagPicked.size > 0 && (
         <p className="m-0 text-2xs text-content-muted">
-          {tagFilterSummary(tagPicked)} Matched as whole words, in captions and file names.
+          {tagFilterSummary(tagPicked)} Matches whole words in captions and filenames.
         </p>
       )}
     </div>

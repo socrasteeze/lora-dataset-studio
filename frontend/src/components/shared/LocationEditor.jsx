@@ -130,7 +130,7 @@ export function LocationEditor({
       {job && (
         <div className="space-y-1" role="status" aria-live="polite">
           <p className="text-xs text-content-muted">{job.phase === 'unknown'
-            ? 'Move status is unknown. The folder was not changed; reload to check before starting another move.'
+            ? 'Move status unknown. Reload before moving again.'
             : moveLabel(job)}</p>
           {busy && (
             <div className="h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-surface-raised">

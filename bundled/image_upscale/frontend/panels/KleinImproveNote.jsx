@@ -220,7 +220,7 @@ export default function KleinImproveNote({
             disabled={saving || !server.loaded}
             value={loraPreset}
             onChange={(e) => setLoraPreset(e.target.value)}
-            title="Saved for every Klein improvement"
+            title="Applies to all Klein improvements."
             className={`${controlHeight()} min-w-0 flex-1 rounded-md border border-border bg-surface px-2 text-base text-content disabled:opacity-50`}
           >
             <option value="" className="bg-surface-overlay">None</option>
@@ -302,7 +302,7 @@ export default function KleinImproveNote({
         className={`${controlHeight()} inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-surface text-sm text-content hover:bg-surface-raised disabled:opacity-40`}
       >
         <span aria-hidden="true">✎</span>
-        {open ? 'Close Editor' : 'Edit prompt'}
+        {open ? 'Close Editor' : 'Edit Prompt'}
       </button>
       {open && server.loaded && (
         <div data-testid="klein-improve-editor"

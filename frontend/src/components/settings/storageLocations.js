@@ -37,7 +37,7 @@ export function movePercent(job) {
 
 export function moveLabel(job) {
   if (!job) return '';
-  if (job.phase === 'scanning') return 'Looking at what has to move';
+  if (job.phase === 'scanning') return 'Checking Files';
   if (job.phase === 'error') return job.error || 'The move failed.';
   if (job.phase === 'done') return 'Move complete.';
   const pct = movePercent(job);
@@ -56,9 +56,8 @@ export function relocationChoices({ validation, currentSize } = {}) {
   if (validation.default) {
     return [{
       id: 'adopt',
-      label: 'Use the default folder',
-      detail: 'Back to the folder inside the app’s data directory. Files already '
-        + 'written elsewhere stay where they are.',
+      label: 'Use Default Folder',
+      detail: 'Files in other folders stay there.',
     }];
   }
   const out = [];
@@ -67,20 +66,16 @@ export function relocationChoices({ validation, currentSize } = {}) {
     && validation.free_bytes < currentSize;
   out.push({
     id: 'move',
-    label: known ? `Move the ${formatSize(currentSize)} already there` : 'Move what is already there',
+    label: known ? `Move ${formatSize(currentSize)}` : 'Move Files',
     detail: tooBig
-      ? `That drive has ${formatSize(validation.free_bytes)} free · less than the `
-        + `${formatSize(currentSize)} to move. Free some space first.`
-      : 'Everything is copied first; the old folder is only removed once every '
-        + 'file has landed.',
+      ? `${formatSize(validation.free_bytes)} free. Free up enough space for ${formatSize(currentSize)}.`
+      : 'The app removes the old folder after copying all files.',
     disabled: !!tooBig,
   });
   out.push({
     id: 'adopt',
-    label: 'Start using it empty',
-    detail: 'The new folder is used from now on. Nothing is copied and nothing '
-      + 'is deleted · the old folder keeps its files, and the app stops looking '
-      + 'at them.',
+    label: 'Switch Without Moving',
+    detail: 'The app stops using the old files but keeps them on disk.',
   });
   return out;
 }

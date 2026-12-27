@@ -60,13 +60,9 @@ export default function DescribeShotsDialog({ captionModel, initialStyle, onLaun
         className="flex w-full max-w-lg max-h-[92vh] flex-col overflow-hidden rounded-xl border border-border bg-surface-overlay shadow-2xl">
         <header className="shrink-0 space-y-1 border-b border-border p-4">
         <h2 className="flex items-center gap-2 text-base font-bold text-content">
-          🗣 Describe shots
+          🗣 Describe Shots
           <HelpBadge topic="video-captions" />
         </h2>
-        <p className="text-sm text-content-muted">
-          Watches each shot and writes what happens in it · the caption a
-          training run reads as the shot&rsquo;s prompt.
-        </p>
         {/* WHICH ENGINE, before the click: this app also drives Ollama,
             LM Studio and JoyCaption for images, so without this line the fair
             guess is "it goes through Ollama" — and the wrong guess costs
@@ -136,7 +132,7 @@ export default function DescribeShotsDialog({ captionModel, initialStyle, onLaun
         </fieldset>
 
         <fieldset>
-          <legend className="text-sm font-medium text-content">Which shots</legend>
+          <legend className="text-sm font-medium text-content">Which Shots</legend>
           <div className="mt-1 space-y-1.5">
             <label className="flex cursor-pointer items-start gap-2 rounded-md border border-border bg-surface-raised px-3 py-2 text-sm text-content has-[:checked]:border-sky-400/70 has-[:checked]:bg-sky-500/10">
               <input type="radio" name="describe-scope" checked={!recaption}
@@ -144,8 +140,7 @@ export default function DescribeShotsDialog({ captionModel, initialStyle, onLaun
               <span className="min-w-0">
                 <span className="font-semibold">Only shots without a caption</span>
                 <span className="block text-xs text-content-muted">
-                  Resumes where the last pass stopped. Shots that already have a
-                  caption keep it · including one written with another wording.
+                  Keeps existing captions.
                 </span>
               </span>
             </label>
@@ -153,10 +148,9 @@ export default function DescribeShotsDialog({ captionModel, initialStyle, onLaun
               <input type="radio" name="describe-scope" checked={recaption}
                 onChange={() => setRecaption(true)} className="mt-0.5" />
               <span className="min-w-0">
-                <span className="font-semibold">Rewrite every caption with this wording</span>
+                <span className="font-semibold">Rewrite All Captions</span>
                 <span className="block text-xs text-content-muted">
-                  Recaptions the whole bank. What you edited by hand is kept
-                  unless you also tick the box below.
+                  Manual edits stay unless you overwrite them.
                 </span>
               </span>
             </label>
@@ -164,7 +158,7 @@ export default function DescribeShotsDialog({ captionModel, initialStyle, onLaun
               <label className="ml-6 flex cursor-pointer items-center gap-2 text-xs text-content-muted">
                 <input type="checkbox" checked={includeEdited}
                   onChange={(e) => setIncludeEdited(e.target.checked)} />
-                Also overwrite the captions I edited by hand
+                Overwrite Manual Edits
               </label>
             )}
           </div>

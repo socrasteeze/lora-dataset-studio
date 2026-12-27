@@ -72,15 +72,12 @@ export default function KleinCompareDialog({
       <div ref={dialogRef}
         className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-border bg-surface-overlay p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-content">⚖ Compare Klein models</h3>
+          <h3 className="text-sm font-semibold text-content">⚖ Compare Klein Models</h3>
           <button type="button" onClick={onClose} disabled={!!running} aria-label="Close"
             className="text-xl leading-none text-content-subtle hover:text-content disabled:opacity-40">×</button>
         </div>
         <p className="text-xs leading-relaxed text-content-muted">
-          Each ticked model repaints the <b>same flagged image</b>, same zones, same
-          seed · so what differs between the results is the model, nothing else. The
-          original is never modified; this is a preview, exactly like the detection
-          window&apos;s sample.
+          Models use the <b>same image</b>, zones and seed. The original stays unchanged.
         </p>
 
         <div className="flex flex-wrap gap-2">
@@ -97,7 +94,7 @@ export default function KleinCompareDialog({
         <div className="flex items-center gap-2">
           <button type="button" onClick={run} disabled={!!running || !ticked.length}
             className="rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-gray-950 disabled:opacity-50">
-            {ran ? 'Run again (same image & seed)' : `Run on ${ticked.length} model${ticked.length > 1 ? 's' : ''}`}
+            {ran ? 'Rerun Comparison' : `Run on ${ticked.length} model${ticked.length > 1 ? 's' : ''}`}
           </button>
           {busyText && (
             <span role="status" aria-live="polite" className="text-xs text-content-muted">{busyText}</span>

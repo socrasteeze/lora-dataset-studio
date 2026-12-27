@@ -25,7 +25,7 @@ const facts = readFileSync(new URL('../../../utils/generatedImageFacts.js', impo
 
 test('both prompt surfaces render the Trigger word checkbox', () => {
   for (const src of [promptField, runSetup]) {
-    assert.match(src, /Trigger word/);
+    assert.match(src, /Trigger Word/);
     assert.match(src, /onInjectTrigger/);
     assert.match(src, /checked=\{injectTrigger\}/);
   }
@@ -74,14 +74,14 @@ test('the canvas lifts ONE state to both the blend panel and the run panel', () 
 
 test('the stack surfaces stop promising an injection the box cancels', () => {
   assert.match(canvasBlend, /injectTrigger = true/);
-  assert.match(canvasBlend, /unticked · no trigger word is added/);
+  assert.match(canvasBlend, /Trigger word disabled\./);
   assert.match(stackPanel, /injectTrigger = true/);
-  assert.match(stackPanel, /unticked · no trigger words are injected/);
+  assert.match(stackPanel, /No triggers apply\./);
   // Compare page passes its live state to the launch-side stack panel…
   assert.match(comparison, /<LoraStackPanel[\s\S]*?injectTrigger=\{injectTrigger\}/);
   // …and the RUN-side composition panel reads the run's own cells, not the box.
   assert.match(comparison, /injectTrigger=\{!cells\.some\(\(c\) => c\.inject_trigger === false\)\}/);
-  assert.match(stackComposition, /NOT injected/);
+  assert.match(stackComposition, /No triggers applied\./);
 });
 
 test('the studio viewer shows the shared facts, which say when a cell ran without the trigger', () => {

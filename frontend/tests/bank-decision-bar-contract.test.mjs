@@ -78,13 +78,13 @@ test('Reject is left of Keep in one even row, Undecide and Clear selection the n
   // The Dataset bulk bar's word for the same action (DatasetGrid.jsx). "Skip"
   // belongs to the review lightbox, where it really skips; "CLR" said nothing.
   assert.match(bar, />\s*↺ Undecide\s*</)
-  assert.match(bar, />\s*Clear selection\s*</)
+  assert.match(bar, />\s*Clear Selection\s*</)
   assert.doesNotMatch(bar, />\s*Skip\s*</)
   assert.doesNotMatch(bar, />\s*CLR\s*</)
   assert.match(read('src/components/dataset/DatasetGrid.jsx'), />↺ Undecide</,
     'Bank and Dataset name the undecide action the same way')
   assert.match(bar, /aria-label="Clear selection"/)
-  assert.match(bar, /title="Set these images back to undecided"/)
+  assert.match(bar, /title="Mark Undecided"/)
 })
 
 test('the undo offer moved into the bar and out of the page header', () => {

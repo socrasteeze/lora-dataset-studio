@@ -30,15 +30,15 @@ export function captionFrequencyEntries(captions, mode = 'prose', limit = 30) {
 
 const CATEGORY_COPY = {
   character: {
-    frequencyHelp: 'Repeated details can become baked into the character. Remove unwanted outfits, poses or settings so they remain prompt-controllable; identity words are handled by the identity-leak check.',
+    frequencyHelp: 'Repeated outfits, poses or settings can become part of the character.',
     leakSummary: 'Identity terms should stay out of captions',
   },
   concept: {
-    frequencyHelp: 'These are recurring subject and scene terms. The concept itself must stay absent (the concept-leak check handles that); remove unrelated repeated details that could become tied to the trigger.',
+    frequencyHelp: 'Use the leak check to find captions that name the concept.',
     leakSummary: 'Concept terms should stay out of captions',
   },
   style: {
-    frequencyHelp: 'Repeated subjects and objects can bias a style LoRA toward specific content. Keep useful content descriptions, balance accidental repetition, and keep aesthetic, medium or artist terms out so the visual style is learned from the images.',
+    frequencyHelp: 'Repeated subjects can bias a style LoRA. Captions should omit style terms.',
     leakSummary: 'Aesthetic terms should stay out of captions',
   },
 }
@@ -56,10 +56,10 @@ export function captionCategoryCopy(kind = 'character', mode = 'prose') {
 
 export function recaptionConfirmation(kind = 'character', count = 0, asserted = 0) {
   const rule = kind === 'concept'
-    ? 'The new captions will describe the scene while leaving the recurring concept unspoken.'
+    ? 'New captions omit the concept.'
     : kind === 'style'
-      ? 'The new captions will describe image content while leaving the aesthetic/style unspoken.'
-      : 'The new captions will describe the scene without describing the character identity.'
+      ? 'New captions omit the style.'
+      : 'New captions omit identity traits.'
   // `count` is what the pass will actually rewrite: hand-written ('asserted')
   // captions are spared by the server, so quoting them here would announce work
   // the pass refuses to do.

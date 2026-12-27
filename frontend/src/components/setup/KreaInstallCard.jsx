@@ -112,7 +112,7 @@ export default function KreaInstallCard({ caps, onDone }) {
     <section className="lds-section py-4 sm:py-5">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <h3 className="text-base font-semibold text-content">
-          Krea 2 Edit · optional second local engine
+          Krea 2 Edit
           <HelpBadge topic="setup-krea-install" className="ml-2" />
         </h3>
         {phase === 'running' && (
@@ -122,16 +122,12 @@ export default function KreaInstallCard({ caps, onDone }) {
         )}
       </div>
       <p className="mt-1 text-sm text-content-muted">
-        Re-stages one reference photo · new angle, framing, light, background · while keeping
-        the face, with no character LoRA. It needs a community node pack and four model files
-        (<span className="whitespace-nowrap">~20 GB</span>), so it is installed on request, not
-        by &ldquo;Install everything&rdquo;. Klein alone is enough to build datasets.
+        Requires a node pack and four models (<span className="whitespace-nowrap">~20 GB</span>).
       </p>
 
       {!dirValid ? (
         <p className="mt-3 text-xs text-content-subtle">
-          Point the app at a valid ComfyUI folder first (the ComfyUI step) · the node pack and
-          the weights go inside it.
+          Select a valid ComfyUI folder first.
         </p>
       ) : nothingToInstall ? (
         // "Nothing left to download" is NOT "the engine works". This banner used to
@@ -141,15 +137,14 @@ export default function KreaInstallCard({ caps, onDone }) {
         // same one that page reads — and, when it is not ready, the same sentence.
         readiness.ready ? (
           <p className="mt-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-content">
-            ✓ Krea 2 Edit is ready · nothing left to install.
+            ✓ Krea 2 Edit is ready.
           </p>
         ) : (
           <p className="mt-3 break-words rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-content">
             {readiness.reason || '⚠ Krea 2 Edit is not ready yet.'}
             {!readiness.verified && (
               <span className="mt-1 block text-content-muted">
-                Every file is downloaded. ComfyUI is not answering, so the app could not
-                check that Krea can actually run · start ComfyUI and re-check.
+                Files downloaded. Start ComfyUI to verify Krea.
               </span>
             )}
           </p>
@@ -187,7 +182,7 @@ export default function KreaInstallCard({ caps, onDone }) {
           </ul>
           <button type="button" onClick={start} disabled={phase === 'running'}
             className="mt-4 w-full rounded-lg border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary disabled:opacity-50 sm:w-auto">
-            {phase === 'running' ? 'Installing' : `Install Krea 2 Edit (${plan.length})`}
+            {phase === 'running' ? 'Installing' : `Install Krea (${plan.length})`}
           </button>
         </>
       )}
@@ -197,9 +192,7 @@ export default function KreaInstallCard({ caps, onDone }) {
           because until the restart the engine card stays red. */}
       {needsRestart && (
         <p className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-content">
-          ⚠ The node pack is installed but ComfyUI has not loaded it yet.
-          <span className="text-content-muted"> ComfyUI only registers custom nodes at startup ·
-            restart it, then this page turns green on its own.</span>
+          ⚠ Restart ComfyUI to load the installed nodes.
         </p>
       )}
 

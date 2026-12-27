@@ -77,7 +77,7 @@ export function LoraMergePlan({ plan, busy = false, disabled = false, onStart = 
 
       <button type="button" onClick={onStart} disabled={busy || disabled}
         className="min-h-10 lg:min-h-0 mt-1 rounded-md border border-primary/50 bg-primary/20 px-2.5 py-1 font-semibold text-white hover:bg-primary/30 disabled:opacity-40">
-        {busy ? 'Starting' : 'Merge into a full model'}
+        {busy ? 'Starting' : 'Merge Model'}
       </button>
     </div>
   );
@@ -125,15 +125,14 @@ function LoraMergeOutcome({ state }) {
         </p>
         <p className="m-0 mt-1 opacity-85">
           {HONESTY_NOTE}
-          {' '}Quantize it to fp8 if you want the smaller file ComfyUI loads.
-        </p>
+          {' '}</p>
       </div>
     );
   }
   if (state.status === 'cancelled') {
     return (
       <p className="m-0 mt-1.5 text-amber-200 text-2xs leading-relaxed" role="status">
-        ■ Stopped. The partial file was removed; the base and the LoRAs are untouched.
+        ■ Stopped. Only the partial file was removed.
       </p>
     );
   }
@@ -342,7 +341,7 @@ export default function LoraMergeTool({
         <button type="button" onClick={askPlan}
           disabled={disabled || busy || running || !canAskPlan(basePath, rows)}
           className="min-h-10 rounded-lg border border-primary/40 bg-primary/20 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-40 lg:min-h-0">
-          Check this merge
+          Check Merge
         </button>
       </div>
 

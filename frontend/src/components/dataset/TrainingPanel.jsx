@@ -168,10 +168,9 @@ function FullTransformerAdvancedRecipe({ stepsOverride, setStepsOverride, disabl
     <section aria-label="Locked Krea 2 full-model recipe"
       className="rounded-xl border border-sky-400/35 bg-sky-500/[0.07] p-3 text-xs">
       <div className="flex flex-col gap-1">
-        <span className="font-semibold text-sky-100">Recipe sent to AI Toolkit</span>
+        <span className="font-semibold text-sky-100">AI Toolkit Recipe</span>
         <span className="text-sky-200/85 leading-relaxed">
-          The server locks these values for full-model training. LoRA/LoKr presets and settings
-          are not shown or applied.
+          Full-model settings are locked. LoRA and LoKr settings do not apply.
         </span>
       </div>
 
@@ -604,7 +603,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
       try {
         const saved = await ds.setDatasetTrainingMode?.(TRAINING_MODE_LORA, nextSelection);
         if (!saved) {
-          setTrainingModeError('The new recipe was not saved. The full-model recipe and previous selection are unchanged.');
+          setTrainingModeError('Recipe not saved. The previous selection still applies.');
           return;
         }
         const savedType = saved.trainType ?? t;
@@ -624,7 +623,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           base: savedBase,
           variant: savedVariant,
         } : current);
-        toast.info('This recipe is not compatible with full-model training. LoRA mode was saved.');
+        toast.info('LoRA mode saved. This recipe requires LoRA mode.');
         try {
           const info = await ds.trainBaseInfo?.();
           if (info) {
@@ -637,7 +636,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           const checkpointData = await ds.listCheckpoints?.(savedBase, savedType, savedVariant);
           setStepsInfo(checkpointData?.recommended_steps_info || null);
         } catch {
-          toast.warning('LoRA mode was saved, but the new family details will refresh later.');
+          toast.warning('LoRA mode saved. Family details are pending.');
         }
       } catch (error) {
         setTrainingModeError(error?.message || 'Could not save the new training recipe.');
@@ -701,7 +700,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
     } catch {
       // Persistence succeeded: keep the new family truthful and let the normal
       // effects retry base/steps instead of rolling the UI back to stale state.
-      toast.warning('Training family saved, but its base/step details could not be refreshed yet.');
+      toast.warning('Family saved. Could not refresh the base model and steps.');
     } finally {
       setTrainTypeBusy(false);
     }
@@ -916,12 +915,12 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           })
         : null;
       if (!saved) {
-        setTrainingModeError('The training mode was not saved. The previous selection is unchanged.');
+        setTrainingModeError('Training mode unchanged. Save again.');
         return false;
       }
       if (nextMode === TRAINING_MODE_FULL_TRANSFORMER && saved.slider?.enabled !== false) {
-        setTrainingModeError('The server did not confirm that Slider was disabled atomically. The displayed selection is unchanged.');
-        toast.error('The switch to full-model training was not confirmed with Slider disabled. Refresh and try again.');
+        setTrainingModeError('Could not confirm Slider was disabled. Selection unchanged.');
+        toast.error('Could not confirm full-model mode with Slider off. Refresh and retry.');
         return false;
       }
       const canonicalMode = normalizeTrainingMode(
@@ -949,7 +948,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
       } : current);
       return true;
     } catch (error) {
-      setTrainingModeError(error?.message || 'The training mode was not saved. The previous selection is unchanged.');
+      setTrainingModeError(error?.message || 'Training mode unchanged. Save again.');
       toast.error(error?.message || 'Could not save the training mode');
       return false;
     } finally {
@@ -1009,7 +1008,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
 
       // Do not claim LoRA when persistence failed. Re-read the canonical recipe
       // and put every selector back on the server state instead.
-      setTrainingModeError('Automatic fallback to LoRA failed. The saved recipe has been restored.');
+      setTrainingModeError('Could not switch to LoRA. Restored the saved recipe.');
       try {
         const info = await ds.trainBaseInfo?.();
         if (alive && info) {
@@ -1159,7 +1158,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
       payload = continueSource.dataset_id === ds.currentId
         ? explicitRunContinuation(continueSource, payload) : null;
       if (!payload) {
-        setContinueError('This run has no listed checkpoint for this dataset. Refresh its checkpoints and try again.');
+        setContinueError('No checkpoint listed. Refresh checkpoints and retry.');
         return;
       }
     }
@@ -1409,7 +1408,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
     const tree = await ensureLineageTree();
     if (!tree) return;
     if (!lineageNodeById(tree, recordId)) {
-      toast.error('This run is not in the lineage tree (filtered out by the current base/family).');
+      toast.error('The current base or family filter hides this run.');
       return;
     }
     setCkptDetailId(recordId);
@@ -1418,7 +1417,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
     const tree = await ensureLineageTree();
     if (!tree) return;
     if (!lineageNodeById(tree, recordId)) {
-      toast.error('This run is not in the lineage tree (filtered out by the current base/family).');
+      toast.error('The current base or family filter hides this run.');
       return;
     }
     setCkptDiffIds((cur) => toggleDiffSelection(cur, recordId));
@@ -1669,7 +1668,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
   const coreContinueLanes = {
     local: fullMode
       ? { available: false,
-          reason: 'Full-model training is cloud-only. Switch back to LoRA to continue this local checkpoint.' }
+          reason: 'Switch to LoRA to continue locally. Full models require cloud training.' }
       : caps.aitoolkit?.valid === false
       ? { available: false,
           reason: 'Configure ai-toolkit in Settings.' }
@@ -1679,7 +1678,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
         : { available: true },
     cloud: fullMode
       ? { available: false,
-          reason: 'Continuing a full model is not available in this MVP. Switch back to LoRA to continue a LoRA.' }
+          reason: 'Full models cannot resume. Switch to LoRA to continue a LoRA.' }
       : !caps.cloud_training
       ? { available: false,
           reason: 'Local training only.' }
@@ -1732,7 +1731,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               </span>
               {/* Full progress bar, loss curve and samples live on the Runs hub —
                   this panel's own TrainingProgress only covers THIS dataset. */}
-              <Link to="/cloud" title="View progress, loss and samples"
+              <Link to="/cloud"
                 className="min-h-10 lg:min-h-0 inline-flex shrink-0 items-center whitespace-nowrap px-1 py-0.5 text-indigo-300 hover:text-indigo-200 text-2xs font-medium underline decoration-indigo-300/40">
                 Open Runs ↗
               </Link>
@@ -1837,7 +1836,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 { target: 'run' })}
               title="Open failed run folder"
               className="shrink-0 px-2 py-1 rounded-lg bg-red-500/20 border border-red-400/40 text-red-100 text-2xs font-semibold">
-              <FolderOpen aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Open run folder
+              <FolderOpen aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Open Run Folder
             </button>
             <span className="min-w-0 text-red-300/80">{view.note}</span>
           </div>
@@ -1975,12 +1974,12 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
         {status.in_progress && (
           <>
             <button type="button"
-              title="Stops training. Saved checkpoints are kept. ComfyUI gets the GPU back."
+              title="Stops training. Saved checkpoints are kept. ComfyUI resumes."
               onClick={async () => {
                 const who = status.current?.name ? `“${status.current.name}”` : 'this dataset';
                 if (!window.confirm(`Stop the training run for ${who}?\n\n`
-                  + 'The training process is terminated and the pending local training queue is cleared. '
-                  + 'Checkpoints already saved remain available, and ComfyUI gets the GPU back.')) return;
+                  + 'This stops training and clears the local queue. '
+                  + 'Saved checkpoints stay. ComfyUI regains GPU access.')) return;
                 await ds.stopTraining();
                 refreshStatus();
               }}
@@ -1993,7 +1992,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           <button type="button" disabled={queued || baseBlocksTrain} onClick={enqueue}
             title={baseBlocksTrain
               ? baseBlockTitle
-              : `Train THIS dataset on “${baseLabel}” once the current training finishes`}
+              : `Queue this dataset on “${baseLabel}” after training.`}
             className={`${btnShape()} bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-semibold`}>
             {queued ? '✓ Queued' : '➕ Queue Training'}
           </button>
@@ -2069,7 +2068,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
         </div>
         {sliderOn && (
           <>
-            <p className="m-0 text-xs text-content-subtle">Slider training uses the two prompts and skips captions and masks.</p>
+            <p className="m-0 text-xs text-content-subtle">Slider training ignores captions and masks.</p>
             <div className="grid gap-2 sm:grid-cols-2">
               <label className="flex flex-col gap-1">
                 <span className="text-content-muted text-xs font-medium">Positive Prompt *</span>
@@ -2077,7 +2076,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   onChange={(e) => setSliderDraft((d) => ({ ...d, positive: e.target.value }))}
                   onBlur={saveSliderField('positive')}
                   placeholder="e.g. very muscular body, defined muscles"
-                  title="What +strength amplifies (and −strength removes). Describe the EXTREME of the trait."
+                  title="Describe the trait at maximum strength."
                   className={fieldClass({ size: 'md' })} />
               </label>
               <label className="flex flex-col gap-1">
@@ -2086,7 +2085,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   onChange={(e) => setSliderDraft((d) => ({ ...d, negative: e.target.value }))}
                   onBlur={saveSliderField('negative')}
                   placeholder="e.g. skinny, frail body, thin arms"
-                  title="The opposite of the positive prompt. Negative strength amplifies this prompt."
+                  title="Negative strength amplifies this prompt."
                   className={fieldClass({ size: 'md' })} />
               </label>
               <label className="flex flex-col gap-1">
@@ -2095,7 +2094,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   onChange={(e) => setSliderDraft((d) => ({ ...d, target_class: e.target.value }))}
                   onBlur={saveSliderField('target_class')}
                   placeholder="Optional target class"
-                  title="The base concept whose representation slides (e.g. 'person'). Leave empty for a global slider (detail, lighting)."
+                  title="Leave blank for a global slider."
                   className={fieldClass({ size: 'md' })} />
               </label>
               <label className="flex flex-col gap-1">
@@ -2110,7 +2109,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             </div>
             <div className="grid min-w-0 grid-cols-2 items-end gap-2 [&_select]:w-full">
               <label className="flex min-w-0 flex-col gap-1 text-xs text-content-muted"
-                title="How hard the training pushes along the positive↔negative direction (trainer default 3). Higher = stronger effect per strength unit, higher collapse risk.">
+                title="Higher values increase the effect and risk of collapse. Default 3.">
                 Guidance
                 <select value={String(slider?.guidance ?? 3)} disabled={sliderBusy}
                   onChange={(e) => saveSlider({ guidance: Number(e.target.value) })}
@@ -2121,7 +2120,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 </select>
               </label>
               <label className="flex min-w-0 flex-col gap-1 text-xs text-content-muted"
-                title="Weight of the anchor loss (trainer default 1). Only used when an anchor prompt is set.">
+                title="Requires an anchor prompt. Default 1.">
                 Anchor
                 <select value={String(slider?.anchor_strength ?? 1)} disabled={sliderBusy || !(slider?.anchor || '').trim()}
                   onChange={(e) => saveSlider({ anchor_strength: Number(e.target.value) })}
@@ -2185,7 +2184,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           className="min-h-10 cursor-pointer select-none py-2 text-sm font-semibold text-content lg:min-h-0">
           {fullMode ? (
             <>
-              ⚙️ Locked full-model recipe · steps
+              ⚙️ Locked Recipe Steps
               <span className="ml-2 font-normal text-sky-200/80 text-2xs">
                 Krea 2 Raw · 1024 · cloud
               </span>
@@ -2231,7 +2230,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 </optgroup>
               )}
               {communityBuiltins.length > 0 && (
-                <optgroup label="Built-in (community starting points)">
+                <optgroup label="Community Presets">
                   {communityBuiltins.map((p) => (
                     <option key={p.id} value={p.id} title={p.description || undefined}>
                       ◌ {p.name}
@@ -2240,7 +2239,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 </optgroup>
               )}
               {visiblePresets.some((p) => !p.builtin) && (
-                <optgroup label="My presets">
+                <optgroup label="My Presets">
                   {visiblePresets.filter((p) => !p.builtin).map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
@@ -2251,12 +2250,12 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             <div className="training-preset-actions">
             <button type="button" onClick={applyPreset}
               disabled={!selPreset || presetBusy || trainTypeBusy}
-              title="Replace this dataset's advanced settings with the selected preset"
+              title="Replaces advanced settings."
               className={`${btnShape()} bg-primary/20 border border-primary/40 text-content font-semibold hover:bg-primary/30`}>
               Apply
             </button>
             <button type="button" onClick={savePreset} disabled={presetBusy || trainTypeBusy}
-              title="Save this dataset's current advanced settings as a named preset"
+              title="Save preset"
               className={btnClass()}>
               <Save aria-hidden="true" className="h-4 w-4 shrink-0" />Save Current
             </button>
@@ -2267,7 +2266,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               ⬆ Import
             </button>
             <button type="button" onClick={exportPreset} disabled={!selPreset || presetBusy}
-              title="Download the selected preset as a shareable JSON file"
+              title="Download JSON preset"
               className={btnClass()}>
               ⬇ Export
             </button>
@@ -2324,7 +2323,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 ))}
                 {/* Local-only: a free path to a .safetensors of the SAME architecture. */}
                 {customSupported && (
-                  <option value={CUSTOM_BASE_SENTINEL}>Custom weights (local file)</option>
+                  <option value={CUSTOM_BASE_SENTINEL}>Local Weights</option>
                 )}
               </select>
               {/* Z-Image variants are distinct training recipes, even with the
@@ -2336,9 +2335,9 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   aria-label="Z-Image training recipe"
                   title="Turbo requires the v2 adapter."
                   className={fieldClass({ size: 'sm' })}>
-                  <option value="turbo">Turbo · adapter v2</option>
+                  <option value="turbo">Turbo · Adapter v2</option>
                   <option value="base">Base · non-distilled</option>
-                  <option value="deturbo">De-Turbo · no adapter</option>
+                  <option value="deturbo">De-Turbo · No Adapter</option>
                 </select>
               )}
               {/*
@@ -2454,17 +2453,17 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             )}
             {needsConversion && !baseConverted && !convertRunning && (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-amber-300 text-2xs">⚠ Base must be converted before training (~12 GB, a few min, one time only).</span>
+                <span className="text-amber-300 text-2xs">⚠ Convert the base once before training (~12 GB).</span>
                 <button type="button" onClick={doPrepareBase}
                   className="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-2xs font-semibold">
-                  ⚙️ Convert the base
+                  ⚙️ Convert Base
                 </button>
               </div>
             )}
             {convertRunning && (
               <span className="text-indigo-300 text-2xs flex items-center gap-1.5">
                 <span className="inline-block w-3 h-3 border-2 border-indigo-400/40 border-t-indigo-400 rounded-full animate-spin" aria-hidden />
-                Converting the base (~a few minutes)
+                Converting Base
               </span>
             )}
             {baseConverted && (
@@ -2489,7 +2488,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     className={`${fieldClass({ size: 'sm' })} w-full max-w-[520px] font-mono`} />
                 </label>
                 <label className="flex flex-col gap-0.5">
-                  <span className="text-content text-2xs">Text encoder path or repo</span>
+                  <span className="text-content text-2xs">Text Encoder Source</span>
                   <input type="text" value={tePath} onChange={(e) => setTePath(e.target.value)}
                     spellCheck={false} placeholder="leave empty to use the checkpoint's own text encoders"
                     aria-label="SDXL text encoder path or HF repo"
@@ -2540,7 +2539,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
 
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-content text-xs w-28 shrink-0">Save checkpoint</span>
+                <span className="text-content text-xs w-28 shrink-0">Save Checkpoint</span>
                 <select value={String(advSave)} onChange={(e) => saveAdv({ save_every: Number(e.target.value) })}
                   aria-label="Checkpoint frequency"
                   className={fieldClass({ size: 'sm' })}>
@@ -2551,7 +2550,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
 
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-content text-xs w-28 shrink-0">Saves kept</span>
+                <span className="text-content text-xs w-28 shrink-0">Saves Kept</span>
                 <select value={String(adv?.max_step_saves ?? 4)}
                   onChange={(e) => saveAdv({ max_step_saves: Number(e.target.value) })}
                   aria-label="Maximum intermediate saves kept"
@@ -2563,7 +2562,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
 
             <div className="grid grid-cols-1 items-start gap-x-8 gap-y-3 xl:col-span-2 xl:grid-cols-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-content text-xs w-28 shrink-0">Preview every</span>
+                <span className="text-content text-xs w-28 shrink-0">Preview Every</span>
                 <select value={String(advSampleEvery)} onChange={(e) => saveAdv({ sample_every: Number(e.target.value) })}
                   disabled={adv?.disable_sampling}
                   aria-label="Preview sample frequency"
@@ -2576,7 +2575,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   <input type="checkbox" checked={Boolean(adv?.disable_sampling)}
                     onChange={(e) => saveAdv({ disable_sampling: e.target.checked })}
                     className="h-4 w-4 rounded border-border bg-surface accent-indigo-500" />
-                  <span>No previews</span>
+                  <span>No Previews</span>
                 </label>
                 <HelpBadge topic="training.disable_sampling" />
               </div>
@@ -2663,7 +2662,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 {advNetworkType === 'lokr' && (
                   <div className="flex items-center gap-2 flex-wrap mt-1">
                     <span className="text-content text-xs w-28 shrink-0 inline-flex items-center gap-1">
-                      LoKr factor<HelpBadge topic="training.lokr_factor" />
+                      LoKr Factor<HelpBadge topic="training.lokr_factor" />
                     </span>
                     <select value={advLokrFactor == null ? 'auto' : String(advLokrFactor)}
                       onChange={(e) => saveAdv({ lokr_factor: e.target.value === 'auto' ? 'auto' : Number(e.target.value) })}
@@ -2784,7 +2783,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-content text-xs w-28 shrink-0 inline-flex items-center gap-1">
-                    Memory saving<HelpBadge topic="training.memory_saving" />
+                    Memory Saving<HelpBadge topic="training.memory_saving" />
                   </span>
                   <span className="text-content-subtle text-2xs">
                     {advMemStateLabel}
@@ -2793,7 +2792,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     <button type="button"
                       onClick={() => saveAdv(Object.fromEntries(MEMORY_KEYS.map((k) => [k, 'auto'])))}
                       className="ml-auto text-2xs text-content-subtle hover:text-content underline underline-offset-2">
-                      Reset to default
+                      Reset to Default
                     </button>
                   )}
                 </div>
@@ -2834,7 +2833,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-content-muted text-xs w-28 shrink-0">Batch size</span>
+                    <span className="text-content-muted text-xs w-28 shrink-0">Batch Size</span>
                     <select value={String(advBatch)}
                       onChange={(e) => saveAdv({ batch_size: Number(e.target.value) })}
                       aria-label="Training batch size"
@@ -2907,7 +2906,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               {/* Network dropout */}
               <div className="flex flex-col gap-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-content text-xs w-28 shrink-0">Network dropout</span>
+                  <span className="text-content text-xs w-28 shrink-0">Network Dropout</span>
                   <select value={String(advDropout)}
                     onChange={(e) => saveAdv({ dropout: e.target.value === '0' ? 'off' : Number(e.target.value) })}
                     aria-label="Network dropout"
@@ -2921,7 +2920,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               {advTimestepSupported && (
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-content text-xs w-28 shrink-0">Timestep weighting</span>
+                    <span className="text-content text-xs w-28 shrink-0">Timestep Weighting</span>
                     <select value={advTimestep} onChange={(e) => saveAdv({ timestep_type: e.target.value })}
                       aria-label="Timestep weighting"
                       className={fieldClass({ size: 'sm' })}>
@@ -2963,7 +2962,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               {/* Gradient accumulation (effective batch) */}
               <div className="flex flex-col gap-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-content text-xs w-28 shrink-0">Effective batch</span>
+                  <span className="text-content text-xs w-28 shrink-0">Effective Batch</span>
                   <select value={String(advGradAccum)} onChange={(e) => saveAdv({ grad_accum: Number(e.target.value) })}
                     aria-label="Gradient accumulation"
                     className={fieldClass({ size: 'sm' })}>
@@ -3005,19 +3004,15 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               asked for. Neither happens: the user answers, once. */}
           {maskedCarryOver && (
             <div className="rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 flex flex-col gap-2 text-2xs">
-              <span className="text-content leading-relaxed">
-                <b>Masked training is now a dataset setting</b>, shared across your
-                browsers and devices instead of living in this one. This browser had it
-                turned <b>off</b>; datasets default to <b>on</b>. Which do you want here?
-              </span>
+              <span className="text-content leading-relaxed">Masking was off in this browser. It defaults to on for each dataset.</span>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => answerMaskedCarryOver(false)}
                   className="px-2 py-1 rounded border border-border text-content-muted hover:text-content hover:bg-surface-raised">
-                  Turn it off for this dataset
+                  Disable Masking
                 </button>
                 <button type="button" onClick={() => answerMaskedCarryOver(true)}
                   className="px-2 py-1 rounded border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10">
-                  Keep masking on
+                  Keep Masking On
                 </button>
               </div>
             </div>
@@ -3026,8 +3021,8 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           {!status.in_progress && keptCount >= 10 && (
             <label className="flex items-center gap-1.5 text-content-subtle text-2xs"
               title={stepsInfo?.rationale
-                ? `${stepsInfo.rationale} Leave empty to use it; applies to Train, Add to queue and Schedule.`
-                : `Target training steps. Leave empty for the backend's ${typeLabel} / ${checkpointVariantLabel(trainType, variant)} adaptive recipe. Applies to Train, Add to queue and Schedule.`}>
+                ? `${stepsInfo.rationale} Leave blank to use this value.`
+                : `Leave blank for adaptive steps (${typeLabel} / ${checkpointVariantLabel(trainType, variant)}).`}>
               <span className="uppercase text-content-muted text-2xs">Steps</span>
               <input type="number" min={500} step={100}
                 value={stepsOverride}
@@ -3045,8 +3040,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
           {zimageTurboLongRun && (
             <p role="status" className="m-0 rounded-md border border-amber-400/35 bg-amber-400/[0.08] px-2 py-1.5 text-amber-200 text-2xs leading-relaxed">
               ⚠ Turbo long-run warning. Target is {effectiveTargetSteps} steps
-              (over {ZIMAGE_TURBO_LONG_RUN_STEPS}). Turbo is distilled and can degrade or overfit on a long run;
-              this does not block launch, but a lower cap plus best-checkpoint selection is safer.
+              (over {ZIMAGE_TURBO_LONG_RUN_STEPS}). Long Turbo runs can overfit. Consider fewer steps and select the best checkpoint.
             </p>
           )}
 
@@ -3090,7 +3084,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
       {Array.isArray(status.queue) && status.queue.length > 0 && (
         <div id="ds-training-queue" tabIndex={-1} data-workspace-focus
           className="flex flex-col gap-1 rounded-lg border border-indigo-400/30 bg-indigo-500/5 px-3 py-2 scroll-mt-20">
-          <span className="text-content-muted text-2xs uppercase">Training queue ({status.queue.length})</span>
+          <span className="text-content-muted text-2xs uppercase">Training Queue ({status.queue.length})</span>
           {status.queue_waiting_for ? (
             <span role="status" className="text-indigo-200/90 text-2xs">
               Waiting for {status.queue_waiting_for}.
@@ -3134,8 +3128,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
       {fullMode
         ? (
           <p className="m-0 text-content-subtle text-2xs">
-            Full model: a small LoRA-sized dataset is only a smoke test; quality requires a much
-            larger, more varied, deduplicated collection.
+            Full models need large, varied datasets without duplicates. Small sets can only verify setup.
           </p>
         )
         : sliderOn
@@ -3236,14 +3229,13 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             </p>
           ) : (
             <p className="m-0 text-content-subtle text-2xs">
-              Dataset version: <span className="text-content font-semibold">v{datasetState.version}</span> · unchanged since training
+              Dataset Version <span className="text-content font-semibold">v{datasetState.version}</span> · unchanged since training
             </p>
           ))}
           <PluginSlot slot="training.tool" surface="dataset" family={checkpointTrainType} />
           <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 [&>*]:min-w-0">
             {/* The handler reloads both views without passing the click event as a base. */}
             <button type="button" onClick={refreshCheckpoints}
-              title="Reload checkpoints and the visible run graph for this results filter"
               className={`${btnClass()} col-span-full sm:col-span-1`}>
               ↻ Refresh
             </button>
@@ -3254,7 +3246,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               className={`${SEGMENT_GROUP_CLASS} col-span-full sm:col-span-1`}>
               <button type="button" onClick={() => setCkView('graph')}
                 aria-pressed={checkpointsView === 'graph'}
-                title="View runs and checkpoints as a graph"
                 className={`${btnShape()} min-w-0 font-semibold `
                   + (checkpointsView === 'graph'
                     ? 'bg-indigo-500 text-gray-950 shadow-sm '
@@ -3263,7 +3254,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               </button>
               <button type="button" onClick={() => setCkView('list')}
                 aria-pressed={checkpointsView === 'list'}
-                title="Flat list of this run's steps"
                 className={`${btnShape()} min-w-0 font-semibold `
                   + (checkpointsView === 'list'
                     ? 'bg-surface-raised text-content shadow-sm '
@@ -3283,7 +3273,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             <button type="button"
               onClick={() => postTrain(`/api/dataset/${ds.currentId}/train/open-folder`,
                 { target: 'run', ...trainingRunSelection(checkpointBase, checkpointTrainType, checkpointVariant) })}
-              title="Open this run's output folder (raw checkpoints, samples, training log)"
+              title="Open run folder"
               className={btnClass()}>
               <FolderOpen aria-hidden="true" className="h-4 w-4 shrink-0" />Run Folder
             </button>
@@ -3297,7 +3287,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
               {(!datasetGraph || datasetGraph.loading) && (
                 <div className="flex items-center gap-2 text-content-subtle text-xs">
                   <span aria-hidden className="h-3 w-3 animate-spin rounded-full border-2 border-border-strong border-t-indigo-400" />
-                  Building the graph
+                  Building Graph
                 </div>
               )}
               {datasetGraph?.error && <p className="m-0 text-rose-300/80 text-xs">{datasetGraph.error}</p>}
@@ -3327,7 +3317,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                         return tree;
                       }} />
                   : <p className="m-0 text-content-subtle text-xs">
-                      No runs yet
+                      No Runs Yet
                     </p>
               )}
             </div>
@@ -3349,7 +3339,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     </span>
                     {li && (
                       <Link to={`/cloud#${runRowDomId(li.source, li.id)}`}
-                        title="Jump to this run on the Runs page"
                         className="ml-auto min-h-10 lg:min-h-0 inline-flex items-center px-1 py-0.5 text-violet-300 hover:text-violet-200 text-2xs font-medium underline decoration-violet-300/40">
                         View in Runs ↗
                       </Link>
@@ -3365,7 +3354,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   onClick={findBestEpoch}
                   title="Face scoring requires ML extras."
                   className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-2xs font-semibold disabled:opacity-40">
-                  <Trophy aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{bestEpochBusy ? 'Scoring samples' : 'Find best epoch'}
+                  <Trophy aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{bestEpochBusy ? 'Scoring Samples' : 'Find Best Epoch'}
                 </button>
                 {/* A local training in flight no longer locks this button: the
                     dialog offers the cloud lane, and closes the local one with its
@@ -3375,12 +3364,12 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     || (status.in_progress && !continueLanes.cloud.available)}
                   onClick={() => { setContinueInitialStep(null); setContinueSource(null); setContinueError(null); setContinueOpen(true); }}
                   title={!checkpointMatchesTraining
-                    ? 'To continue this run, select the same LoRA family, base and variant in Training first'
+                    ? 'Match the training family, base and variant to continue.'
                     : status.in_progress
                       ? 'Local training is in progress.'
                       : 'Resume from a checkpoint'}
                   className="ml-auto px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-2xs font-semibold disabled:opacity-40">
-                  ▶ Continue training
+                  ▶ Continue Training
                 </button>
               </div>
               {/* A disabled button whose only explanation is a title= reads as a DEAD
@@ -3388,15 +3377,13 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                   State it in the panel, like the Find-best-epoch lines just below. */}
               {!checkpointMatchesTraining && (
                 <p className="m-0 text-amber-300 text-2xs">
-                  ▶ Continue is off: these checkpoints come from a different LoRA family,
-                  base or variant than the one selected in Training above. Match them to
-                  continue this run.
+                  ▶ Match the training family, base and variant to continue.
                 </p>
               )}
               {checkpointMatchesTraining && status.in_progress
                 && !continueLanes.cloud.available && (
                 <p className="m-0 text-amber-300 text-2xs">
-                  ▶ Continue is off while a training runs on this machine.
+                  ▶ Wait for local training to finish.
                   {' '}{continueLanes.cloud.reason}
                 </p>
               )}
@@ -3436,7 +3423,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                       try { await ds.importCheckpoint(c.filename, checkpointBase, checkpointTrainType, checkpointVariant); }
                       finally { loadCheckpoints(checkpointBase, checkpointTrainType, checkpointVariant); }
                     },
-                    importTitle: `Deploy this checkpoint into ComfyUI's ${checkpointLorasLabel} folder so you can test and generate with it`,
+                    importTitle: `Deploy to ComfyUI’s ${checkpointLorasLabel} folder.`,
                   })}
                   <button type="button"
                     onClick={async () => {
@@ -3446,7 +3433,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                       if (d.ok === false) toastTrainError(d, 'Delete failed');
                       loadCheckpoints(checkpointBase, checkpointTrainType, checkpointVariant);
                     }}
-                    title="Move this checkpoint to the trash (recoverable until the trash is emptied in Settings)"
+                    title="Recoverable until you empty the trash in Settings."
                     className="px-2 py-0.5 rounded bg-red-500/15 border border-red-500/40 text-red-300">
                     <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
@@ -3471,9 +3458,9 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                     if (d.ok === false) toastTrainError(d, 'Cleanup failed');
                     loadCheckpoints(checkpointBase, checkpointTrainType, checkpointVariant);
                   }}
-                  title="Keep the final (+ the best-epoch pick if scored) and move every other checkpoint of this run to the trash"
+                  title="Keeps the final and best checkpoints. Moves the rest to trash."
                   className="px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/30 text-red-200 text-2xs font-semibold">
-                  <Eraser aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Clean up this run
+                  <Eraser aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Clean Up Run
                 </button>
                 <span className="text-content-subtle text-2xs">
                   Keeps final{bestEpoch?.available ? ' + best' : ''}. Moves the rest to trash.
@@ -3550,7 +3537,6 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                         </button>
                         </>)}
                         <Link to={`/cloud#${runRowDomId('cloud', g.run_id)}`}
-                          title="Jump to this run on the Runs page"
                           className="min-h-10 lg:min-h-0 inline-flex items-center px-1 py-0.5 text-sky-300 hover:text-sky-200 text-2xs font-medium underline decoration-sky-300/40">
                           View in Runs ↗
                         </Link>
@@ -3637,7 +3623,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
                       looks as if the LoRA were off. */}
                   {c.arch_mismatch && (
                     <span
-                      title={`LDS reads this file as a ${c.arch_label || c.arch_mismatch} LoRA, not ${checkpointLorasLabel}. It still runs here. If its images look as if the LoRA were off, this is the likely reason.`}
+                      title={`This ${c.arch_label || c.arch_mismatch} LoRA may have no effect under ${checkpointLorasLabel}.`}
                       className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 whitespace-nowrap">
                       ⚠ reads as {c.arch_label || c.arch_mismatch}
                     </span>
@@ -3685,21 +3671,15 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
             <h3 className="m-0 text-content font-bold text-sm">
               ⚠ Previous run found ({resumeAsk.final ? 'complete' : 'stopped'} · step {resumeAsk.latest})
             </h3>
-            <p className="m-0 text-content-muted text-xs leading-relaxed">
-              Training will <b className="text-content">resume that LoRA</b> from its last
-              checkpoint. Anything it learned from images you have since removed stays in
-              its weights. If the dataset changed, start fresh instead: the old run is
-              archived (not deleted) and checkpoints already imported into ComfyUI are kept.
-            </p>
+            <p className="m-0 text-content-muted text-xs leading-relaxed">Resuming retains what the LoRA learned from removed images. Starting fresh archives the run and keeps imported checkpoints.</p>
             <div className="flex items-center gap-2 flex-wrap">
               <button type="button" onClick={() => resolveResume('fresh')}
                 className="px-3 py-1.5 rounded-lg bg-gradient-primary text-gray-950 text-sm font-semibold">
-                ↺ Start fresh
+                ↺ Start Fresh
               </button>
               <button type="button" onClick={() => resolveResume('continue')}
-                title="Choose the checkpoint and explicitly restore either its full verified state or its weights only."
                 className="px-3 py-1.5 rounded-lg border border-border bg-surface text-content text-sm hover:bg-surface-raised">
-                ▶ Choose how to continue
+                ▶ Choose Checkpoint
               </button>
               <button type="button" onClick={() => resolveResume(null)}
                 className="ml-auto px-3 py-1.5 rounded-lg text-content-muted hover:text-content text-sm">

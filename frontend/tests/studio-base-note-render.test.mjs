@@ -36,7 +36,7 @@ test('the note reaches the install that has no base picker at all', () => {
   const html = render({ baseNote: NOTE, zModels: [] })
   assert.ok(html.includes('krea2_turbo_fp8_scaled.safetensors'),
     'the note vanished on the one install it was written for')
-  assert.ok(!html.includes('Base model (multi)'),
+  assert.ok(!html.includes('Base Model (multi)'),
     'this install has nothing to pick between — the picker must stay hidden')
 })
 

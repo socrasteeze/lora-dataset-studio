@@ -94,7 +94,7 @@ test('a refused write names the pass holding it, with its progress', () => {
   assert.equal(
     reason,
     '⚡ Variation generation is running on this dataset — 12 / 64. '
-    + 'Wait for it to finish, or press ⏹ Stop in the banner at the top of the workspace.')
+    + 'Wait or press ⏹ Stop.')
 
   const busyMarkup = tile({ busy: true, busyReason: reason })
   // BOTH channels, on every refused write: `title` is what a mouse user reads,
@@ -126,7 +126,7 @@ test('a pass that cannot be stopped from here does not point at a Stop button', 
   const reason = datasetBusyReason({ kind: 'training_export', done: 0, total: 0 })
   assert.match(reason, /^🎓 Training export is running on this dataset\./)
   assert.doesNotMatch(reason, /Stop/)
-  assert.match(reason, /inspecting and selecting stay available/)
+  assert.match(reason, /You can still inspect and select images/)
 })
 
 test('a locally-tracked lock with no server snapshot still says something', () => {
@@ -174,8 +174,8 @@ test('what the pass blocks is said in words, not only in a tooltip', () => {
   // A title is unreadable on a touch screen, which is where "nothing works"
   // was reported. One visible line, above the grid.
   const html = gridHtml({ busy: true, activity: GENERATING })
-  assert.match(html, /Edits, captions and deletes wait for the pass above to finish/)
-  assert.match(html, /inspecting an image and ticking a selection still work/)
+  assert.match(html, /Edits and deletions must wait/)
+  assert.match(html, /You can still inspect and select images/)
   // It appears only while something is actually holding the dataset.
-  assert.doesNotMatch(gridHtml({}), /Edits, captions and deletes wait/)
+  assert.doesNotMatch(gridHtml({}), /Edits and deletions must wait/)
 })

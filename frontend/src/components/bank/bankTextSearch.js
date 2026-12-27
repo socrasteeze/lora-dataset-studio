@@ -193,9 +193,9 @@ export function limitsSentence(engine = 'clip') {
 // two thirds of the trait is gone for two points of relevance; 1.0 buys the last
 // third at ten. Hence Normal in the middle, and Strong labelled as a trade.
 export const PUSH_DOWN_STRENGTHS = [
-  { value: 0.3, label: 'Gentle', hint: 'nudges them back, keeps the ranking intact' },
-  { value: 0.6, label: 'Normal', hint: 'removes about two thirds of them from the top' },
-  { value: 1, label: 'Strong', hint: 'pushes hardest, and loosens how well the rest fits' },
+  { value: 0.3, label: 'Gentle', hint: 'Preserves ranking' },
+  { value: 0.6, label: 'Normal', hint: 'Removes about two thirds of top matches' },
+  { value: 1, label: 'Strong', hint: 'May reduce relevance' },
 ]
 
 export const PUSH_DOWN_DEFAULT_STRENGTH = 0.6

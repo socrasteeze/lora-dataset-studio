@@ -1066,7 +1066,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
     <div className="lds-section flex flex-col gap-3 py-3">
       <div className="flex items-center gap-2">
         <Clapperboard aria-hidden="true" className="h-4 w-4" />
-        <h2 className="text-content font-semibold text-sm">Generate variations</h2>
+        <h2 className="text-content font-semibold text-sm">Generate Variations</h2>
       </div>
 
       {/* Subject type — WHAT the reference is. Anything but Human switches the
@@ -1075,7 +1075,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
           dataset; changing it reloads the shot list and its default preset. */}
       <div className="lds-section flex flex-col gap-1 py-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-content-muted text-2xs uppercase">Subject type</span>
+          <span className="text-content-muted text-2xs uppercase">Subject Type</span>
           <div role="radiogroup" aria-label="Subject type" className="flex flex-wrap gap-1">
             {SUBJECT_TYPES.map((st) => (
               <button key={st} type="button" role="radio" aria-checked={subject === st}
@@ -1210,7 +1210,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
         <div className="lds-section py-2">
           <KreaDial
             id="variation-output-size-dial"
-            label="Output size (MP)"
+            label="Output Size (MP)"
             topic="variations.output_megapixels"
             value={variationMpValue}
             min={VARIATION_MP_MIN}
@@ -1230,7 +1230,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
         <details className="lds-section open:pb-2"
           onToggle={(e) => { if (e.currentTarget.open) requestHelpTip('klein-tuning-open'); }}>
           <summary className="cursor-pointer select-none px-2.5 py-1.5 text-xs text-content font-semibold">
-            <Monitor aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Klein tuning
+            <Monitor aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Klein Tuning
             <span className="ml-2 font-normal text-content-subtle text-2xs">
               model file · consistency LoRA {loraStrength <= 0 ? 'off' : loraStrength.toFixed(2)}
               {' · '}{kleinStepsValue} steps
@@ -1266,7 +1266,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
                 kind of control. */}
             <KreaDial
               id="klein-steps-dial"
-              label="Sampler steps"
+              label="Sampler Steps"
               topic="klein.generation_steps"
               value={kleinStepsValue}
               min={KLEIN_STEPS_MIN}
@@ -1350,7 +1350,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
       {isKrea && krAvailable && (
         <details className="lds-section open:pb-2">
           <summary className="cursor-pointer select-none px-2.5 py-1.5 text-xs text-content font-semibold">
-            <Dna aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Krea 2 Edit tuning
+            <Dna aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Krea 2 Tuning
             <span className="ml-2 font-normal text-content-subtle text-2xs">
               reference grounding {groundingDescription(groundingValue)}
               {` · ${stepsValue} steps · reference pull ${refBoostValue} · identity ${identityStrengthValue}`}
@@ -1375,17 +1375,17 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
                   one you reach for when the whole run looks wrong rather than
                   slightly off. Empty = let the resolver elect one. */}
               <label className="flex flex-col gap-1 min-w-0">
-                <span className="text-content-muted text-2xs">Krea 2 base model</span>
+                <span className="text-content-muted text-2xs">Krea 2 Base</span>
                 <GlobalModelPicker
                   section="krea" field="base_model" slot="krea_base_model"
-                  label="Krea 2 base model"
+                  label="Krea 2 Base"
                   value={kreaBaseModel}
                   onSaved={setKreaBaseModel}
                 />
               </label>
               <KreaDial
                 id="krea-grounding-dial"
-                label="Reference grounding"
+                label="Reference Grounding"
                 topic="krea.grounding_px"
                 value={groundingValue}
                 min={KREA_GROUNDING_MIN}
@@ -1397,7 +1397,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
               />
               <KreaDial
                 id="krea-steps-dial"
-                label="Sampler steps"
+                label="Sampler Steps"
                 topic="krea.steps"
                 value={stepsValue}
                 min={KREA_STEPS_MIN}
@@ -1409,7 +1409,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
               />
               <KreaDial
                 id="krea-ref-boost-dial"
-                label="Reference pull"
+                label="Reference Pull"
                 topic="krea.ref_boost"
                 value={refBoostValue}
                 min={KREA_REF_BOOST_MIN}
@@ -1421,7 +1421,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
               />
               <KreaDial
                 id="krea-identity-lora-strength-dial"
-                label="Identity LoRA strength"
+                label="Identity LoRA Strength"
                 topic="krea.identity_lora_strength"
                 value={identityStrengthValue}
                 min={KREA_IDENTITY_STRENGTH_MIN}
@@ -1485,7 +1485,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
           <button type="button" onClick={saveCurrentPreset} disabled={!selected.size}
             aria-label="Save the current shot selection as a custom preset"
             className="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 text-2xs font-semibold text-indigo-200 hover:bg-primary/20 disabled:opacity-40">
-            ＋ Save preset
+            ＋ Save Preset
           </button>
           <span className="ml-auto flex items-center gap-2 flex-wrap text-2xs text-content-subtle" aria-hidden="true">
             {['face', 'bust', 'body', 'back'].map((fr) => (
@@ -1685,7 +1685,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
               </span>
               <button type="button" onClick={removeAllImported}
                 className="ml-auto px-1.5 py-px rounded border border-border text-content-subtle hover:text-white text-2xs">
-                Remove all
+                Remove All
               </button>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-1.5">
@@ -1888,7 +1888,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
         </summary>
         <div className="px-2.5 pt-1 flex flex-col gap-2">
           <label className="flex flex-col gap-1">
-            <span className="text-content-muted text-2xs">All shots</span>
+            <span className="text-content-muted text-2xs">All Shots</span>
             <input value={gSuffix} maxLength={300}
               onChange={(e) => setGSuffix(e.target.value)}
               placeholder="e.g. shot on 35mm film, warm tones"
@@ -1912,7 +1912,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
         {selected.size > 0 && (
           <button type="button" onClick={() => setSelected(new Set())}
             className={btnClass({ variant: 'ghost' })}>
-            ✕ Deselect all
+            ✕ Deselect All
           </button>
         )}
         <label className="text-content-muted text-2xs flex items-center"
@@ -1928,7 +1928,7 @@ export default function VariationCatalog({ trainType, datasetId = null, onGenera
         <DevicePicker value={deviceId} onChange={setDeviceId} kind="comfy"
           className="text-2xs [&_select]:min-h-10 lg:[&_select]:min-h-0 lg:[&_select]:h-8 lg:[&_select]:py-0" />
         {!hasRef && (
-          <span className="text-amber-300 text-2xs">Set a reference photo first</span>
+          <span className="text-amber-300 text-2xs">Set Reference First</span>
         )}
         {/* Never a silently empty batch: an unchecked engine grid, an empty shot
             selection or a run over the server's per-batch cap all SAY why the

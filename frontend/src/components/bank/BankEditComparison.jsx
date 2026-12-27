@@ -9,7 +9,7 @@ export default function BankEditComparison({ bankId, image }) {
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-2">
       {failed && <p role="alert" className="text-center text-sm text-amber-200">
-        The previous version is unavailable. Its file may have changed or been removed.
+        Previous version unavailable.
       </p>}
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
         {[['Before last edit', before], ['Current version', url]].map(([label, src]) => (

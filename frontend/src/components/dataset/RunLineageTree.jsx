@@ -98,14 +98,14 @@ function LineageNode({ row, onSelect, index }) {
             </span>
           )}
           {node.origin_unknown && (
-            <span className="italic" title="This run resumed from an earlier checkpoint, but its source run predates lineage tracking">
-              origin not recorded
+            <span className="italic" title="Source run unknown.">
+              Origin Unknown
             </span>
           )}
           {node.has_superseded_tail && (
             <span className="inline-flex items-center gap-0.5 text-amber-300/70"
-              title="A later run resumed from an earlier step of this one · its subsequent saves were set aside on disk (kept, never deleted)">
-              <span aria-hidden>⋯</span>set-aside saves
+              title="Later saves remain on disk after resuming an earlier step.">
+              <span aria-hidden>⋯</span>Set-Aside Saves
             </span>
           )}
         </div>
@@ -157,7 +157,7 @@ export default function RunLineageTree({ tree, loading, error, onSelect, onConti
     return (
       <div className="lds-lineage-in flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-content-subtle text-2xs">
         <span aria-hidden className="h-3 w-3 animate-spin rounded-full border-2 border-border-strong border-t-indigo-400" />
-        Resolving lineage
+        Resolving Lineage
       </div>
     );
   }

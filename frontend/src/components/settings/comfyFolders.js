@@ -9,24 +9,24 @@
 
 export const COMFY_FOLDER_FIELDS = [
   {
-    key: 'output_dir', id: 'comfyui-output-dir', label: 'Output folder override',
+    key: 'output_dir', id: 'comfyui-output-dir', label: 'Output Folder',
     derived: 'output',
-    help: 'Where finished images are read back from. Set this when ComfyUI runs with --output-directory.',
+    help: 'Match --output-directory when set.',
   },
   {
-    key: 'input_dir', id: 'comfyui-input-dir', label: 'Input folder override',
+    key: 'input_dir', id: 'comfyui-input-dir', label: 'Input Folder',
     derived: 'input',
-    help: 'Where source images are dropped for ComfyUI to pick up. Set this when ComfyUI runs with --input-directory.',
+    help: 'Match --input-directory when set.',
   },
   {
-    key: 'models_dir', id: 'comfyui-models-dir', label: 'Models folder override',
+    key: 'models_dir', id: 'comfyui-models-dir', label: 'Models Folder',
     derived: 'models',
-    help: 'Scanned for checkpoints and training bases. extra_model_paths.yaml is still read on top of this.',
+    help: 'ComfyUI also reads extra_model_paths.yaml.',
   },
   {
-    key: 'loras_dir', id: 'comfyui-loras-dir', label: 'LoRAs folder override',
+    key: 'loras_dir', id: 'comfyui-loras-dir', label: 'LoRAs Folder',
     derived: 'models/loras',
-    help: 'Where trained LoRAs are installed so ComfyUI can load them. Leave empty to follow extra_model_paths.yaml, which wins over the default folder when a profile is marked is_default.',
+    help: 'Leave blank to use extra_model_paths.yaml.',
   },
 ]
 

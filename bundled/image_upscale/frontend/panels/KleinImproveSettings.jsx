@@ -3,18 +3,18 @@ import { defaultValueAt } from '@lds/plugin-sdk/data'
 const IMPROVE_KNOBS = [
   { key: 'improve_megapixels', label: 'Output size (MP)',
     min: 0.5, max: 8, step: 0.5,
-    hint: 'Output resolution in megapixels.' },
+    hint: 'Megapixels' },
   { key: 'improve_base_lora_strength', label: 'Enhancement LoRA',
     min: 0, max: 2, step: 0.05,
-    hint: 'Zero turns it off. Try 0.5-0.8.' },
+    hint: 'Set to 0 to disable.' },
   // Drives klein.consistency_strength, which enqueue_klein_edit clamps to 1.5 — the
   // UI must not offer a value the engine pulls back. It anchors COMPOSITION, not
   // identity: it was mislabelled "Character LoRA" when these knobs first shipped.
   { key: 'improve_consistency_strength', label: 'Consistency strength', slider: true,
     min: 0, max: 1.5, step: 0.05,
-    hint: 'Holds the composition and background. High values resist the edit.' },
+    hint: 'Higher values limit changes.' },
   { key: 'improve_steps', label: 'Steps',
-    min: 1, max: 50, step: 1, hint: 'More steps = slower, usually cleaner.' },
+    min: 1, max: 50, step: 1, hint: 'More steps take longer.' },
 ]
 export default function KleinImproveSettings({ config, setField, configDefaults, promptDefaults }) {
 const ip = config.identity_prompts || {}

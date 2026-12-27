@@ -221,10 +221,10 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
     setSaving(true); setError(''); setSetupRequired(false);
     const selection = finishDrag() ?? box;
     try {
-      if (await action(selection) === false) throw new Error('The crop was not saved. Your selection is still here.');
+      if (await action(selection) === false) throw new Error('Crop not saved. Retry with the current selection.');
       if (inline && mounted.current) setBox(null);
     } catch (failure) {
-      if (mounted.current) setError(failure.message || 'The crop was not saved. Your selection is still here.');
+      if (mounted.current) setError(failure.message || 'Crop not saved. Retry with the current selection.');
     } finally {
       savingRef.current = false;
       if (mounted.current) setSaving(false);
@@ -392,7 +392,7 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
             onError={() => {
               setFrame(null); setBox(null);
               if (activePreview && shownUrl !== imageUrl) setPreview({ imageUrl, url: imageUrl, size: null });
-              else setError(inline ? 'Could not load this image.' : 'The image could not load. Close the editor and try again.');
+              else setError(inline ? 'Could not load this image.' : 'Close the editor and reopen the image.');
             }}
             className={`max-h-full max-w-full object-fill select-none block ${inline && !box ? 'cursor-crosshair' : ''}`}
             style={fit == null ? undefined : { width: '100%', height: '100%' }} />}
@@ -427,7 +427,6 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
             <option value="head">{inline ? 'Head' : 'Face & Head'}</option>
           </select>
           <button type="button" onClick={autoCenter} disabled={!nat || busy || !validCropConfidence(cropConfidence)} aria-busy={autoBusy}
-            title="Find and save a crop"
             className="min-h-11 min-w-0 whitespace-nowrap rounded-lg bg-white/10 px-2 py-2 text-sm font-semibold text-white disabled:opacity-40">
             {autoBusy ? 'Detecting' : 'Auto-Crop'}
           </button>
@@ -436,7 +435,7 @@ export function CropEditor({ imageUrl, onCancel, onConfirm, onReset,
           {inline && aspectChips}
         </div>
         {!inline && <AutoCropOptions enabled confidence={cropConfidence} onConfidenceChange={setCropConfidence}
-          disabled={busy} note="Auto-Crop saves immediately if confidence meets the minimum." />}
+          disabled={busy} note="Auto-Crop saves immediately at or above the minimum confidence." />}
         {error && <p role="alert" className="break-words text-sm text-rose-200">{error}</p>}
         {setupRequired && <a href="/#/setup" target="_blank" rel="noopener noreferrer"
           className="flex min-h-10 items-center text-sm text-white underline">Open Setup</a>}

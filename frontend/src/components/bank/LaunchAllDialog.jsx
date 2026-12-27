@@ -239,7 +239,7 @@ export default function LaunchAllDialog({
                     </p>
                   )}
                   <label className="flex items-center gap-1.5 text-sm text-content"
-                    title="Marks one image Keep before applying quality flags. Uses an existing keeper when available.">
+                    title="Keeps one image before applying flags. Prefers an existing keeper.">
                     <input type="checkbox" checked={resolveDups}
                       onChange={(e) => setResolveDups(e.target.checked)} />
                     ≈ Duplicates · keep best
@@ -269,7 +269,7 @@ export default function LaunchAllDialog({
               {error}
             </span>
             <span className="mt-1 block text-2xs text-content-subtle">
-              Your selection is kept · adjust and try again.
+              Selection retained. Try again.
             </span>
           </div>
         )}
@@ -284,7 +284,6 @@ export default function LaunchAllDialog({
           </button>
           {onQueue && (
             <button type="button" onClick={queue} disabled={nRun === 0}
-              title="Add to queue: line this bank up to run when the ones ahead of it finish · never fails for a busy GPU."
               className="min-h-10 rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm font-semibold text-content hover:bg-surface disabled:opacity-50 lg:min-h-0">
               Queue
             </button>

@@ -12,7 +12,7 @@ const history = read("../../../../../../bundled/video/frontend/studio/video/Vide
 
 test('every finished clip offers ⏭ Continue, and a continuation names its parent on the card', () => {
   assert.match(history, /clip\.status === 'done' && onContinue && \(/);
-  assert.match(history, /Use the last frame as the next start frame/);
+  assert.match(history, /Appends a clip starting at the last frame/);
   assert.match(history, /clip\.nr_of \|\| clip\.vfi_of \|\| clip\.continues_of/);
   assert.match(history, /'continues'/);
 });

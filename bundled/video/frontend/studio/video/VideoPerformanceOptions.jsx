@@ -43,7 +43,7 @@ export default function VideoPerformanceOptions({ options, value, onChange, refe
       <input type="checkbox" checked={fused} onChange={(e) => onChange({ fused: e.target.checked, accel: '', eros: false, light: false, steps: '' })} />
       H3 Fused Turbo
     </label>}
-    {fused && <p className="text-xs text-content-muted">Turbo is already merged; no acceleration LoRA. Auto uses 8 steps.</p>}
+    {fused && <p className="text-xs text-content-muted">Turbo includes acceleration. Auto uses 8 steps.</p>}
     {needs('fused', fused) && <p role="status" className="break-words text-xs text-amber-200">Place your Fused weight in ComfyUI models/diffusion_models, then refresh: {status.fused.filename}. No automatic download is configured for this weight.</p>}
     <label className="flex flex-col gap-1 text-xs text-content-muted">H3 attention
       <select aria-label="H3 attention" className={select} value={value.h3_attention || 'auto'} onChange={(e) => e.target.value === 'sage' ? enableAttention({ h3_attention: 'sage' }) : onChange({ h3_attention: e.target.value })}>
@@ -51,9 +51,9 @@ export default function VideoPerformanceOptions({ options, value, onChange, refe
       </select>
     </label>
     <label className="flex min-h-10 items-center gap-2 text-xs text-content">
-      <input type="checkbox" checked={!!value.h3_spectrum} onChange={(e) => e.target.checked ? enableAttention({ h3_spectrum: true }) : onChange({ h3_spectrum: false })} /> Spectrum · forecast intermediate steps
+      <input type="checkbox" checked={!!value.h3_spectrum} onChange={(e) => e.target.checked ? enableAttention({ h3_spectrum: true }) : onChange({ h3_spectrum: false })} /> Spectrum
     </label>
-    <p className="text-2xs text-content-subtle">Sage and Spectrum can run together. They turn off Sparse and VDN. Spectrum can change detail and motion; compare the result with the same seed.</p>
+    <p className="text-2xs text-content-subtle">Sage and Spectrum disable Sparse and VDN. Spectrum may change detail and motion.</p>
     <label className="flex flex-col gap-1 text-xs text-content-muted">Video decoding
       <select aria-label="Video decoding" className={select} value={value.h3_video_vae || 'fp16'} onChange={(e) => onChange({ h3_video_vae: e.target.value })}>
         <option value="fp16">FP16 VAE</option><option value="int8">INT8 VAE · less weight memory</option>
@@ -64,11 +64,11 @@ export default function VideoPerformanceOptions({ options, value, onChange, refe
         <option value="native">Native writer</option><option value="fast">Fast H.264 · veryfast / CRF 16</option>
       </select>
     </label>
-    <p className="text-2xs text-content-subtle">Fast recording keeps audio and completes the MP4 before making it playable. It speeds up saving, not sampling.</p>
+    <p className="text-2xs text-content-subtle">Playback starts after the MP4 finishes saving.</p>
     {needs('sage', value.h3_attention === 'sage') && <><p role="status" className="text-xs text-amber-200">{status.sage.hint}</p><Prepare action={status.sage.action} label="Install H3 attention switch" onRefresh={onRefresh} /></>}
     {needs('spectrum', value.h3_spectrum) && <Prepare action={status.spectrum.action} label="Install Spectrum" onRefresh={onRefresh} />}
     {needs('int8', value.h3_video_vae === 'int8') && <Prepare action={status.int8.action} label="Download INT8 video VAE" restart={false} onRefresh={onRefresh} />}
     {needs('fast', value.h3_video_writer === 'fast') && <Prepare action={status.fast.action} label="Install fast MP4 writer" onRefresh={onRefresh} />}
-    {onRefresh && <button type="button" className="min-h-10 rounded-md border border-border px-2 text-xs text-content-muted" onClick={onRefresh}>Refresh performance availability</button>}
+    {onRefresh && <button type="button" className="min-h-10 rounded-md border border-border px-2 text-xs text-content-muted" onClick={onRefresh}>Refresh</button>}
   </div>;
 }

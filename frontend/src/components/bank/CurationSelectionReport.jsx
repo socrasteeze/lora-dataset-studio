@@ -14,13 +14,12 @@ export default function CurationSelectionReport({ result, selected, onDismiss, o
           onClick={onDismiss}>Dismiss</button>
       </div>
       {result.multi_person && <p className="text-content-muted">{multiPersonSummary(result)}</p>}
-      <p className="text-content-muted">Selection only. Image status and source files stay unchanged.</p>
-      {!unchanged && <p className="text-content-muted">The current selection has {selected?.size || 0} images. This report describes the last shortlist.</p>}
-      {result.shortfall > 0 && <p className="text-amber-300">{result.shortfall} slots remain empty after the current constraints.</p>}
+      {!unchanged && <p className="text-content-muted">The current selection has {selected?.size || 0} images. Report shows the last selection.</p>}
+      {result.shortfall > 0 && <p className="text-amber-300">{result.shortfall} slots remain empty.</p>}
       <p className="text-content-muted">{result.duplicate_omitted} duplicate candidates omitted. {result.below_minimum} below the match cutoff. {result.quality_unknown} without quality measurements.</p>
-      {result.missing_locked > 0 && <p className="text-amber-300">{result.missing_locked} pins were unavailable in this filtered, indexed pool.</p>}
+      {result.missing_locked > 0 && <p className="text-amber-300">{result.missing_locked} pins unavailable in this filter or index.</p>}
       {result.unknown_match_count > 0 && <div className="space-y-1">
-        <p className="text-amber-300">{result.unknown_match_count} images have no usable face match. They are unmeasured, not wrong identities.</p>
+        <p className="text-amber-300">{result.unknown_match_count} images lack face measurements.</p>
         <button type="button" className="min-h-10 rounded-md border border-border px-2 lg:min-h-0 lg:h-8"
           onClick={() => onReviewUnknown(result.unknown_match_ids)}>Review Unmeasured</button>
         {result.unknown_match_count > result.unknown_match_ids.length && <p>Review shows the first {result.unknown_match_ids.length} images. Narrow the filter for the remainder.</p>}
@@ -36,7 +35,7 @@ export default function CurationSelectionReport({ result, selected, onDismiss, o
       </details>}
       <details>
         <summary className="min-h-10 cursor-pointer py-2 lg:min-h-0">Other Coverage</summary>
-        <p className="text-content-muted">Caption and tag mentions are hints. They can miss details or misread negation. Framing uses the measured labels.</p>
+        <p className="text-content-muted">Captions and tags may miss details or misread negatives.</p>
         <ul className="space-y-1">
           {result.coverage?.map((axis) => <li key={axis.axis} className="break-words">
             {axis.axis}: {Object.entries(axis.available).map(([key, count]) => `${key.replaceAll('_', ' ')} ${axis.selected[key] || 0} of ${count}`).join(', ') || 'No known labels'}

@@ -45,7 +45,7 @@ function LogViewer() {
     <section className="lds-section py-4">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
         className="flex w-full items-center gap-2 text-left">
-        <h2 className="text-base font-semibold text-content">🪵 Server log</h2>
+        <h2 className="text-base font-semibold text-content">🪵 Server Log</h2>
         <span className="text-xs text-content-subtle">
           {open && (file ? `data/${file} · ${lines.length} lines` : 'No log file')}
         </span>

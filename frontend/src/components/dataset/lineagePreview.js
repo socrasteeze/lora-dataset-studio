@@ -149,7 +149,7 @@ export function checkpointDeleteTarget(node, pill) {
       body: { filename: pill.deployed_filename, train_type: node.train_type },
       filename: pill.deployed_filename,
       label: 'Remove from ComfyUI',
-      title: 'Move the imported copy out of ComfyUI\'s loras folder. The training save in the run folder is kept · this pill will then offer to delete that save.',
+      title: 'Removes only the ComfyUI copy. The training save stays.',
     };
   }
   if (pill.present === false) return null;
@@ -160,8 +160,8 @@ export function checkpointDeleteTarget(node, pill) {
     path: 'train/run-checkpoint/delete',
     body,
     filename: pill.filename,
-    label: 'Delete the training save',
-    title: 'Move this run\'s checkpoint file to the trash (recoverable until you empty it in Settings). This checkpoint is not imported in ComfyUI.',
+    label: 'Delete Training Save',
+    title: 'Recover the training save in Settings until you empty the trash.',
   };
 }
 
@@ -183,7 +183,7 @@ export function checkpointUndeployAction(node, pill) {
   return {
     ...target,
     label: 'Undeploy',
-    title: 'Remove this LoRA from ComfyUI\'s loras folder. Reversible: the training save is kept, so you can deploy it again from this checkpoint at any time.',
+    title: 'Reversible: the training save is kept. You can deploy it again.',
   };
 }
 
@@ -225,11 +225,11 @@ export function describeCheckpointDelete(node, pill, { bestSettingsLora = null }
   }
   if (target.kind === 'deployed') {
     lines.push(`UNDEPLOY · REMOVE FROM COMFYUI · “${target.filename}”${step}?`, '',
-      'Only the copy imported into ComfyUI goes to the trash (recoverable until you empty it in Settings).',
-      'The training save in the run folder is KEPT · this frees no space there. Once removed, this checkpoint offers to deploy again (📦 Import), or to delete that save instead.');
+      'Recover the ComfyUI copy in Settings until you empty the trash.',
+      'The training save in the run folder is kept. This frees no space there. You can deploy again.');
   } else {
     lines.push(`DELETE THE TRAINING SAVE · “${target.filename}”${step}?`, '',
-      'This is the run\'s own checkpoint file, not a ComfyUI copy (this checkpoint isn\'t imported).',
+      'This checkpoint isn\'t imported into ComfyUI.',
       'It goes to the trash · recoverable until you empty it in Settings.');
   }
   return { isBest, kind: target.kind, message: lines.join('\n') };

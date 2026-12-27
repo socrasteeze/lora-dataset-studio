@@ -55,14 +55,10 @@ export default function ForgetMissingDialog({ bankId, bankName, onClose, onDone 
     <div role="dialog" aria-modal="true" aria-label="Forget the missing images"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4">
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-surface-overlay p-4 sm:p-5 shadow-2xl space-y-4">
-        <h2 className="text-base font-bold text-content">🧹 Forget the missing images</h2>
+        <h2 className="text-base font-bold text-content">🧹 Forget Missing Images</h2>
         <p className="text-sm text-content-muted">
           Files that were deleted from{' '}
-          <span className="font-semibold text-content">{bankName}</span>&apos;s folder
-          leave their rows behind: they fail to load, muddy the counters and still
-          count against the bank&apos;s image ceiling. This drops exactly those rows.
-          Nothing on disk is touched · if the folder simply moved, use 📦 Move
-          folder instead, which keeps every row.
+          <span className="font-semibold text-content">{bankName}</span>’s folder still count. Files on disk stay intact. If the folder moved, use 📦 Move Folder.
         </p>
 
         {error && (
@@ -76,13 +72,10 @@ export default function ForgetMissingDialog({ bankId, bankName, onClose, onDone 
         {preview && (missing > 0 ? (
           <div className="rounded-md border border-amber-500/60 bg-amber-500/10 px-3 py-2 text-sm text-amber-200 space-y-1">
             <p className="font-semibold">
-              {missing.toLocaleString('en-US')} row(s) point at a file that is no
-              longer in the folder · {present.toLocaleString('en-US')} image(s) are
-              on disk and stay exactly as they are.
+              {missing.toLocaleString('en-US')} missing · {present.toLocaleString('en-US')} on disk
             </p>
             <p className="opacity-90">
-              The forgotten rows take their keep/reject decisions, scores and
-              captions with them. This cannot be undone.
+              Forgetting rows permanently removes their decisions, scores and captions.
             </p>
             {preview.missing_sample?.length > 0 && (
               <ul className="mt-1 space-y-0.5 font-mono text-xs opacity-80">
@@ -97,7 +90,7 @@ export default function ForgetMissingDialog({ bankId, bankName, onClose, onDone 
           </div>
         ) : (
           <p className="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
-            Every row&apos;s file is on disk · there is nothing to forget.
+            No missing files.
           </p>
         ))}
 

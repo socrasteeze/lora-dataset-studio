@@ -15,7 +15,7 @@
  * reason in the commit message. */
 export const BANK_SURFACES = [
   [
-    "What the chips above count as blurry, small, duplicate",
+    "Quality Thresholds",
     1
   ],
   [
@@ -23,7 +23,7 @@ export const BANK_SURFACES = [
     2
   ],
   [
-    "” down instead?",
+    "” Down",
     1
   ],
   [
@@ -66,7 +66,7 @@ export const BANK_SURFACES = [
     3
   ],
   [
-    "↩ Not one person after all",
+    "↩ Undo Group",
     1
   ],
   [
@@ -82,7 +82,7 @@ export const BANK_SURFACES = [
     2
   ],
   [
-    "↻ Check again",
+    "↻ Check Again",
     1
   ],
   [
@@ -101,7 +101,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "＋ New shot from here",
+    "＋ Start Shot Here",
     1
   ],
   [
@@ -113,7 +113,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "⏹ Stop training",
+    "⏹ Stop Training",
     1
   ],
   [
@@ -127,19 +127,19 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "⚖️ Balanced pick",
+    "⚖️ Balanced Pick",
     1
   ],
   [
-    "⚖️ Pick a balanced set",
+    "⚖️ Balance Selection",
     1
   ],
   [
-    "✂ Cut a shot by hand",
+    "✂ Cut Manually",
     1
   ],
   [
-    "✂ Split here",
+    "✂ Split Here",
     1
   ],
   [
@@ -171,7 +171,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Pick diverse",
+    "Pick Diverse",
     1
   ],
   [
@@ -179,15 +179,15 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Similar to selected",
+    "Similar to Selected",
     1
   ],
   [
-    "👁 Preview what these cuts would flag",
+    "👁 Preview Flags",
     1
   ],
   [
-    "👤 Single person here",
+    "👤 Single Person",
     1
   ],
   [
@@ -195,11 +195,11 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Coverage advice",
+    "Coverage Advice",
     1
   ],
   [
-    "Move folder",
+    "Move Folder",
     2
   ],
   [
@@ -207,15 +207,15 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "🔎 Find scenes",
+    "🔎 Find Scenes",
     1
   ],
   [
-    "Find by text",
+    "Find by Text",
     1
   ],
   [
-    "Delete rejected from disk",
+    "Delete Rejected Files",
     1
   ],
   [
@@ -223,7 +223,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Launch all",
+    "Launch All",
     1
   ],
   [
@@ -231,11 +231,11 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Add a 5 s shot at the start of this file, then trim or split it in the player",
+    "Adds a five-second shot at the start.",
     1
   ],
   [
-    "Already promoted into a dataset",
+    "Already in Dataset",
     1
   ],
   [
@@ -243,11 +243,11 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Apply cuts",
+    "Apply Cuts",
     1
   ],
   [
-    "Back to the app default",
+    "Use Default",
     1
   ],
   [
@@ -255,7 +255,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Bulk-reject the still-undecided images carrying the chosen quality flags",
+    "Affects only undecided images with selected flags.",
     1
   ],
   [
@@ -287,7 +287,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Inspect, test or change the Python used by the SigLIP 2 index",
+    "SigLIP 2 Python",
     1
   ],
   [
@@ -295,7 +295,7 @@ export const BANK_SURFACES = [
     2
   ],
   [
-    "Clear search",
+    "Clear Search",
     2
   ],
   [
@@ -351,7 +351,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Discard changes",
+    "Discard Changes",
     1
   ],
   [
@@ -367,15 +367,15 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Exact / resized duplicate groups (perceptual hash) with their resolution panel",
+    "Exact or resized copies",
     1
   ],
   [
-    "Filter the grid to this resolution tier (megapixels = width×height)",
+    "Resolution",
     1
   ],
   [
-    "Filter the grid to this shot type (from the Framing pass)",
+    "Framing",
     1
   ],
   [
@@ -395,7 +395,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Clear this explicit choice and follow the configured defaults; this can select an external Python",
+    "The default may use external Python.",
     1
   ],
   [
@@ -411,7 +411,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Hides every image whose caption or file name contains one of these words (comma-separated). Matches anywhere in the text, so 'car' also hides 'scarf'. Images with no caption are never hidden.",
+    "Comma-separated substrings. Skips images without captions.",
     1
   ],
   // REMOVED, not lost: the register tooltip became a computed string when LM Studio
@@ -420,7 +420,7 @@ export const BANK_SURFACES = [
   // nothing, and that is correct"); the sentence is now pinned by a unit test on
   // modelPickerCopy, which checks BOTH providers rather than one frozen spelling.
   [
-    "How much the captioner writes. Concise aims for one short sentence, Detailed for several - a target the model follows loosely, not a hard cap. Standard leaves the prompt untouched. Longer captions give the search more to match on.",
+    "Length is approximate.",
     1
   ],
   [
@@ -428,11 +428,11 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "In every group: keep the best (aesthetic score, then resolution/sharpness) member, reject the rest",
+    "Rejects all but the best copy per group.",
     1
   ],
   [
-    "In every group: keep the first member (import order), reject the rest",
+    "Rejects all but the first import per group.",
     1
   ],
   [
@@ -444,7 +444,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Keep the change and hide this",
+    "Dismiss",
     1
   ],
   [
@@ -472,15 +472,15 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Launch all",
+    "Launch All",
     1
   ],
   [
-    "Measure sharpness, noise, flatness, size and detail, hash every image and group the exact duplicates · CPU only. Opens the launch window.",
+    "CPU only",
     1
   ],
   [
-    "Measure the head angle of the images a previous build face-scanned without keeping it. Writes the angle and nothing else.",
+    "Updates missing angles only.",
     1
   ],
   [
@@ -488,11 +488,11 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Moved this folder to another disk? Point the bank at its new location.",
+    "Move Bank Folder",
     1
   ],
   [
-    "Moving this folder to another disk? Point the bank at its new location.",
+    "Move Folder",
     1
   ],
   [
@@ -500,7 +500,7 @@ export const BANK_SURFACES = [
     3
   ],
   [
-    "one file only ✕",
+    "Single File ✕",
     1
   ],
   [
@@ -508,7 +508,7 @@ export const BANK_SURFACES = [
     2
   ],
   [
-    "Open this Bank's source folder in the system file explorer.",
+    "Open Source Folder",
     1
   ],
   [
@@ -524,7 +524,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Push “",
+    "Rank “",
     1
   ],
   [
@@ -532,11 +532,11 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Re-check every interpreter · use this right after installing a package",
+    "↻ Check Again",
     1
   ],
   [
-    "Re-walk the folder and inventory anything new",
+    "↻ Rescan Folder",
     1
   ],
   [
@@ -544,7 +544,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Reject them",
+    "Reject Images",
     1
   ],
   [
@@ -556,7 +556,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Reset all to defaults",
+    "Restore Defaults",
     1
   ],
   [
@@ -564,11 +564,11 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Resolve ALL · keep best",
+    "Keep Best (All)",
     1
   ],
   [
-    "Resolve ALL · keep first",
+    "Keep First (All)",
     1
   ],
   [
@@ -580,7 +580,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Review from this image · full size, one at a time, with Keep/Reject/Skip",
+    "Review Image",
     1
   ],
   [
@@ -588,7 +588,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Review the images of this filter one at a time, full size.",
+    "Review from the current filter",
     1
   ],
   [
@@ -596,7 +596,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Rotate 90° left (counter-clockwise). Your own files are never modified.",
+    "Rotate Left 90°. Your own files are never modified.",
     1
   ],
   [
@@ -604,7 +604,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Rotate 90° right (clockwise). Your own files are never modified.",
+    "Rotate Right 90°. Your own files are never modified.",
     1
   ],
   [
@@ -628,7 +628,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Save bounds",
+    "Save Bounds",
     1
   ],
   [
@@ -636,11 +636,11 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "See what your kept set leans on and what's thin for a good LoRA · advice only, nothing is kept or rejected.",
+    "Coverage Advice",
     1
   ],
   [
-    "Select all",
+    "Select All",
     1
   ],
   [
@@ -648,7 +648,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "Find the same shot with a different crop or compression",
+    "Includes crops and recompressed copies.",
     1
   ],
   [
@@ -692,7 +692,7 @@ export const BANK_SURFACES = [
     1
   ],
   [
-    "If Qwen3-VL is unavailable, Auto uses JoyCaption first.",
+    "Auto falls back to JoyCaption.",
     1
   ]
 ]

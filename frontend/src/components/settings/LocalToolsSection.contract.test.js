@@ -28,14 +28,14 @@ function handleSaveSource() {
 
 test('classic Hugging Face token links directly to read-token creation', () => {
   const classicTokenGuide = source.match(
-    /<a\b[^>]*>\s*Create a read token on Hugging Face ↗\s*<\/a>/)
+    /<a\b[^>]*>\s*Create Read Token ↗\s*<\/a>/)
   assert.ok(classicTokenGuide, 'the classic Hugging Face token guide link is present')
   assert.match(classicTokenGuide[0], /href="https:\/\/huggingface\.co\/settings\/tokens\/new\?tokenType=read"/)
   assert.match(classicTokenGuide[0], /target="_blank"/)
   assert.match(classicTokenGuide[0], /rel="noreferrer"/)
 })
 
-test('secret help renders markup as text and uses tooltips for plain strings', async () => {
+test('secret help renders markup and plain text without duplicate tooltips', async () => {
   const { createElement, renderToStaticMarkup } = await import('../../../tests/support/mountJsx.mjs')
   const { SecretField } = await import('./primitives.jsx')
   const render = (help) => renderToStaticMarkup(createElement(SecretField, {
@@ -45,8 +45,8 @@ test('secret help renders markup as text and uses tooltips for plain strings', a
   assert.match(rich, /<p[^>]*><strong>Read access<\/strong><\/p>/)
   assert.doesNotMatch(rich, /\[object Object\]/)
   const plain = render('Read access')
-  assert.match(plain, /title="Read access"/)
-  assert.doesNotMatch(plain, />Read access</)
+  assert.doesNotMatch(plain, /title="Read access"/)
+  assert.match(plain, /<p[^>]*>Read access<\/p>/)
 })
 
 

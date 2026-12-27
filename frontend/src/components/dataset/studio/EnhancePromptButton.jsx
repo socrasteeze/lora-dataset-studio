@@ -70,7 +70,7 @@ function EnhanceModelPopover({ model, onPick, onClose }) {
         className="flex w-full max-w-sm flex-col gap-3 rounded-xl border border-border bg-surface-overlay p-4 shadow-2xl"
         onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-content">⚙️ Enhance · which model</h3>
+          <h3 className="text-sm font-semibold text-content">⚙️ Enhance Model</h3>
           <button type="button" onClick={onClose} aria-label="Close"
             className="text-xl leading-none text-content-subtle hover:text-content">×</button>
         </div>
@@ -81,20 +81,17 @@ function EnhanceModelPopover({ model, onPick, onClose }) {
           <select id="enhance-model" value={model} disabled={loading}
             onChange={(e) => onPick(e.target.value)}
             className="w-full rounded-lg border border-border bg-app/60 px-2 py-1.5 text-base/5 text-content">
-            <option value="">Use default · the captioning model (Settings ▸ Captioning)</option>
+            <option value="">Captioning Default</option>
             {choices.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
           {!reachable && (
             <p className="text-xs text-amber-400/90">{picker.down}</p>
           )}
           <p className="text-xs text-content-subtle">
-            Applies immediately, and is remembered on this browser for both the Test
-            Studio and the Canvas. Enhance is a text call, so any model you have works ·
-            but a vanilla model can refuse NSFW prompts; the abliterated captioning
-            default is the safe choice there.{' '}
+            This browser shares the model across Studio and Canvas.{' '}
             {picker.canPull
               ? <>Download a model in{' '}<SettingsLink section="local-tools" focus="ollama-vision-model">Ollama model settings</SettingsLink>.</>
-              : 'Load another model inside LM Studio itself · it shows progress and lets you cancel, which this app cannot do for it.'}
+              : 'Load models in LM Studio to track or cancel downloads.'}
           </p>
         </div>
         <div className="flex justify-end">
@@ -174,7 +171,7 @@ export default function EnhancePromptButton({ prompt, onResult, className = '' }
           the picked model is exactly what fixes a "model not pulled" block. */}
       <button type="button" onClick={() => setOptionsOpen(true)}
         aria-haspopup="dialog" aria-label="Enhance options · pick the model"
-        title={model ? `Enhance model: ${model}` : 'Enhance options · pick the model (default: the captioning model)'}
+        title={model ? `Enhance model: ${model}` : 'Choose Enhance model'}
         className={`px-1.5 py-0.5 rounded border border-border bg-surface text-2xs hover:text-content ${model ? 'text-content' : 'text-content-subtle'}`}>
         <span aria-hidden>⚙️</span>
       </button>

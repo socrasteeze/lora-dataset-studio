@@ -31,7 +31,7 @@ export default function TextZonesGallery({
         {items.map((it) => (
           <li key={it.id} className="shrink-0">
             <a href={it.href || it.src} target="_blank" rel="noreferrer"
-              title="Open the full-size page in a new tab"
+              title="Open New Tab"
               className="relative block overflow-hidden rounded-md border border-border">
               <img src={it.src} alt={it.alt || `Page ${it.id} with its zones`}
                 loading="lazy" className="h-48 w-auto object-contain" />

@@ -143,9 +143,6 @@ export default function RepairDialog({ open, src, alt = 'image', onClose, onSubm
       ref={dialogRef}>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <span className="text-sm font-semibold text-white">✦ Repair Area</span>
-        <span className="text-2xs text-white/60">
-          Repair changes only the selected area.
-        </span>
         <button type="button" onClick={() => onClose()} disabled={busy}
           aria-label="Close" className={`${btnShape({ size: 'sm' })} ml-auto min-w-10 bg-white/10 text-white hover:bg-white/20 lg:min-w-0`}>
           ×
@@ -160,14 +157,14 @@ export default function RepairDialog({ open, src, alt = 'image', onClose, onSubm
           className="flex items-center gap-1.5">
           <button type="button" aria-pressed={!brush} disabled={busy}
             onClick={() => setMode('box')}
-            title="Draw a rectangle · quickest, and the model works on a crop of it"
+            title="Processes the selected crop."
             className={`${btnShape({ size: 'sm' })} font-semibold ${!brush
               ? 'bg-sky-500/25 text-sky-100' : 'text-white/60 hover:text-white'}`}>
             ▭ Box
           </button>
           <button type="button" aria-pressed={brush} disabled={busy}
             onClick={() => setMode('brush')}
-            title="Paint over the thing to remove · the model sees the whole picture, better for jewelry, glasses or straps"
+            title="Processes the full image."
             className={`${btnShape({ size: 'sm' })} font-semibold ${brush
               ? 'bg-pink-500/25 text-pink-100' : 'text-white/60 hover:text-white'}`}>
             🖌 Brush
@@ -225,8 +222,7 @@ export default function RepairDialog({ open, src, alt = 'image', onClose, onSubm
       <div className="mt-2 flex flex-col gap-2">
         {done && !error && (
           <p role="status" className="m-0 rounded-lg border border-sky-400/40 bg-sky-500/10 px-3 py-1.5 text-xs text-sky-100">
-            ✦ Repaired · everything outside your zone is untouched. Not right? Change the
-            description and repair again, or ↩ undo.
+            ✦ Repaired. Use ↩ Undo to restore.
           </p>
         )}
         {error && (
@@ -236,12 +232,11 @@ export default function RepairDialog({ open, src, alt = 'image', onClose, onSubm
         )}
         <div className="flex flex-wrap items-center gap-2">
           <input type="text" value={prompt} onChange={(e) => setPrompt(e.target.value)}
-            disabled={busy} placeholder='What should be there? e.g. "remove the extra finger"'
+            disabled={busy} placeholder='Remove the extra finger'
             aria-label="Repair description"
             className={`${fieldClass({ size: 'lg' })} min-w-0 basis-64 flex-1`} />
           {done && onUndo && (
             <button type="button" onClick={undo} disabled={busy}
-              title="Put back the image from just before this repair, so you can try another description"
               className={`${btnShape({ size: 'lg' })} border border-amber-400/50 bg-amber-500/20 text-amber-100`}>
               ↩ Undo Repair
             </button>

@@ -103,7 +103,7 @@ test('a dataset list that never loaded is not shown as an empty library', () => 
   assert.match(hook, /listStatus, retryList: fetchList/)
   const panel = read('components/dataset/DatasetListPanel.jsx')
   assert.match(panel, /const pending = empty && listStatus !== 'ready'/)
-  assert.match(panel, /Loading datasets/)
+  assert.match(panel, /Loading Datasets/)
   assert.match(panel, /Could not load your datasets\./)
   assert.ok(panel.indexOf('{pending ? (') < panel.indexOf('<EmptyState />', panel.indexOf('{pending ? (')))
   assert.match(read('pages/DatasetPage.jsx'), /listStatus=\{ds\.listStatus\} onRetryList=\{ds\.retryList\}/)

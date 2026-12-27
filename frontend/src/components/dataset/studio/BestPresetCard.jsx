@@ -8,7 +8,7 @@ export default function BestPresetCard({ preset, onMemorize, fmt }) {
     <div className="flex flex-col gap-1.5 rounded-lg border border-emerald-400/50 bg-emerald-400/10 px-3 py-2">
       <div className="flex items-center gap-2 flex-wrap">
         <span aria-hidden>🏆</span>
-        <span className="text-content text-sm font-semibold">Best setting (based on your votes)</span>
+        <span className="text-content text-sm font-semibold">Best Setting</span>
         <span className="text-emerald-300 text-2xs tabular-nums"
           title={`+${preset.likes} / −${preset.dislikes} on ${preset.images} image(s)`}>
           score +{preset.score} (👍{preset.likes} 👎{preset.dislikes})
@@ -16,12 +16,12 @@ export default function BestPresetCard({ preset, onMemorize, fmt }) {
         </span>
         {preset.low_confidence && (
           <span className="text-amber-300 text-2xs inline-flex items-center gap-1"
-            title="Recommendation based on few votes · keep voting to make it more reliable">
-            ⚠ low sample
+            title="Few votes. Confidence is low.">
+            ⚠ Few Votes
           </span>
         )}
         <button type="button" onClick={() => onMemorize(preset)}
-          title="Save this config as the dataset's best setting"
+          title="Save as the dataset’s best setting"
           className="ml-auto px-3 py-1.5 rounded-lg border border-amber-400/50 bg-amber-400/10 text-amber-200 text-xs font-semibold">
           ★ Save
         </button>

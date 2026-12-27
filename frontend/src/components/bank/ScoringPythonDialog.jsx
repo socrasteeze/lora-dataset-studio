@@ -157,9 +157,7 @@ export default function ScoringPythonDialog({ onClose, onChanged,
             <p className="text-content-muted">Managed environment{paths.usesManaged ? ' · in use' : ''}</p>
             <p className="break-all font-mono text-content-subtle">{paths.managed || 'Not available yet'}</p>
             <p className="text-content-muted">
-              Setup ▸ Quality tools ▸ Reinstall repairs the managed environment. It keeps
-              an external Python selection unchanged. To use the repaired environment,
-              select it here explicitly.
+              Reinstall in Setup repairs managed Python. Select it here to switch.
             </p>
             <button type="button" disabled={actionBusy || paths.usesManaged || !managedRow?.usable}
               onClick={() => choose(paths.managed)}
@@ -173,9 +171,7 @@ export default function ScoringPythonDialog({ onClose, onChanged,
         )}
 
         <p className="text-xs text-content-muted">
-          Test calculation runs a small convolution and attention check in the chosen
-          Python. It uses the detected device, downloads no models and starts no Bank
-          pass or training. Passing this check does not verify every model or a whole pass.
+          Checks convolution and attention only. No model downloads.
         </p>
 
         {failure && (
@@ -198,7 +194,7 @@ export default function ScoringPythonDialog({ onClose, onChanged,
 
         {loading ? (
           <p className="text-sm text-content-muted">
-            Checking each interpreter · a cold PyTorch import can take a few seconds
+            Checking interpreters
           </p>
         ) : (
           <ul className="space-y-2">
@@ -231,8 +227,8 @@ export default function ScoringPythonDialog({ onClose, onChanged,
                   {missing.length > 0 && r.install_command && (
                     <div className="space-y-1">
                       <p className="text-xs text-amber-300">
-                        We will not install into an environment we did not create. To add
-                        {` ${missing.join(', ')}`} yourself, run:
+                        External Python requires manual installation. Install
+                        {` ${missing.join(', ')}`}.
                       </p>
                       <code className="block overflow-x-auto whitespace-pre rounded bg-surface-raised px-2 py-1 font-mono text-2xs text-content-muted">
                         {r.install_command}
@@ -253,13 +249,13 @@ export default function ScoringPythonDialog({ onClose, onChanged,
                       title={canSelect(r) ? `Point ${picker.feature} at this interpreter`
                         : r.selected ? 'Already in use' : 'Required packages are missing or could not be checked'}
                       className="min-h-10 lg:min-h-0 rounded-md border border-border px-2.5 py-1 text-xs text-content hover:bg-surface-raised disabled:opacity-40 disabled:hover:bg-transparent">
-                      {busy === r.path ? 'Checking' : 'Use this one'}
+                      {busy === r.path ? 'Checking' : 'Select'}
                     </button>
                     <button type="button" disabled={!r.usable || actionBusy}
                       onClick={() => checkCalculation(r.path)}
                       aria-label={`Test calculation in ${r.label}`}
                       className="min-h-10 lg:min-h-0 rounded-md border border-border px-2.5 py-1 text-xs text-content hover:bg-surface-raised disabled:opacity-40">
-                      {checking === r.path ? 'Testing calculation' : 'Test Calculation'}
+                      {checking === r.path ? 'Testing Calculation' : 'Test Calculation'}
                     </button>
                   </div>
                   {(checking === r.path || check) && (
@@ -278,7 +274,7 @@ export default function ScoringPythonDialog({ onClose, onChanged,
 
         <div className="space-y-2 border-t border-border pt-3">
           <label htmlFor={picker.inputId} className="block text-xs font-medium text-content">
-            Not listed? Enter the path to a Python interpreter or its folder
+            Python or Folder
           </label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input size="md" id={picker.inputId} type="text" value={typed} spellCheck={false}
@@ -297,25 +293,22 @@ export default function ScoringPythonDialog({ onClose, onChanged,
             </p>
           ) : (
             <p className="text-2xs text-content-subtle">
-              An interpreter, or the folder holding it · a venv, a conda env, a portable
-              bundle, anywhere on any disk. Checked and added to the list above; it is
-              only used once you pick it.
+              Select the interpreter after adding it.
             </p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <button type="button" onClick={() => load({ force: true })} disabled={actionBusy}
-            title="Re-check every interpreter · use this right after installing a package"
             className="min-h-10 lg:min-h-0 rounded-md border border-border px-2.5 py-1 text-xs text-content-muted hover:text-content hover:bg-surface-raised disabled:opacity-40">
-            ↻ Check again
+            ↻ Check Again
           </button>
           <div className="flex flex-wrap gap-2">
             {hasOverride && (
               <button type="button" onClick={() => choose('')} disabled={actionBusy}
-                title="Clear this explicit choice and follow the configured defaults; this can select an external Python"
+                title="The default may use external Python."
                 className="min-h-10 lg:min-h-0 rounded-md border border-border px-2.5 py-1 text-xs text-content-muted hover:text-content hover:bg-surface-raised disabled:opacity-40">
-                Back to the app default
+                Use Default
               </button>
             )}
             <button type="button" onClick={onClose}

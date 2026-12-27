@@ -60,13 +60,13 @@ test('a GPU pass states that it takes the card for its whole duration', () => {
   assert.match(n.text, /ComfyUI is unloaded/);
   assert.match(n.text, /training run cannot start/);
   assert.match(n.text, /GPU busy/);
-  assert.match(n.text, /Back to the app default/, 'the way out must be named');
+  assert.match(n.text, /Use Default/, 'the way out must be named');
 });
 
 test('a GPU pass in the app\'s own scoring env does not offer a picker it never used', () => {
   const n = scoreGpuHoldNote({ device: 'cuda', gpu: true, borrowed: false });
   assert.match(n.text, /in the scoring environment/);
-  assert.ok(!/Back to the app default/.test(n.text));
+  assert.ok(!/Use Default/.test(n.text));
 });
 
 test('a CPU pass holds nothing, so it says nothing here', () => {

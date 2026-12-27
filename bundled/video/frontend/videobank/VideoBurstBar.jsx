@@ -32,12 +32,12 @@ export default function VideoBurstBar({
     <div className="lds-section py-2">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <button type="button" onClick={onToggle} aria-pressed={on}
-          title="Judge shots from the keyboard: one key per shot, and the cursor moves to the next untriaged one on its own."
+          title="Keyboard Review"
           className={`rounded-md border px-2.5 py-1 font-semibold transition-colors ${
             on
               ? 'border-primary bg-primary/20 text-content'
               : 'border-border bg-surface-raised text-content-muted hover:bg-surface'}`}>
-          ⌨ Burst mode <span className="font-mono">{on ? 'On' : 'Off'}</span>
+          ⌨ Burst Mode <span className="font-mono">{on ? 'On' : 'Off'}</span>
         </button>
         <HelpBadge topic="video-burst-triage" />
 
@@ -45,7 +45,7 @@ export default function VideoBurstBar({
           <>
             <span className="tabular-nums text-content-muted">{burstProgressLine(clips)}</span>
             <label className="flex items-center gap-1.5 text-content-muted"
-              title="After each decision, jump straight to the next shot you have not judged yet. Off, the cursor stays put so you can correct yourself.">
+              title="Advances to the next undecided shot.">
               <input type="checkbox" checked={!!autoAdvance}
                 onChange={(e) => onAutoAdvance(e.target.checked)}
                 className="accent-indigo-500" />
@@ -98,8 +98,7 @@ export default function VideoBurstBar({
             ))}
           </dl>
           <p className="mt-2 text-2xs text-content-subtle">
-            Shortcuts never fire while you are typing in a search or a threshold
-            field. Turn burst mode off with Esc.
+            Esc exits burst mode. Shortcuts pause while typing.
           </p>
         </div>
       )}

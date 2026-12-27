@@ -16,7 +16,7 @@ const KINDS = {
     resolvePath: 'dups/resolve',
     distinctPath: 'dups/distinct',
     header: (n) => `≈ ${n} unresolved group${n > 1 ? 's' : ''}`,
-    lead: 'Losers are rejected, never deleted · undo any of it from the ✕ Rejected filter.',
+    lead: 'Undo rejections in ✕ Rejected. Files stay on disk.',
     cardHint: 'exact or resized copy · ⤢ to compare them full screen, or click the one to KEEP',
     compareTitle: 'Compare the duplicates',
     // Says where the resolved ones WENT. Without that sentence this panel reads
@@ -32,7 +32,7 @@ const KINDS = {
     resolvePath: 'semantic-dups/resolve',
     distinctPath: 'semantic-dups/distinct',
     header: (n) => `✂ ${n} “same shot” group${n > 1 ? 's' : ''}`,
-    lead: 'Same shot, different crop/compression · the dHash never linked these. Losers are rejected (reversible), never deleted.',
+    lead: 'Includes crops and recompressed copies. Rejections are reversible.',
     cardHint: 'same shot, different crop · ⤢ to compare them full screen, or click the one to KEEP',
     compareTitle: 'Compare the same shots',
     // Upstream's function form (the semantic index is CLIP or SigLIP 2 now, and
@@ -125,7 +125,7 @@ export default function DupGroupsPanel({ bankId, live, onChanged, kind = 'exact'
         onClick={() => distinct({ restore: true },
           `${notDuplicates} group(s) put back · they are proposed again.`)}
         className="underline decoration-dotted underline-offset-2 hover:text-content disabled:opacity-50">
-        Put them back
+        Restore Groups
       </button>
     </p>
   )
@@ -153,21 +153,20 @@ export default function DupGroupsPanel({ bankId, live, onChanged, kind = 'exact'
             that lets you check it before you take it. */}
         <button type="button" onClick={() => setComparing(data.groups[0]?.group ?? null)}
           disabled={!data.groups.length}
-          title="Open these groups full screen · side by side or one at a time · and pick the copy to keep with K / R, seeing what you are choosing"
           className="min-h-10 lg:min-h-0 rounded-md bg-gradient-primary px-3 py-1 text-xs font-semibold text-gray-950 disabled:opacity-50">
-          ⤢ Compare &amp; pick
+          ⤢ Compare &amp; Pick
         </button>
         <button type="button" disabled={busy || live}
           onClick={() => resolve({ strategy: 'best' })}
-          title="In every group: keep the best (aesthetic score, then resolution/sharpness) member, reject the rest"
+          title="Rejects all but the best copy per group."
           className="min-h-10 lg:min-h-0 rounded-md border border-border bg-surface-raised px-3 py-1 text-xs font-semibold text-content disabled:opacity-50 hover:bg-surface">
-          Resolve ALL · keep best
+          Keep Best (All)
         </button>
         <button type="button" disabled={busy || live}
           onClick={() => resolve({ strategy: 'first' })}
-          title="In every group: keep the first member (import order), reject the rest"
+          title="Rejects all but the first import per group."
           className="min-h-10 lg:min-h-0 rounded-md border border-border bg-surface-raised px-3 py-1 text-xs font-semibold text-content disabled:opacity-50 hover:bg-surface">
-          Resolve ALL · keep first
+          Keep First (All)
         </button>
         {restoreLine && <div className="w-full">{restoreLine}</div>}
       </div>
@@ -184,7 +183,7 @@ export default function DupGroupsPanel({ bankId, live, onChanged, kind = 'exact'
               {onSaveCollection && <button type="button" onClick={() => onSaveCollection(g.group)}
                 className={`${GROUP_ACTION} border-border text-content hover:bg-surface-raised`}>Save Collection</button>}
               <button type="button" onClick={() => setComparing(g.group)}
-                title="Compare these copies full screen · side by side or one at a time · then keep one with K"
+                title="Compare Copies (K)"
                 className={`${GROUP_ACTION} border-primary/70 bg-primary/15 text-content hover:bg-primary/25`}>
                 ⤢ Compare
               </button>
@@ -202,7 +201,7 @@ export default function DupGroupsPanel({ bankId, live, onChanged, kind = 'exact'
               <button type="button" disabled={busy || live}
                 onClick={() => distinct({ group: g.group },
                   `Group #${g.group} kept whole · it will not be proposed again.`)}
-                title="These are not duplicates: keep every copy and stop proposing this group. Nothing is rejected, and the line above puts it back."
+                title="Keeps all copies and hides the group until restored."
                 className={`${GROUP_ACTION} border-sky-400/60 bg-sky-500/10 text-content hover:bg-sky-500/20`}>
                 ≠ Not Duplicates
               </button>

@@ -48,7 +48,7 @@ test('the caption control keeps recovery actionable and accessible', () => {
   assert.match(control, /Choose or change the caption source/);
   assert.match(control, /Caption source locked/);
   assert.match(control, /err\?\.status === 422/);
-  assert.match(control, /Choose a source/);
+  assert.match(control, /Choose Source/);
 });
 
 test('both Studio prompt surfaces use the shared control and protect typed prompts', () => {
@@ -57,6 +57,6 @@ test('both Studio prompt surfaces use the shared control and protect typed promp
     assert.match(src, /<DatasetCaptionControl onCaption=\{applyCaption\} \/>/);
     // The confirmation no longer promises a DATASET caption: the draw may come
     // from a bank, and a prompt is overwritten on the strength of that sentence.
-    assert.match(src, /Replace the current (test )?prompt with a random caption drawn from your locked source\?/);
+    assert.match(src, /Replace the (test )?prompt with a random caption from the locked source\?/);
   }
 });

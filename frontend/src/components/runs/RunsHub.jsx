@@ -190,7 +190,7 @@ const stopLocal = async () => {
     if (!canStopLocalRun(local) || stoppingLocalRef.current) return;
     const who = local.current.name || `dataset #${local.current.dataset_id}`;
     if (!window.confirm(`Stop the local run for “${who}”?\n\n`
-      + 'The training process is terminated and the pending local training queue is cleared. '
+      + 'This stops training and clears the local queue. '
       + 'Checkpoints already saved remain available.')) return;
 
     stoppingLocalRef.current = true;
@@ -223,7 +223,7 @@ const stopLocal = async () => {
 const retry = async (run) => {
     if (run?.source !== 'local') return;
     if (isTrainingRecipeReplayBlocked(run)) {
-      toast.error('This run uses an incompatible legacy Z-Image recipe. Start a fresh validated run instead.');
+      toast.error('Incompatible Z-Image recipe. Start a new validated run.');
       return;
     }
     const req = retryRequest(run);
@@ -337,19 +337,19 @@ const renderRunCard = (run, i) => {
             {!fullModel && run.resumed_from != null && (
               <button type="button"
                 onClick={() => run.record_id != null && toggleLineage(run.record_id)}
-                title="This run resumed from an earlier checkpoint · open its lineage"
+                title="Open lineage"
                 className="rounded border border-border px-1 py-0.5 text-content-subtle text-2xs hover:text-content">
-                ↳ from step {run.resumed_from}
+                ↳ From Step {run.resumed_from}
               </button>
             )}
             {duration && (
-              <span className="tabular-nums" title="Wall-clock run duration (launch → finish)">
+              <span className="tabular-nums" title="Elapsed time">
                 ⏱ {duration}
               </span>
             )}
             {run.steps ? <span className="tabular-nums">{run.steps} steps</span> : null}
             {!fullModel && run.source === 'cloud' && run.saves > 0 && (
-              <span className="tabular-nums" title="Checkpoints this run saved (synced locally)">
+              <span className="tabular-nums" title="Local checkpoints">
                 <Save aria-hidden="true" className="mr-1 inline h-3 w-3 align-[-1px]" />{run.saves} save{run.saves > 1 ? 's' : ''}
               </span>
             )}
@@ -358,7 +358,7 @@ const renderRunCard = (run, i) => {
                 and no 🧹 either). */}
             {cleanup.size && (
               <span className="tabular-nums text-content-subtle"
-                title="Disk this run's staging folder still holds (dataset copy, samples, logs)">
+                title="Staging folder size">
                 <HardDrive aria-hidden="true" className="mr-1 inline h-3 w-3 align-[-1px]" />{cleanup.size} on disk
               </span>
             )}
@@ -404,7 +404,7 @@ const renderRunCard = (run, i) => {
           )}
           {line && (
             <p className="m-0 truncate text-content-subtle text-2xs"
-              title="The effective ai-toolkit settings this launch used">
+              title="Run settings">
               ⚙ {line}
             </p>
           )}
@@ -415,7 +415,7 @@ const renderRunCard = (run, i) => {
               <button type="button" onClick={() => retry(run)}
                 disabled={isTrainingRecipeReplayBlocked(run) || !!retrying[runRetryKey(run)]}
                 title={isTrainingRecipeReplayBlocked(run)
-                  ? 'Disabled: this legacy/incompatible Z-Image recipe cannot be replayed safely; start a fresh run'
+                  ? 'Incompatible Z-Image recipe. Start a new run.'
                   : run.source === 'local'
                     ? 'Relaunch this run locally with the same settings'
                     : 'Relaunch this run with the same settings on a fresh pod'}
@@ -435,11 +435,11 @@ const renderRunCard = (run, i) => {
                 disabled={isTrainingRecipeReplayBlocked(run) || !!continuing[run.run_id]
                   || !!(fullModel && denseContinueBlocker(run, hubPresence[run.run_id]))}
                 title={isTrainingRecipeReplayBlocked(run)
-                  ? 'Disabled: this legacy/incompatible Z-Image checkpoint cannot be continued safely; start a fresh run'
+                  ? 'Incompatible Z-Image checkpoint. Start a new run.'
                   : fullModel
                     ? (denseContinueBlocker(run, hubPresence[run.run_id])
-                      || "Resume this full model on a fresh pod · pick how its 26 GB gets there")
-                    : "Resume from any of this run's checkpoints for more steps, on a fresh pod"}
+                      || "Choose how to transfer 26 GB to a new pod.")
+                    : "Resume from a checkpoint on a new pod."}
                 className={`${controlHeight('sm')} rounded-lg bg-sky-600/80 px-3 py-0 text-xs font-semibold text-white hover:bg-sky-600 disabled:opacity-40`}>
                 {continuing[run.run_id] ? '▶ Continuing' : '▶ Continue'}
               </button>
@@ -453,7 +453,6 @@ const renderRunCard = (run, i) => {
             )}
             {!fullModel && run.dataset_id != null && (
               <button type="button" onClick={() => openTestStudio(run.dataset_id, run.train_type)}
-                title="Open Test Studio with this run's dataset selected"
                 className={`${controlHeight('sm')} rounded-lg border border-indigo-400/40 bg-indigo-500/10 px-2 py-0 text-xs font-semibold text-indigo-100 hover:bg-indigo-500/20`}>
                 <FlaskConical aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Test in Studio
               </button>
@@ -465,20 +464,20 @@ const renderRunCard = (run, i) => {
               <button type="button" onClick={() => toggleLineage(run.record_id)}
                 aria-expanded={!!lineageOpen[run.record_id]}
                 title={run.lineage
-                  ? "Show this run's lineage · the runs it continued from or that branched off it"
-                  : "Show this run's checkpoints as a graph · import / generate / download / continue from any of them"}
+                  ? "View related runs"
+                  : "View checkpoint graph"}
                 className={`${controlHeight('sm')} rounded-lg border px-2 py-0 text-xs font-semibold transition-colors `
                   + (lineageOpen[run.record_id]
                     ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 '
                     : 'border-indigo-400/40 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20 ')}>
                 {lineageOpen[run.record_id]
-                  ? (run.lineage ? '🌳 Hide lineage' : '◉ Hide graph')
+                  ? (run.lineage ? '🌳 Hide Lineage' : '◉ Hide Graph')
                   : (run.lineage ? '🌳 Lineage' : '◉ Graph')}
               </button>
             )}
             {run.share_key && (
               <button type="button" onClick={() => shareConfig(run)}
-                title="Download this run's full settings as a paste-safe text file (recipe / help thread)"
+                title="Download settings as text"
                 className={`${controlHeight('sm')} ml-auto rounded-lg border border-transparent px-2 py-0 text-xs font-medium text-content-muted hover:border-border hover:text-content`}>
                 ⎘ Share Config
               </button>
@@ -521,17 +520,16 @@ const renderRunCard = (run, i) => {
       <header className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="m-0 flex items-center gap-2 text-xl font-semibold text-content">
-            <Dumbbell aria-hidden="true" className="h-4 w-4" /> Training runs
+            <Dumbbell aria-hidden="true" className="h-4 w-4" /> Training Runs
           </h1>
           {cloud?.headerExtra}
         </div>
-        <p className="m-0 text-content-muted text-sm">Training progress and saved runs, with the settings each launch used.</p>
       </header>
       {loadError && <p role="alert" className="text-sm text-rose-300">{loadError}</p>}
       {cloud?.notice}
       {cloud?.summary}
       <div className="flex flex-col gap-3">
-        <h2 className="m-0 text-content-muted text-xs font-semibold uppercase tracking-wide">In progress</h2>
+        <h2 className="m-0 text-content-muted text-xs font-semibold uppercase tracking-wide">In Progress</h2>
         {data?.local_active?.current && (
           <div id={runRowDomId('local', data.local_active.record_id)}
             className="flex flex-col gap-2 rounded-xl border border-violet-500/30 bg-violet-500/5 p-3">
@@ -560,14 +558,14 @@ const renderRunCard = (run, i) => {
               <span className="ml-auto flex items-center gap-2">
                 {canStopLocalRun(data.local_active) && (
                   <button type="button" onClick={stopLocal} disabled={stoppingLocal}
-                    title="Stop this local training process; checkpoints already saved are kept"
+                    title="Saved checkpoints stay."
                     className={`${controlHeight('sm')} rounded-lg bg-red-600/80 px-3 py-0 text-xs font-semibold text-white disabled:opacity-40`}>
                     {stoppingLocal ? 'Stopping' : 'Stop Run'}
                   </button>
                 )}
                 {data.local_active.share_key && (
                   <button type="button" onClick={() => shareConfig(data.local_active)}
-                    title="Download this run's full settings as a paste-safe text file (recipe / help thread)"
+                    title="Download settings as text"
                     className={`${controlHeight('sm')} rounded-lg border border-border bg-surface px-2 py-0 text-xs font-semibold text-content-muted hover:text-content`}>
                     ⎘ Share Config
                   </button>
@@ -578,7 +576,6 @@ const renderRunCard = (run, i) => {
                 </button>
                 {data.local_active.current.dataset_id != null && (
                   <button type="button" onClick={() => openTestStudio(data.local_active.current.dataset_id, data.local_active.current.train_type)}
-                    title="Open Test Studio with this run's dataset selected"
                     className={`${controlHeight('sm')} rounded-lg px-2 py-0 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/10 hover:text-indigo-100`}>
                     <FlaskConical aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Test in Studio
                   </button>
@@ -615,7 +612,7 @@ const renderRunCard = (run, i) => {
             {/* the fold must not hide an active billing warning entirely */}
             {recentCollapsed && recent.some((r) => r.status === 'error_pod_kept') && (
               <span className="text-amber-300 text-2xs">
-                ⚠ a kept pod is still billing · expand for details
+                ⚠ Pod billing continues. Expand for details.
               </span>
             )}
             {!recentCollapsed && cloud?.historyAction}
@@ -636,7 +633,6 @@ const renderRunCard = (run, i) => {
                   <div className="flex items-center gap-2 px-3 py-2">
                     <button type="button" onClick={() => toggleGroup(group.datasetId)}
                       aria-expanded={!collapsed}
-                      title={collapsed ? 'Show the runs of this dataset' : 'Fold the runs of this dataset'}
                       className="flex min-w-0 items-center gap-1.5 text-content-muted hover:text-content text-xs">
                       <span aria-hidden className="text-2xs leading-none">{collapsed ? '▸' : '▾'}</span>
                       <span className="truncate font-semibold text-content">{name}</span>
@@ -645,7 +641,7 @@ const renderRunCard = (run, i) => {
                       </span>
                     </button>
                     {collapsed && group.runs.some((r) => r.status === 'error_pod_kept') && (
-                      <span className="whitespace-nowrap text-amber-300 text-2xs">⚠ kept pod billing</span>
+                      <span className="whitespace-nowrap text-amber-300 text-2xs">⚠ Pod Billing Active</span>
                     )}
                     <button type="button" onClick={() => openDataset(group.datasetId)}
                       className={`${controlHeight('sm')} ml-auto whitespace-nowrap rounded-lg px-2 py-0 text-xs text-content-muted hover:text-content`}>
@@ -653,7 +649,6 @@ const renderRunCard = (run, i) => {
                     </button>
                     {testRun && group.datasetId != null && (
                       <button type="button" onClick={() => openTestStudio(group.datasetId, testRun.train_type)}
-                        title="Open Test Studio with this run's dataset selected"
                         className={`${controlHeight('sm')} whitespace-nowrap rounded-lg px-2 py-0 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/10 hover:text-indigo-100`}>
                         <FlaskConical aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Test in Studio
                       </button>
@@ -670,7 +665,6 @@ const renderRunCard = (run, i) => {
             {recent.length >= historyLimit && historyLimit < 100 && (
               <button type="button"
                 onClick={() => setHistoryLimit((n) => Math.min(n + 25, 100))}
-                title="The list keeps only the most recent runs to stay light; load older ones on demand."
                 className={`${controlHeight('sm')} mt-1 self-center rounded-lg border border-border bg-surface px-3 py-0 text-xs font-semibold text-content-muted hover:text-content`}>
                 Load Older Runs
               </button>

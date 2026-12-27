@@ -75,8 +75,7 @@ export function Fp8DeliverPlan({
       </p>
       {plan.download_bytes > 0 && (
         <p className="m-0 mt-1 opacity-85">
-          {fmtGB(plan.download_bytes)} still has to come down from Hugging Face · this is the
-          long part, and it can be stopped and resumed.
+          {fmtGB(plan.download_bytes)} left to download. You can resume later.
         </p>
       )}
 
@@ -91,14 +90,13 @@ export function Fp8DeliverPlan({
           <label className="mt-0.5 flex items-start gap-1.5">
             <input type="radio" name="fp8-keep-master" checked={keepMaster}
               onChange={() => onKeepMaster && onKeepMaster(true)} className="mt-0.5" />
-            <span>Keep it · a local backup you can train from again ({fmtGB(plan.source_bytes)} of disk)</span>
+            <span>Keep Backup ({fmtGB(plan.source_bytes)} of disk). You can train from it again.</span>
           </label>
           <label className="mt-0.5 flex items-start gap-1.5">
             <input type="radio" name="fp8-keep-master" checked={!keepMaster}
               onChange={() => onKeepMaster && onKeepMaster(false)} className="mt-0.5" />
             <span>
-              Delete it · frees {fmtGB(plan.source_bytes)}. It stays on Hugging Face, but
-              getting it back is another {fmtGB(plan.source_bytes)} download.
+              Delete it · frees {fmtGB(plan.source_bytes)}. Restoring it requires a {fmtGB(plan.source_bytes)} download.
             </span>
           </label>
         </fieldset>
@@ -119,7 +117,7 @@ export function Fp8DeliverPlan({
               className="w-full sm:flex-1 rounded border border-sky-300/40 bg-app/70 px-2 py-1 text-content font-mono" />
             <button type="button" onClick={onReplan} disabled={busy || !elsewhere.trim()}
               className="shrink-0 self-start rounded-md border border-white/30 bg-black/20 px-2.5 py-1 font-semibold hover:bg-black/30 disabled:opacity-40">
-              Check that folder
+              Check Folder
             </button>
           </div>
         </>
@@ -323,11 +321,7 @@ export default function Fp8QuantizeTool({
         <>
           <span className="font-semibold">Quantize a model to fp8</span>
           <p className="m-0 mt-1 text-sky-200/75 text-2xs leading-relaxed">
-            Turns a full-precision checkpoint into the ~10 GB fp8 file ComfyUI loads with the
-            standard Load Diffusion Model node. The plan shows where the file will be saved. The
-            source is never modified and nothing is ever overwritten. This is not the same thing
-            as the “quantize” training option, which only shrinks the model in memory while it
-            trains and writes no file.
+            Writes a separate fp8 file (about 10 GB). Existing files stay intact.
           </p>
         </>
       )}
@@ -342,20 +336,20 @@ export default function Fp8QuantizeTool({
             {target.sizeBytes ? <> · {fmtGB(target.sizeBytes)}</> : null}
             <span className="block opacity-80">
               {target.path
-                ? 'Already on this computer · nothing to download; the conversion starts straight away.'
+                ? 'Local file. Conversion starts immediately.'
                 : 'In your private Hugging Face repository, not on this machine · it is fetched first, '
                   + 'with progress, and the transfer can be stopped and resumed.'}
             </span>
           </p>
           <button type="button" onClick={askForTarget}
             disabled={disabled || busy || running || delivery === null || (!delivery && !target.path)}
-            title="Fetch this model, convert it to fp8 and put it where ComfyUI loads it · nothing to type"
+            title="Downloads and converts the model for ComfyUI."
             className={`mt-1.5 ${controlClass}`}>
             ✨ Quantize to fp8
           </button>
           {delivery === false && !target.path && (
             <p className="mt-1 text-amber-200 text-2xs">
-              Enable Cloud training to fetch this repository, or choose a file already on this computer below.
+              Enable Cloud training or choose a local file.
             </p>
           )}
         </div>
@@ -369,7 +363,7 @@ export default function Fp8QuantizeTool({
       <div className={framed || target ? 'mt-2' : ''}>
         {target && (
           <p className="m-0 mb-1 text-sky-200/75 text-2xs uppercase tracking-wide">
-            Or another file, already on this machine
+            Local File
           </p>
         )}
         {/* Column on a phone, row from sm up: a full Windows path and a button

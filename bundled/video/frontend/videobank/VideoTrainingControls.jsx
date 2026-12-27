@@ -24,7 +24,7 @@ export default function VideoTrainingControls({ value, onChange, error }) {
         </label>
         <HelpBadge topic="video-training-controls" />
       </div>
-      <p className="text-xs text-content-muted">Higher ranks use more memory. Low VRAM reduces memory use but can slow training.</p>
+      <p className="text-xs text-content-muted">Higher ranks use more memory. Low VRAM can slow training.</p>
       <label htmlFor={`${id}-prompts`} className="text-xs font-medium text-content">Sample prompts</label>
       <textarea id={`${id}-prompts`} rows={3} value={value.prompts}
         onChange={(e) => set('prompts', e.target.value)}
@@ -32,8 +32,7 @@ export default function VideoTrainingControls({ value, onChange, error }) {
         placeholder="One prompt per line, including your trigger word"
         className={`${inputClass} w-full resize-y`} />
       <p id={`${id}-hint`} className="text-xs text-content-muted">
-        Optional · one prompt per line. Each prompt adds a full video generation at every sampling interval, increasing training time. Samples appear in the run graph after collection.
-        Leave blank to disable sampling.
+        One prompt per line. Each adds a video per sampling interval. Leave blank to disable.
       </p>
       {error && <p id={`${id}-error`} role="alert" className="text-xs text-rose-300">{error}</p>}
     </div>

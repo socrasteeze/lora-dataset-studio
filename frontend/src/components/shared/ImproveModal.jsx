@@ -138,7 +138,7 @@ export default function ImproveModal({ img, host = 'library', datasetId = null,
         <header className="flex items-start gap-3 border-b border-white/10 px-4 py-3">
           <span aria-hidden className="mt-0.5">✨</span>
           <div className="min-w-0 flex-1">
-            <h2 className="font-sans text-base font-semibold text-gray-100">Upscale &amp; improve via Klein</h2>
+            <h2 className="font-sans text-base font-semibold text-gray-100">Klein Improvement</h2>
             {phase === 'done' && <p className="mt-0.5 text-xs text-gray-400">Saved in {routes.dest}.</p>}
           </div>
           <button type="button" onClick={close} aria-label="Close" ref={closeRef}

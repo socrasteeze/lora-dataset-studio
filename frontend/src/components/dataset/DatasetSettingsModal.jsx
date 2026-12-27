@@ -37,9 +37,9 @@ const SUFFIX_FRAMINGS = [
 // Same order + copy as the New-dataset selector (DatasetListPanel), so the two
 // surfaces read identically.
 const KIND_OPTIONS = [
-  ['character', KIND_LABELS.character, 'A person/face · identity binds to the trigger'],
-  ['concept', KIND_LABELS.concept, 'A recurring act/effect · the concept binds to the trigger'],
-  ['style', KIND_LABELS.style, 'An always-on aesthetic: control its influence with the LoRA weight'],
+  ['character', KIND_LABELS.character, 'The trigger controls identity.'],
+  ['concept', KIND_LABELS.concept, 'The trigger controls the concept.'],
+  ['style', KIND_LABELS.style, 'LoRA weight controls style. No trigger required.'],
 ];
 
 function parentFolder(path) {
@@ -134,7 +134,7 @@ export default function DatasetSettingsModal({ d, busy, onSave, onMove, onClose 
       onClick={close}>
       <div className="w-full max-w-md rounded-xl border border-border bg-surface-overlay p-4 flex flex-col gap-3 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-content font-semibold flex items-center gap-1.5">⚙️ Dataset settings</h2>
+        <h2 className="text-content font-semibold flex items-center gap-1.5">⚙️ Dataset Settings</h2>
 
         <label className="flex flex-col gap-1">
           <span className="text-content-muted text-xs">Name</span>
@@ -154,7 +154,7 @@ export default function DatasetSettingsModal({ d, busy, onSave, onMove, onClose 
                 <Input className="w-full min-w-0" value={preview.to} readOnly />
               </label>
               <p className="text-content-muted text-xs">{preview.files} {preview.files === 1 ? 'file' : 'files'}</p>
-              {!preview.same_drive && <p className="text-content-muted text-xs">Cross-drive copy and verification</p>}
+              {!preview.same_drive && <p className="text-content-muted text-xs">Cross-Drive Verification</p>}
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="primary" onClick={() => move(true)} disabled={busy || moving}>Move</Button>
                 <Button onClick={() => setPreview(null)} disabled={moving}>Cancel</Button>
@@ -170,7 +170,7 @@ export default function DatasetSettingsModal({ d, busy, onSave, onMove, onClose 
               <label className="flex min-h-10 items-center gap-2 whitespace-nowrap text-content text-sm">
                 <input type="checkbox" className="h-4 w-4 shrink-0 text-base accent-primary" checked={renameFolder}
                   disabled={moving} onChange={(e) => setRenameFolder(e.target.checked)} />
-                Rename folder to match name
+                Match Folder Name
               </label>
               <Button variant="primary" onClick={() => move(false)} disabled={busy || moving || !parent.trim()}>
                 Move Folder
@@ -185,7 +185,7 @@ export default function DatasetSettingsModal({ d, busy, onSave, onMove, onClose 
             reveals the confirmation block below (what changes / what is kept). */}
         <div className="flex flex-col gap-1.5">
           <span className="text-content-muted text-xs flex items-center gap-1">
-            Dataset kind
+            Dataset Kind
             <HelpBadge topic="dataset-kind-switch" />
           </span>
           <div className="flex gap-1.5">
@@ -204,33 +204,26 @@ export default function DatasetSettingsModal({ d, busy, onSave, onMove, onClose 
 
         {style ? (
           <div className="rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-100">
-            <b>Always-on Style:</b> no activation trigger is written into captions or prompts.
-            Control the effect with the LoRA weight; when combining with a character LoRA,
-            tune the two weights independently.
+            <b>Always-On Style</b> uses LoRA weight without a trigger.
           </div>
         ) : (
           <label className="flex flex-col gap-1">
-            <span className="text-content-muted text-xs">Trigger word</span>
+            <span className="text-content-muted text-xs">Trigger Word</span>
             <input value={trigger} onChange={(e) => setTrigger(e.target.value)}
               placeholder="e.g. myTrigger" className={`${FIELD} font-mono`} />
             <span className="text-content-subtle text-2xs">
-              The word you put in prompts to summon this LoRA. Safe to change anytime ·
-              it&apos;s added at export, so existing captions don&apos;t need redoing.
+              Export adds the trigger. Existing captions stay unchanged.
             </span>
           </label>
         )}
 
         {concept && (
           <label className="flex flex-col gap-1">
-            <span className="text-content-muted text-xs">Concept description · what captions must OMIT</span>
+            <span className="text-content-muted text-xs">Concept Description</span>
             <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={2}
               placeholder="e.g. a mirror selfie / a specific pose / an art style"
               className={`${FIELD} resize-y`} />
-            <span className="text-content-subtle text-2xs">
-              This is the thing the LoRA learns. Captions describe everything <b>except</b> this,
-              so it binds to the trigger. Editing it rebuilds the auto avoid-list ·
-              <b> re-caption</b> to apply it to images already captioned.
-            </span>
+            <span className="text-content-subtle text-2xs">Captions omit the concept. Changes rebuild the avoid-list. Re-caption to update existing images.</span>
           </label>
         )}
 
@@ -239,13 +232,12 @@ export default function DatasetSettingsModal({ d, busy, onSave, onMove, onClose 
             aria-expanded={suffixOpen}
             className="flex items-center gap-1.5 text-left text-content-muted hover:text-content text-xs font-medium">
             <span className={`transition-transform ${suffixOpen ? 'rotate-90' : ''}`}>▸</span>
-            ✨ Prompt suffixes
-            <span className="text-content-subtle font-normal">: optional creative direction</span>
+            ✨ Prompt Suffixes
           </button>
           {suffixOpen && (
             <div className="lds-section flex flex-col gap-2 py-2.5">
               <label className="flex flex-col gap-1">
-                <span className="text-content-muted text-xs">All shots</span>
+                <span className="text-content-muted text-xs">All Shots</span>
                 <input value={gSuffix} onChange={(e) => setGSuffix(e.target.value)}
                   maxLength={300} placeholder="e.g. shot on 35mm film, warm tones"
                   className={FIELD} />
@@ -260,12 +252,7 @@ export default function DatasetSettingsModal({ d, busy, onSave, onMove, onClose 
                   </label>
                 ))}
               </div>
-              <span className="text-content-subtle text-2xs">
-                Free text added to every <b>generated</b> variation · the identity lock is
-                untouched. A framing suffix applies to that shot type first, then the global
-                one. Applied at generation time: safe to change anytime, existing images
-                stay as they are (regenerate to apply).
-              </span>
+              <span className="text-content-subtle text-2xs">Framing suffixes come first. Changes affect new images only.</span>
             </div>
           )}
         </div>
@@ -275,25 +262,23 @@ export default function DatasetSettingsModal({ d, busy, onSave, onMove, onClose 
         {switchSummary && (
           <div className="rounded-lg border border-amber-400/40 bg-amber-500/5 px-3 py-2.5 flex flex-col gap-2 text-xs">
             <div className="text-amber-200 font-semibold flex items-center gap-1.5">
-              ⚠ Changing kind: {KIND_LABELS[switchSummary.from]} → {KIND_LABELS[switchSummary.to]}
+              ⚠ Dataset Change {KIND_LABELS[switchSummary.from]} → {KIND_LABELS[switchSummary.to]}
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-content-muted font-medium">What changes</span>
+              <span className="text-content-muted font-medium">Changes</span>
               <ul className="list-disc pl-4 flex flex-col gap-0.5 text-content-muted">
                 {switchSummary.changes.map((line) => <li key={line}>{line}</li>)}
               </ul>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-content-muted font-medium">What is kept</span>
+              <span className="text-content-muted font-medium">Unchanged</span>
               <ul className="list-disc pl-4 flex flex-col gap-0.5 text-content-subtle">
                 {switchSummary.preserved.map((line) => <li key={line}>{line}</li>)}
               </ul>
             </div>
             {switchSummary.recaption && (
               <div className="rounded border border-amber-400/30 bg-amber-500/10 px-2 py-1.5 text-amber-100">
-                Existing captions were written for <b>{KIND_LABELS[switchSummary.from]}</b>. They
-                are <b>not</b> rewritten automatically · use <b>🔄 Re-caption</b> in the Captions
-                section to apply the new strategy.
+                Existing captions were written for <b>{KIND_LABELS[switchSummary.from]}</b>. They do <b>not</b> change automatically. Use <b>🔄 Re-caption</b> to update them.
               </div>
             )}
           </div>

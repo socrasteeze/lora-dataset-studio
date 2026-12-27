@@ -104,7 +104,7 @@ export default function CameraInstallCard({ caps, onDone }) {
           </span>
         )}
       </div>
-      <p className="mt-1 text-sm text-content-muted">Up to 17.6 GB. Setup skips installed files.</p>
+      <p className="mt-1 text-sm text-content-muted">Up to 17.6 GB. Installed files are skipped.</p>
       <p className="mt-1 flex flex-wrap gap-3 text-xs">
         <a href={MODEL_URL} target="_blank" rel="noreferrer" className="whitespace-nowrap text-primary underline">Model Weights</a>
         <a href={LORA_URL} target="_blank" rel="noreferrer" className="whitespace-nowrap text-primary underline">QMA LoRA</a>

@@ -116,14 +116,9 @@ export default function PersonPreflightDialog({
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-surface-overlay p-4 shadow-2xl space-y-3 sm:p-5">
         <div>
           <h2 className="flex flex-wrap items-center gap-1.5 text-base font-bold text-content">
-            👤 Before the person pass
+            👤 Person Check
             <HelpBadge topic="bank-person-preflight" />
           </h2>
-          <p className="mt-1 text-sm text-content-muted">
-            Scraped folders are usually one person each. Rather than embed every
-            image to rediscover that, the bank samples a few images per folder
-            first · and asks.
-          </p>
         </div>
 
         {phase !== 'choose' ? (
@@ -186,10 +181,7 @@ export default function PersonPreflightDialog({
               {pickedSaving && <p className="text-emerald-300">{pickedSaving}</p>}
               {notReached && <p>{notReached}</p>}
               <p>
-                A sample of {plan?.sample_size || 15} images cannot prove a folder
-                is clean · it says what those images looked like. Ticking one
-                groups it as a person you can undo at any time with
-                “↩ Not one person after all”.
+                A sample of {plan?.sample_size || 15} images may miss other people. Use ↩ Undo Group to reverse grouping.
               </p>
             </div>
           </>

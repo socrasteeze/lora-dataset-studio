@@ -73,7 +73,7 @@ export function scoreGpuHoldNote(info, installed = true) {
       + `start until it finishes. Other GPU passes and queued banks wait, saying `
       + `"GPU busy". `
       + (info.borrowed
-        ? '"Back to the app default" in the interpreter picker returns Score to the CPU, '
+        ? '"Use Default" returns Score to the CPU, '
           + 'where it holds nothing.'
         : 'A CPU-only scoring environment holds nothing.'),
   }

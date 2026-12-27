@@ -10,7 +10,7 @@ const hook = fs.readFileSync(new URL('../../hooks/useDataset.js', import.meta.ur
 test('the readiness pastille shows the checkbox ONLY when the server offers the override', () => {
   // Gated on can_override — a physical impossibility never renders the option.
   assert.match(readiness, /data\.can_override\s*&&\s*\(/);
-  assert.match(readiness, /Train with unresolved issues/);
+  assert.match(readiness, /Train Despite Issues/);
   // The honest per-blocker risk line comes from the server.
   assert.match(readiness, /data\.override_hint/);
 });

@@ -217,7 +217,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
       <StudioSection title="Format" storageKey={k('sec_format')} anchorId="st-format">
         {aspectPicker && (
           <>
-            <span className="text-content-muted text-2xs uppercase">Aspect ratio</span>
+            <span className="text-content-muted text-2xs uppercase">Aspect Ratio</span>
             <div className="grid grid-cols-5 gap-1.5">
               {STUDIO_ASPECTS.map((a) => (
                 <button key={a.key} type="button" onClick={() => setAspect(a.key)}
@@ -242,8 +242,8 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
           multiplier={resolutionMultiplier} onMultiplierChange={setResolutionMultiplier} />
         <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-0.5">
           {aspectPicker
-            ? 'Output size · the ratio above sets the proportions. Standard ≈ 1 MP.'
-            : 'Output size (the aspect axis sets the proportions). Standard ≈ 1 MP.'}
+            ? 'Standard ≈ 1 MP'
+            : 'Standard ≈ 1 MP'}
         </span>
       </StudioSection>
 
@@ -260,10 +260,10 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
                 className="w-full bg-app/60 border border-border rounded-md px-2 py-1.5 text-content text-base/4 focus:border-primary focus:outline-none normal-case tracking-normal"
               >
                 <option value="">Auto (er_sde)</option>
-                <optgroup label="ComfyUI samplers">
+                <optgroup label="ComfyUI Samplers">
                   {kreaSamplers.map((s) => (<option key={s} value={s}>{s}</option>))}
                 </optgroup>
-                <optgroup label="Preset sampler (tuned for 8 steps)">
+                <optgroup label="8-Step Presets">
                   {kreaSamplerPresets.map((p) => (
                     <option key={p} value={presetChoice(p)}>{p}</option>
                   ))}
@@ -291,7 +291,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
            */}
           <div className="mt-2 pt-2 border-t border-white/10 flex flex-col gap-2">
             <label className="flex flex-col gap-1 text-2xs text-content-muted uppercase tracking-wide">
-              Hi-res fix (second pass)
+              Hi-Res Fix
               <select
                 value={hiresScale}
                 onChange={(e) => setHiresScale(e.target.value)}
@@ -299,28 +299,26 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
                 className="w-full bg-app/60 border border-border rounded-md px-2 py-1.5 text-content text-base/4 focus:border-primary focus:outline-none normal-case tracking-normal"
               >
                 <option value="">{hiresDefaultLabel(hiresDefaults)}</option>
-                <option value="1">Off for this run</option>
+                <option value="1">Off</option>
                 {HIRES_SCALE_CHOICES.map((v) => (
                   <option key={v} value={String(v)}>{fmtScale(v)} the latent</option>
                 ))}
               </select>
             </label>
             <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-1">
-              Samples small, upscales the latent, re-samples at the larger size · the model
-              draws the detail instead of interpolating it. 1.5× ≈ 2.25× the pixels and time.
+              1.5× uses about 2.25× the pixels and time.
             </span>
             {hiresIsOn(hiresScale, hiresDefaults) && (
               <>
                 <LockableSlider
-                  label="How much the second pass may rewrite"
+                  label="Second-Pass Denoise"
                   value={hiresDenoise ?? hiresDefaults.denoise}
                   min="0.05" max="1" step="0.05"
                   storageKey={k('hires_denoise_lock')}
                   onChange={(e) => setHiresDenoise(parseFloat(e.target.value))}
                 />
                 <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-1">
-                  0.5 = keeps the composition, rewrites the texture · near 1 = a different
-                  picture at the larger size
+                  0.5 preserves composition. Near 1, the image can change completely.
                 </span>
               </>
             )}
@@ -332,14 +330,14 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
       {isSdxl && (
         <StudioSection title="Detail" storageKey={k('sec_detail')} anchorId="st-detail">
           <LockableSlider
-            label="Detail (Daemon intensity)"
+            label="Daemon Intensity"
             value={detailAmount}
             min="0" max="1" step="0.01"
             storageKey={k('detail_lock')}
             onChange={(e) => setDetailAmount(parseFloat(e.target.value))}
           />
           <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-1">
-            0.21 = SDXL default · ≤0.25 safe · ↑ more detail (HDR/grain risk)
+            SDXL default 0.21 · Above 0.25, grain and HDR effects may appear.
           </span>
         </StudioSection>
       )}
@@ -358,14 +356,14 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
                 aria-label="Krea loader precision (weight dtype)"
                 className="w-full bg-app/60 border border-border rounded-md px-2 py-1.5 text-content text-base/4 focus:border-primary focus:outline-none normal-case tracking-normal"
               >
-                <option value="default">ComfyUI default (auto · dtype varies)</option>
+                <option value="default">ComfyUI Default</option>
                 <option value="fp8_e4m3fn">FP8 e4m3fn (recommended)</option>
                 <option value="fp8_e4m3fn_fast">Fast+ (fp8 fast)</option>
                 <option value="fp8_e5m2">fp8 e5m2 (wide range)</option>
               </select>
             </label>
             <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-1">
-              FP8 e4m3fn is the Krea-safe default. “ComfyUI default” delegates the dtype to the checkpoint and may use much more VRAM; try it only as a compatibility fallback.
+              ComfyUI defaults may use much more VRAM than FP8 e4m3fn.
             </span>
           </div>
 
@@ -376,7 +374,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
            */}
           <div className="mt-2 pt-2 border-t border-white/10 flex flex-col gap-2.5">
             <span className="text-2xs text-content-muted uppercase tracking-wide">
-              Finishing (after render)
+              Finishing
             </span>
             <LockableSlider
               label="Sharpen"
@@ -387,11 +385,10 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
               onChange={(e) => setFinishSharpen(parseFloat(e.target.value))}
             />
             <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-1">
-              0 = off · {FINISH_REFERENCE.sharpen} = reference · local contrast at 1 px, the
-              octave diffusion leaves empty · past ~1 the halo reads as an outline
+              0 = off · {FINISH_REFERENCE.sharpen} = reference · Above 1, outlines may appear.
             </span>
             <LockableSlider
-              label="Film grain"
+              label="Film Grain"
               value={finishGrain}
               min="0" max="0.05" step="0.002"
               storageKey={k('fin_grain_lock')}
@@ -399,8 +396,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
               onChange={(e) => setFinishGrain(parseFloat(e.target.value))}
             />
             <span className="normal-case tracking-normal text-2xs text-content-muted/70 -mt-1">
-              0 = off · {FINISH_REFERENCE.grain} = reference (±2.5 levels: texture, never noise) ·
-              what stops a render looking plastic
+              0 = off · {FINISH_REFERENCE.grain} = reference (±2.5 levels)
             </span>
           </div>
 
@@ -414,7 +410,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
                 loras={permCandidates}
                 onChange={setPermStack}
                 storageKey={k('perm')}
-                label="Always-on LoRAs (every cell · ⚖ batch = tested as an axis)"
+                label="Always-On LoRAs"
                 emptyHint="No always-on LoRA for this pipeline."
                 krea
                 batchToggle
@@ -428,7 +424,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
       {hasNegative && (
         <StudioSection title="Negative" storageKey={k('sec_negative')} defaultOpen={false} anchorId="st-negative">
           <label className="flex flex-col gap-1">
-            <span className="text-content-muted text-2xs uppercase">Negative prompt (optional)</span>
+            <span className="text-content-muted text-2xs uppercase">Negative Prompt</span>
             <textarea
               value={negative}
               onChange={(e) => setNegative(e.target.value)}
@@ -439,7 +435,7 @@ export default function StudioGenerationSettings({ family = 'zimage', capabiliti
             />
             {capabilities?.negative_prompt_needs_cfg && (
               <span className="normal-case tracking-normal text-2xs text-content-muted/70">
-                Applies to cells above CFG 1. At CFG 1 the sampler ignores it.
+                Only applies above CFG 1.
               </span>
             )}
           </label>

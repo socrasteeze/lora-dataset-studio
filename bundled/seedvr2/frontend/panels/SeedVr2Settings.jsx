@@ -66,12 +66,11 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
     <Card
       id="seedvr2-engine"
       title="SeedVR2 upscaling (local)"
-      help="SeedVR2 resolves detail at a higher resolution and leaves the original look alone. It works independently of Klein Improve. Pick it per batch from the bulk actions in the dataset workspace, or choose its default in the shared improvement engine preference. Open Preparation above to prepare its ComfyUI node pack and two model files."
     >
       <p className={ready ? 'text-2xs text-emerald-300' : 'text-2xs text-amber-300'}>
         {ready
           ? 'Ready · SeedVR2 appears in the workspace bulk actions.'
-          : 'Not ready yet. Open Preparation above, connect a compatible ComfyUI Windows portable, then review and install the node pack and model files together. Restart ComfyUI when idle and re-check. Other ComfyUI installations show their manual preparation steps.'}
+          : 'Install the nodes and models in Preparation. Restart ComfyUI when idle and check again.'}
       </p>
 
       <p className="mt-1 text-2xs text-content-subtle">
@@ -96,14 +95,11 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
           onChange={(e) => setField('seedvr2', 'model', e.target.value)}
           className={INPUT_CLASS}
         >
-          <option value="">auto · the 3B FP8 build, or whatever is installed</option>
+          <option value="">Auto (prefer 3B FP8)</option>
           {installed.map((name) => <option key={name} value={name}>{name}</option>)}
         </select>
         <p className="mt-1 text-2xs text-content-subtle">
-          Only builds already in your ComfyUI&rsquo;s <code>models/SEEDVR2</code> folder are
-          listed: the pack&rsquo;s loader downloads an unknown name on first use, and a
-          dropdown must not start a multi-gigabyte download. To use another build, put the
-          file in that folder · it then appears here.
+          Only files in <code>models/SEEDVR2</code> appear here.
         </p>
         {catalog.length > 0 && (
           <ul className="mt-1 space-y-0.5 text-2xs text-content-subtle">
@@ -137,10 +133,10 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
           id="seedvr2-vae"
           value={svr.vae ?? ''}
           onChange={(e) => setField('seedvr2', 'vae', e.target.value)}
-          title="Use Auto unless the VAE filename lacks “vae”."
+          title="Use Auto if the filename contains “vae”."
           className={INPUT_CLASS}
         >
-          <option value="">auto · ema_vae_fp16, or the first VAE in the folder</option>
+          <option value="">Auto (prefer ema_vae_fp16)</option>
           {vaeLikely.map((v) => <option key={v.file} value={v.file}>{v.file}</option>)}
           {vaeOther.length > 0 && (
             <optgroup label="Other files in models/SEEDVR2 (not named like a VAE)">
@@ -187,7 +183,7 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
           value={svr.tile_px ?? dflt('tile_px')}
           onChange={(e) => setField('seedvr2', 'tile_px',
             e.target.value === '' ? dflt('tile_px') : Number(e.target.value))}
-          title="Smaller tiles use less VRAM. Larger tiles reduce seams."
+          title="Smaller tiles save VRAM but may show seams."
           className={INPUT_CLASS}
         />
         <ResetToDefault label="Tile size (px)" section="seedvr2" field="tile_px" {...reset} />
@@ -225,7 +221,7 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
           value={svr.resolution ?? dflt('resolution')}
           onChange={(e) => setField('seedvr2', 'resolution',
             e.target.value === '' ? dflt('resolution') : Number(e.target.value))}
-          title="Scales the short edge and keeps the aspect ratio."
+          title="Preserves aspect ratio."
           className={INPUT_CLASS}
         />
         <ResetToDefault label="Short Edge (px)" section="seedvr2" field="resolution" {...reset} />
@@ -244,7 +240,7 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
           value={svr.max_resolution ?? dflt('max_resolution')}
           onChange={(e) => setField('seedvr2', 'max_resolution',
             e.target.value === '' ? dflt('max_resolution') : Number(e.target.value))}
-          title="Caps the long edge to limit memory use. Zero disables the cap."
+          title="Zero disables the limit."
           className={INPUT_CLASS}
         />
         <ResetToDefault label="Long Edge Limit" section="seedvr2" field="max_resolution" {...reset} />
@@ -258,7 +254,7 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
           id="seedvr2-color"
           value={svr.color_correction ?? dflt('color_correction')}
           onChange={(e) => setField('seedvr2', 'color_correction', e.target.value)}
-          title="Lab preserves source colour. Wavelet preserves broad tones. None uses raw output."
+          title="Lab preserves colour. Wavelet preserves tones. None uses raw output."
           className={INPUT_CLASS}
         >
           {SEEDVR2_COLOR_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
@@ -279,7 +275,7 @@ export default function SeedVr2Card({ config, setField, configDefaults, caps }) 
           value={svr.blocks_to_swap ?? dflt('blocks_to_swap')}
           onChange={(e) => setField('seedvr2', 'blocks_to_swap',
             e.target.value === '' ? dflt('blocks_to_swap') : Number(e.target.value))}
-          title="Offload more blocks to reduce VRAM use at the cost of speed. Zero disables offload."
+          title="Offloading saves VRAM but slows processing. Zero disables it."
           className={INPUT_CLASS}
         />
         <ResetToDefault label="RAM Offload Blocks" section="seedvr2" field="blocks_to_swap" {...reset} />

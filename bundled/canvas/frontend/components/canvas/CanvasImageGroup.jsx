@@ -105,7 +105,7 @@ function CanvasImageGroup({ group, datasetId, laneName, boardScale = 1,
           exactly this much board space, and a counter-scale written twice is a
           counter-scale that will be changed once. */}
       <span data-canvas-group-resize="" aria-hidden
-        title="Drag to resize the whole group"
+        title="Resize Group"
         style={{ position: 'absolute', right: 0, bottom: 0, width: 28, height: 28,
           transform: `scale(${groupCornerScale(boardScale)})`,
           transformOrigin: 'bottom right' }}
@@ -120,7 +120,7 @@ function CanvasImageGroup({ group, datasetId, laneName, boardScale = 1,
           className="pointer-events-none flex items-end justify-center rounded-md bg-indigo-500/10 ring-2 ring-inset ring-indigo-300/50">
           <span style={{ fontSize: Math.max(9, barH * 0.42), marginBottom: barH * 0.3 }}
             className="rounded bg-app/90 px-1.5 py-0.5 font-semibold text-indigo-100">
-            Drag it off the group to take it out
+            Drag out to remove.
           </span>
         </div>
       )}

@@ -70,7 +70,7 @@ export default function StudioResultViewer({ img, items = [], onRefresh, onRate,
             className={`min-h-10 lg:min-h-0 rounded-lg border px-3 py-1.5 text-xs font-semibold ${img.rating === -1
               ? 'border-red-400/60 bg-red-500/20 text-red-200'
               : 'border-white/25 text-white/85 hover:border-white/50'}`}>
-            👎 {img.rating === -1 ? 'Not a fan ✓' : 'Not a fan'}
+            👎 {img.rating === -1 ? 'Dislike ✓' : 'Dislike'}
           </button>
         </span>
       ) : null} />

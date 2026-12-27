@@ -153,7 +153,7 @@ test('the overview header and live total stay visible while its details fold', (
 
 test('the overview has an explicit unavailable state before bank data arrives', () => {
   assert.match(overview, /!model\.available \? \(/)
-  assert.match(overview, /Overview unavailable · waiting for bank data/)
+  assert.match(overview, /Waiting for bank data/)
   assert.match(overview, /'Total unavailable'/)
 })
 
@@ -165,11 +165,11 @@ test('the overview has an explicit unavailable state before bank data arrives', 
  */
 test('the header actions carry no idle ellipses', () => {
   const ws = readFileSync(new URL('./BankWorkspace.jsx', import.meta.url), 'utf8')
-  assert.match(ws, /Launch all/)
+  assert.match(ws, /Launch All/)
   assert.match(ws, /⬆ Promote/)
-  assert.match(ws, /Move folder/)
-  assert.doesNotMatch(ws, /Launch all\u2026/)
+  assert.match(ws, /Move Folder/)
+  assert.doesNotMatch(ws, /Launch All\u2026/)
   assert.doesNotMatch(ws, /⬆ Promote\u2026/)
-  assert.doesNotMatch(ws, /Move folder\u2026/)
+  assert.doesNotMatch(ws, /Move Folder\u2026/)
   assert.doesNotMatch(ws, /Auto-reject\u2026/)
 })

@@ -52,22 +52,18 @@ export default function DiagnosticReport() {
 
   return (
     <div className="lds-section py-4">
-      <p className="text-sm font-medium text-content">One-click bug report</p>
+      <p className="text-sm font-medium text-content">Diagnostic Report</p>
       <p className="mt-1 text-xs text-content-muted">
-        Copies version, environment health (Python/Pillow/disk), per-engine status with the
-        exact missing Klein assets, live ComfyUI GPU/VRAM/queue, the last generation failures
-        and the last error tracebacks · no API keys, no folder paths (your home dir is redacted
-        to ~). The log/error lines can still mention file names: skim before posting.
+        The report excludes API keys but may include filenames. Review it before sharing.
       </p>
       <button type="button" onClick={copy} disabled={busy}
         className="mt-3 rounded-md bg-gradient-primary px-3 py-1.5 text-sm font-semibold text-gray-950 disabled:opacity-50">
-        {busy ? 'Building' : '📋 Copy diagnostic report'}
+        {busy ? 'Building' : '📋 Copy Report'}
       </button>
       {fallback && (
         <div className="mt-3">
           <p className="text-xs text-content-muted">
-            The report was built · your browser would not write to the clipboard. Select it all
-            (Ctrl/Cmd+A) and copy by hand.
+            Clipboard unavailable. Select the report and copy it manually.
           </p>
           <textarea ref={box} readOnly value={fallback} rows={10} spellCheck={false}
             onFocus={(e) => e.target.select()}

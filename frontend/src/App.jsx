@@ -114,13 +114,13 @@ function HelpModeToggle({ onToggle }) {
     <button type="button" onClick={() => { toggle(); onToggle?.() }}
       aria-pressed={enabled}
       title={enabled
-        ? 'Help mode is on · click any ? badge to jump to the guide'
-        : 'Turn on Help mode to reveal ? badges that link to the guide'}
+        ? 'Hide guide links'
+        : 'Show guide links'}
       className={`${NAV_ITEM_BASE} inline-flex items-center gap-1.5 leading-none ${enabled
         ? 'bg-indigo-500/20 text-indigo-200 ring-1 ring-inset ring-indigo-400/50'
         : 'text-content-muted hover:text-content hover:bg-surface-raised'}`}>
       <span aria-hidden className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-current text-2xs font-bold leading-none">?</span>
-      <span>Help mode</span>
+      <span>Help Mode</span>
     </button>
   )
 }
@@ -332,7 +332,7 @@ function NavBar() {
   return (
     <header ref={headerRef} className="app-header border-b border-border bg-surface-overlay sticky top-0 z-40">
       <div className="app-header-shell mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:gap-6">
-        <NavLink to="/datasets" title="Back to the datasets page" onClick={goHome}
+        <NavLink to="/datasets" title="Back to Datasets" onClick={goHome}
           className="flex min-w-0 max-w-48 flex-col items-start gap-0.5 whitespace-nowrap text-base font-bold text-primary no-underline">
           <span className="max-w-full truncate">LoRA Dataset Studio</span>
           <InstanceProfile />
@@ -520,7 +520,7 @@ function AppInner() {
           if (el) { el.focus(); el.scrollIntoView(); }
         }}
       >
-        Skip to main content
+        Skip to Content
       </a>
       <HashRouter>
         <HelpModeProvider>

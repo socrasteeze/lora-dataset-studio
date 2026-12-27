@@ -104,7 +104,7 @@ export default function CanvasUndeployPanel({ open, onClose, onChanged }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="canvas-undeploy-title" className="text-sm font-semibold text-content">
-              ⏏ Undeploy LoRAs from ComfyUI
+              ⏏ Undeploy LoRAs
             </h2>
             <p className="mt-1 text-2xs leading-snug text-content-subtle">
               {deployedSummary(rows, keys.size)}
@@ -118,9 +118,7 @@ export default function CanvasUndeployPanel({ open, onClose, onChanged }) {
 
         {/* Said once, at the top, because it is what makes ticking freely safe. */}
         <p className="m-0 rounded-lg border border-border bg-app/60 px-3 py-2 text-2xs leading-snug text-content-subtle">
-          Only LoRAs <b>this app deployed</b> are listed · anything you downloaded into the
-          same folder is never touched. Your training saves are kept, so every one of these
-          can be deployed again from its checkpoint.
+          Only LoRAs <b>this app deployed</b> are listed. Training checkpoints stay intact.
         </p>
 
         {loading && (
@@ -135,14 +133,14 @@ export default function CanvasUndeployPanel({ open, onClose, onChanged }) {
             <p className="m-0">{error}</p>
             <button type="button" onClick={load}
               className="mt-2 rounded border border-red-300/40 px-2 py-1 text-2xs font-semibold hover:bg-red-500/10">
-              Try again
+              Try Again
             </button>
           </div>
         )}
 
         {!loading && !error && rows.length === 0 && (
           <p className="m-0 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200" role="status">
-            Nothing to undeploy · this app has no LoRA in ComfyUI's loras folders right now.
+            No deployed LoRAs.
           </p>
         )}
 
@@ -188,7 +186,7 @@ export default function CanvasUndeployPanel({ open, onClose, onChanged }) {
                             a file whose real architecture contradicts its folder. */}
                         {row.arch_mismatch && (
                           <span className="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-2xs font-semibold text-amber-200"
-                            title="This file's architecture does not match the folder it sits in.">
+                            title="Architecture mismatch.">
                             ⚠ {row.arch_label || row.arch_mismatch}
                           </span>
                         )}

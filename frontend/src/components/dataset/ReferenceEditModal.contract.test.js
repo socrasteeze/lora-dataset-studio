@@ -123,7 +123,7 @@ test('Retry replays the exact session request, including transient reference fil
     'every result must use its canonical engine label');
   assert.match(ready, /onClick=\{\(\) => keep\(candidate\.engine\)\}/,
     'each successful candidate must own its Keep action');
-  assert.match(ready, /Try another prompt\s*<\/button>\s*<button type="button" onClick=\{retryEdit\}/,
+  assert.match(ready, /Change Prompt\s*<\/button>\s*<button type="button" onClick=\{retryEdit\}/,
     'Retry must be its own action button, not nested inside another action');
 });
 
@@ -172,7 +172,7 @@ test('a local mixed selection keeps Krea’s picker but explains its scope', () 
   // Krea reads these bytes while Klein does not. The banner turns on what the
   // engines consume, never on an API-vs-local distinction this fork lacks.
   assert.match(modal, /selectedLocalEngines\.some\(\(e\) => !acceptsExtraEditRefs\(e\)\)/);
-  assert.match(modal, /Images added below go to the engines that read them/);
+  assert.match(modal, /Only supported engines use extra references/);
   assert.doesNotMatch(modal, /selectedApiEngines/);
   assert.match(modal, /maxEditRefsForBatch\(engines\)/);
   assert.match(modal, /editRefs\.length < maxRefs/);

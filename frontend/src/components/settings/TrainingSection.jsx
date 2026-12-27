@@ -32,7 +32,7 @@ function StartingPresets({ config, setField }) {
   })
   return (
     <div id="training-starting-presets" className="col-span-full">
-      <p className="text-sm font-medium text-content">Starting preset for new {family} datasets</p>
+      <p className="text-sm font-medium text-content">{family} Preset</p>
       <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {STARTING_KINDS.map(([kind, label]) => {
           const options = (presets || []).filter((p) => p.train_type === family
@@ -49,9 +49,7 @@ function StartingPresets({ config, setField }) {
         })}
       </div>
       <p className="mt-1 text-xs text-content-muted">
-        A new dataset, or one switched to this family before it has saved settings, starts on
-        this preset. Settings a dataset already has are never replaced. To change the values,
-        tune a dataset in Advanced options, save it as a preset, and pick it here.
+        Saved dataset settings take priority.
       </p>
     </div>
   )
@@ -65,12 +63,12 @@ function StartingPresets({ config, setField }) {
 function ConceptFaceMaskCard({ config, setField, configDefaults }) {
   const dflt = (key) => defaultValueAt(configDefaults, 'face_mask', key)
   return (
-    <Card title="Concept face masking"
-      help="Used only by Concept datasets that turned it on in Advanced training options. It weighs the faces down in the training loss so the concept learns the act, not the identities in your photos. It does not alter your images.">
+    <Card title="Concept Face Masking"
+      help="Only affects training with face masking enabled.">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label htmlFor="face-mask-expand" className="block text-sm font-medium text-content">
-            Head coverage (face box ×)
+            Head Coverage (×)
           </label>
           <input
             id="face-mask-expand"
@@ -82,17 +80,12 @@ function ConceptFaceMaskCard({ config, setField, configDefaults }) {
             onChange={(e) => setField('face_mask', 'expand', parseFloat(e.target.value) || dflt('expand'))}
             className={INPUT_CLASS}
           />
-          <p className="mt-1 text-xs text-content-muted">
-            Face detection returns a box from the eyes to the chin. This grows it into a head:
-            higher covers hair and jaw, lower stays tight on the face. Preview it on your own
-            images from the training panel · the right value depends on how your shots are framed.
-          </p>
           <ResetToDefault label="Head coverage" section="face_mask" field="expand"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
         <div>
           <label htmlFor="face-mask-min-weight" className="block text-sm font-medium text-content">
-            Loss weight kept on faces
+            Face Loss Weight
           </label>
           <input
             id="face-mask-min-weight"
@@ -105,12 +98,9 @@ function ConceptFaceMaskCard({ config, setField, configDefaults }) {
             className={INPUT_CLASS}
           />
           <p className="mt-1 text-xs text-content-muted">
-            How much the masked area still counts. Lower pushes the identity out harder.
-            It does not go to zero on purpose: an area worth nothing is not ignored, it is
-            unpenalised · the model can put anything there at no cost, and reports of
-            degraded anatomy start right below this floor.
+            Lower values reduce the effect of faces on training.
           </p>
-          <ResetToDefault label="Loss weight kept on faces" section="face_mask" field="min_weight"
+          <ResetToDefault label="Face Loss Weight" section="face_mask" field="min_weight"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
       </div>
@@ -128,7 +118,7 @@ export default function TrainingSection(props) {
       <SettingsGroupsToc sectionId="training" groups={TRAINING_GROUPS} />
 
       <SettingsGroup {...groupProps(defaultsGroup)}>
-      <Card title="Defaults" help="Preselected model family for new training runs · each dataset can still override it.">
+      <Card title="Defaults">
         <div>
           <label htmlFor="training-default-family" className="block text-sm font-medium text-content">Training Family</label>
           <select
@@ -145,12 +135,12 @@ export default function TrainingSection(props) {
       </SettingsGroup>
 
       <SettingsGroup {...groupProps(peerGroup)}>
-      <Card title="Train on another machine"
-        help="Set this and a “Train on” picker appears beside Train the LoRA on a dataset's Training panel, listing the OTHER machines your ai-toolkit is configured to use. Pick one and the run happens there: the dataset is sent over, and its log, samples and checkpoints come back here. Point the address at this machine's own ai-toolkit · this app exports the dataset to a folder on this disk and hands over that path. This machine's own GPUs are deliberately not in the picker: “This machine” is the ordinary local run, and it is the only one that tells the rest of the app the GPU is busy. Blank means every run trains here, exactly as before.">
+      <Card title="Remote Training"
+        help="Enter the local ai-toolkit address. Remote runs send the dataset to the selected machine.">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="aitoolkit-url" className="block text-sm font-medium text-content">
-              ai-toolkit web address
+              ai-toolkit URL
             </label>
             <input
               id="aitoolkit-url"
@@ -163,7 +153,7 @@ export default function TrainingSection(props) {
           </div>
           <div>
             <label htmlFor="aitoolkit-token" className="block text-sm font-medium text-content">
-              Its access token <span className="text-content-subtle">(blank if it has none)</span>
+              Access Token <span className="text-content-subtle">(Optional)</span>
             </label>
             <PasswordInput
               id="aitoolkit-token"

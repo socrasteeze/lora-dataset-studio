@@ -117,7 +117,7 @@ test('the button is live when the dataset has captions, and says what it does', 
   const html = render({})
   assert.match(html, /aria-label="Use dataset captions as preview prompts"/)
   assert.match(html, />Use Dataset Captions/)
-  assert.match(html, /title="Fill with up to 5 random captions from this dataset · click again for a new draw\."/)
+  assert.match(html, /title="Use up to 5 random captions\."/)
   assert.doesNotMatch(html.match(/<button[^>]*>/)[0], /\sdisabled=/)
 })
 
@@ -129,7 +129,7 @@ test('with nothing captioned the button is disabled AND says why', () => {
 
 test('the offer never promises more lines than the dataset can give', () => {
   assert.match(render({ images: [img(1, 'only one')] }),
-    /title="Fill with up to 1 random caption from this dataset/)
+    /title="Use up to 1 random caption\."/)
 })
 
 test('a click REPLACES the field with one caption per line', () => {

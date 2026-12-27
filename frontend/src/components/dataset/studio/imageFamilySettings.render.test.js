@@ -36,7 +36,7 @@ test('comparison displays its actual family and selected model defaults', () => 
     axes: { cfg_choices: [3, 4, 5], steps_choices: [20, 30, 40], default_cfg: 4, default_steps: 30 },
     generationCapabilities: { negative_prompt: true },
   });
-  assert.match(html, /Base model \(Qwen-Image 2\.1\)/);
+  assert.match(html, /Base Model \(Qwen-Image 2\.1\)/);
   assert.match(html, /CFG · Default 4\.0/);
   assert.match(html, /Steps · Default 30/);
   assert.match(html, /Prompt \(Optional\)/);
@@ -50,7 +50,7 @@ test('a model settings failure disables both comparison launch buttons and expla
     ], runType: 'anima', settingsError: 'Anima is unavailable on this server.',
   });
   assert.match(html, /Anima is unavailable on this server/);
-  const runButtons = html.match(/<button[^>]*>🚀 Run the test<\/button>/g) || [];
+  const runButtons = html.match(/<button[^>]*>🚀 Run Test<\/button>/g) || [];
   assert.equal(runButtons.length, 2);
   assert.ok(runButtons.every((button) => button.includes('disabled')));
 });
@@ -82,7 +82,7 @@ test('invalid model configuration blocks comparison even when another model is i
   });
   assert.match(html, /The selected model is outside the configured folders/);
   assert.match(html, /focus=studio-models/);
-  const runButtons = html.match(/<button[^>]*>🚀 Run the test<\/button>/g) || [];
+  const runButtons = html.match(/<button[^>]*>🚀 Run Test<\/button>/g) || [];
   assert.equal(runButtons.length, 2);
   assert.ok(runButtons.every((button) => button.includes('disabled')));
 });
@@ -92,12 +92,12 @@ test('new-family missing files link to their install controls and identify core 
     family: 'anima', files: [{ path: 'models/diffusion_models/anima.safetensors', kind: 'diffusion model' }],
     nodes: ['AnimaTokenizer'], node_packs: [{ class_type: 'AnimaTokenizer', pack: 'ComfyUI', core: true }],
   } })));
-  assert.match(html, /Anima test pipeline/);
+  assert.match(html, /retry the Anima test/);
   assert.match(html, /focus=studio-models/);
-  assert.match(html, /Missing ComfyUI node/);
+  assert.match(html, /Missing ComfyUI Nodes/);
   assert.doesNotMatch(html, /Missing custom node/);
-  assert.match(html, /Fix missing ComfyUI nodes/);
-  assert.match(html, /Check nodes again/);
+  assert.match(html, /Repair ComfyUI Nodes/);
+  assert.match(html, /Check Nodes/);
 });
 
 test('missing nodes remain actionable when all model files are present', () => {
@@ -108,10 +108,10 @@ test('missing nodes remain actionable when all model files are present', () => {
       missing_nodes: ['TextEncodeQwenImage21'] },
   });
   assert.match(html, /TextEncodeQwenImage21/);
-  assert.match(html, /Fix missing ComfyUI nodes/);
-  assert.match(html, /Check nodes again/);
+  assert.match(html, /Repair ComfyUI Nodes/);
+  assert.match(html, /Check Nodes/);
   assert.doesNotMatch(html, /Download missing models/);
-  const runButtons = html.match(/<button[^>]*>🚀 Run the test<\/button>/g) || [];
+  const runButtons = html.match(/<button[^>]*>🚀 Run Test<\/button>/g) || [];
   assert.equal(runButtons.length, 2);
   assert.ok(runButtons.every((button) => button.includes('disabled')));
 });
@@ -132,8 +132,8 @@ test('missing Qwen files offer in-place downloads and keep generation blocked un
   assert.match(html, /Download Text encoder/);
   assert.match(html, /Download VAE/);
   assert.match(html, /qwen-encoder.safetensors/);
-  assert.match(html, /Check installed files again/);
-  const runButtons = html.match(/<button[^>]*>🚀 Run the test<\/button>/g) || [];
+  assert.match(html, /Recheck Files/);
+  const runButtons = html.match(/<button[^>]*>🚀 Run Test<\/button>/g) || [];
   assert.equal(runButtons.length, 2);
   assert.ok(runButtons.every((button) => button.includes('disabled')));
 });

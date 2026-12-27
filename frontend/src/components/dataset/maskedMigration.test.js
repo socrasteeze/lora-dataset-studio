@@ -88,6 +88,6 @@ test('the panel reads masked from the SERVER settings, not from localStorage', (
 
 test('the panel offers the carry-over notice with BOTH explicit answers', () => {
   assert.match(panel, /maskedCarryOverAction\(/);
-  assert.match(panel, /Keep masking on/);
-  assert.match(panel, /Turn it off for this dataset/);
+  assert.match(panel, /Keep Masking On/);
+  assert.match(panel, /Disable Masking/);
 });

@@ -11,7 +11,7 @@ import { pluginSettingsPath } from '../pluginSettings.js'
 const BTN = 'min-h-10 rounded-md border border-border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-surface-raised disabled:opacity-50'
 
 const STATE_LABEL = {
-  loaded: 'Active now', disabled: 'Inactive', pending: 'Not active yet', error: 'Failed to load',
+  loaded: 'Active', disabled: 'Inactive', pending: 'Pending', error: 'Load Failed',
   incompatible: 'Incompatible', misplaced: 'Misplaced',
 }
 
@@ -37,7 +37,7 @@ function reloadPage() {
 
 export default function InstalledPlugins({ plugins = [], busy, caps, capsKnown = false, onToggle, onRemove, onInstalled }) {
   if (!plugins.length) {
-    return <p className="py-6 text-sm text-content-muted">No plugin installed yet.</p>
+    return <p className="py-6 text-sm text-content-muted">No plugins installed.</p>
   }
   return (
     <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -67,7 +67,7 @@ export default function InstalledPlugins({ plugins = [], busy, caps, capsKnown =
               </div>
               <span className={'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ' + stateClass(state)}>
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
-                {loadProblem ? 'Interface did not load' : (active ? 'Active now' : STATE_LABEL[plugin.state] || plugin.state || 'Inactive')}
+                {loadProblem ? 'Interface Unavailable' : (active ? 'Active' : STATE_LABEL[plugin.state] || plugin.state || 'Inactive')}
               </span>
             </header>
             <div className="flex flex-1 flex-col gap-3 px-4 py-4 sm:px-5">
@@ -78,7 +78,6 @@ export default function InstalledPlugins({ plugins = [], busy, caps, capsKnown =
                 </div>
               )}
               {pending && <p className="rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-content" data-plugin-pending>{pending}</p>}
-              {plugin.description && <p className="text-sm leading-relaxed text-content-muted">{plugin.description}</p>}
               <div className="flex flex-wrap items-center gap-2">
                 {experience?.entrypoints?.map((entry, index) => (
                   <Link key={entry.path} to={entry.path} className={index === 0 ? BTN + ' border-primary/40 text-primary hover:bg-primary/10' : BTN}>{entry.label}</Link>
@@ -87,8 +86,8 @@ export default function InstalledPlugins({ plugins = [], busy, caps, capsKnown =
                 {plugin.state !== 'misplaced' && plugin.state !== 'incompatible' && (
                   <button type="button" className={BTN} disabled={busy || removing}
                     onClick={() => onToggle(plugin, !desired)} aria-pressed={desired}
-                    aria-label={`${plugin.pending_action === 'enable' || plugin.pending_action === 'disable' ? 'Undo change for' : desired ? 'Turn off' : 'Turn on'} ${plugin.name}`}>
-                    {plugin.pending_action === 'enable' || plugin.pending_action === 'disable' ? 'Undo change' : desired ? 'Turn off' : 'Turn on'}
+                    aria-label={`${plugin.pending_action === 'enable' || plugin.pending_action === 'disable' ? 'Undo Change for' : desired ? 'Turn Off' : 'Turn On'} ${plugin.name}`}>
+                    {plugin.pending_action === 'enable' || plugin.pending_action === 'disable' ? 'Undo Change' : desired ? 'Turn Off' : 'Turn On'}
                   </button>
                 )}
                 {!plugin.bundled && (
@@ -97,7 +96,7 @@ export default function InstalledPlugins({ plugins = [], busy, caps, capsKnown =
                       <button type="button" role="menuitem" className={BTN + ' flex items-center gap-2 text-left hover:text-rose-300'}
                         disabled={busy || packagePending} aria-label={`Remove ${plugin.name}`}
                         onClick={() => { close(); onRemove(plugin) }}>
-                        <Trash2 aria-hidden="true" className="h-4 w-4" />Remove plugin
+                        <Trash2 aria-hidden="true" className="h-4 w-4" />Remove Plugin
                       </button>
                     )}
                   </HeaderMenu>
@@ -116,14 +115,14 @@ export default function InstalledPlugins({ plugins = [], busy, caps, capsKnown =
                   {plugin.environment.reason && <p className="text-xs text-content-muted">{plugin.environment.reason}</p>}
                   {plugin.environment.can_install && (
                     <InstallRunner action={plugin.environment.action}
-                      buttonLabel={plugin.environment.ready ? 'Repair Python environment' : 'Install Python environment'}
+                      buttonLabel={plugin.environment.ready ? 'Repair Python' : 'Install Python'}
                       onDone={onInstalled} />
                   )}
                 </div>
               )}
               {news.length > 0 && (
                 <details className="mt-1">
-                  <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium lg:min-h-0">What’s new in {plugin.name}</summary>
+                  <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium lg:min-h-0">What’s New</summary>
                   <ul className="space-y-2 text-sm text-content-muted">
                     {news.slice(0, 3).map(entry => <li key={entry.id}>{entry.title}</li>)}
                   </ul>

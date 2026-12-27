@@ -30,14 +30,14 @@ export default function FolderSyncNote({ sync, onRelocate, onForget }) {
         {note.canRelocate && onRelocate && (
           <button type="button" onClick={onRelocate}
             className="rounded border border-current px-2 py-0.5 text-xs font-semibold hover:bg-white/10">
-            <FolderInput aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Move folder
+            <FolderInput aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Move Folder
           </button>
         )}
         {note.canForget && onForget && (
           <button type="button" onClick={onForget}
-            title="Drop the rows whose file is no longer in the folder. Rows only · nothing on disk is touched. Asks first, with a fresh count."
+            title="Removes records only. Files stay on disk."
             className="rounded border border-current px-2 py-0.5 text-xs font-semibold hover:bg-white/10">
-            🧹 Forget missing ({note.missing.toLocaleString('en-US')})
+            🧹 Forget Missing ({note.missing.toLocaleString('en-US')})
           </button>
         )}
       </div>

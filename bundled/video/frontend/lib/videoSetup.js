@@ -145,11 +145,11 @@ export function videoStudioInstallPlan(caps) {
 export const VIDEO_ML_CARDS = [
   { before: 'video_text', action: 'video', cap: ['video_decode', 'video_encode'], icon: '🎬',
     title: 'Video decoding (the 🎬 Video bank reads your files)',
-    body: 'Installs decoding and analysis tools into the Video interpreter selected in settings, or LDS when no separate interpreter is configured. Checks decoding there and clip encoding inside LDS after installation. No torch or GPU is needed.' },
+    body: 'Installs in the selected Video Python or LDS. No GPU required.' },
   { before: 'video_text', action: 'video_host', cap: 'video_host_ready', icon: '🎬',
     title: 'Video tools inside LDS',
-    body: 'Repairs file reading, thumbnails, analysis and video downloads in LDS itself. Use this when the configured Video interpreter works but these tools are missing in LDS. This button installs only into the LDS interpreter.' },
+    body: 'Repairs video tools in LDS only.' },
   { before: 'video_text', action: 'shot_detect', cap: 'video_detect', icon: '🎞️',
     title: 'Shot detection (triage shots, not whole rushes)',
-    body: 'Cuts each video at its shot boundaries (TransNetV2) so a two-hour file becomes hundreds of individually reviewable shots. Installs torch (CPU is fine · the network reads 48×27 frames) and one small package into the scoring Python it shares with ✨ Score. Without it you can still watch and triage whole files; you just cannot split them.' }
+    body: 'Installs TransNetV2 and PyTorch in the Score environment. CPU supported.' }
 ]

@@ -21,19 +21,19 @@ import { passBlockedBy } from '../lib/videoCapability.js';
    because "measure" alone does not tell anyone whether they want it. */
 export const PIPELINE_ROWS = [
   { key: 'probe', locked: true,
-    why: 'Reads each file · duration, frame rate, size. Everything else needs it.' },
+    why: 'Required for all passes.' },
   { key: 'detect', locked: true,
-    why: 'Cuts the files into shots. The rest of the lane works on shots.' },
+    why: 'Required for shot analysis.' },
   { key: 'thumbs', locked: true,
-    why: 'One image per shot, so the gallery is browsable.' },
+    why: 'One thumbnail per shot.' },
   { key: 'measure',
-    why: 'Motion, sharpness, darkness, audio · what the 🎚 Quality cuts filter on.' },
+    why: 'Enables 🎚 Quality filters.' },
   { key: 'embed',
-    why: 'The vectors 🔎 search and ✂ Duplicates both read. The slowest step here.' },
+    why: 'Required for search and duplicates.' },
   { key: 'dedup',
-    why: 'Groups shots that repeat, so you reject a pile in one gesture. Needs the vectors above.' },
+    why: 'Requires embeddings.' },
   { key: 'camera',
-    why: 'Names the camera move of each shot · the 🎥 facet, and the Camera: line of every training prompt.' },
+    why: 'Adds camera motion to training prompts.' },
 ]
 
 export default function RunEverythingDialog({ capability, onClose, onLaunch }) {
@@ -73,7 +73,7 @@ export default function RunEverythingDialog({ capability, onClose, onLaunch }) {
       <form onSubmit={submit}
         className="flex w-full max-w-lg lg:max-w-3xl xl:max-w-4xl max-h-[92vh] flex-col overflow-hidden rounded-xl border border-border bg-surface-overlay shadow-2xl">
         <header className="shrink-0 space-y-1 border-b border-border p-4">
-          <h2 className="text-base font-bold text-content">▶ Run everything</h2>
+          <h2 className="text-base font-bold text-content">▶ Run Everything</h2>
         </header>
 
         <div className="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3 sm:p-4 lg:grid-cols-2">

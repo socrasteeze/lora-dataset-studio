@@ -90,7 +90,7 @@ export default function KleinImproveConsistencySlider() {
   return (
     <div id="klein-improve-consistency" className="mt-4 sm:max-w-md">
       <label htmlFor="klein-improve-consistency-strength" className="block text-xs font-medium text-content">
-        Consistency strength{shown !== undefined ? ` (${shown})` : ''}
+        Consistency Strength{shown !== undefined ? ` (${shown})` : ''}
       </label>
       <input
         id="klein-improve-consistency-strength"
@@ -107,7 +107,7 @@ export default function KleinImproveConsistencySlider() {
         className="mt-1 w-full accent-primary disabled:opacity-50"
       />
       {error && <p role="alert" className="mt-1 text-xs text-amber-400">{error}</p>}
-      <ResetToDefault label="Consistency strength" section="klein" field={KEY}
+      <ResetToDefault label="Consistency Strength" section="klein" field={KEY}
         config={{ klein: { [KEY]: shown } }} configDefaults={defaults} setField={setField} />
     </div>
   )

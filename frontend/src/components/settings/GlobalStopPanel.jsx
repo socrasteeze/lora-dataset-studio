@@ -48,13 +48,9 @@ export default function GlobalStopPanel() {
   return (
     <div className="lds-section py-4 space-y-3">
       <div>
-        <p className="text-sm font-medium text-content">Stop everything</p>
+        <p className="text-sm font-medium text-content">Stop Everything</p>
         <p className="mt-1 text-xs text-content-muted">
-          Cancels queued and running bank passes, dataset batches and in-flight
-          generations, asks ComfyUI to unload its models, stops training · then clears
-          the GPU flags. For when something did not fire correctly and the app is stuck
-          refusing with “GPU busy”. Passes that cache their progress resume where they
-          stopped; anything mid-flight is lost.
+          Cancels queued and running jobs, including training. Unsaved progress is lost.
         </p>
       </div>
 
@@ -64,7 +60,7 @@ export default function GlobalStopPanel() {
 
       <button type="button" onClick={stop} disabled={busy}
         className="rounded-md border border-red-500/50 px-3 py-1.5 text-sm font-semibold text-red-300 hover:bg-red-500/10 disabled:opacity-50">
-        {busy ? 'Stopping' : '⏹ Stop everything'}
+        {busy ? 'Stopping' : '⏹ Stop Everything'}
       </button>
 
       {error && (

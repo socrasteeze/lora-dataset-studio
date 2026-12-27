@@ -83,37 +83,37 @@ export default function BankPassesPanel({
 
         {/* Analysis passes — individual, quieter than the primary actions. */}
         <div className="space-y-1.5">
-          <GroupLabel>Analysis passes</GroupLabel>
+          <GroupLabel>Analysis Passes</GroupLabel>
           <div className="grid auto-rows-fr grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2">
             {/* Launch windows carry scope counts and rescan options. */}
             <PassButton onClick={() => onPassOpen('scan')} disabled={!ready}
-              title="Measure sharpness, noise, flatness, size and detail, hash every image and group the exact duplicates · CPU only. Opens the launch window.">
+              title="CPU only">
               <Search aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Scan Quality
             </PassButton>
             <PassButton onClick={() => onPassOpen('faces')} disabled={!ready || !passGate.faces.ok}
               title={passGate.faces.reason || (passGate.faces.ok
-                ? 'Detect the dominant face of every non-rejected image and cluster the bank by person (no reference needed). CPU, can take a while on thousands of images. It samples your subfolders first and offers the ones that look like a single person, so you can skip them.'
-                : 'Install the Quality tools (Setup) to sort by person')}>
+                ? 'Samples folders first. Uses the CPU.'
+                : 'Install Quality Tools in Setup.')}>
               <Users aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Group by Person
             </PassButton>
             <PassButton onClick={() => onPassOpen('score')} disabled={!ready || !passGate.score.ok}
               title={passGate.score.reason || (passGate.score.ok
-                ? `Rate every non-rejected image for aesthetics (1-10), flag NSFW, and group by visual style · one CLIP pass. Powers a smarter "keep best". Already-scored images are reused, so stopping and relaunching costs only what is left. Runs in the background${
-                  !scoreDevice ? ', while its scoring device is being checked'
-                    : holdsTheGpu(scoreDevice) ? ', and holds the GPU (ComfyUI is unloaded and training cannot start) for its duration' : ' on the CPU, leaving the GPU free'}.`
-                : 'Install the Bank scoring extra (Setup ▸ Quality tools) to score aesthetics / NSFW / style')}>
+                ? `Score reuses existing scores on restart. It processes only the remaining images. ${
+                  !scoreDevice ? 'Checking the scoring device'
+                    : holdsTheGpu(scoreDevice) ? 'GPU scoring unloads ComfyUI and blocks training' : 'CPU scoring leaves the GPU free'}.`
+                : 'Install Bank scoring in Setup › Quality Tools.')}>
               Score
             </PassButton>
             <PassButton onClick={() => onPassOpen('medium')} disabled={!ready || !caps.bank_scoring}
               title={caps.bank_scoring
-                ? 'Sort every scored image into photograph / anime / 3D render / illustration · read off the CLIP embeddings Score already computed, so no image is looked at again and the GPU stays free. It answers “unsure” rather than guessing: measured on a real 23 500-image bank, it named 2 anime drawings and no wrong verdict.'
-                : 'Install the Bank scoring extra (Setup ▸ Quality tools) · Medium reads the embeddings the Score pass produces'}>
+                ? 'Uses cached CLIP embeddings from Score.'
+                : 'Install Bank scoring and run Score first.'}>
               <Palette aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Classify Medium
             </PassButton>
             <PassButton onClick={() => onPassOpen('framing')} disabled={!ready || !passGate.framing.ok}
               title={passGate.framing.reason || (passGate.framing.ok
-                ? 'Classify every non-rejected image by shot type · face close-up, bust, full body, back view · with the same Qwen3-VL classifier the datasets use. Powers the Framing filter and the coverage advice. GPU vision pass.'
-                : 'Pull the vision model (Settings ▸ Local tools) to classify framing')}>
+                ? 'Requires a GPU and Qwen3-VL.'
+                : 'Download the vision model in Settings › Local Tools.')}>
               <Ruler aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Classify Framing
             </PassButton>
             {/* 🔖 Tags — the cheap pass that makes the expensive one optional for
@@ -124,9 +124,9 @@ export default function BankPassesPanel({
             </PassButton>
             <PassButton onClick={() => onPassOpen('semantic_dedup')} disabled={!ready || !semanticReady}
               title={semanticReady
-                ? `Group crops and re-compressed variants of the SAME shot the exact-duplicate hash misses from the ${semanticState.label} semantic index. Review them under the ✂ Same shot chip.`
+                ? `Uses the ${semanticState.label} index.`
                 : semanticBlocked}>
-              ✂ Find Crops &amp; Variants
+              ✂ Crops &amp; Variants
             </PassButton>
             {/* The label QUOTES THE NUMBER IT WILL MOVE — the scope's uncaptioned rows,
                 or the selection when there is one. "Caption all" was the older, vaguer
@@ -140,12 +140,12 @@ export default function BankPassesPanel({
                 and it says why. */}
             <PassButton onClick={() => onPassOpen('caption')} disabled={!ready || !passGate.caption.ok}
               title={passGate.caption.reason || (selected.size
-                ? `Caption the ${selected.size} selected image(s). Opens the window with the engine, model, register, length and scope.`
-                : `${captionScopeNote(selected.size, counts, captionScope)} Opens the window with the engine, model, register, length and scope.`)}>
+                ? `Caption the ${selected.size} selected images.`
+                : `${captionScopeNote(selected.size, counts, captionScope)}`)}>
               {captionButtonLabel(selected.size, counts, captionScope)}
             </PassButton>
             <PassButton onClick={onImportCaptions} disabled={live || !onImportCaptions}
-              title="Copy a same-name .txt file into each empty caption and mark it as written by you. Leaves stored captions and the files themselves unchanged.">
+              title="Imports matching .txt files as manual captions. Skips existing captions.">
               Import Captions
             </PassButton>
             {/* ⤢ the opt-in angle backfill. Its own button and its own window, never
@@ -153,7 +153,7 @@ export default function BankPassesPanel({
                 it by accident. Shown only when there is something to measure. */}
             {(counts?.angle_backfillable || 0) > 0 && (
               <PassButton onClick={() => onPassOpen('angles')} disabled={!ready}
-                title="Measure the head angle of the images a previous build face-scanned without keeping it. Writes the angle and nothing else.">
+                title="Updates missing angles only.">
                 ⤢ Measure Head Angles
               </PassButton>
             )}
@@ -171,7 +171,7 @@ export default function BankPassesPanel({
             {onPickPython && (
               <Button type="button" size="md" onClick={() => onPickPython('scoring')}
                 disabled={live || semanticOperationBusy}
-                title="Inspect, test or change the Python used by Score">
+                title="Score Python">
                 Manage Score Python
               </Button>
             )}

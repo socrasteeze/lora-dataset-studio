@@ -102,7 +102,7 @@ export default function KleinModelSetting({ datasetId = null, className = '', on
             Save {notice.value}
           </button>
           <button type="button" onClick={() => setDismissed(true)}
-            className="underline text-content-subtle hover:text-content">Keep auto</button>
+            className="underline text-content-subtle hover:text-content">Keep Auto</button>
         </p>
       )}
     </div>

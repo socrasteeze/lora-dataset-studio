@@ -72,7 +72,7 @@ export default function CheckpointActionsPopover({
         {a.continue && (a.continue.ok ? (
           <button type="button" onClick={() => { onContinue(node, pill); onClose?.(); }}
             className={ROW + ' border-indigo-400/40 bg-indigo-500/15 text-indigo-100 hover:bg-indigo-500/25'}>
-            <span aria-hidden>▶</span> Continue from here
+            <span aria-hidden>▶</span> Continue from Here
           </button>
         ) : (
           <span className={MUTED}><span aria-hidden>▶</span> {a.continue.reason}</span>
@@ -98,7 +98,7 @@ export default function CheckpointActionsPopover({
         ) : a.deploy && (a.deploy.payload ? (
           <button type="button" disabled={importing}
             onClick={() => onDeploy(node, pill)}
-            title={`Deploy this checkpoint into ComfyUI's ${a.deploy.folder} folder so you can test and generate with it`}
+            title={`Deploy to ComfyUI’s ${a.deploy.folder} folder.`}
             className={ROW + ' border-primary/40 bg-primary/20 text-white hover:bg-primary/30 disabled:cursor-not-allowed disabled:opacity-50'}>
             {importing ? 'Deploying' : `Deploy → ${a.deploy.folder}`}
           </button>
@@ -118,7 +118,7 @@ export default function CheckpointActionsPopover({
             at the board into a panel to dismiss. */}
         {typeof onDetails === 'function' && (
           <button type="button" onClick={() => { onDetails(node); onClose?.(); }}
-            title="Open this run's configuration, notes and checkpoint notes"
+            title="Run details and notes"
             className={ROW + ' border-border bg-app/60 text-content hover:border-indigo-400/50'}>
             <span aria-hidden>ⓘ</span> Details
           </button>

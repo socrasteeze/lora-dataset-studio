@@ -155,7 +155,7 @@ function PipelineVerdictNote({ report }) {
   return (
     <p title={badge.title}
       className={`text-xs ${badge.tone === 'error' ? 'text-rose-300' : 'text-amber-300'}`}>
-      {badge.label} in the last 🚀 Launch all · open the bank for the report.
+      {badge.label} in 🚀 Launch All.
     </p>
   )
 }
@@ -459,7 +459,7 @@ export default function BankPage() {
 
   const toggleBankSelection = (bank) => {
     if (!bank.instance_id) {
-      toast.error('This bank has no stable instance identity. Refresh the list before selection.')
+      toast.error('Bank ID unavailable. Refresh the list.')
       return
     }
     const key = bankSelectionKey(bank)
@@ -769,7 +769,7 @@ export default function BankPage() {
       {SHOW_BANK_PAGE_CHROME && (
       <header className="flex flex-wrap items-center gap-2">
         {/* Beta chip retired here — it now marks the LoRA Canvas instead. */}
-        <h1 className="flex items-center gap-2 text-xl font-semibold text-content"><Archive aria-hidden="true" className="h-5 w-5" /> Image bank</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold text-content"><Archive aria-hidden="true" className="h-5 w-5" /> Image Bank</h1>
         <HelpBadge topic="page-bank" />
         {/* The kind of bank you are making, said WHERE you make one. Until now a
             .mp4 dropped in this folder was skipped in silence — this is the only
@@ -923,7 +923,7 @@ export default function BankPage() {
             {/* The count covers every eligible bank, including those outside the search. */}
             {(queueAllCount > 0 || detailsPending) && (
               <button type="button" disabled={detailsPending} onClick={() => setDialogScope({ kind: 'all' })}
-                title="Queue every bank with undecided images. Banks run one at a time per machine; another machine runs its own queue alongside this one."
+                title="Queues banks with undecided images. One bank per machine at a time. Other machines run independently."
                 className={`${btnClass({ size: 'md' })} min-w-0 w-full !px-1 border-indigo-400/50 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20`}>
                 {detailsPending ? 'Queue' : <>Queue ({queueAllCount})</>}
               </button>
@@ -982,7 +982,7 @@ export default function BankPage() {
                 className={btnClass({ size: 'md' })}>Select Visible</button>
               <button type="button" onClick={() => setSelectedBanks((prev) => selectVisibleBanks(prev, visibleBanks))}
                 disabled={visibleBanks.length === 0 || selectedBankRows.length >= BANK_BULK_LIMIT}
-                className={btnClass({ size: 'md' })}>Select all {visibleBanks.length} matching</button>
+                className={btnClass({ size: 'md' })}>Select All ({visibleBanks.length})</button>
               <button type="button" onClick={() => setSelectedBanks(new Set())} disabled={!selectedBankRows.length}
                 className={btnClass({ size: 'md' })}>Clear</button>
               <span className="sm:ml-auto">Limit {BANK_BULK_LIMIT}</span>
@@ -1061,8 +1061,7 @@ export default function BankPage() {
                   </span>
                 )}
                 {!selectingBanks && <button type="button" onClick={() => setRelocating(b)}
-                  aria-label={`Move the folder of bank ${b.name}`}
-                  title="Moved this folder to another disk? Point the bank at its new location."
+                  aria-label={`Move the folder of bank ${b.name}`} title="Move Bank Folder"
                   className="ml-auto px-1.5 text-content-subtle hover:text-content"><FolderInput aria-hidden="true" className="h-4 w-4" /></button>}
                 {!selectingBanks && <button type="button" onClick={() => remove(b)} aria-label={`Remove bank ${b.name}`}
                   className="px-1.5 text-content-subtle hover:text-rose-300"><X aria-hidden="true" className="h-4 w-4" /></button>}
@@ -1098,7 +1097,7 @@ export default function BankPage() {
                     </button>
                     {!qs && (
                       <button type="button" onClick={() => setDialogScope({ kind: 'bank', bankId: b.id })} disabled={detailsPending || b.total === 0}
-                        title="Run Launch all now, or add this bank to the queue"
+                        title="Run or Queue"
                         className={`${btnClass({ size: 'sm', variant: 'ghost' })} min-w-0 w-full lg:w-auto`}>
                         Launch All
                       </button>

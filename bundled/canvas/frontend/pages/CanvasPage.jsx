@@ -572,15 +572,11 @@ export default function CanvasPage() {
               with which lanes are currently in view. ml-auto keeps it off the
               title at every width. */}
           <button type="button" onClick={() => setUndeployOpen(true)}
-            title="List every LoRA this app deployed into ComfyUI and remove the ones you tick. Your training saves are kept · each one can be deployed again."
+            title="Keeps training checkpoints."
             className="ml-auto rounded-md border border-border px-2 py-1 text-2xs font-medium text-content-muted hover:bg-surface-raised hover:text-content">
             <span aria-hidden>⏏</span> Undeploy
           </button>
         </h1>
-        <p className="mt-1 hidden text-content-muted text-xs lg:block">
-          Every training run you have made, on one board: each dataset gets a lane, each run a card,
-          and a continuation is joined to the exact checkpoint it resumed from.
-        </p>
       </header>
 
       {index.status === 'error' && (

@@ -13,9 +13,9 @@ import { Button } from '../common/Controls.jsx';
  */
 
 const VERDICT = {
-  ready: { icon: CheckCircle2, label: 'Ready to train', cls: 'border-emerald-400/40 bg-emerald-500/10', iconCls: 'text-emerald-400' },
-  warnings: { icon: AlertTriangle, label: 'Almost ready', cls: 'border-amber-400/40 bg-amber-500/10', iconCls: 'text-amber-400' },
-  blocked: { icon: XCircle, label: 'Not ready', cls: 'border-red-400/40 bg-red-500/10', iconCls: 'text-red-400' },
+  ready: { icon: CheckCircle2, label: 'Ready to Train', cls: 'border-emerald-400/40 bg-emerald-500/10', iconCls: 'text-emerald-400' },
+  warnings: { icon: AlertTriangle, label: 'Almost Ready', cls: 'border-amber-400/40 bg-amber-500/10', iconCls: 'text-amber-400' },
+  blocked: { icon: XCircle, label: 'Not Ready', cls: 'border-red-400/40 bg-red-500/10', iconCls: 'text-red-400' },
 };
 const ROW_ICON = { ok: '✓', warn: '⚠', fail: '✕' };
 const ROW_CLS = { ok: 'text-emerald-400', warn: 'text-amber-300', fail: 'text-red-300' };
@@ -116,7 +116,7 @@ export default function TrainingReadiness({ datasetId, trainType, variant, refre
               className="accent-red-400 w-3.5 h-3.5 mt-0.5 shrink-0" />
             <span className="flex flex-col gap-0.5">
               <span className="text-content font-medium">
-                Train with unresolved issues
+                Train Despite Issues
               </span>
               {data.override_hint && (
                 <span className="text-content-subtle">{data.override_hint}</span>

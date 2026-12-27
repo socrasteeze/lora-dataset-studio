@@ -78,7 +78,7 @@ export default function DescribeFilterBar({ bankId, onApply }) {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') run() }} />
         <Button size="md" noShrink onClick={run} disabled={busy || !text.trim()}>
-          {busy ? 'Reading' : 'Set the filters'}
+          {busy ? 'Reading' : 'Apply Filters'}
         </Button>
       </div>
 

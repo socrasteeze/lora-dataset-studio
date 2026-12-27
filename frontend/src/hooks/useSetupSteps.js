@@ -111,7 +111,7 @@ function comfyuiStep(caps, _runtimeReadiness) {
   const ignored = comfyuiIgnored(c)
   const status = ignored ? 'ignored' : (skipped ? 'skipped' : gateStatus(c.reachable, hasKlein))
   return {
-    id: 'comfyui', title: 'ComfyUI · local generation & Test Studio', recommended: true,
+    id: 'comfyui', title: 'ComfyUI', recommended: true,
     unlocks: ['Klein engine (image generation)', 'Test Studio'],
     status, reachable: !!c.reachable,
     managedMode: 'external',
@@ -171,13 +171,13 @@ export function comfyuiLauncherState(step, configPersisted, liveDirValid = false
     return { visible: false, enabled: false, reason: '' }
   }
   if (!configPersisted) {
-    return { visible: true, enabled: false, reason: 'Save & re-check the ComfyUI settings before starting it from LDS.' }
+    return { visible: true, enabled: false, reason: 'Save and check ComfyUI settings first.' }
   }
   if (!step.portableLauncherSupported) {
-    return { visible: true, enabled: false, reason: 'This button supports only the NVIDIA portable ComfyUI install. Your usual launcher is unchanged.' }
+    return { visible: true, enabled: false, reason: 'Requires the NVIDIA portable ComfyUI build.' }
   }
   if (!step.portableLauncherLocalApi) {
-    return { visible: true, enabled: false, reason: 'Set ComfyUI to its local address on port 8188 before starting it from LDS.' }
+    return { visible: true, enabled: false, reason: 'Use a local ComfyUI address on port 8188.' }
   }
   return { visible: true, enabled: true, reason: '' }
 }
@@ -299,21 +299,19 @@ export function ollamaGateReason(s) {
   // wrong-product instruction that costs a support round-trip.
   if (s.isLmStudio) {
     if (!s.reachable) {
-      return 'LM Studio is not answering. Open it, go to Developer and press Start Server '
-        + '(then Save & re-check), or switch provider in Settings ▸ Local tools.'
+      return 'LM Studio is not answering. Start the server or change providers in Local Tools.'
     }
     if (!s.visionModelReady) {
-      return 'LM Studio is running but has no usable model loaded · load a vision model '
-        + 'in its Developer tab, then Save & re-check.'
+      return 'LM Studio has no usable model loaded. Load one in Developer.'
     }
     return 'Finish this step to continue.'
   }
   if (!s.reachable) {
     // Installed-but-stopped gets a Start nudge; genuinely absent gets install.
-    if (!s.installed) return "Ollama isn't installed · download it and start it (port 11434) to continue."
-    return 'Ollama is installed but not running · click ▶ Start Ollama below to continue.'
+    if (!s.installed) return 'Install Ollama and start it on port 11434.'
+    return 'Start Ollama to continue.'
   }
-  if (!s.visionModelReady) return 'Pull the vision model below to continue · with no JoyCaption installed, it is the only captioner this install has.'
+  if (!s.visionModelReady) return 'Download a vision model for captioning.'
   return 'Finish this step to continue.'
 }
 
@@ -342,10 +340,10 @@ export function comfyuiDirVerdict(check) {
         message: "That folder doesn't exist yet · check the path." }
     case 'empty_dir':
       return { tone: 'warn', suggestion: '', note: '', inputSuggestion: '',
-        message: 'That folder is empty · point at the folder that holds main.py and a models/ folder.' }
+        message: 'Empty folder. Select one containing main.py and models/.' }
     case 'not_comfyui':
       return { tone: 'warn', suggestion: '', note: '', inputSuggestion: '',
-        message: "This folder isn't a ComfyUI install · it must contain main.py and a models/ folder. "
+        message: "Select the ComfyUI folder containing main.py and models/. "
           + 'For the portable build, point at the inner \\ComfyUI_windows_portable\\ComfyUI.' }
     default:
       return { tone: 'muted', suggestion: '', note: '', inputSuggestion: '', message: '' }
@@ -393,18 +391,12 @@ const AITOOLKIT_PYTHON_SETTING = 'Settings ▸ Local tools ▸ ai-toolkit Python
 // and opens ai-toolkit's own web UI — the component this app never talks to
 // and that already cost a user hours (GitHub #19).
 export const AITOOLKIT_INSTALL_STEPS = [
-  { text: 'Clone ai-toolkit, or install it with the script of your choice.',
+  { text: 'Install ai-toolkit.',
     command: 'git clone https://github.com/ostris/ai-toolkit' },
-  { text: 'Give it a Python that can see your GPU. Run this from that folder: '
-      + "ai-toolkit's own installer reads your NVIDIA driver, installs the "
-      + 'PyTorch build that matches it and creates the venv next to run.py, which '
-      + 'the app then finds on its own. It installs only · it does not start '
-      + "ai-toolkit's web UI, which this app never uses.",
+  { text: 'In the ai-toolkit folder, create a venv with PyTorch for your NVIDIA driver.',
     command: 'python -m manager install' },
-  { text: 'Already run ai-toolkit with a conda or uv environment, the system '
-      + 'Python, or a portable/embedded build? Keep it · name that interpreter '
-      + `in ${AITOOLKIT_PYTHON_SETTING} instead of the step above.` },
-  { text: 'Point the app at the folder that holds run.py, below.' },
+  { text: `For conda, uv or portable Python, select the interpreter in ${AITOOLKIT_PYTHON_SETTING}.` },
+  { text: 'Select the folder containing run.py.' },
 ]
 
 export function aitoolkitVerdict(step, dir) {
@@ -418,22 +410,21 @@ export function aitoolkitVerdict(step, dir) {
   if (!path) return { ...base, kind: 'unconfigured', tone: 'muted', headline: '', body: '' }
   if (!s.dirValid) {
     return { ...base, kind: 'not_a_checkout', tone: 'warn',
-      headline: `No run.py in ${path}, so this isn't an ai-toolkit folder.`,
-      body: "Point at the folder ai-toolkit was installed into · the one holding run.py." }
+      headline: `Missing run.py in ${path}.`,
+      body: "Select the ai-toolkit installation folder." }
   }
   return {
     ...base,
     kind: 'no_interpreter',
     tone: 'warn',
     // The finding, not a diagnosis. True for every install shape.
-    headline: `ai-toolkit is here, but no Python interpreter was found in ${path}.`,
+    headline: `No Python interpreter found in ${path}.`,
     // Route A now names the tool instead of the chore. "Create a venv" was true
     // and useless: the venv is easy, the CUDA torch inside it is the part that
     // decides whether the run reaches the GPU, and a plain `pip install torch`
     // on Windows gets a CPU-only wheel that Accelerate then honours in silence.
     // ai-toolkit's own manager reads the driver and installs the matching build.
-    body: "The app doesn't know which Python to run it with. Two ways forward, both "
-      + 'fine. Create a venv inside that folder: '
+    body: 'Create a venv with PyTorch for your driver. '
       // `manager/` landed upstream on 2026-07-27. Naming its command on a
       // checkout that predates it hands over "No module named manager" — and
       // those are precisely the oldest installs, the ones most likely to have a
@@ -441,19 +432,10 @@ export function aitoolkitVerdict(step, dir) {
       // and the older checkout is told to update first rather than given a dead
       // command.
       + (s.hasManager
-        ? 'running `python -m manager install` from there is '
-          + "ai-toolkit's own installer, and it picks the PyTorch build that "
-          + 'matches your NVIDIA driver instead of the CPU-only wheel a plain pip '
-          + 'install gives on Windows. '
-        : "then install ai-toolkit's requirements into it, following its README. "
-          + 'Worth updating ai-toolkit first: since July 2026 it ships its own '
-          + 'installer, `python -m manager install`, which also picks the PyTorch '
-          + 'build matching your NVIDIA driver · a plain pip install gives a '
-          + 'CPU-only one on Windows, and training then runs on the CPU in silence. ')
-      + 'Or keep the Python you already run ai-toolkit '
-      + 'with · a conda or uv environment, your system Python, or the python.exe of '
-      + 'a portable / embedded build (python_embeded) · and tell the app where it is.',
-    action: `Set the interpreter in ${AITOOLKIT_PYTHON_SETTING}`,
+        ? 'Run `python -m manager install` in the ai-toolkit folder. '
+        : 'Update ai-toolkit first for the manager installer (since July 2026). ')
+      + 'Or use an existing interpreter (conda, uv, system Python or python_embeded).',
+    action: 'Choose Python',
     // The action names ONE field, so the link lands on it (SettingsLink focus →
     // SettingsPage's ?focus= deep link). Only this verdict carries an action, so
     // only this one needs a target; the DOM id is LocalToolsSection's.
@@ -504,8 +486,8 @@ function ollamaStep(caps, runtimeReadiness) {
         : gateStatus(reachable, visionModelReady))
   return {
     id: 'ollama',
-    title: isLmStudio ? 'LM Studio · captioning & auto-framing'
-      : 'Ollama · captioning & auto-framing',
+    title: isLmStudio ? 'LM Studio Captioning'
+      : 'Ollama Captioning',
     recommended: false,
     unlocks: ['Captioning', 'Auto-classify framing', 'Auto head-crop'],
     status, reachable, visionModelReady, skipped, joycaptionReady,
@@ -542,7 +524,7 @@ function qualityStep(caps) {
   const ready = parts.every(Boolean)
   const partial = parts.some(Boolean)
   return {
-    id: 'quality', title: 'Quality tools', recommended: false,
+    id: 'quality', title: 'Quality Tools', recommended: false,
     unlocks: ['Face-similarity scoring', 'Person masks', 'Watermark inpainting',
       'Bank scoring (aesthetic · NSFW · style)', 'Image tagging (WD14)',
       'SigLIP2 Bank semantics (optional)',
@@ -562,7 +544,7 @@ function qualityStep(caps) {
 function trainingStep(caps) {
   const a = caps.aitoolkit || {}
   return {
-    id: 'training', title: 'LoRA training · ai-toolkit', recommended: false,
+    id: 'training', title: 'LoRA Training', recommended: false,
     unlocks: ['LoRA training', 'JoyCaption captioning (bonus)'],
     status: a.valid ? 'ready' : 'available',
     valid: !!a.valid,
@@ -931,7 +913,7 @@ function coreInstallCatalog(caps) {
   const cu = c.comfyui || {}
   const dirValid = !!cu.dir_valid
   const kleinMissing = Array.isArray(cu.klein_missing) ? cu.klein_missing : []
-  const kleinHint = 'Point the app at a valid ComfyUI folder first (the ComfyUI step).'
+  const kleinHint = 'Select a valid ComfyUI folder first.'
   const kreaMissing = Array.isArray(cu.krea_missing) ? cu.krea_missing : []
   // action -> the blocking integrity verdict for a file that IS on disk. This row
   // used to read "✓ Installed" purely because the file existed — which is how a
@@ -1037,9 +1019,9 @@ function coreInstallCatalog(caps) {
     item('ollama_model', o.vision_model_ready,
       llmProvider === 'ollama' && o.reachable && modelName,
       llmProvider !== 'ollama'
-        ? 'LM Studio is the selected provider · download models in the LM Studio app.'
-        : !o.reachable ? 'Start Ollama first (the Captioning step).'
-        : !modelName ? 'Set a vision model name first (the Captioning step).' : ''),
+        ? 'Download models in the LM Studio app.'
+        : !o.reachable ? 'Start Ollama first.'
+        : !modelName ? 'Enter a vision model name first.' : ''),
     // klein_enhancement_lora included: it was installable through the improve
     // 409 for weeks and offered by NO surface — the first thing the setup
     // coverage contract caught on its first run. Optional (the improve pass

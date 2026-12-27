@@ -74,7 +74,7 @@ export default function RelocateBankDialog({ bankId, bankName, sourcePath, onClo
     <div role="dialog" aria-modal="true" aria-label="Move folder"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4">
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-surface-overlay p-4 sm:p-5 shadow-2xl space-y-4">
-        <h2 className="text-base font-bold text-content">📦 Move folder</h2>
+        <h2 className="text-base font-bold text-content">📦 Move Folder</h2>
         <p className="text-sm text-content-muted">
           {bankName}. Scores and decisions stay.
         </p>
@@ -85,7 +85,7 @@ export default function RelocateBankDialog({ bankId, bankName, sourcePath, onClo
         <FolderPickerField id={`relocate-folder-${bankId}`} label="New Folder"
           value={folder}
           onChange={(v) => { setFolder(v); setPreview(null); setCheckedFor(null) }}
-          hint="Choose the moved folder or a parent of the current folder." />
+          hint="Select the moved folder or its parent." />
 
         {error && (
           <p className="rounded-md border border-rose-500/60 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">

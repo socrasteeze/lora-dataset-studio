@@ -29,7 +29,7 @@ export default function VideoReferenceInstallCard({ caps, onDone }) {
       setRunning(false);
       setMessage(tracked.some((a) => next[a]?.state === 'error')
         ? 'Some components need attention. Review the failed rows and retry.'
-        : tracked.includes('h3_reference_nodes') ? 'Files installed. Restart ComfyUI to load the reference nodes, then refresh Setup.' : 'Downloads finished. Refreshing availability');
+        : tracked.includes('h3_reference_nodes') ? 'Installed. Restart ComfyUI and refresh Setup.' : 'Downloads finished. Refreshing availability');
       onDone?.(); return true;
     }
     return false;
@@ -41,7 +41,7 @@ export default function VideoReferenceInstallCard({ caps, onDone }) {
       const next = { ...(data.statuses || {}), ...prepared };
       if (tracked.some((a) => !['running', 'queued', 'success', 'error'].includes(next[a]?.state))) {
         setRunning(false);
-        setMessage('The installer no longer has this preparation’s progress. Check the connection and retry.');
+        setMessage('Progress unavailable. Check the connection and retry.');
         return;
       }
       failures.current = 0;
@@ -75,7 +75,7 @@ export default function VideoReferenceInstallCard({ caps, onDone }) {
   return (
     <section className="lds-section mt-4 flex flex-col gap-2 py-3" data-probe-panel="setup-video-references">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-content">Reference-to-video <HelpBadge topic="video-studio-reference-model" /></h3>
-      <p className="text-xs text-content-muted">Choose one base and its reference acceleration. Existing H3 prompt encoders and decoders are shared. LightX reference LoRAs are about 1.96 GB each; VDN uses its own stage.</p>
+      <p className="text-xs text-content-muted">Choose one base and acceleration. Each LightX LoRA needs about 1.96 GB.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-1 text-xs text-content-muted">Reference base
           <select value={base} disabled={running} onChange={(e) => { setBase(e.target.value); if (e.target.value === 'fused') setAccel(''); setActions(null); setStates({}); setMessage(''); }} className="min-h-10 min-w-0 rounded-md border border-border bg-surface px-2 text-content">
@@ -88,16 +88,16 @@ export default function VideoReferenceInstallCard({ caps, onDone }) {
           </select>
         </label>
       </div>
-      {base === 'fused' && <p className="break-words text-xs text-content-muted">Fused Turbo already includes acceleration. Reuse your {bases.find(b => b.id === 'fused')?.file} in ComfyUI models/diffusion_models; this weight has no automatic download.</p>}
+      {base === 'fused' && <p className="break-words text-xs text-content-muted">Fused Turbo already includes acceleration. Reuse your {bases.find(b => b.id === 'fused')?.file} Fused Turbo includes acceleration. Place</p>}
       {accel === 'vdn' && <p className="text-xs text-content-muted">Install the <a href="https://github.com/Saganaki22/ComfyUI-VDN-H3" target="_blank" rel="noopener noreferrer" className="underline">ComfyUI-VDN-H3 node pack by Saganaki22</a> in ComfyUI, then restart it. The selected download below supplies the VDN stage; Sparse stays off.</p>}
       {selection.length > 0 && <ul className="space-y-1 text-xs text-content-muted">
         {selection.map((action) => <li key={action} className="break-words">{VIDEO_INSTALL_LABELS[action] || action}{states[action]?.state ? ` · ${states[action].state}` : ''}
           {states[action]?.error && <span className="block text-red-300">{states[action].error}</span>}</li>)}
       </ul>}
       <button type="button" disabled={!caps.comfyui.dir_valid || running || !plan.length} onClick={install} className="min-h-10 rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-content disabled:opacity-40">
-        {running ? 'Installing selected profile' : plan.length ? `Install ${plan.length} missing component${plan.length === 1 ? '' : 's'}` : 'Selected profile files are installed'}
+        {running ? 'Installing Profile' : plan.length ? `Install ${plan.length} Component${plan.length === 1 ? '' : 's'}` : 'Profile Installed'}
       </button>
-      <p className="text-2xs text-content-subtle">The reference helper ships with LDS and installs without pip changes. Restart ComfyUI after its installation. If core MiniMax reference nodes are missing, update ComfyUI too.</p>
+      <p className="text-2xs text-content-subtle">Restart ComfyUI after installation. Update it if MiniMax nodes are missing.</p>
       {!!coreMissing.length && <p className="break-words text-xs text-amber-200">Update ComfyUI to provide: {coreMissing.join(', ')}.</p>}
       {message && <p role="status" className="text-xs text-content-muted">{message}</p>}
     </section>

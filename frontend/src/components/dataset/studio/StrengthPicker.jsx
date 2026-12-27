@@ -44,7 +44,7 @@ export default function StrengthPicker({ choices, selected, onToggle, fmt,
             title={negForced
               ? 'A negative strength is selected · deselect it to collapse'
               : negOpen ? 'Hide negative strengths'
-                : 'Show negative strengths (down to -2.0) · pulls the LoRA the other way (slider LoRAs)'}
+                : 'Show negative strengths to −2.0'}
             className={`px-2.5 py-1 rounded-lg border text-xs leading-none tabular-nums transition-colors disabled:opacity-60 ${
               negOpen
                 ? 'border-purple-400/40 bg-purple-500/10 text-purple-200'
@@ -73,9 +73,6 @@ export default function StrengthPicker({ choices, selected, onToggle, fmt,
       {hasNegative && negOpen && (
         <div id="strength-negative" className="flex gap-2 flex-wrap items-center">
           {negativeChoices.map(chip)}
-          <span className="text-content-muted text-2xs">
-            negative = LoRA pulled the other way (slider LoRAs)
-          </span>
         </div>
       )}
       {hasExtended && open && (

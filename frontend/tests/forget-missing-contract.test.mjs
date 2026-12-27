@@ -36,5 +36,5 @@ test('neither call site still carries the old single-step window.confirm flow', 
 })
 
 test('the toast repeats that no file was touched', () => {
-  assert.match(dialog, /Nothing on disk is touched/)
+  assert.match(dialog, /Files on disk stay intact/)
 })

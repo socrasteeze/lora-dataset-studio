@@ -55,23 +55,23 @@ test('the slider renders its own value, its bounds and what that value means', (
 
 test('a dial sitting on its default offers no reset — the button IS the marker', () => {
   const html = dial({ value: 0.25, defaultValue: 0.25 })
-  assert.ok(!html.includes('Reset to default'),
+  assert.ok(!html.includes('Reset to Default'),
     'an inert reset button on an unchanged dial is noise')
 })
 
 test('a dial moved off its default offers the way back, naming the value', () => {
   const html = dial({ value: 4, defaultValue: 0.25, description: refBoostDescription(4) })
-  assert.ok(html.includes('Reset to default'), 'no way back from a changed dial')
+  assert.ok(html.includes('Reset to Default'), 'no way back from a changed dial')
   // The accessible name says WHICH field and WHICH value — a dozen identical
   // "Reset to default" buttons on one screen announce nothing.
-  assert.match(html, /aria-label="Reset to default: Reference pull, 0\.25"/)
+  assert.match(html, /aria-label="Reset to Default: Reference pull, 0\.25"/)
 })
 
 test("a config sent by a backend with no config_defaults hides the button", () => {
   // defaultValueAt returns undefined there. Offering a reset we cannot honour
   // would write `undefined` into the settings.
   const html = dial({ value: 4, defaultValue: undefined })
-  assert.ok(!html.includes('Reset to default'))
+  assert.ok(!html.includes('Reset to Default'))
 })
 
 test('the identity dial renders its own vocabulary, including 0 = off', () => {
@@ -83,7 +83,7 @@ test('the identity dial renders its own vocabulary, including 0 = off', () => {
     description: identityStrengthDescription(0),
   })
   assert.ok(off.includes('identity LoRA off'), '0 must read as off, not as a small number')
-  assert.match(off, /aria-label="Reset to default: Identity LoRA strength, 1"/)
+  assert.match(off, /aria-label="Reset to Default: Identity LoRA strength, 1"/)
   const trained = dial({
     id: 'krea-identity-lora-strength',
     label: 'Identity LoRA strength',
@@ -91,7 +91,7 @@ test('the identity dial renders its own vocabulary, including 0 = off', () => {
     description: identityStrengthDescription(1),
   })
   assert.ok(trained.includes('trained for'))
-  assert.ok(!trained.includes('Reset to default'))
+  assert.ok(!trained.includes('Reset to Default'))
 })
 
 test('the label is tied to the input, so the slider is reachable by its name', () => {

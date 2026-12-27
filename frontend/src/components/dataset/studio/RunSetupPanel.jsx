@@ -149,7 +149,7 @@ export default function RunSetupPanel({ d, studio, form, datasetId,
                 navigate(`/studio?${params.toString()}`);
               }}
               className="ml-auto rounded-lg border border-red-300/40 bg-red-400/15 px-2.5 py-1 text-xs font-semibold text-red-100">
-              Open paused test →
+              Open Paused Test →
             </button>
           )}
         </div>
@@ -159,7 +159,7 @@ export default function RunSetupPanel({ d, studio, form, datasetId,
       {d.comfyui_recovery?.requires_comfyui_restart_confirmation && (
         <div className="flex items-center gap-2 flex-wrap rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2" role="status">
           <span aria-hidden>⚠</span>
-          <span className="text-content text-sm">ComfyUI could not confirm whether this image started. Restart ComfyUI, confirm it here, then click Resume test.</span>
+          <span className="text-content text-sm">Start status unknown. Restart ComfyUI, confirm here and select Resume Test.</span>
           <button type="button" disabled={studio.confirmingComfyuiRestart || !studio.confirmComfyuiRestart}
             onClick={studio.confirmComfyuiRestart}
             className="ml-auto px-2.5 py-1 rounded-lg bg-gradient-primary text-gray-950 text-xs font-semibold disabled:opacity-40">
@@ -186,11 +186,11 @@ export default function RunSetupPanel({ d, studio, form, datasetId,
       {!d.pending && d.resumable > 0 && (
         <div className="flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2" role="status">
           <span aria-hidden>⏸</span>
-          <span className="text-content text-sm">{d.resumable} stopped cell(s) · resumable with their settings</span>
+          <span className="text-content text-sm">{d.resumable} stopped cell(s) can resume</span>
           <button type="button" disabled={!!d.gpu_busy || studio.launching}
             onClick={() => studio.resume()}
             className="ml-auto px-2.5 py-1 rounded-lg bg-gradient-primary text-gray-950 text-xs font-semibold disabled:opacity-40">
-            ▶ Resume test
+            ▶ Resume Test
           </button>
         </div>
       )}
@@ -270,7 +270,7 @@ export default function RunSetupPanel({ d, studio, form, datasetId,
                 </button>
               )}
               {studioModelSettingsLink(d.family) && (
-                <> <a href={studioModelSettingsLink(d.family)} className="underline">Open model settings →</a></>
+                <> <a href={studioModelSettingsLink(d.family)} className="underline">Model Settings →</a></>
               )}
             </p>
           )}

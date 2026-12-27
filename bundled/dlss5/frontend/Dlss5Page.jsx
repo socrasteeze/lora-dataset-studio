@@ -62,14 +62,14 @@ export default function Dlss5Page() {
   const clip = clips.find(item => item.id === selected) || clips[0]
   return <main className="mx-auto max-w-6xl space-y-4 p-4 sm:p-5">
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><h1 className="text-2xl font-semibold text-content">DLSS 5 Neural Rendering</h1>
-        <p className="mt-2 max-w-2xl text-sm text-content-muted">Improve a finished video, compare the detail and keep the original. This studio works independently of Video lane.</p></div>
+      <div><h1 className="text-2xl font-semibold text-content">DLSS 5</h1>
+       </div>
       <Link to="/plugins/dlss5/settings" className={button}>Preparation &amp; settings</Link>
     </header>
     {error && <p role="alert" className="rounded-lg border border-red-500/40 p-3 text-sm text-red-400">{error}</p>}
     {folderError && <p role="alert" className="rounded-lg border border-red-500/40 p-3 text-sm text-red-400">{folderError}</p>}
     {status && !status.ready && <div role="status" className="lds-section py-4 text-sm text-content-muted">
-      <p>Complete DLSS preparation before rendering.</p><ul className="mt-2 list-inside list-disc">{status.missing?.map(text => <li key={text}>{text}</li>)}</ul>
+      <p>Complete DLSS setup first.</p><ul className="mt-2 list-inside list-disc">{status.missing?.map(text => <li key={text}>{text}</li>)}</ul>
       <Link to="/plugins/dlss5/settings" className="mt-3 inline-block text-primary">Prepare DLSS 5 →</Link>
     </div>}
     <section className="lds-section py-4">
@@ -77,7 +77,7 @@ export default function Dlss5Page() {
         <input aria-label="Import a finished video" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/x-msvideo,.m4v"
           disabled={busy} onChange={upload} className="mt-3 block max-w-full text-sm" />
       </label>
-      <p className="mt-2 text-xs text-content-muted">MP4, MOV, MKV, WebM, AVI or M4V · Up to 512 MB. The original stays untouched; each render starts from it.</p>
+      <p className="mt-2 text-xs text-content-muted">MP4, MOV, MKV, WebM, AVI or M4V up to 512 MB. Renders use the original.</p>
     </section>
     {clip ? <section className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="lds-section min-w-0 py-4">
@@ -94,8 +94,8 @@ export default function Dlss5Page() {
           {clip.has_result && <><button type="button" onClick={() => setCompare(clip)} className={button}>Compare</button>
             <a href={`${base}/${clip.id}/media/result?download=1`} className={button}>Download Result</a></>}
           <button type="button" disabled={openingFolder} onClick={() => openFolder(clip)} className={button}
-            title="Open this clip's folder on the computer running LDS, containing the original and any rendered result.">
-            {openingFolder ? 'Opening folder' : 'Open folder'}</button>
+            title="Open Host Folder">
+            {openingFolder ? 'Opening Folder' : 'Open Folder'}</button>
         </div>
       </div>
       <aside className="min-w-0"><h2 className="mb-2 font-semibold text-content">Clips</h2>
@@ -103,7 +103,7 @@ export default function Dlss5Page() {
           className={`w-full rounded-lg border p-3 text-left ${item.id === clip.id ? 'border-primary bg-surface-raised' : 'border-border bg-surface'}`}>
           <span className="block truncate text-sm text-content">{item.name}</span><span className="text-xs text-content-muted">{item.state}</span></button>)}</div>
       </aside>
-    </section> : <p className="py-8 text-center text-content-muted">Import your first video to start.</p>}
+    </section> : <p className="py-8 text-center text-content-muted">Import a video.</p>}
     {dialog && <NeuralRenderDialog status={status} initial={dialog.params} subject={dialog.name}
       consequence="Creates a new result. Your original video remains untouched." busy={busy} onRender={render} onClose={() => setDialog(null)} />}
     {compare && <SideBySideVideo originalSrc={`${base}/${compare.id}/media/original`} renderSrc={`${base}/${compare.id}/media/result`}

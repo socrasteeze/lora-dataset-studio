@@ -73,41 +73,40 @@ export default function BankDecisionBar({
                 wrap into a second ragged row; the word stays in sr-only / aria. */}
             <button type="button" onClick={onRotateLeft}
               aria-label={`Rotate the ${count} selected image(s) 90 degrees left`}
-              title="Rotate 90° left (counter-clockwise). Your own files are never modified."
+              title="Rotate Left 90°. Your own files are never modified."
               className={ROTATE}>
               <span aria-hidden="true">↺</span><span className="sr-only">Rotate left</span>
             </button>
             <button type="button" onClick={onRotateRight}
               aria-label={`Rotate the ${count} selected image(s) 90 degrees right`}
-              title="Rotate 90° right (clockwise). Your own files are never modified."
+              title="Rotate Right 90°. Your own files are never modified."
               className={ROTATE}>
               <span aria-hidden="true">↻</span><span className="sr-only">Rotate right</span>
             </button>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <button type="button" onClick={onReject}
-              title="Reject the selected images (R)" aria-keyshortcuts="R"
+              title="Reject (R)" aria-keyshortcuts="R"
               className={`${DECIDE} border border-rose-400/60 bg-rose-500/20 text-rose-100 hover:bg-rose-500/30`}>
               ✕ Reject<ShortcutKey>R</ShortcutKey>
             </button>
             <button type="button" onClick={onKeep}
-              title="Keep the selected images (K)" aria-keyshortcuts="K"
+              title="Keep (K)" aria-keyshortcuts="K"
               className={`${DECIDE} border border-emerald-400/60 bg-emerald-500/20 text-emerald-100 hover:bg-emerald-500/30`}>
               ✓ Keep<ShortcutKey>K</ShortcutKey>
             </button>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <button type="button" onClick={onUndecided}
-              title="Set these images back to undecided"
+              title="Mark Undecided"
               aria-label="Set the selected images back to undecided"
               className={`${DECIDE} border border-border text-content-muted hover:bg-surface-raised hover:text-content`}>
               ↺ Undecide
             </button>
             <button type="button" onClick={onClear}
-              title="Clear selection"
               aria-label="Clear selection"
               className={`${DECIDE} border border-border text-content-muted hover:bg-surface-raised hover:text-content`}>
-              Clear selection
+              Clear Selection
             </button>
           </div>
         </div>
@@ -132,7 +131,6 @@ export default function BankDecisionBar({
             {undoBusy ? 'Undoing' : '↩ Undo'}
           </button>
           <button type="button" onClick={onUndoDismiss} disabled={undoBusy}
-            title="Keep the change and hide this"
             className="rounded border border-border px-2 py-1 text-xs text-content-muted hover:bg-surface-raised hover:text-content disabled:opacity-50">
             Dismiss
           </button>

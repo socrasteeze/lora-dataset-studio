@@ -35,7 +35,7 @@ test('ONE dialog serves both features — the semantic index gets the same picke
     new URL('./BankSemanticEngine.jsx', import.meta.url), 'utf8');
   assert.match(ws, /profile=\{PICKER_PROFILES\[pythonPickerFor\]\}/);
   assert.match(ws, /onPickPython=\{\(\) => onPickPython\('semantic'\)\}/);
-  assert.match(semantic, /Manage SigLIP 2 Python/);
+  assert.match(semantic, /SigLIP 2 Python/);
   assert.doesNotMatch(semantic, /offersSemanticGpuPython/);
   // The dialog reads its endpoint from the profile — never a hardcoded route,
   // which is how the semantic picker would silently write Score's config key.
@@ -64,7 +64,7 @@ test('a hand-typed path is a first-class route, not a fallback', () => {
   // Most installs out there have neither ai-toolkit nor ComfyUI where we look.
   // The field must be present, checkable on its own, and never gated on the
   // automatic list having found something.
-  assert.match(dialog, /Enter the path to a Python interpreter or its folder/);
+  assert.match(dialog, /Python or Folder/);
   // An answer is ALWAYS produced, including for a path that lands on a row
   // that was already there — silence read as a broken button.
   assert.match(dialog, /enteredNote\(result\)/);
@@ -82,17 +82,17 @@ test('changing the interpreter re-probes the capabilities, not just the payload'
 
 test('the dialog promises — and shows — that nothing is installed for the user', () => {
   assert.match(logic, /never changed/);
-  assert.match(logic, /already carries them/);
-  assert.match(dialog, /will not install into an environment we did not create/);
+  assert.match(logic, /Reuse an existing installation/);
+  assert.match(dialog, /External Python requires manual installation/);
   assert.match(dialog, /install_command/);
 });
 
 test('the dialog can re-probe after a manual install, and can be undone', () => {
   assert.match(dialog, /force: true/);
-  assert.match(dialog, /Check again/);
-  assert.match(dialog, /Back to the app default/);
+  assert.match(dialog, /Check Again/);
+  assert.match(dialog, /Use Default/);
   assert.match(dialog, /choose\(''\)/);
-  assert.match(dialog, /can select an external Python/);
+  assert.match(dialog, /default may use external Python/);
   assert.match(dialog, /choose\(paths\.managed\)/);
 });
 
@@ -101,7 +101,7 @@ test('calculation is a separate explicit gesture, never part of discovery or sel
   assert.doesNotMatch(discovery, /\/check|checkCalculation/);
   assert.match(dialog, /postJson\(`\$\{picker\.endpoint\}\/check`, \{ python: path \}\)/);
   assert.match(dialog, /onClick=\{\(\) => checkCalculation\(r\.path\)\}/);
-  assert.match(dialog, /Passing this check does not verify every model or a whole pass/);
+  assert.match(dialog, /Checks convolution and attention only/);
 });
 
 test('the CPU warning offers the reuse route before the 2.5 GB download', () => {

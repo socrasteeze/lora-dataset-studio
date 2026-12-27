@@ -88,7 +88,7 @@ export default function VideoClipGrid({
                 </span>
               )}
               {clip.promoted_dataset_id && (
-                <span aria-hidden title="Already promoted into a dataset"
+                <span aria-hidden title="Already in Dataset"
                   className="pointer-events-none absolute right-1 top-1 rounded bg-indigo-600 px-1 text-2xs font-bold text-gray-950">
                   ▶
                 </span>
@@ -136,7 +136,7 @@ export default function VideoClipGrid({
                   ring is a colour, and the whole run depends on knowing which
                   shot the next keystroke will hit. */}
               {isCursor && (
-                <span title="The next keystroke decides this shot"
+                <span title="Keyboard Target"
                   className="shrink-0 rounded bg-amber-400 px-1 text-2xs font-bold leading-tight text-black">
                   ▸ next
                 </span>

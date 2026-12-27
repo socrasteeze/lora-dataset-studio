@@ -116,7 +116,7 @@ export default function PreflightModal({ report, datasetId, ds, onResolve, revie
               Near-duplicate pairs ({dups.length}). Reject one copy or keep both.
             </span>
             <p className="m-0 text-sm text-content-muted">
-              Keep Both saves your choice for this pair. Editing either image makes it eligible for review again.
+              Editing either image reopens the pair for review.
             </p>
             {dups.map((p, i) => {
               const unkept = isUnkept(p.a.id) || isUnkept(p.b.id);

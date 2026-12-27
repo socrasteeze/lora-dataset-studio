@@ -36,7 +36,7 @@ export default function ClassifyFramingButton({
             ? { auto_crop: true, min_crop_confidence: Number(cropConfidence) / 100,
               ...(selectionActive ? { image_ids: imageIds } : statuses ? { statuses } : {}) } : undefined)}
           disabled={s.disabled || !count || (autoCrop && !validCropConfidence(cropConfidence))}
-          title={autoCrop ? 'Classify images in this scope. Save crops when confidence meets the minimum.' : s.title}
+          title={autoCrop ? 'Save crops at or above the minimum confidence.' : s.title}
           className="min-h-10 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-sm font-semibold disabled:opacity-40">
           <Ruler aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{s.running ? s.label : autoCrop ? `Classify & Crop (${count})` : s.label}
         </button>
@@ -47,15 +47,15 @@ export default function ClassifyFramingButton({
         <HelpBadge topic="action-classify-framing" className="self-center" />
         {!s.running && !autoCrop && s.count > 0 && (
           <span className="text-content-subtle text-2xs min-w-0">
-            Framing pending
+            Framing Pending
           </span>
         )}
       </div>
       <AutoCropOptions enabled={autoCrop} onEnabledChange={setAutoCrop}
         confidence={cropConfidence} onConfidenceChange={setCropConfidence} disabled={busy || s.running}
-        note="Saves crops, including already-classified images." />
+        note="Also saves crops for classified images." />
       {autoCrop && <fieldset className="space-y-2" disabled={busy || s.running}>
-        <legend title="Selections exclude rejected images. Choose a bin scope to include them."
+        <legend title="Use a bin to include rejected images."
           className="mb-2 text-xs font-semibold text-content">Scope</legend>
         <PassScopeChoices columns="sm:grid-cols-2" payload={payload} passId="framing" scope={scope} redo
           onScope={setScope} selectionSize={selectedIds.length}
@@ -66,7 +66,7 @@ export default function ClassifyFramingButton({
       {s.blocked && (
         <p className="m-0 text-amber-300/90 text-2xs">
           ⚠ {s.blockedReason}{' '}
-          <Link to="/settings/local-tools" className="underline hover:text-amber-200">Open Local tools</Link>
+          <Link to="/settings/local-tools" className="underline hover:text-amber-200">Open Local Tools</Link>
         </p>
       )}
     </div>

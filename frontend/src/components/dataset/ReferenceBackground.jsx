@@ -52,7 +52,7 @@ export default function ReferenceBackground({ ready, datasetId, busy, onApplied 
   return <>
     <button type="button" disabled={!ready || locked} aria-expanded={open}
       className={`${button} col-span-full`} onClick={() => setOpen(!open)}>
-      {ready ? 'Remove background' : 'Needs Remove Background'}
+      {ready ? 'Remove Background' : 'Needs Remove Background'}
     </button>
     {open && <div className="col-span-full grid gap-2">
       <input className="lds-input w-full text-base" aria-label="What to keep" placeholder="Main subject"

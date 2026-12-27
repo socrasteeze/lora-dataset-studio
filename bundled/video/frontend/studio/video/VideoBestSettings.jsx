@@ -55,15 +55,15 @@ export default function VideoBestSettings({ state, busy, error, onApply, onRemov
   return (
     <section data-probe-panel="video-best-settings" className="lds-section flex min-w-0 flex-col gap-2 py-3">
       <h3 className="flex items-center gap-1.5 text-sm font-semibold text-content">
-        <Star aria-hidden="true" className="h-4 w-4 text-primary" />Best settings
+        <Star aria-hidden="true" className="h-4 w-4 text-primary" />Best Settings
       </h3>
       {error && <p className="text-xs text-content-muted">{error}</p>}
       {best && <>
         <p className="break-words text-xs text-content-muted">{best.lora_filename}</p>
-        <p className="text-xs text-content-subtle">Saved from clip #{best.clip_id}. Apply the generation settings to your current scene. Smoothing and neural rendering are separate passes.</p>
-        {referenceMode && <p className="text-xs text-content-muted">Best settings do not support References yet. Use Reuse on a reference clip to restore its settings.</p>}
+        <p className="text-xs text-content-subtle">Saved from clip #{best.clip_id}. Excludes smoothing and neural rendering.</p>
+        {referenceMode && <p className="text-xs text-content-muted">For references, use Reuse on the clip.</p>}
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy || referenceMode || best.settings?.mode === 'ref2va'} onClick={() => onApply(best)} className="min-h-10 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs text-content disabled:opacity-50 lg:min-h-0">Apply best settings</button>
+          <button type="button" disabled={busy || referenceMode || best.settings?.mode === 'ref2va'} onClick={() => onApply(best)} className="min-h-10 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs text-content disabled:opacity-50 lg:min-h-0">Apply Best Settings</button>
           <button type="button" disabled={busy} onClick={onRemove} className="flex min-h-10 items-center gap-1 rounded-lg border border-border px-3 py-1 text-xs text-content-muted disabled:opacity-50 lg:min-h-0"><Trash2 aria-hidden="true" className="h-3.5 w-3.5" />Remove</button>
         </div>
       </>}

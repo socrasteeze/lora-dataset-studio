@@ -89,8 +89,8 @@ test('managed loopback keeps token controls available without offering a QR link
   assert.equal(access.lan, false)
   assert.equal(shouldShowRemoteControls(true, access.lan), true)
   assert.equal(shouldShowRemoteControls(false, access.lan), false)
-  assert.match(source, /\{showRemoteControls && \([\s\S]*?Require an access token/)
-  assert.match(source, /\{lan && \([\s\S]*?Open it on your phone/)
+  assert.match(source, /\{showRemoteControls && \([\s\S]*?Require Access Token/)
+  assert.match(source, /\{lan && \([\s\S]*?Mobile Access/)
 })
 
 test('managed browser-origin fallback is safe when no HTTP origin exists', () => {
@@ -143,7 +143,7 @@ test('managed UI wires URLs and status to browser access, never runtime LAN data
   assert.match(source, /lanIp: null/)
   assert.match(source, /url: `\$\{access\.origin\}\/\$\{tokenQS\}`/)
   assert.match(source, /Opened at:[\s\S]{0,120}\{access\.origin\}/)
-  assert.match(source, /Current browser address uses a network host/)
-  assert.match(source, /Open the app through the host’s LAN address/)
-  assert.match(source, /any device that can reach this service/)
+  assert.match(source, /Network Address/)
+  assert.match(source, /Use the LAN address to get a shareable link and QR code/)
+  assert.match(source, /Anyone who can reach this service can open it without a password/)
 })

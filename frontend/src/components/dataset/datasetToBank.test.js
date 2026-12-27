@@ -29,8 +29,8 @@ test('the dialog only starts with a nonblank name and keeps an accessible fresh-
   assert.match(dialog, /role="dialog"/);
   assert.match(dialog, /aria-modal="true"/);
   assert.match(dialog, /Both choices keep Dataset-owned metadata/);
-  assert.match(dialog, /Reuse compatible final-file analysis/);
-  assert.match(dialog, /Start fresh analysis/);
+  assert.match(dialog, /Reuse Compatible Analysis/);
+  assert.match(dialog, /Run New Analysis/);
   assert.match(dialog, /onChange=\{\(\) => setPreserveAnalysis\(false\)\}/);
   assert.doesNotMatch(dialog, /starts unanalysed/);
   assert.match(dialog, /role="alert"/);

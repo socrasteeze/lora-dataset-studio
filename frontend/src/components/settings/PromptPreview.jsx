@@ -35,7 +35,7 @@ const ENGINES = [
 const FRAMINGS = [
   { id: 'face', label: 'Face' },
   { id: 'bust', label: 'Bust' },
-  { id: 'body', label: 'Full body' },
+  { id: 'body', label: 'Full Body' },
   { id: 'back', label: 'Back' },
 ]
 
@@ -80,12 +80,7 @@ export default function PromptPreview({ subject, identityPrompts }) {
 
   return (
     <div id="prompt-preview" className="settings-wide border-t border-border pt-4">
-      <h4 className="text-sm font-medium text-content">What actually gets sent</h4>
-      <p className="mt-1 mb-2 text-xs text-content-muted">
-        The full prompt for one real shot, assembled from every box on this card, as the
-        engine receives it. Type above and watch it change · nothing is generated, nothing
-        is saved and nothing is billed by this panel.
-      </p>
+      <h4 className="text-sm font-medium text-content">Prompt Preview</h4>
 
       {/* Two columns from 400px (the two selects), the toggle on its own row. A
           three-across row of selects is what overflows a phone card. */}
@@ -126,12 +121,12 @@ export default function PromptPreview({ subject, identityPrompts }) {
           onChange={(e) => setNsfw(e.target.checked)}
           className="h-4 w-4 rounded border-border-strong"
         />
-        Uncensored shot (local engines only)
+        Uncensored Shot (Local)
       </label>
 
       {error ? (
         <p className="mt-2 rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-xs text-content-muted">
-          Preview unavailable ({error}). Your prompt boxes are unaffected · this panel only reads.
+          Preview unavailable ({error}).
         </p>
       ) : (
         <>
@@ -147,7 +142,7 @@ export default function PromptPreview({ subject, identityPrompts }) {
               disabled={!text}
               className="rounded-md border border-border-strong px-2 py-1 text-xs font-medium text-content hover:bg-surface-raised disabled:opacity-50"
             >
-              {copied ? 'Copied' : copyFailed ? 'Copy failed' : 'Copy'}
+              {copied ? 'Copied' : copyFailed ? 'Copy Failed' : 'Copy'}
             </button>
           </div>
           {/* THE 400px CASE: 1000 characters of prose. `whitespace-pre-wrap` +

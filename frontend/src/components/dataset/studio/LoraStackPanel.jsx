@@ -51,12 +51,12 @@ export default function LoraStackPanel({ selection, mode, onMode, weights, onWei
 
       <p className="m-0 text-content-subtle text-2xs">
         {combine
-          ? 'All checked LoRAs load together in the same image, each at its own weight. '
+          ? 'Selected LoRAs share one image. '
             + (injectTrigger
-              ? 'Every trigger word is injected into the prompt. '
-              : 'The Trigger word box is unticked · no trigger words are injected. ')
-            + 'Tick several weights on a LoRA and the launch renders every combination of them.'
-          : 'Each LoRA is tested on its own, one column per LoRA, swept across the '
+              ? 'All triggers apply. '
+              : 'No triggers apply. ')
+            + 'Each weight combination runs separately.'
+          : 'Each LoRA runs separately at the '
             + 'strengths below.'}
       </p>
 

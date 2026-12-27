@@ -31,7 +31,7 @@ test('sharing takes two clicks, and the second one is the one that means it', ()
   assert.match(dock, /onClick=\{\(\) => setConfirming\(true\)\}/);
   // ...the second sends it, and "Keep waiting" is offered as a real answer.
   assert.match(dock, /onClick=\{\(\) => \{ setConfirming\(false\); onShare\?\.\(\) \}\}/);
-  assert.match(dock, /Keep waiting/);
+  assert.match(dock, /Keep Waiting/);
 });
 
 test('the consent flag travels with the request, and nothing else calls it', () => {

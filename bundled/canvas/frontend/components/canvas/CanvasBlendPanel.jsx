@@ -103,9 +103,7 @@ export default function CanvasBlendPanel({
               one that surprises everybody who expected "both people". Saying it
               here costs a line; not saying it costs a GPU hour and a bug report. */}
           <p className="m-0 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-content-muted text-2xs">
-            <span aria-hidden>💡</span> Two identity LoRAs blend into a hybrid person ·
-            neither of the two, sometimes exactly what you want. The usual sweet spot is
-            identity + style, or identity + concept.
+            <span aria-hidden>💡</span> Two identity LoRAs create one blended person. For one identity, pair it with a style or concept.
           </p>
 
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -128,7 +126,7 @@ export default function CanvasBlendPanel({
                     </code>
                   ) : (
                     <span className="shrink-0 text-amber-300/80 text-2xs"
-                      title="This dataset has no trigger word · nothing of it is added to the prompt">
+                      title="No trigger word.">
                       no trigger
                     </span>
                   )}
@@ -144,7 +142,7 @@ export default function CanvasBlendPanel({
               prompt is typed below, in the order they will be prefixed in. */}
           <p className="m-0 text-content-subtle text-2xs" data-testid="canvas-blend-triggers">
             {!injectTrigger
-              ? 'The Trigger word box below is unticked · no trigger word is added to your prompt.'
+              ? 'Trigger word disabled.'
               : triggers.length
                 ? (
                   <>
@@ -157,7 +155,7 @@ export default function CanvasBlendPanel({
                     ))}
                   </>
                 )
-                : 'None of these datasets has a trigger word, so nothing is added to your prompt.'}
+                : 'No trigger words.'}
             {injectTrigger && triggers.length > 0 && untriggered.length > 0
               && ` ${untriggered.length} pick${untriggered.length > 1 ? 's have' : ' has'} no trigger word.`}
           </p>

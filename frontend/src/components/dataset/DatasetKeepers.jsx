@@ -28,7 +28,7 @@ function FinalizePlan({ preview }) {
         </ul>
       </div>
       <div>
-        <h3 className="whitespace-nowrap font-medium">Send to Recycle Bin</h3>
+        <h3 className="whitespace-nowrap font-medium">Recycle Files</h3>
         {preview.recycle.length ? (
           <ul className="space-y-1 break-all text-content-muted">
             {preview.recycle.map((file) => <li key={file.id}>{file.path}</li>)}
@@ -131,7 +131,7 @@ function CheckpointActionDialog({ baseUrl, action, onClose, onChanged }) {
           <Button onClick={() => { setError(''); setAttempt((value) => value + 1) }}>Retry Preview</Button>
         </div>
       ) : !preview ? (
-        <p role="status" className="text-sm text-content-muted">Loading preview</p>
+        <p role="status" className="text-sm text-content-muted">Loading Preview</p>
       ) : !canConfirm ? (
         <p role="status" className="text-sm text-content-muted">No starred checkpoints.</p>
       ) : finalize ? <FinalizePlan preview={preview} /> : <ArchivePlan preview={preview} />}
@@ -197,7 +197,7 @@ export default function DatasetKeepers({ dataset, visible, checkpointCount, onCh
           <Button onClick={() => setRevision((value) => value + 1)}>Reload Checkpoints</Button>
         </div>
       )}
-      {loading && <p role="status" className="text-sm text-content-muted">Loading checkpoints</p>}
+      {loading && <p role="status" className="text-sm text-content-muted">Loading Checkpoints</p>}
       {!loading && !loadError && !checkpoints.length && <p className="text-sm text-content-muted">No checkpoints.</p>}
       <ul className="divide-y divide-border empty:hidden">
         {checkpoints.map((file) => (

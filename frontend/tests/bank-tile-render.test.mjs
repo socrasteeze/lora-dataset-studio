@@ -57,7 +57,7 @@ test('every Bank tile has one full-width 18px Review bar after its image frame',
     assert.match(serialize(frame.childNodes[0]), /<img\b/)
     assert.equal(html.match(/<button\b/g)?.length, 2)
     assert.equal(attribute(review, 'aria-label'), 'Review from shot.jpg')
-    assert.equal(attribute(review, 'title'), 'Review from this image · full size, one at a time, with Keep/Reject/Skip')
+    assert.equal(attribute(review, 'title'), 'Review Image')
     const classes = attribute(review, 'class').split(' ')
     for (const cls of ['block', 'w-full', 'h-[18px]', 'whitespace-nowrap', 'bg-teal-700', 'text-white']) {
       assert.ok(classes.includes(cls), 'Review bar lacks ' + cls)

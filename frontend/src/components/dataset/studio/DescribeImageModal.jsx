@@ -105,7 +105,7 @@ export default function DescribeImageModal({ open, onClose, onResult }) {
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface-overlay p-4 flex flex-col gap-3 shadow-xl">
         <div className="flex items-center justify-between">
           <h2 className="text-content text-sm font-semibold flex items-center gap-1.5">
-            <Search aria-hidden="true" className="h-4 w-4" /> Describe an image
+            <Search aria-hidden="true" className="h-4 w-4" /> Describe Image
           </h2>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Close"
             className="w-8 h-8 rounded-lg border border-border bg-app text-content-muted hover:text-content disabled:opacity-40">×</button>
@@ -132,8 +132,8 @@ export default function DescribeImageModal({ open, onClose, onResult }) {
           ) : (
             <>
               <span className="text-2xl" aria-hidden>🖼️</span>
-              <span className="text-content text-xs">Drop an image here, or click to choose</span>
-              <span className="text-content-subtle text-2xs">webp, png or jpg · up to {MAX_BYTES / (1024 * 1024)} MB</span>
+              <span className="text-content text-xs">Drop or select an image</span>
+              <span className="text-content-subtle text-2xs">WebP, PNG or JPG · up to {MAX_BYTES / (1024 * 1024)} MB</span>
             </>
           )}
         </button>

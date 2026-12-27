@@ -122,7 +122,7 @@ test('forgetMissingConfirm: the confirm names what is lost AND what is not touch
   assert.match(c, /Remove 4 missing/);
   assert.match(c, /decisions and scores are lost/);
   assert.match(c, /Nothing on disk is touched/);
-  assert.match(c, /Move folder/, 'the non-destructive alternative is named');
+  assert.match(c, /Move Folder/, 'the non-destructive alternative is named');
 });
 
 // --- folderCheckNote: the price of not walking on every page load ------------

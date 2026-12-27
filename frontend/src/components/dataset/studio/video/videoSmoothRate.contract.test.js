@@ -22,14 +22,14 @@ test('the Smooth button opens the window; the window posts the factor', () => {
   assert.match(studio, /postJson\(clipVfiUrl\(clip\.id\), \{ multiplier \}\)/, 'the factor travels in the body');
   assert.doesNotMatch(studio, /postJson\(clipVfiUrl\(clip\.id\), \{\}\)/, 'no more silent ×2');
   assert.match(studio, /\{vfiClip && \(\s*<SmoothDialog clip=\{vfiClip\}/);
-  assert.match(history, /pick the rate \(×2, ×3 or ×4 of its own\)/, 'the tooltip no longer promises 48');
+  assert.match(history, /Saves a new clip at 2×, 3× or 4× the frame rate/, 'the tooltip no longer promises 48');
 });
 
 test('the choices are whole factors of the source rate, nothing else', () => {
   assert.match(api, /export const SMOOTH_MULTIPLIERS = \[2, 3, 4\];/);
   assert.match(dialog, /smoothTargets\(clip\)/);
   assert.match(dialog, /role="radiogroup" aria-label="Playback rate"/, 'a segmented control: 2-5 choices');
-  assert.match(dialog, /Whole factors only/);
+  assert.match(dialog, /Only 2×, 3× and 4× rates are supported/);
 });
 
 test('the window is measured by the probe, reachable from help, finger-sized on a phone', () => {

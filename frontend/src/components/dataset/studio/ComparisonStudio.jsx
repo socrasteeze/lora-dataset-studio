@@ -334,7 +334,7 @@ export default function ComparisonStudio({ selection, baseOnly = false, baseMode
         {baseModels.length > 0 && (
           <div className="lds-section flex flex-col gap-1 py-2">
             <span className="text-content-muted text-2xs uppercase">
-              Base model ({FAMILY_LABELS[runType] || runType})
+              Base Model ({FAMILY_LABELS[runType] || runType})
             </span>
             <select
               value={selectedBase}
@@ -350,7 +350,7 @@ export default function ComparisonStudio({ selection, baseOnly = false, baseMode
           </div>
         )}
         {(modelError || generationReadiness?.config_error) && studioModelSettingsLink(runType) && (
-          <a href={studioModelSettingsLink(runType)} className="text-sm underline">Open model settings →</a>
+          <a href={studioModelSettingsLink(runType)} className="text-sm underline">Model Settings →</a>
         )}
         <StudioModelDownloads readiness={generationReadiness}
           onRefresh={async () => { await onRefreshModels?.(); setPreflight(null); }} />
@@ -457,7 +457,7 @@ export default function ComparisonStudio({ selection, baseOnly = false, baseMode
         {data?.comfyui_recovery?.requires_comfyui_restart_confirmation && (
           <div className="flex items-center gap-2 flex-wrap rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2" role="status">
             <span aria-hidden>⚠</span>
-            <span className="text-content text-sm">A ComfyUI submission has an unknown outcome. Restart ComfyUI first, then confirm it here; the paused cell will become resumable.</span>
+            <span className="text-content text-sm">Submission status unknown. Restart ComfyUI and confirm here to enable resume.</span>
             <button type="button" disabled={run.confirmingComfyuiRestart}
               onClick={run.confirmComfyuiRestart}
               className="ml-auto px-2.5 py-1 rounded-lg bg-gradient-primary text-gray-950 text-xs font-semibold disabled:opacity-40">
@@ -481,17 +481,17 @@ export default function ComparisonStudio({ selection, baseOnly = false, baseMode
         {!data?.pending && data?.resumable > 0 && (
           <div className="flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2" role="status">
             <span aria-hidden>⏸</span>
-            <span className="text-content text-sm">{data.resumable} stopped cell(s) · resumable with their settings</span>
+            <span className="text-content text-sm">{data.resumable} stopped cell(s) can resume</span>
             <button type="button" disabled={!!data?.gpu_busy} onClick={run.resume}
               className="ml-auto px-2.5 py-1 rounded-lg bg-gradient-primary text-gray-950 text-xs font-semibold disabled:opacity-40">
-              ▶ Resume the test
+              ▶ Resume Test
             </button>
           </div>
         )}
 
         {!runId ? (
           <p className="rounded-lg border border-border bg-surface px-3 py-4 text-center text-sm text-content-subtle">
-            Set up the run on the left then “🚀 Run the test”{baseOnly
+            Run the test{baseOnly
               ? ' to generate with the selected base model.' : combine
               ? ` to render the ${selection.length} LoRAs together in one image.`
               : ` to compare the ${selection.length} LoRAs side by side.`}

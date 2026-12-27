@@ -100,7 +100,7 @@ test('the probe opens the ✨ neural render dialog, and the dialog outranks the 
      any link and this fails instead of the phone. */
   const history = read("../../../../../bundled/video/frontend/studio/video/VideoClipHistory.jsx");
   const dialog = read("../../../../../bundled/dlss5/frontend/NeuralRenderDialog.jsx");
-  assert.match(history, /title="Re-render this clip with DLSS 5 Neural Rendering/);
+  assert.match(history, /title="DLSS 5 Neural Rendering saves a new clip/);
   assert.match(probe, /'button\[title\*="DLSS 5 Neural"\]'/);
 
   const barZ = Number(actionBar.match(/fixed bottom-0[^"]*\bz-\[(\d+)\]/)[1]);

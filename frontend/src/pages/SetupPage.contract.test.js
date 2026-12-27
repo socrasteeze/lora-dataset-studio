@@ -35,7 +35,7 @@ test('the Ollama step offers a conscious way out, and persists it', () => {
     'the panel names Ollama unconditionally again — wrong product under LM Studio')
   assert.match(source, /onClick=\{skipOllama\}/,
     'the button that commits the choice no longer calls skipOllama')
-  assert.match(source, /Continue without \$\{llmName\}/,
+  assert.match(source, /Skip \$\{llmName\}/,
     'the commit button lost its label')
   assert.match(source, /setup_skipped:\s*true/,
     'skipOllama no longer persists the choice')

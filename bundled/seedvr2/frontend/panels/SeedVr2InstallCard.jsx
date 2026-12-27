@@ -69,7 +69,7 @@ export default function SeedVr2InstallCard({ caps, onDone }) {
       if (!current(token)) return
       if (failures + 1 >= MAX_POLL_FAILURES) {
         setPhase('error')
-        setError('Progress could not be reached. Preparation may still be running. Re-check the connection before trying again.')
+        setError('Progress unavailable. Check the connection before retrying. Setup may still be running.')
       } else timer.current = setTimeout(() => poll(actions, token, failures + 1), POLL_MS)
     }
   }

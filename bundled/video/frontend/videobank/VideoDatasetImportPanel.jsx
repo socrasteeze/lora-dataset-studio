@@ -27,10 +27,10 @@ export default function VideoDatasetImportPanel({ ds, refresh }) {
   }
   return (
     <div id="vds-import-sources" className="flex min-w-0 flex-col gap-3">
-      <p className="text-xs text-content-muted">Videos are encoded to {ds.frames} frames at {ds.fps} fps. Files shorter than the chosen clip length are skipped. Add captions after importing.</p>
+      <p className="text-xs text-content-muted">Videos are encoded to {ds.frames} frames at {ds.fps} fps. Shorter files are skipped.</p>
       <label className="flex min-h-10 items-center gap-2 text-sm text-content-muted">
         <input type="checkbox" checked={sliceLong} disabled={sending || importing} onChange={(e) => setSliceLong(e.target.checked)} />
-        Split long videos into consecutive clips
+        Split Long Videos
       </label>
       <p className="text-xs text-content-subtle">{sliceLong ? 'Keeps every complete clip from each video; any shorter remainder is left out.' : 'Keeps the first clip of the chosen length from each video.'}</p>
       <label className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm text-content">
@@ -44,7 +44,7 @@ export default function VideoDatasetImportPanel({ ds, refresh }) {
         {activity.cancelled ? 'Import stopped. ' : ''}{activity.error || activity.detail || 'Preparing videos'}
         {importing && <span> · {activity.done}/{activity.total}</span>}
         {importing && <button type="button" onClick={stop} disabled={activity.cancelled}
-          className="ml-2 min-h-10 rounded border border-border px-3">{activity.cancelled ? 'Stopping' : 'Stop import'}</button>}
+          className="ml-2 min-h-10 rounded border border-border px-3">{activity.cancelled ? 'Stopping' : 'Stop Import'}</button>}
       </div>}
       {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
       <PluginSlot slot="sources.panel" surface="videoDataset" datasetId={ds.id}

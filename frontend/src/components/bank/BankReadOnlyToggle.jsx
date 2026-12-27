@@ -6,7 +6,7 @@ const PRESSED_CLASS = 'border-primary/60 bg-primary/15 text-content'
 /** An on/off button, the same pressed look as the import form's Subfolders. */
 export default function BankReadOnlyToggle({
   checked, onChange, disabled = false, size = 'md', className = '', compact = false,
-  title = 'Protect source files from deletion and new imports. Triage, captions, edits to working copies and promotion still work.',
+  title = 'Blocks source deletion and imports. Working copies remain editable.',
 }) {
   return (
     <div className={`flex shrink-0 items-center gap-1 ${className}`}>

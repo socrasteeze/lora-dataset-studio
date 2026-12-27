@@ -77,12 +77,12 @@ export default function ScenePromptsPanel({ value, onChange }) {
   return (
     <details className="lds-section open:pb-2" onToggle={(e) => { if (e.currentTarget.open) openList(kind); }}>
       <summary className="cursor-pointer select-none px-2.5 py-1.5 text-xs text-content font-semibold">
-        🎬 Scenes from a bank or dataset
+        🎬 Scene Source
         <HelpBadge topic="studio-scene-prompts" />
         <span className="ml-2 font-normal text-content-subtle text-2xs">
           {scenes.length
             ? `${nPicked} of ${scenes.length} scene(s) picked from “${source?.name || 'a source'}” · one pass each, in order`
-            : 'run a bank’s or a dataset’s captions in order · one pass per ticked scene'}
+            : 'One pass per selected scene, in order.'}
         </span>
       </summary>
       <div className="px-2.5 pt-1 flex flex-col gap-1.5">
@@ -113,14 +113,14 @@ export default function ScenePromptsPanel({ value, onChange }) {
           </select>
           <button type="button" onClick={load} disabled={!sourceId || busy}
             className={`${btnShape({ size: 'sm' })} bg-gradient-primary font-semibold text-gray-950`}>
-            {busy ? 'Loading' : scenes.length ? '⟳ Reload' : '⬇ Load scenes'}
+            {busy ? 'Loading' : scenes.length ? '⟳ Reload' : '⬇ Load Scenes'}
           </button>
           {scenes.length > 0 && (
             <>
               <button type="button"
                 onClick={() => onChange({ ...value, picked: scenes.map((_, i) => i) })}
                 className={btnClass({ size: 'sm' })}>
-                Select all
+                Select All
               </button>
               <button type="button" onClick={() => onChange({ ...value, picked: [] })}
                 className={btnClass({ size: 'sm' })}>

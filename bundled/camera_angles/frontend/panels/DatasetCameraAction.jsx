@@ -36,7 +36,7 @@ export default function DatasetCameraAction({ img, disabled = false, onLayer }) 
       <button type="button" data-testid="dataset-camera-angles"
         onClick={(e) => { e.stopPropagation(); setOpen(true); }}
         disabled={disabled}
-        title="Shoot views as pending candidates"
+        title="Saves pending candidates."
         className={`${controlHeight('sm')} inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-primary/50 bg-primary/10 px-2.5 text-xs font-semibold text-content hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-40`}>
         <span aria-hidden>📷</span> Camera Angles
       </button>

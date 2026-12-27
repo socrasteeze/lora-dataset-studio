@@ -39,7 +39,7 @@ export default function HuggingFaceTokenSetup() {
   }
 
   if (tokenPresence === 'configured') return <p role="status" className="m-0 mt-2 text-content-muted">
-    {saved ? 'Token saved. You can retry the run.' : 'A Hugging Face token is already configured. Retry training to check access.'}
+    {saved ? 'Token saved. You can retry the run.' : 'Token already set. Retry training to check access.'}
   </p>
   if (tokenPresence !== 'missing') return <p className="m-0 mt-2 text-content-muted">
     {tokenPresence === 'loading' ? 'Checking Hugging Face token settings' : 'Open the token settings above to check the saved token.'}
@@ -51,13 +51,13 @@ export default function HuggingFaceTokenSetup() {
         <a href="https://huggingface.co/settings/tokens/new?tokenType=read"
           target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}
           className="font-semibold text-amber-300 underline decoration-amber-300/50">
-          Create a read token ↗
+          Create Read Token ↗
         </a>
-        {' '}Name it “LoRA Dataset Studio”, create it, then paste it below. Already have one? Paste it directly.
+        {' '}
       </p>
       <form onSubmit={save} className="flex flex-wrap items-end gap-2">
         <div className="min-w-0 flex-[1_1_12rem]">
-          <label htmlFor={inputId} className="mb-1 block font-medium">Hugging Face token</label>
+          <label htmlFor={inputId} className="mb-1 block font-medium">Hugging Face Token</label>
           <input id={inputId} type="password" autoComplete="off" spellCheck={false}
             value={token} disabled={saving} placeholder="hf_"
             onChange={(event) => { setToken(event.target.value); setError('') }}
@@ -65,7 +65,7 @@ export default function HuggingFaceTokenSetup() {
         </div>
         <button type="submit" disabled={saving || !token.trim()}
           className="min-h-10 rounded border border-amber-400/40 bg-amber-500/10 px-3 py-1.5 font-semibold text-amber-100 hover:bg-amber-500/20 disabled:opacity-50">
-          {saving ? 'Saving' : 'Save token'}
+          {saving ? 'Saving' : 'Save Token'}
         </button>
       </form>
       {error && <p role="alert" className="m-0 text-rose-300">{error}</p>}

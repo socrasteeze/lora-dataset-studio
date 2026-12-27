@@ -152,7 +152,7 @@ test('the Model tools settings group renders its tool and retains the historical
   // passed and ignored). The whole tab is the core's render test's.
   const html = renderToStaticMarkup(createElement(StorageQuantizeGroup, { config: {}, setField: () => {} }))
   assert.match(html, /id="storage-fp8-quantize"/)
-  assert.match(html, /Quantize an existing model to fp8/)
+  assert.match(html, /Quantize Model/)
   for (const re of CONTROLS) assert.match(html, re)
 })
 

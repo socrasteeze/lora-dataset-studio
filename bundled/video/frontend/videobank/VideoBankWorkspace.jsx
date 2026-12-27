@@ -614,7 +614,6 @@ export default function VideoBankWorkspace({ bankId, onBack, onGone }) {
           <h1 className="min-w-0 truncate text-xl font-bold text-content">🎬 {bank.name}</h1>
           <HelpBadge topic="page-video-bank" />
           <button type="button" onClick={rescan}
-            title="Re-walk the folder and inventory anything new"
             className={`${controlHeight()} ml-auto rounded-md border border-border bg-surface-raised px-2.5 py-0 text-sm font-semibold text-content hover:bg-surface`}>
             ↻ Rescan Folder
           </button>
@@ -652,7 +651,6 @@ export default function VideoBankWorkspace({ bankId, onBack, onGone }) {
           )}
           <button type="button" onClick={() => setPassesOpen((v) => !v)}
             aria-expanded={passesOpen} aria-controls="video-passes-panel"
-            title="Open the analysis passes · probe, find shots, thumbnails, measure, embeddings, captions, duplicates, watermarks, safe zones, defects, camera and AI check."
             className={`${controlHeight()} rounded-md border border-border bg-surface-raised px-3 py-0 text-sm text-content hover:bg-surface`}>
             {passesButtonLabel(busy)}
           </button>
@@ -660,7 +658,7 @@ export default function VideoBankWorkspace({ bankId, onBack, onGone }) {
             <button type="button" onClick={() => setRunningAll(true)}
               disabled={busy || !!passBlockedBy(capability, 'pipeline')}
               title={passBlockedBy(capability, 'pipeline')?.why
-                || 'Chain the preparation passes · scan, find shots, thumbnails, and whichever of measure, embeddings, duplicates and camera you tick. Start it and walk away.'}
+                || 'Runs selected passes in order.'}
               className={`${controlHeight()} rounded-md bg-gradient-primary px-4 py-0 text-sm font-bold text-gray-950 shadow disabled:opacity-50`}>
               ▶ {PASS_LABELS.pipeline}
             </button>

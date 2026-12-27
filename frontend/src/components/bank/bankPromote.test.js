@@ -164,6 +164,6 @@ test('the dialog renders its tabs FROM the constant, and posts the third route',
   assert.equal(src.match(/datasetName: newDsName, datasetTrigger: newDsTrigger/g).length, 2)
   assert.doesNotMatch(src, /triggerWarning|triggerAlreadyUsed/)
   // The dead-end note now points at the tab, not at another page.
-  assert.match(src, /pick New dataset above/)
+  assert.match(src, /Choose New Dataset or a new bank/)
   assert.doesNotMatch(src, /create one on the Datasets page first/)
 })

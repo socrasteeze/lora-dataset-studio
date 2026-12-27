@@ -439,7 +439,7 @@ export default function IdentityTools({ source, scopeId, imageIds, busy = false,
           </div>
           {regions[previewId] && <span className="text-xs">Subject Crop Selected</span>}
           {replaceIdentity && <>
-            <p className="text-xs text-content-muted">Correct Name keeps this region. To change the region, remove the old name and choose a new crop.</p>
+            <p className="text-xs text-content-muted">To change the crop, remove the old name first.</p>
             <button type="button" className={BUTTON} disabled={working} onClick={() => {
               setReplaceIdentity(null); setName(''); setAliases(''); setSeries('');
             }}>Cancel Correction</button>
@@ -507,7 +507,7 @@ export default function IdentityTools({ source, scopeId, imageIds, busy = false,
         {tagRows.map((row, index) => <div key={row.image_id} className="flex flex-wrap gap-2">
           <span className="text-xs">Image {index + 1}</span>
           {row.candidates.map((item) => <button type="button" key={item.tag} className={BUTTON} disabled={working}
-            title="Use this suggested name for this image"
+            title="Apply Suggested Name"
             onClick={() => { setFocusId(row.image_id); setName(item.tag.replaceAll('_', ' ')); setCatalogChoice({ tag: item.tag }); setTarget(''); }}>
             {item.tag.replaceAll('_', ' ')} · {item.score.toFixed(2)}
           </button>)}

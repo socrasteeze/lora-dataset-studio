@@ -81,11 +81,11 @@ test('both import knobs are rendered and registered for help', () => {
 });
 
 test('the resolution choice warns that changing it mid-way is not retroactive', () => {
-  assert.ok(settings.includes('from now on'),
+  assert.ok(settings.includes('new imports only'),
     'the setting must say it is not retroactive');
-  assert.match(settings, /every source, including\s+WebP modes and Auto head-crop, must be no larger than/,
+  assert.match(settings, /All imports<\/span> must fit \{inputLimit\}, including WebP and auto head crops/,
     'the same admission limit must be stated for preserve, crop, and WebP modes');
-  assert.match(settings, /change the budget in <span className="font-medium">Image size budget<\/span> below,\s+or resize the file before importing/,
+  assert.match(settings, /Resize larger images or raise the Image Size Limit/,
     'the settings explanation must make the refusal actionable');
 });
 

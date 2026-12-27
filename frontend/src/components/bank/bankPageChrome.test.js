@@ -8,7 +8,7 @@ const check = readFileSync(new URL('./FolderCheckLine.jsx', import.meta.url), 'u
 test('the bank list hides the title and lane switch behind a flag, without removing them', () => {
   assert.match(page, /const SHOW_BANK_PAGE_CHROME = false/)
   assert.match(page, /SHOW_BANK_PAGE_CHROME && \(/)
-  assert.match(page, /> Image bank</)
+  assert.match(page, /> Image Bank</)
   assert.match(page, /<BankLaneTabs /)
   assert.match(page, /import BankLaneTabs from/)
 })

@@ -50,7 +50,7 @@ export default function PluginPreparation({ pluginId, items, onPrepared }) {
   const busy = phase === 'running' || phase === 'starting'
   return <section aria-label="Prepare selected components" className="space-y-3 rounded-lg border border-border p-4">
     <h3 className="text-sm font-semibold">Prepare Components</h3>
-    <p className="text-sm text-content-muted">Choose the downloads and tools for this plugin. LDS checks the whole selection before starting. Existing files stay available for repair.</p>
+    <p className="text-sm text-content-muted">LDS checks all selected components before installation.</p>
     <div className="space-y-2">{items.map(item => <label key={item.action} className="flex min-h-10 items-start gap-2 text-sm">
       <input type="checkbox" className="mt-1" checked={selected.includes(item.action)} disabled={busy || !item.available}
         onChange={() => setSelected(current => current.includes(item.action) ? current.filter(action => action !== item.action) : [...current, item.action])} />
@@ -60,12 +60,12 @@ export default function PluginPreparation({ pluginId, items, onPrepared }) {
       {items.find(item => item.action === action)?.label || action}: {statuses[action]?.state === 'success' ? 'prepared' : statuses[action]?.state || 'waiting for status'}
       {statuses[action]?.state === 'error' && <pre className="mt-1 max-h-36 overflow-auto whitespace-pre-wrap break-words text-xs text-danger">{statuses[action]?.error || statuses[action]?.log?.slice(-4000) || 'Preparation failed. Review the component and retry.'}</pre>}
     </li>)}</ul>}
-    {phase === 'prepared' && <p role="status" className="text-sm text-content-muted">The selected components are prepared. Re-check the plugin below; custom nodes may require a ComfyUI restart before they become available.</p>}
-    {phase === 'error' && <p role="alert" className="text-sm text-danger">Some components need attention. Select them to retry, or repair them individually below.</p>}
+    {phase === 'prepared' && <p role="status" className="text-sm text-content-muted">Components ready. Custom nodes may require a ComfyUI restart.</p>}
+    {phase === 'error' && <p role="alert" className="text-sm text-danger">Retry or repair failed components.</p>}
     {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     {phase === 'status-error' ? <button type="button" className="min-h-10 rounded-md border border-border px-3 text-sm"
       onClick={() => { setError(''); setAttempt(value => value + 1); setPhase('running') }}>Retry Status</button>
       : <button type="button" onClick={start} disabled={busy || !selected.length}
-        className="min-h-10 rounded-md bg-primary px-3 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Preparing' : `Prepare selection (${selected.length})`}</button>}
+        className="min-h-10 rounded-md bg-primary px-3 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Preparing' : `Prepare Selection (${selected.length})`}</button>}
   </section>
 }

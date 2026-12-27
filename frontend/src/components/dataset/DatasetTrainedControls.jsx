@@ -103,7 +103,7 @@ export function DatasetTrainedAction({ dataset, updateTrained, className, quick 
               </div>
             </div>
           )}
-          {linked === null && !error && <p role="status">Checking linked runs</p>}
+          {linked === null && !error && <p role="status">Checking Linked Runs</p>}
           {linked && <p className="text-sm text-content-muted">Uses linked LDS output.</p>}
           {error && <p role="alert" className="mt-2 break-words text-sm text-red-300">{error}</p>}
         </TrainingActionDialog>
@@ -145,15 +145,15 @@ function LinkJob({ datasetId, onLinked }) {
 
   return (
     <>
-      <Button className="whitespace-nowrap" onClick={() => setJob('')}>Link job</Button>
+      <Button className="whitespace-nowrap" onClick={() => setJob('')}>Link Job</Button>
       {job !== null && (
-        <TrainingActionDialog title="Link job" onClose={dismiss}
+        <TrainingActionDialog title="Link Job" onClose={dismiss}
           footer={<>
             <Button disabled={busy} onClick={dismiss}>Cancel</Button>
             <Button variant="primary" type="submit" form="link-job" disabled={busy || !job.trim()}>Link</Button>
           </>}>
           <form id="link-job" onSubmit={link} className="space-y-1">
-            <label htmlFor="job-name" className="block whitespace-nowrap text-sm">Job name or output folder</label>
+            <label htmlFor="job-name" className="block whitespace-nowrap text-sm">Job or Folder</label>
             <Input id="job-name" className="w-full !text-base" value={job} disabled={busy}
               autoComplete="off" autoCapitalize="none" spellCheck={false}
               onChange={(event) => setJob(event.target.value)} />

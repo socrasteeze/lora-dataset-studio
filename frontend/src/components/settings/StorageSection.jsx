@@ -125,7 +125,6 @@ function LocationEditor({
             {checking ? 'Checking' : 'Check Folder'}
           </button>
         </div>
-        <p className="mt-1 text-xs text-content-muted">Leave empty for the default folder.</p>
         <div className="mt-1">
           <ResetToDefault label={label} section={section} field={field}
             config={config} configDefaults={configDefaults} setField={setField} />
@@ -148,8 +147,8 @@ function LocationEditor({
         <div className="lds-section space-y-2 py-3">
           <p className="text-xs text-content-muted">
             {check.default
-              ? 'This goes back to the folder inside the app’s data directory.'
-              : `${check.path} is writable${check.empty === false ? ' and already has files in it' : ''}.`}
+              ? 'Default folder'
+              : `${check.path} is writable${check.empty === false ? ' and contains files' : ''}.`}
           </p>
           {choices.map((choice) => (
             <div key={choice.id} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
@@ -204,7 +203,7 @@ function TrashCard({ reloadKey }) {
     }
   }
   const empty = async () => {
-    if (!window.confirm('Permanently delete everything in the trash?\n\nThis is the ONLY destructive action · deleted files cannot be recovered afterwards.')) return
+    if (!window.confirm('Permanently delete all files in the trash? You cannot undo this.')) return
     setBusy(true)
     try {
       const d = await postJson('/api/trash/empty', {})
@@ -214,20 +213,19 @@ function TrashCard({ reloadKey }) {
     }
   }
   return (
-    <Card title="Trash" help="Everything the app deletes is moved here first · emptying it is the only action that actually destroys files. It sits on the same disk, so space returns only when you empty it.">
+    <Card title="Trash" help="Empty the trash to free disk space.">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-content">
           <span aria-hidden>🗑</span> Trash size:{' '}
           <span className="font-semibold tabular-nums">{size == null ? '' : formatSize(size)}</span>
         </span>
         <button type="button" onClick={openFolder} disabled={opening}
-          title="Open the trash folder in the file explorer"
           className="rounded-md border border-border bg-surface-raised px-3 py-1.5 text-sm font-medium text-content disabled:opacity-40">
-          {opening ? 'Opening' : '📂 Open folder'}
+          {opening ? 'Opening' : '📂 Open Folder'}
         </button>
         <button type="button" onClick={empty} disabled={busy || !size}
           className="rounded-md border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-sm font-medium text-red-300 disabled:opacity-40">
-          {busy ? 'Emptying' : 'Empty trash'}
+          {busy ? 'Emptying' : 'Empty Trash'}
         </button>
       </div>
     </Card>
@@ -250,7 +248,7 @@ function RunArchiveCard() {
     return () => { alive = false }
   }, [])
   const clear = async () => {
-    if (!window.confirm('Delete every archived training image?\n\nYour runs, their settings and their captions are kept · you just lose the ability to look at images that have since been deleted from their dataset.')) return
+    if (!window.confirm('Delete all archived training images? Runs, settings and captions remain. You cannot recover deleted images.')) return
     setBusy(true)
     try {
       const d = await postJson('/api/run-archive/clear', {})
@@ -260,7 +258,7 @@ function RunArchiveCard() {
     }
   }
   return (
-    <Card title="Run image archive" help="When a training run is launched, a deduplicated copy of the images it trains on is kept so that comparing two runs can still show an image you have since deleted. Only new or edited images are copied, and the archive stops growing at its ceiling.">
+    <Card title="Run Image Archive" help="The archive stops saving images at its size limit.">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-content">
           <span aria-hidden>🗂</span> Archive size:{' '}
@@ -276,7 +274,7 @@ function RunArchiveCard() {
         )}
         <button type="button" onClick={clear} disabled={busy || !info?.size_bytes}
           className="rounded-md border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-sm font-medium text-red-300 disabled:opacity-40">
-          {busy ? 'Clearing' : 'Clear archive'}
+          {busy ? 'Clearing' : 'Clear Archive'}
         </button>
       </div>
     </Card>
@@ -336,12 +334,11 @@ export default function StorageSection({
       <SettingsGroupsToc sectionId="storage" groups={STORAGE_GROUPS} />
 
       <SettingsGroup {...groupProps(overviewGroup)}>
-      <Card title="What lives where"
-        help="Every folder this app writes to, with the drive it sits on. Sizes are measured only when you ask · walking a hundred gigabytes of datasets is not something a page should do while you read it.">
+      <Card title="Storage Usage">
         <div className="flex flex-wrap items-center gap-3">
           <button id="storage-measure" type="button" onClick={measure} disabled={measuring}
             className="rounded-md border border-border-strong px-3 py-1.5 text-sm font-medium text-content hover:bg-surface-raised disabled:opacity-50">
-            {measuring ? 'Measuring' : '📏 Measure everything'}
+            {measuring ? 'Measuring' : '📏 Measure All'}
           </button>
           <span className="text-xs text-content-subtle">
             {Object.keys(sizes).length ? 'Measured just now.' : 'Not measured yet.'}
@@ -381,8 +378,8 @@ export default function StorageSection({
 
       <SettingsGroup {...groupProps(locationsGroup)}>
       <LocationEditor id="dataset-images-root" storageKey="datasets"
-        label="Dataset images root" section="paths" field="dataset_images_root"
-        help="The installation policy places new Datasets under its LDS subfolder, with category, abbreviated name and number. Existing datasets keep their locations."
+        label="Dataset Image Folder" section="paths" field="dataset_images_root"
+        help="New datasets use an LDS subfolder with the category, abbreviated name and number."
         {...shared('datasets')} />
 
       </SettingsGroup>

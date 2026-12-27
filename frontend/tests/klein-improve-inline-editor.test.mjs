@@ -61,7 +61,7 @@ test('closed by default, but the way in is on screen and named', () => {
     'the editor has to be reachable from the note itself')
   assert.doesNotMatch(html, /data-testid="klein-improve-editor"/,
     'a note is a line, not a form: the box stays out of the rail until asked for')
-  assert.match(text(html), /Edit prompt/)
+  assert.match(text(html), /Edit Prompt/)
   assert.match(text(html), /Output MP/)
   assert.doesNotMatch(html, /href=|Runs on/)
 })
@@ -72,17 +72,17 @@ test('the box holds the SHIPPED text when nothing is overridden', () => {
   assert.equal(textareaValue(html), SHIPPED,
     'an empty box would be indistinguishable from "no instruction"')
   // Following the default is not an override, so there is nothing to reset TO.
-  assert.doesNotMatch(text(html), /Reset to default/,
+  assert.doesNotMatch(text(html), /Reset to Default/,
     'the reset button is itself the "you changed this" marker')
-  assert.match(text(html), /Following the built-in default/)
+  assert.match(text(html), /Built-In Default/)
 })
 
 test('the box holds the OVERRIDE when there is one, and offers the way back', () => {
   const html = render({ klein_improve: 'keep it a flat drawing, no skin texture' },
     { defaultEditorOpen: true })
   assert.equal(textareaValue(html), 'keep it a flat drawing, no skin texture')
-  assert.match(text(html), /Reset to default/)
-  assert.match(text(html), /Custom override/)
+  assert.match(text(html), /Reset to Default/)
+  assert.match(text(html), /Custom Override/)
 })
 
 test('turning the instruction off stays reachable here', () => {

@@ -176,11 +176,9 @@ export default function PromoteVideoDialog({
       onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose?.() }}>
       <form onSubmit={submit}
         className="w-full max-w-lg max-h-[90vh] space-y-4 overflow-y-auto rounded-xl border border-border bg-surface-overlay p-4 shadow-2xl sm:p-5">
-        <h2 className="text-base font-bold text-content">🎬 Build a video training set</h2>
+        <h2 className="text-base font-bold text-content">🎬 Build Video Dataset</h2>
         <p className="text-sm text-content-muted">
-          Encodes {promoteScopeLabel((selectedIds || []).length, keepCount)} into a flat
-          folder of clips with caption sidecars. This is the only step that writes
-          video files · your source folder is never touched.
+          Encodes {promoteScopeLabel((selectedIds || []).length, keepCount)} as clips with captions. Source files stay intact.
         </p>
         {(() => {
           const note = datasetScaleNote((selectedIds || []).length || keepCount)
@@ -207,13 +205,12 @@ export default function PromoteVideoDialog({
             placeholder="mychar"
             className="mt-1 w-full rounded-md border border-border bg-surface-raised px-3 py-1.5 text-sm text-content" />
           <p className="mt-1 text-xs text-content-subtle">
-            Prepended once to every clip&rsquo;s caption at export. Use it in ONE place ·
-            here or in the captions, never both.
+            Adds the trigger to each caption. Do not repeat it in captions.
           </p>
         </div>
 
         <fieldset>
-          <legend className="text-sm font-medium text-content">Target model</legend>
+          <legend className="text-sm font-medium text-content">Target Model</legend>
           {/* Its own component so a test can mount it with the real catalogue
               and prove the licence note and the "no trainer" label are on
               screen — see VideoTargetPicker. */}
@@ -233,8 +230,7 @@ export default function PromoteVideoDialog({
                 {/* "No presets", never "any length is fine": we have no verified
                     lengths for this target, which is not the same claim. */}
                 <p className="mt-1 text-xs text-content-muted">
-                  In frames. We have no verified lengths for this target, so nothing is
-                  suggested · check what your trainer expects.
+                  Enter frames. Check the trainer’s requirements.
                 </p>
               </>
             ) : (
@@ -247,8 +243,7 @@ export default function PromoteVideoDialog({
                   ))}
                 </select>
                 <p className="mt-1 text-xs text-content-muted">
-                  Only lengths this model’s VAE can ingest. Seconds are shown at its own
-                  frame rate · they are not something you type.
+                  Only frame counts supported by the VAE are available.
                 </p>
                 {/* What each length COSTS, from the shots actually kept. It
                     never moves the selection: auto-picking would change the
@@ -274,8 +269,7 @@ export default function PromoteVideoDialog({
               <p className="mt-1 text-xs text-amber-300">⚠ {size.hint}</p>
             ) : (
               <p className="mt-1 text-xs text-content-muted">
-                Suggestions mirror the model’s own inference sizes · they are not training
-                limits. Keeping the source size is fine.
+                Suggested sizes are optional.
               </p>
             )}
           </div>
@@ -303,13 +297,9 @@ export default function PromoteVideoDialog({
           <input type="checkbox" checked={sliceLong} className="mt-0.5"
             onChange={(e) => setSliceLong(e.target.checked)} />
           <span className="min-w-0">
-            <span className="font-medium">Slice shots longer than one clip</span>
+            <span className="font-medium">Split Long Shots</span>
             <span className="block text-xs text-content-muted">
-              A shot long enough for several clips gives them all, end to end,
-              instead of only its first {frames || 'N'} frames. Each slice
-              carries the SHOT&rsquo;s caption, which describes the whole shot ·
-              so a later slice may be captioned with things that happen earlier.
-              Keeps every complete clip from each shot.
+              Each slice of {frames || 'N'} frames keeps the full shot’s caption.
             </span>
           </span>
         </label>

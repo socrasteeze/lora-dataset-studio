@@ -86,8 +86,8 @@ test('an empty grid explains WHY it is empty', () => {
   assert.match(emptyGridMessage({ counts: { sources: 0 } }), /no files yet/)
   // "Run everything" was replaced by a two-step nudge (Scan files, then cut by
   // hand) — worded differently depending on whether the files were even probed.
-  assert.match(emptyGridMessage({ counts: { sources: 12, clips: 0 } }), /Scan files/)
-  assert.match(emptyGridMessage({ counts: { sources: 12, probed: 12, clips: 0 } }), /Cut a shot by hand/)
+  assert.match(emptyGridMessage({ counts: { sources: 12, clips: 0 } }), /Scan Files/)
+  assert.match(emptyGridMessage({ counts: { sources: 12, probed: 12, clips: 0 } }), /Cut Manually/)
   assert.equal(emptyGridMessage({ status: 'keep', counts: { sources: 1, clips: 5 } }),
     'No kept shot in this bank.')
   assert.equal(emptyGridMessage({ status: 'pending', sourceName: 'a.mp4', counts: { sources: 1, clips: 5 } }),

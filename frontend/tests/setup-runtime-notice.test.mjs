@@ -17,14 +17,14 @@ for (const profile of ['scoring', 'semantic']) {
   test(`${profile}: a repair prominently names the unchanged external selection`, () => {
     const notice = receipt({ profile })
     const html = render(notice)
-    assert.match(html, /Managed environment installed \/ repaired/)
-    assert.match(html, /selected external Python was kept unchanged/)
+    assert.match(html, /Managed Environment Ready/)
+    assert.match(html, /selected external Python is unchanged/)
     assert.match(html, /Both Python environments passed their import checks/)
     assert.match(html, /No calculation was tested/)
-    assert.match(html, /Selected at the end of this repair/)
+    assert.match(html, /Selected Python/)
     assert.match(html, /\/external\/python/)
     assert.match(html, /\/managed\/python/)
-    assert.match(html, /<button[^>]*>Choose Python \/ test calculation<\/button>/)
+    assert.match(html, /<button[^>]*>Python &amp; Diagnostics<\/button>/)
     const toast = installCompletion('success', notice)
     assert.equal(toast.tone, 'info')
     assert.match(toast.message, /selected external Python is unchanged/)
@@ -43,8 +43,8 @@ test('an external import failure offers selection instead of reinstalling the sa
 
 test('a managed selection distinguishes imports from a calculation test', () => {
   const notice = receipt({ uses_managed: true, effective_python: '/managed/python' })
-  assert.match(render(notice), /Imports passed; calculation has not been tested/)
-  assert.match(installCompletion('success', notice).message, /calculation not tested/)
+  assert.match(render(notice), /Managed Python imports passed\. Calculation not tested/)
+  assert.match(installCompletion('success', notice).message, /Calculation not tested/)
   assert.equal(installRuntimeNotice(notice).warn, false)
 })
 

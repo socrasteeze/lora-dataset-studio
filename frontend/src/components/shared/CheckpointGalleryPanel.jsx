@@ -289,7 +289,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
           <button type="button" data-testid="gallery-tile-pin"
             onClick={() => onPin(img)}
             aria-label="Pin this image to the canvas"
-            title="📌 Pin to canvas · put this image on the board, beside the checkpoint that made it"
+            title="Pin to Canvas"
             className="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full
                        border border-indigo-300/70 bg-black/60 text-xs text-indigo-100
                        hover:bg-indigo-500/50 focus-visible:bg-indigo-500/50
@@ -354,7 +354,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
             <>
               <p className="m-0 mb-2 text-content-muted text-2xs">
                 {d.count === 0
-                  ? 'Nothing generated from this checkpoint yet · tick it and run from the board.'
+                  ? 'No images from this checkpoint.'
                   : picking
                     ? `Tap the misses, then 🗑 Delete. ${d.count} image${d.count > 1 ? 's' : ''} here.`
                     : `${d.count} image${d.count > 1 ? 's' : ''}, newest first.`}
@@ -407,8 +407,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
                       <div className="px-2 pb-2">
                         {g.step == null && (
                           <p className="m-0 mb-1.5 text-content-subtle text-2xs">
-                            These came from this run · the file name named the run but
-                            not the step, so they sit under no checkpoint.
+                            The filename lacks a checkpoint step.
                           </p>
                         )}
                         <div className={GRID}>
@@ -416,8 +415,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
                         </div>
                         {g.truncated && (
                           <p className="m-0 mt-1.5 text-content-subtle text-2xs">
-                            Newest {g.images.length} of {g.count} · open this checkpoint’s
-                            own gallery from its pill for the rest.
+                            Newest {g.images.length} of {g.count} · open the checkpoint gallery for more.
                           </p>
                         )}
                       </div>
@@ -458,11 +456,11 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
               <section data-testid="run-gallery-settings"
                 className="mt-3 border-t border-border pt-2">
                 <h4 className="m-0 mb-1 text-content text-2xs font-semibold">
-                  <span aria-hidden>⚙</span> Training settings
+                  <span aria-hidden>⚙</span> Training Settings
                 </h4>
                 {paramRows.length === 0 ? (
                   <p className="m-0 text-content-subtle text-2xs">
-                    This run did not record its settings (it predates the snapshot).
+                    No settings recorded.
                   </p>
                 ) : (
                   <dl className="m-0 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-2 gap-y-0.5">
@@ -477,9 +475,8 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
                 {typeof onDetails === 'function' && node && (
                   <button type="button" data-testid="run-gallery-details"
                     onClick={() => onDetails(node)}
-                    title="Open the full run details, where the notes can be edited"
                     className="mt-2 rounded-md border border-border px-2 py-1.5 text-content text-2xs hover:border-indigo-400/50">
-                    <span aria-hidden>ⓘ</span> Full details &amp; edit notes
+                    <span aria-hidden>ⓘ</span> Details &amp; Notes
                   </button>
                 )}
               </section>
@@ -557,7 +554,7 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
                   postJson(`/api/dataset/${folderDatasetId}/train/open-folder`, { target: 'dataset' })
                     .catch((e) => setNotice({ kind: 'error', text: e?.message || 'Could not open the folder' }));
                 }}
-                title="Open the folder these images are saved in (the dataset's folder, on the machine running the app)"
+                title="Open Host Folder"
                 className={`${btnClass({ size: 'sm', noShrink: true })} hover:border-indigo-400/50`}>
                 <FolderOpen aria-hidden="true" className="h-3.5 w-3.5" /> Open Folder
               </button>
@@ -648,9 +645,8 @@ export default function CheckpointGalleryPanel({ target, onClose, onDeleted, onD
         actions={typeof onPin === 'function' && zoom ? (
           <button type="button" data-testid="gallery-pin-image"
             onClick={() => { onPin(zoom); setZoom(null); }}
-            title="Put this image on the board, beside the checkpoint that made it"
             className="rounded-md border border-indigo-400/60 bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-500/30">
-            Pin to canvas
+            Pin to Canvas
           </button>
         ) : null} />
       {isRun && timelineOpen && (

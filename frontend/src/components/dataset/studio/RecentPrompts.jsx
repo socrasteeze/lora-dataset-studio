@@ -35,7 +35,7 @@ export default function RecentPrompts({
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <span className="text-content-subtle text-2xs uppercase">
-          Saved prompts · click a card to reload it · thumbnail = an image you liked
+          Saved Prompts
         </span>
         {batchable && <HelpBadge topic="studio-prompt-batch" />}
         {batchable && picked.length > 0 && (
@@ -117,7 +117,7 @@ export default function RecentPrompts({
                     const n = p.count ? ` and its ${p.count} test image(s)` : '';
                     if (window.confirm(`Delete this saved prompt${n}?`)) onDelete(p.prompt);
                   }}
-                  title="Delete this saved prompt (and its test images)"
+                  title="Also deletes test images."
                   aria-label="Delete this saved prompt"
                   className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded bg-black/60 text-2xs text-red-300/80 hover:bg-red-500/40 hover:text-red-200 lg:h-5 lg:w-5">
                   🗑
@@ -128,10 +128,9 @@ export default function RecentPrompts({
         })}
 
         <button type="button" onClick={() => setBrowserOpen(true)}
-          title="Search, read in full and manage every prompt you have launched a test with"
           className="flex min-h-[10rem] w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border bg-surface px-1 text-center text-2xs leading-snug text-content-muted hover:border-purple-400/60 hover:text-content">
           <span aria-hidden className="text-base">📚</span>
-          Browse all
+          Browse All
           <span className="tabular-nums font-semibold">{total}</span>
           {total > INLINE && (
             <span className="text-2xs text-content-subtle">

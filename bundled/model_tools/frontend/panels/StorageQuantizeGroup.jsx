@@ -15,15 +15,15 @@ import ModelRuntimeCard from './ModelRuntimeCard.jsx';
  *  focus target for the `storage.fp8_quantize` topic. */
 export default function StorageQuantizeGroup({ config, setField }) {
   return (
-    <Card id="storage-fp8-quantize" title="Quantize an existing model to fp8"
-      help="A full-precision model · downloaded from Hugging Face, or delivered by a full-model run · is about 2.5× the size ComfyUI needs to generate with it. Point this at one and it writes the ~10 GB fp8 version next to the original, on this machine, without ever modifying the source.">
+    <Card id="storage-fp8-quantize" title="Quantize Model"
+      help="Writes a separate fp8 file (about 10 GB) beside the original.">
       <ModelRuntimeCard />
       <Fp8QuantizeTool framed={false} />
       <details className="rounded-lg border border-border p-3">
-        <summary className="min-h-10 cursor-pointer text-sm font-medium text-content">Advanced Python override</summary>
+        <summary className="min-h-10 cursor-pointer text-sm font-medium text-content">Advanced Python Override</summary>
         <TextField id="quantize-python" label="Python interpreter override" value={config?.quantize?.python}
           onChange={(value) => setField('quantize', 'python', value)} placeholder="Automatic · Model tools CPU engine"
-          help="Leave blank to use this plugin’s managed CPU engine. Override only with an existing Python interpreter that provides torch. Installing the managed engine does not change your override. Save changes, then check the engine again." />
+          help="Custom Python requires torch. Leave blank for the managed CPU engine." />
       </details>
     </Card>
   );

@@ -111,7 +111,7 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
       const st = { ...(r.statuses || {}), ...prepared }
       if (actions.some(action => !['running', 'queued', 'success', 'error'].includes(st[action]?.state))) {
         setPhase('done')
-        setError('The installer no longer has this preparation’s progress. Check the connection and retry.')
+        setError('Progress unavailable. Check the connection and retry.')
         return
       }
       failures.current = 0
@@ -164,30 +164,26 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
         <HelpBadge topic="setup-video-studio" />
       </h3>
       <p className="mt-1 text-sm text-content-muted">
-        Renders a clip from a trained video LoRA, in the Test Studio’s Video tab.
-        The four required files are about <strong>39.5 GB</strong>, and this card
-        downloads them · from{' '}
+        Four files, about <strong>39.5 GB</strong>, from{' '}
         <a href={MODEL_URL} target="_blank" rel="noreferrer" className="underline">
           Comfy-Org/MiniMax-H3
         </a>. The optional 4-step{' '}
         <a href={TURBO_URL} target="_blank" rel="noreferrer" className="underline">
           turbo LoRA
         </a>{' '}
-        is what turns tens of minutes per clip into a few. The third-party
-        ComfyUI node packs listed below need a manual install; the LDS helpers
-        have their own install buttons further down this card.
+        speeds up rendering.
       </p>
 
       {!dirValid && (
         <p className="mt-3 text-sm text-amber-300">
-          Set a valid ComfyUI folder first · the weights are downloaded into it.
+          Set the ComfyUI folder first.
         </p>
       )}
       {error && <p role="alert" className="mt-3 text-sm text-amber-300">{error}</p>}
 
       {dirValid && ready && !plan.length && (
         <p className="mt-3 text-sm text-emerald-400">
-          ✓ Every weight this lane needs is on disk.
+          ✓ All weights installed
         </p>
       )}
 
@@ -215,8 +211,7 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
           </button>
           {phase === 'done' && !error && (
             <p className="mt-2 text-sm text-content-muted">
-              Weights are read on demand · nothing to restart. A node pack you
-              install yourself does need a ComfyUI restart.
+              Restart ComfyUI only after installing node packs.
             </p>
           )}
         </>
@@ -224,12 +219,9 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
 
       {/* Third-party ComfyUI packs are installed manually. */}
       <div className="lds-section mt-4 py-3 text-sm">
-        <p className="font-medium text-content">Optional · installed on the ComfyUI side</p>
+        <p className="font-medium text-content">Optional Nodes</p>
         <p className="mt-1 text-content-subtle">
-          These third-party packs are ComfyUI custom nodes, not model files.
-          Install them yourself through ComfyUI-Manager
-          (search terms below) or by cloning, then restart ComfyUI. Everything
-          renders without them · each one unlocks one checkbox.
+          Install through ComfyUI-Manager or clone the packs, then restart ComfyUI.
         </p>
         <ul className="mt-2 space-y-1 text-content-muted">
           {packRows.map((r) => (
@@ -247,7 +239,7 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
 
       {!!byHand.length && (
         <div className="lds-section mt-3 py-3 text-sm">
-          <p className="font-medium text-content">Two files this app will not download</p>
+          <p className="font-medium text-content">Manual Downloads</p>
           <ul className="mt-1 space-y-1 text-content-muted">
             {byHand.map((m) => (
               <li key={m.filename}>
@@ -259,11 +251,6 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-content-subtle">
-            The upscaler has no source this app can verify, and the 10Eros base is
-            somebody else’s finetune · both stay a deliberate choice, not a
-            default download.
-          </p>
         </div>
       )}
 
@@ -272,8 +259,8 @@ export default function VideoStudioInstallCard({ caps, onDone }) {
           a speed lever for the live channel, never a piece of the lane. */}
       {dirValid && <H3AttentionInstallRow caps={caps} onDone={onDone} />}
       {dirValid && <div className="space-y-2 rounded-lg border border-border p-3">
-        <h4 className="font-medium">First frame · Chimera RefMods</h4>
-        <p className="text-xs text-content-muted">Identity references with the existing H3 VAE. After preparing nodes, restart ComfyUI when idle and refresh.</p>
+        <h4 className="font-medium">Chimera RefMods</h4>
+        <p className="text-xs text-content-muted">Restart ComfyUI when idle, then refresh.</p>
         <InstallRunner action="h3_refmods_nodes" buttonLabel="Prepare identity RefMod nodes" onDone={onDone} />
         <InstallRunner action="h3_taomate_lora" buttonLabel="Download TaoMate H3 (3 steps)" onDone={onDone} />
         <InstallRunner action="h3_fasth3_lora" buttonLabel="Download FastH3 v0.2" onDone={onDone} />

@@ -139,7 +139,7 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
         className="w-full max-w-4xl max-h-[88vh] rounded-2xl border border-border bg-surface-overlay p-4 flex flex-col gap-3 shadow-xl">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-content text-sm font-semibold flex items-center gap-1.5">
-            <span aria-hidden>🌐</span> Civitai top prompts
+            <span aria-hidden>🌐</span> Top Civitai Prompts
             <HelpBadge topic="studio-civitai-browser" />
           </h2>
           <button type="button" onClick={onClose} aria-label="Close"
@@ -163,15 +163,14 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
             <label className="flex items-center gap-1.5 text-content-muted text-2xs">
               <input type="checkbox" checked={withPrompt}
                 onChange={(e) => setWithPrompt(e.target.checked)} />
-              Only images with a prompt
+              With Prompts Only
             </label>
           )}
         </div>
 
         {hasKey === false && (
           <p className="m-0 rounded-lg border border-amber-400/30 bg-amber-400/5 px-3 py-2 text-2xs leading-snug text-amber-300/90">
-            Browsing works without a key, but reading the prompts needs a free
-            Civitai API key.{' '}
+            Reading prompts requires a Civitai API key.{' '}
             <Link to="/settings/scraping" onClick={onClose}
               className="underline decoration-dotted hover:text-amber-200">
               Add it in Settings → Scraping &amp; sources
@@ -242,23 +241,21 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
                             data-testid="civitai-batch-toggle"
                             title={inBatch
                               ? 'Remove this prompt from the batch'
-                              : 'Add this prompt to the batch · one more pass of the next run, the field stays as it is'}
+                              : 'Add one pass to the next run.'}
                             className={`px-2 py-1 min-h-10 lg:min-h-0 rounded border text-2xs ${inBatch
                               ? 'border-purple-400 bg-purple-500/25 text-purple-100'
                               : 'border-border bg-app text-content-muted hover:text-content'}`}>
-                            {inBatch ? '☑ In batch' : '☐ Batch'}
+                            {inBatch ? '☑ In Batch' : '☐ Batch'}
                           </button>
                         );
                       })()}
                       <button type="button" onClick={() => copyPrompt(c.prompt)}
-                        title="Copy this prompt"
                         className="px-2 py-1 min-h-10 lg:min-h-0 rounded border border-border bg-app text-content-muted text-2xs hover:text-content">
                         📋 Copy
                       </button>
                       <button type="button" onClick={() => onUse(c.prompt)}
-                        title="Use this prompt as the test prompt"
                         className="px-2.5 py-1 min-h-10 lg:min-h-0 rounded-lg bg-gradient-primary text-gray-950 text-2xs font-semibold">
-                        ⤵ Use prompt
+                        ⤵ Use Prompt
                       </button>
                     </span>
                   )}
@@ -284,7 +281,7 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
           {!loading && !exhausted && items.length > 0 && (
             <button type="button" onClick={() => load(false)}
               className="self-center px-4 py-1.5 min-h-10 lg:min-h-0 rounded-lg border border-border bg-surface text-content-muted text-xs hover:text-content">
-              Load more
+              Load More
             </button>
           )}
         </div>
@@ -299,7 +296,7 @@ export default function CivitaiBrowserModal({ open, onClose, onUse, picks = null
               <span className="rounded bg-purple-500/20 px-1.5 py-0.5 font-semibold text-purple-200 tabular-nums">
                 {picked.length} prompt{picked.length === 1 ? '' : 's'}
               </span>
-              {' '}in the batch · one pass each on the next run
+              {' '}queued · one pass each
             </span>
             <button type="button" onClick={onClose}
               className="px-3 py-1 min-h-10 lg:min-h-0 rounded-lg bg-gradient-primary text-gray-950 text-2xs font-semibold">

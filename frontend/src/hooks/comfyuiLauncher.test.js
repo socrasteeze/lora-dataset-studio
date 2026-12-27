@@ -39,7 +39,7 @@ test('a live-valid unsaved folder reveals a disabled Start ComfyUI control', () 
   assert.deepEqual(unpersisted, {
     visible: true,
     enabled: false,
-    reason: 'Save & re-check the ComfyUI settings before starting it from LDS.',
+    reason: 'Save and check ComfyUI settings first.',
   });
 
   const liveValidButNotRechecked = comfyuiLauncherState(comfyStep({
@@ -69,7 +69,7 @@ test('the Start ComfyUI control explains each disabled safety condition', () => 
   const unsaved = comfyuiLauncherState(portableStopped, false);
   assert.equal(unsaved.visible, true);
   assert.equal(unsaved.enabled, false);
-  assert.match(unsaved.reason, /Save & re-check/);
+  assert.match(unsaved.reason, /Save and check ComfyUI settings first/);
 
   const unsupported = comfyuiLauncherState(comfyStep({
     dir_valid: true, reachable: false,

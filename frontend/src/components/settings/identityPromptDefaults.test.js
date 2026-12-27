@@ -56,8 +56,8 @@ test('the single box shows the default and normalises a copy of it back to ""', 
   // EVERY keystroke goes through the normaliser, so the config never holds a copy
   assert.match(field, /onChange\(normalizePromptOverride\(e\.target\.value, defaultText\)\)/);
   // the state is spelled out, both ways
-  assert.match(field, /Following the built-in default/);
-  assert.match(field, /Custom override/);
+  assert.match(field, /Built-In Default/);
+  assert.match(field, /Custom Override/);
   // Reset clears back to '' (= follow the default), it does not re-type it
   assert.match(field, /onClick=\{\(\) => onChange\(''\)\}/);
   assert.match(field, /RESET_TO_DEFAULT_TEXT/);
@@ -107,7 +107,7 @@ test('the modal shares the field and edits BOTH multi-reference prompts', () => 
   assert.match(modal, /activeExtraRefPromptKey/);
   // saves a PARTIAL config so a workspace save never rewrites other settings
   assert.match(modal, /putJson\('\/api\/settings', \{ config: \{ identity_prompts: patch \} \}\)/);
-  assert.match(modal, /used by your current engine/);
+  assert.match(modal, /Active Engine/);
 });
 
 test('the Klein engine card does not point at the removed rescue prompt', () => {

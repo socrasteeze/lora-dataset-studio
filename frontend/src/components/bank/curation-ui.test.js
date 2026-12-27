@@ -58,7 +58,7 @@ test('🎨 Pick diverse exposes the typicality guard and sends it', () => {
   assert.match(slider[0], /min=\{0\} max=\{1\}/);
   // and it explains itself, including what OFF means
   assert.match(ws, /Outlier Guard/);
-  assert.match(ws, /isolation penalty is off/);
+  assert.match(ws, /Outlier Guard is off/);
   assert.match(ws, /Quality, duplicate limits and pins still apply/);
 });
 
@@ -80,12 +80,12 @@ test('Curate chips share even columns; Coverage advice is a full-width row', () 
   assert.match(curate, /\$\{CURATE_BTN\} col-span-2/);
   // Idle labels: the trailing ellipsis was a "opens a panel" hint that made
   // every chip a different width. Progress suffixes ("sampling…") stay.
-  assert.match(curate, /Pick diverse\{/);
-  assert.match(curate, /⚖️ Balanced pick\{/);
-  assert.match(curate, /Similar to selected\{/);
-  assert.match(curate, /Find by text/);
+  assert.match(curate, /Pick Diverse\{/);
+  assert.match(curate, /⚖️ Balanced Pick\{/);
+  assert.match(curate, /Similar to Selected\{/);
+  assert.match(curate, /Find by Text/);
   assert.doesNotMatch(curate, /needs \$\{semanticState\.label\}/);
   assert.doesNotMatch(curate, /\{semanticBlocked\}/);
-  assert.doesNotMatch(curate, /Pick diverse\u2026/);
+  assert.doesNotMatch(curate, /Pick Diverse\u2026/);
   assert.doesNotMatch(src, /Auto-reject\u2026/);
 });

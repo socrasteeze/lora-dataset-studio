@@ -86,7 +86,7 @@ export default function VideoFilterRail({
         <button type="button" onClick={() => setSourceId(null)}
           title="Show every file again"
           className="min-h-10 lg:min-h-0 self-start rounded-full border border-indigo-400/60 bg-indigo-500/20 px-2.5 py-0.5 text-xs font-medium text-indigo-200">
-          one file only ✕
+          Single File ✕
         </button>
       )}
 

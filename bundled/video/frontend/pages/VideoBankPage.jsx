@@ -110,7 +110,7 @@ export default function VideoBankPage() {
     <div className="space-y-4">
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="flex items-center gap-2 text-xl font-bold text-content">
-          <Clapperboard aria-hidden="true" className="mr-2 inline h-5 w-5 align-[-3px]" />Video bank
+          <Clapperboard aria-hidden="true" className="mr-2 inline h-5 w-5 align-[-3px]" />Video Bank
           <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">
             Beta
           </span>
@@ -150,7 +150,7 @@ export default function VideoBankPage() {
         <p className="text-sm text-content-muted">Loading</p>
       ) : banks.length === 0 ? (
         <p className="text-sm text-content-muted">
-          No video bank yet · create one above to cut a folder of rushes into shots.
+          No video banks.
         </p>
       ) : (
         /* grid-cols-1 (= minmax(0,1fr)), NOT the implicit auto column: an auto

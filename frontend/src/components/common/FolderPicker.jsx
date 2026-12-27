@@ -106,7 +106,7 @@ export function FolderBrowserModal({ initial, onPick, onClose }) {
         style={{ maxHeight: '90dvh' }}>
         <h2 className="flex items-center gap-2 text-base font-bold text-content"><Folder aria-hidden="true" className="h-4 w-4" /> Choose Folder</h2>
         <p className="mt-1 text-xs text-content-muted [@media(max-height:500px)]:hidden">
-          Folders on the LDS host. Access uses the host account's permissions.
+          Host account permissions apply.
         </p>
 
         {/* An address bar, for the same reason the native dialog needed one: the

@@ -62,7 +62,7 @@ export function describeDefault(defaultValue) {
   return String(defaultValue);
 }
 
-export const RESET_TO_DEFAULT_TEXT = 'Reset to default';
+export const RESET_TO_DEFAULT_TEXT = 'Reset to Default';
 
 /** Accessible name. It STARTS with the visible text verbatim (WCAG 2.5.3 "label
  *  in name": a voice-control user says what they read) and then names the field

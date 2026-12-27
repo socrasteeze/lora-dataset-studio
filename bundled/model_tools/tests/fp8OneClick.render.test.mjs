@@ -43,7 +43,7 @@ test('the plan names the checkpoint, the folder and the disk cost', () => {
   assert.match(html, /Krea_lds146_subject_Krea-2-Raw_fp8\.safetensors/)
   assert.match(html, /ComfyUI\\models\\diffusion_models/)
   assert.match(html, /ComfyUI lists it after a refresh/)
-  assert.match(html, /25\.6 GB still has to come down/)
+  assert.match(html, /25\.6 GB left to download/)
   assert.match(html, /400\.0 GB free there · about 49\.0 GB needed/)
   assert.match(html, /Quantize to fp8<\/button>/)
 })
@@ -86,14 +86,14 @@ test('too little disk is a refusal with both numbers and a dead start button', (
   // A full drive ends this destination, not the operation: the same file often
   // fits one volume over, and refusing without offering that is a dead end.
   assert.match(html, /aria-label="Folder to write the fp8 file into instead"/)
-  assert.match(html, /Check that folder<\/button>/)
+  assert.match(html, /Check Folder<\/button>/)
 })
 
 test('keeping the master is the default, and both options carry their cost', () => {
   const html = render(Fp8Deliver.Fp8DeliverPlan, { plan: PLAN, keepMaster: true })
-  assert.match(html, /Keep it · a local backup you can train from again \(25\.6 GB of disk\)/)
+  assert.match(html, /Keep Backup \(25\.6 GB of disk\)\. You can train from it again\./)
   assert.match(html, /Delete it · frees 25\.6 GB/)
-  assert.match(html, /another 25\.6 GB download/)
+  assert.match(html, /Restoring it requires a 25\.6 GB download/)
   // Exactly one radio is checked, and it is "keep".
   const keep = html.slice(0, html.indexOf('Delete it'))
   assert.match(keep, /checked=""/)
@@ -210,7 +210,7 @@ test('with a target, the one click leads and the path field is the exception', (
   assert.match(html, /not on this machine · it is fetched first/)
   assert.match(html, /✨ Quantize to fp8<\/button>/)
   // The field survives, demoted, for a path nothing in the app points at.
-  assert.match(html, /Or another file, already on this machine/)
+  assert.match(html, /<p[^>]*>Local File<\/p>/)
   assert.match(html, /aria-label="Path of the model file to quantize to fp8"/)
 })
 

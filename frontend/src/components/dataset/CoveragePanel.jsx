@@ -64,7 +64,7 @@ function Axis({ axis, onPick }) {
                 label: coverageFilterLabel(axis, r),
                 ids: r.imageIds,
               })}
-              title={`Show these ${r.count} in the grid · the images whose captions mention this`}
+              title={`Show ${r.count} matching images`}
               className={`${cls} hover:brightness-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70`}>
               {body}
             </button>

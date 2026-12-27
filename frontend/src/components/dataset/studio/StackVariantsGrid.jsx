@@ -23,13 +23,12 @@ export default function StackVariantsGrid({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-content-muted text-2xs uppercase">
-          🧬 Weight variants of this stack ({list.length})
+          🧬 Weight Variants ({list.length})
         </span>
         <HelpBadge topic="studio-stack-results" />
         {list.length === 1 && (
           <span className="text-content-subtle text-2xs">
-            Change the weights on the left and run again · the next run lands here as a
-            second column.
+            Run again with new weights to compare.
           </span>
         )}
       </div>
@@ -131,13 +130,12 @@ export default function StackVariantsGrid({
                   <div className="flex flex-col gap-1">
                     <button type="button" disabled={v.active} onClick={() => onSelectRun?.(v.run_id)}
                       className="rounded border border-border bg-surface px-1.5 py-0.5 text-2xs text-content disabled:opacity-40">
-                      {v.active ? 'Shown' : 'Open this run'}
+                      {v.active ? 'Shown' : 'Open Run'}
                     </button>
                     <button type="button"
                       onClick={() => onUseWeights?.(weightsIntoStackMap(members, v.weights))}
-                      title="Load these weights back into the sliders, then run again"
                       className="rounded border border-sky-400/40 bg-sky-400/10 px-1.5 py-0.5 text-2xs text-sky-200">
-                      Use these weights
+                      Use Weights
                     </button>
                   </div>
                 </td>
@@ -147,11 +145,6 @@ export default function StackVariantsGrid({
         </table>
       </div>
 
-      <p className="m-0 text-content-subtle text-2xs leading-relaxed">
-        Votes are counted per variant, so the column with the best net score is the
-        weight set to keep. Older relaunches of this stack are found by their LoRAs, and
-        only the most recent ones are listed.
-      </p>
     </div>
   );
 }

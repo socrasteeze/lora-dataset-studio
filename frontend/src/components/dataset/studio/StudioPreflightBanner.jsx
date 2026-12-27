@@ -23,9 +23,7 @@ export default function StudioPreflightBanner({ missing, archMismatch, onDismiss
         className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200 flex items-start gap-2">
         <span aria-hidden className="text-base leading-none">⚠</span>
         <p className="m-0">
-          <b className="font-semibold">“{name}” is a {det} LoRA</b>, but this is the {fam} Studio ·
-          ComfyUI would silently drop it and every tile would render as if the LoRA were off.
-          Test it in the {det} Studio, or re-deploy it under the {det} family.
+          <b className="font-semibold">“{name}” is a {det} LoRA</b>. ComfyUI ignores it in {fam} Studio. Use {det} Studio or deploy it under {det}.
         </p>
         {onDismiss && (
           <button type="button" onClick={onDismiss} aria-label="Dismiss"
@@ -48,8 +46,7 @@ export default function StudioPreflightBanner({ missing, archMismatch, onDismiss
       <div className="flex items-start gap-2">
         <span aria-hidden className="text-base leading-none">⚠</span>
         <p className="m-0 font-semibold">
-          The {fam} test pipeline can’t run · your ComfyUI is missing the assets below.
-          Add them, then relaunch the test.
+          Install the missing ComfyUI assets and retry the {fam} test.
         </p>
         {onDismiss && (
           <button type="button" onClick={onDismiss} aria-label="Dismiss"

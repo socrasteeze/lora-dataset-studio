@@ -57,13 +57,11 @@ export default function VideoThresholdsPanel({ bankId, saved, totalClips, onAppl
   return (
     <details className="lds-section">
       <summary className="min-h-10 lg:min-h-0 cursor-pointer px-3 py-2 text-sm font-semibold text-content">
-        🎚 Quality cuts
+        🎚 Quality Cuts
       </summary>
       <div className="space-y-3 border-t border-border p-3">
         <p className="text-xs text-content-muted">
-          Flags mark clips to look at · nothing is rejected for you. Leave a field
-          empty to disable that cut. Preview first: these numbers only mean
-          something against this bank&apos;s own distribution.
+          Blank fields disable flags. Flags do not reject clips.
         </p>
         {/* One column at 400 px; the hint under the input, never beside it. */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -86,11 +84,11 @@ export default function VideoThresholdsPanel({ bankId, saved, totalClips, onAppl
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={dryRun} disabled={working}
             className="min-h-10 lg:min-h-0 rounded-md border border-border bg-surface-raised px-3 py-1.5 text-xs font-semibold text-content hover:bg-surface disabled:opacity-40">
-            👁 Preview what these cuts would flag
+            👁 Preview Flags
           </button>
           <button type="button" onClick={apply} disabled={working}
             className="min-h-10 lg:min-h-0 rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-gray-950 disabled:opacity-40">
-            Apply cuts
+            Apply Cuts
           </button>
         </div>
         {preview && (

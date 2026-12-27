@@ -63,8 +63,7 @@ function CanvasCheckpointRecap({ selection, onToggle, onClear }) {
       </div>
       {selection.length === 0 ? (
         <p className="m-0 text-content-subtle text-2xs">
-          Tick the ✓ box on a checkpoint pill to add it here. Picks from several datasets
-          run together · that is what the board is for.
+          Select checkpoints to generate images.
         </p>
       ) : (
         <div className="flex flex-col gap-1.5">
@@ -221,7 +220,7 @@ export default function CanvasGenerationPanel({ selection, onToggle, onClear, on
                  lg:inset-x-auto lg:right-0 lg:top-0 lg:h-full lg:max-h-none lg:w-[26rem] lg:border-l lg:border-t-0">
       <header className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
         <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">
-          <Palette aria-hidden="true" className="h-4 w-4" /> Generate from the board
+          <Palette aria-hidden="true" className="h-4 w-4" /> Generate
           {family && <span className="font-normal text-content-muted"> · {famLabel(family)}</span>}
         </h3>
         {/* The way back to the board, and the control most often reached for on a

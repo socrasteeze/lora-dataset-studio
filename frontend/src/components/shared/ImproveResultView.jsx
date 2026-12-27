@@ -39,7 +39,7 @@ export function ZoomResetPill({ scale = 1, onReset }) {
       type="button"
       data-testid="improve-result-zoom-reset"
       onClick={(e) => { e.stopPropagation(); onReset?.(); }}
-      title="Back to the whole picture (or double-tap it)"
+      title="Fit Image"
       aria-label="Reset the zoom"
       className="absolute right-2 top-2 z-10 flex min-h-10 items-center rounded-full bg-white/10
                  px-3 text-xs font-semibold leading-none text-white hover:bg-white/20 lg:min-h-0 lg:h-9"
@@ -73,7 +73,7 @@ export default function ImproveResultView({ url, alt = 'Improved result' }) {
         /* touch-none: without it the browser claims the pinch and zooms the
            whole PAGE over a dialog that was already zooming the picture. */
         className="absolute inset-0 flex touch-none select-none items-center justify-center overflow-hidden rounded-lg"
-        title="Scroll to zoom, pinch on a touchscreen · double-tap to fit again"
+        title="Double-tap to fit."
         {...zoom.handlers}
       >
         <img

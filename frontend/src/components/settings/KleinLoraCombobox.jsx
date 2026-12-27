@@ -150,9 +150,9 @@ export default function KleinLoraCombobox({
           <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center gap-1">
             {selected && <ArchBadge compatible={selected.compatible} label={selected.label} engineLabel={engineLabel} />}
             {notFound && (
-              <span title="No file with this name was found under ComfyUI's models/loras · it may be renamed, not downloaded yet, or in a config the scan can't see. It's kept as typed."
+              <span
                 className="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-2xs font-medium text-amber-300">
-                not on disk
+                Missing
               </span>
             )}
           </div>
@@ -170,12 +170,12 @@ export default function KleinLoraCombobox({
           {loading && <p className="px-2 py-2 text-xs text-content-muted">Scanning LoRAs</p>}
           {!loading && error && (
             <p className="px-2 py-2 text-xs text-content-muted">
-              Couldn&apos;t reach ComfyUI · type the LoRA path by hand.
+              ComfyUI unavailable. Enter the LoRA path.
             </p>
           )}
           {!loading && !error && (loras || []).length === 0 && (
             <p className="px-2 py-2 text-xs text-content-muted">
-              No LoRAs found under ComfyUI&apos;s models/loras · type a path, then ↻ to rescan.
+              No LoRAs found. Enter a path or rescan.
             </p>
           )}
           {!loading && hasSuggestions && (

@@ -18,7 +18,7 @@ for (const [path, parent] of [
     assert.match(html, />Name</);
     assert.match(html, />Parent Folder</);
     assert.ok(html.includes(`value="${parent}"`));
-    assert.match(html, /type="checkbox"[^>]*\/>Rename folder to match name/);
+    assert.match(html, /type="checkbox"[^>]*\/>Match Folder Name/);
     assert.doesNotMatch(html, /type="checkbox"[^>]*\bchecked=/);
     assert.match(html, />Move Folder</);
   });

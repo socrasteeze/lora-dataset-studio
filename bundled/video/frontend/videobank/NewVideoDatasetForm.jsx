@@ -45,7 +45,7 @@ export default function NewVideoDatasetForm() {
   const field = 'min-h-10 min-w-0 rounded border border-border bg-app/60 px-2 py-1.5 text-sm text-content'
   return (
     <form onSubmit={create} className="flex flex-col gap-3">
-      <p className="text-xs text-content-muted">Create the set, then add video files or import videos from the web.<HelpBadge topic="video-dataset-import" /></p>
+      <div className="self-end"><HelpBadge topic="video-dataset-import" /></div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-1 text-xs text-content-muted">Dataset name
           <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className={field} />
@@ -75,12 +75,12 @@ export default function NewVideoDatasetForm() {
           </select>
         </label>
       </div>
-      {sizeKey === 'source' && <p className="text-xs text-content-subtle">The first imported video sets the size for this dataset. Later videos are resized to match.</p>}
+      {sizeKey === 'source' && <p className="text-xs text-content-subtle">Later videos resize to match the first import.</p>}
       {targetWarnings(target).map((w) => <p key={w.key} className="text-xs text-content-muted">{w.text}</p>)}
       {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
       <button type="submit" disabled={busy || !destinationReady || !name.trim() || !target}
         className="min-h-10 self-end rounded-lg bg-gradient-primary px-4 py-1.5 text-sm font-semibold text-gray-950 disabled:opacity-40">
-        {busy ? 'Creating' : 'Create video dataset'}
+        {busy ? 'Creating' : 'Create Video Dataset'}
       </button>
     </form>
   )

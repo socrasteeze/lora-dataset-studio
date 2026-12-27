@@ -82,23 +82,23 @@ export const IDENTITY_PROMPT_FIELDS = [
   {
     key: 'face_single',
     id: 'identity-prompt-face-single',
-    label: 'API engine · identity lock (single reference)',
+    label: 'Single API Reference',
     engines: API_PROMPT_ENGINES,
-    desc: 'Prepended to every Nano Banana / ChatGPT / OpenRouter variation made from ONE reference photo. Tells the model to keep the exact face and take outfit + expression from the description, not the reference.',
+    desc: 'One reference supplies the face. The prompt sets clothing and expression.',
   },
   {
     key: 'face_multi',
     id: 'identity-prompt-face-multi',
-    label: 'API engine · identity lock (multiple references)',
+    label: 'Multiple API References',
     engines: API_PROMPT_ENGINES,
-    desc: 'Same, but for variations generated from SEVERAL reference photos of the person · tells the model all references are the same person and to use them together.',
+    desc: 'All references must show the same person.',
   },
   {
     key: 'klein_identity',
     id: 'identity-prompt-klein-identity',
-    label: 'Local engines · restage & face-identity block',
+    label: 'Local Identity Prompt',
     engines: ['klein', 'krea'],
-    desc: 'The instruction block BOTH local engines · Klein and Krea 2 Edit · use to restage the shot while keeping the face identical. Steers pose/framing/outfit changes without altering the person.',
+    desc: 'Klein and Krea 2 Edit share this identity prompt.',
   },
 ];
 
@@ -126,14 +126,14 @@ export function identityPromptFields(subjectType) {
   if (st === 'human') return IDENTITY_PROMPT_FIELDS;
   const n = SUBJECT_NOUNS[st];
   const descs = {
-    face_single: `Prepended to every Nano Banana / ChatGPT variation made from ONE reference photo of ${n.one}. Tells the model to preserve its ${n.trait}, and to take the pose and setting from the description, not the reference.`,
-    face_multi: `Same, but for variations generated from SEVERAL reference photos of the same ${n.kind} · tells the model they all show one ${n.kind} and to use them together.`,
-    klein_identity: `The instruction block BOTH local engines · Klein and Krea 2 Edit · use to restage the shot while keeping ${n.one} identical. Steers pose/framing/setting changes without altering its ${n.trait}.`,
+    face_single: `Preserve ${n.trait} from one reference of ${n.one}.`,
+    face_multi: `All references must show the same ${n.kind}.`,
+    klein_identity: `Klein and Krea 2 Edit share this prompt for ${n.one}.`,
   };
   const labels = {
-    face_single: 'API engine · identity lock (single reference)',
-    face_multi: 'API engine · identity lock (multiple references)',
-    klein_identity: `Local engines · restage & ${n.kind}-identity block`,
+    face_single: 'Single API Reference',
+    face_multi: 'Multiple API References',
+    klein_identity: `Local Identity Prompt`,
   };
   return IDENTITY_PROMPT_FIELDS.map((f) => ({
     ...f, label: labels[f.key] || f.label, desc: descs[f.key] || f.desc,
@@ -185,39 +185,39 @@ export const GLOBAL_PROMPT_PART_FIELDS = [
   {
     key: 'markings_lock',
     id: 'prompt-part-markings-lock',
-    label: 'Local engines · hold the skin (Krea)',
+    label: 'Krea Skin Details',
     engines: ['krea'],
     rows: 3,
-    desc: 'Sent with every Krea prompt. It stops the model from inventing marks on the skin, or redrawing the ones the reference already has, which is what made tattoos come back different on every shot.',
+    desc: 'Applies to every Krea prompt.',
     // The incident, in one sentence, at the point of edit. Naming a feature in
     // this box is what summons it — the earlier wording enumerated "tattoos…"
     // and the model painted them on subjects who had none.
-    warn: 'Careful with this one. An earlier version listed what to preserve · “tattoos, scars, moles” · and the model started painting tattoos on people who have none: naming a feature is enough to summon it. Describe what NOT to do (add, redraw, move, remove) without naming a single body feature.',
+    warn: 'Naming tattoos can add them. Describe changes to avoid without naming features.',
   },
   {
     key: 'outfit_vary',
     id: 'prompt-part-outfit-vary',
-    label: 'Every shot · outfit directive',
+    label: 'Default Outfit',
     engines: [...API_PROMPT_ENGINES, 'klein'],
     rows: 3,
-    desc: 'Added to every human shot that does not already name a garment, so the model dresses the subject from the description instead of copying the reference outfit. Krea replaces it with a concrete garment from the palette below, so editing this text does not change what Krea sends.',
+    desc: 'Applies when clothing is unspecified. Krea uses its garment list instead.',
   },
   {
     key: 'expression_neutral',
     id: 'prompt-part-expression-neutral',
-    label: 'Every shot · expression directive',
+    label: 'Default Expression',
     engines: [...API_PROMPT_ENGINES, 'klein'],
     rows: 3,
-    desc: 'Added to every human shot that does not already name an expression, so the reference’s smile or grimace does not ride on all 40 variations.',
+    desc: 'Applies when the shot specifies no expression.',
   },
   {
     key: 'outfit_palette',
     id: 'prompt-part-outfit-palette',
-    label: 'Krea · concrete garments (one per line)',
+    label: 'Krea Garments',
     engines: ['krea'],
     rows: 8,
-    desc: 'Krea keeps whatever it is not positively told to change, so “a different outfit” does nothing on it: each shot is given a real garment from this list instead.',
-    warn: 'The garment is picked from the shot’s name, by position in this list · so ADDING OR REMOVING A LINE reshuffles which garment every shot gets. Same shots, different clothes. Editing the wording of a line only changes that one. Leave the box empty to go back to the shipped list.',
+    desc: 'One garment per line. Krea assigns garments by shot name.',
+    warn: 'Adding or removing a line changes assignments. Leave empty to restore defaults.',
   },
 ];
 
@@ -226,18 +226,18 @@ export const SUBJECT_PROMPT_PART_FIELDS = [
   {
     key: 'render_tail_sfw',
     id: 'prompt-part-render-tail-sfw',
-    label: 'Local engines · rendering tail (SFW)',
+    label: 'Local Rendering (SFW)',
     engines: ['klein', 'krea'],
     rows: 2,
-    desc: 'The last thing Klein and Krea read on a safe-for-work shot · the medium and the clamp. This is where “Professional realistic photograph” lives (and, for Anime, the instruction to stay a drawing).',
+    desc: 'Local engines use this ending for safe-for-work shots.',
   },
   {
     key: 'render_tail_nsfw',
     id: 'prompt-part-render-tail-nsfw',
-    label: 'Local engines · rendering tail (uncensored)',
+    label: 'Local Rendering (Uncensored)',
     engines: ['klein', 'krea'],
     rows: 2,
-    desc: 'The same tail on an uncensored shot: it drops the SFW clamp and asks for anatomically correct forms. Only the local engines ever see it · the API engines refuse this content.',
+    desc: 'Only local engines use this ending for uncensored shots.',
   },
 ];
 
@@ -245,10 +245,10 @@ export const SUBJECT_PROMPT_PART_FIELDS = [
  *  a terse tag prompt; this is the block that says what the shot should look
  *  like. The four framings are the internal enum — never renamed. */
 export const FRAMING_PROMPT_PART_FIELDS = [
-  { key: 'framing_face', id: 'prompt-part-framing-face', label: 'Face / close-up' },
-  { key: 'framing_bust', id: 'prompt-part-framing-bust', label: 'Bust / half-length' },
-  { key: 'framing_body', id: 'prompt-part-framing-body', label: 'Full body' },
-  { key: 'framing_back', id: 'prompt-part-framing-back', label: 'From behind' },
+  { key: 'framing_face', id: 'prompt-part-framing-face', label: 'Face / Close-Up' },
+  { key: 'framing_bust', id: 'prompt-part-framing-bust', label: 'Bust / Half-Length' },
+  { key: 'framing_body', id: 'prompt-part-framing-body', label: 'Full Body' },
+  { key: 'framing_back', id: 'prompt-part-framing-back', label: 'From Behind' },
 ].map((f) => ({ ...f, engines: ['klein', 'krea'], rows: 3 }));
 
 /** Every editable prompt-part key, in the order the card shows them — the list

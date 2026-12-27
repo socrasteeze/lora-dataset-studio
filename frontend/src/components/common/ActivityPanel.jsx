@@ -100,7 +100,7 @@ export default function ActivityPanel({ onClose }) {
         {/* ── Running now ─────────────────────────────────────────────── */}
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-content-subtle">
-            Running now
+            Running Now
           </p>
           {running.length === 0 ? (
             <p className="text-xs text-content-muted">Nothing is running.</p>
@@ -148,7 +148,7 @@ export default function ActivityPanel({ onClose }) {
             className="min-h-0 flex-1 overflow-y-auto rounded-md border border-border bg-app/60 p-2 font-mono text-2xs leading-relaxed">
             {events.length === 0 ? (
               <p className="text-content-subtle">
-                Nothing yet · this fills up as passes start, finish and fail.
+                No activity yet.
               </p>
             ) : events.map((e) => (
               <div key={e.id} className="flex gap-2">

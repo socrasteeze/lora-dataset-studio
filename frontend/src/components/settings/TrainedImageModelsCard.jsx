@@ -25,15 +25,14 @@ export default function TrainedImageModelsCard({ config, setField }) {
   useEffect(() => { load() }, [load])
   const refresh = () => load(true)
   return (
-    <Card title="Studio Image Models" help="Prepare Z-Image, FLUX.1, Anima, Qwen-Image 2.1 and MOSS-Image for generation. MOSS uses Base Model Only. Select Install to download missing files.">
+    <Card title="Studio Image Models" help="MOSS requires Base Model Only.">
       <div id="studio-models" className="scroll-mt-24 space-y-3">
         <p className="text-xs text-content-muted">
-          Leave a file blank to detect it automatically. Existing compatible files are reused,
-          including shared model folders. Save changed file selections before checking again.
+          Leave blank for automatic detection. Save changes before checking.
         </p>
         <button type="button" onClick={refresh} disabled={loading}
           className="min-h-10 rounded-md border border-border px-3 py-1.5 text-xs text-content disabled:opacity-50">
-          {loading ? 'Checking models' : 'Check models again'}
+          {loading ? 'Checking Models' : 'Check Models'}
         </button>
         {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
         {families.map((family) => {
@@ -44,9 +43,9 @@ export default function TrainedImageModelsCard({ config, setField }) {
               <summary className="min-h-10 cursor-pointer text-sm font-medium text-content">
                 {family.label}
                 <span className="ml-2 text-xs font-normal text-content-muted">
-                  {family.ready ? 'Ready' : family.pin_warnings?.length || family.config_error ? 'Check file selection'
-                    : !family.models_ready ? 'Model files needed'
-                    : !family.nodes_checked ? 'Start ComfyUI to check' : 'ComfyUI update needed'}
+                  {family.ready ? 'Ready' : family.pin_warnings?.length || family.config_error ? 'Check Files'
+                    : !family.models_ready ? 'Missing Files'
+                    : !family.nodes_checked ? 'Start ComfyUI' : 'Update ComfyUI'}
                 </span>
               </summary>
               <div className="space-y-4 pt-2">
@@ -82,11 +81,11 @@ export default function TrainedImageModelsCard({ config, setField }) {
                     ))}
                     {slot.configurable !== false && values[slot.key] && <button type="button"
                       onClick={() => setField('studio_models', family.family, { ...values, [slot.key]: '' })}
-                      className="min-h-10 text-xs text-primary underline">Use automatic detection</button>}
+                      className="min-h-10 text-xs text-primary underline">Use Auto</button>}
                     {missing.has(slot.action) && <div className="mt-2 space-y-1">
                       <InstallRunner action={slot.action} buttonLabel={`Install ${slot.label}`} onDone={refresh} />
                       <a href={slot.source_url} target="_blank" rel="noreferrer"
-                        className="text-xs text-primary underline">Model details and license</a>
+                        className="text-xs text-primary underline">Details &amp; License</a>
                     </div>}
                   </div>
                 ))}

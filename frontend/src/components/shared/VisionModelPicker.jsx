@@ -148,7 +148,7 @@ export default function VisionModelPicker({ caps = {}, disabled = false, onModel
       )}
       {job?.state === 'done' && job.model && (
         <p className="text-emerald-400">
-          ✓ <span className="font-mono">{job.model}</span> is ready and selected for the next scan.
+          ✓ <span className="font-mono">{job.model}</span> selected for the next scan.
         </p>
       )}
     </div>

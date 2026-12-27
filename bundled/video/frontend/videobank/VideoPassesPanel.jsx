@@ -39,7 +39,7 @@ export default function VideoPassesPanel({
 
       <VideoCapabilityStrip capability={capability} />
 
-      <GroupLabel>Analysis passes</GroupLabel>
+      <GroupLabel>Analysis Passes</GroupLabel>
       <div className="flex flex-wrap items-center gap-2">
         {/* ✂ and 🔖 sit AFTER embed on purpose: duplicates reuse the vectors
             that pass caches, so running them before it is the one order that

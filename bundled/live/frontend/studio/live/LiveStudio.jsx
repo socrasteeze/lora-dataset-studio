@@ -189,28 +189,23 @@ export default function LiveStudio() {
       <header data-probe-chrome="live-studio-header"
         className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="flex items-center gap-2 text-xl font-semibold">
-          <Radio aria-hidden="true" className="h-5 w-5 text-primary" /> Live channel
+          <Radio aria-hidden="true" className="h-5 w-5 text-primary" /> Live Channel
           <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-px text-2xs font-semibold uppercase tracking-wide text-amber-200">beta</span>
           <HelpBadge topic="page-video-live" />
         </h2>
-        <span className="hidden text-xs text-content-subtle sm:inline">
-          Clips rendered back to back from your scenes, streamed as they land · here, or in VLC.
-        </span>
       </header>
 
       {options && options.ready === false && (
         <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm">
-          <p className="font-semibold text-amber-200">Local H3 rendering needs preparation</p>
+          <p className="font-semibold text-amber-200">H3 Setup Required</p>
           <p className="mt-1 text-content-muted">
-            Prepare Live&apos;s H3 files and stream encoder from Plugins → Live → Settings,
-            then start ComfyUI and return here. No other LDS plugin is required.
+            Prepare H3 and the encoder in Live settings, then start ComfyUI.
           </p>
         </div>
       )}
       {liveOptions && liveOptions.ffmpeg === false && (
         <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm">
           <p className="font-semibold">ffmpeg is not available</p>
-          <p className="mt-1 text-content-muted">The stream is encoded by ffmpeg; without it the channel cannot open.</p>
         </div>
       )}
 
@@ -237,13 +232,12 @@ export default function LiveStudio() {
             <label className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               <span className="text-content-muted">Subject</span>
               <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)}
-                placeholder="the trigger word of your LoRA, or who the scenes are about"
+                placeholder="Trigger word or subject"
                 disabled={running} aria-label="Subject"
                 className="min-w-0 flex-1 rounded-lg border border-border bg-surface-raised px-2 py-1 text-xs min-h-10 lg:min-h-0" />
             </label>
             <p className="mt-1 text-2xs text-content-subtle">
-              Scenes are drawn in a shuffled order and never repeat until every one has played.
-              Write them in H3&apos;s own grammar · what is shown, then the soundscape.
+              Use H3 format. Describe the scene first, then the sound.
             </p>
           </section>
         </div>
@@ -299,20 +293,19 @@ export default function LiveStudio() {
               </label>
             </div>
             <p className="mt-2 text-2xs text-content-subtle">
-              H3 authors motion at 24 fps. A rate under that plays the same frames slower, with the
-              sound stretched to match · the only way one card keeps a channel fed.
+              Below 24 fps, video and audio slow down together.
             </p>
             <p className="mt-2 truncate text-2xs text-content-subtle" title={readback}>{readback}</p>
             <div className="mt-3 flex gap-2">
               {running ? (
                 <button type="button" onClick={stop} disabled={busy}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm font-semibold min-h-10">
-                  <Square aria-hidden="true" className="h-4 w-4" /> Stop the channel
+                  <Square aria-hidden="true" className="h-4 w-4" /> Stop Channel
                 </button>
               ) : (
                 <button type="button" onClick={start} disabled={!canStart}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50 min-h-10">
-                  <Radio aria-hidden="true" className="h-4 w-4" /> Start the channel
+                  <Radio aria-hidden="true" className="h-4 w-4" /> Start Channel
                 </button>
               )}
             </div>
@@ -327,12 +320,12 @@ export default function LiveStudio() {
                 {status.last_scene_index != null ? ` · scene ${status.last_scene_index + 1}/${status.scene_count}` : ''}
               </p>
               {pauseLine(status) && <p className="mt-1 text-content-subtle">{pauseLine(status)}</p>}
-              {pollFailed && <p className="mt-1 text-amber-200">The channel&apos;s status is unreachable · is the app still running?</p>}
+              {pollFailed && <p className="mt-1 text-amber-200">Channel unavailable. Check the server.</p>}
               {status.error && <p className="mt-1 text-red-300">{status.error}</p>}
               {streamReady && (
                 <div className="mt-2 flex items-center gap-2">
                   <code className="min-w-0 flex-1 truncate rounded bg-surface-raised px-2 py-1 text-2xs" title={vlcUrl}>{vlcUrl}</code>
-                  <button type="button" onClick={copyUrl} title="Copy the stream address for VLC"
+                  <button type="button" onClick={copyUrl} title="Copy Stream URL"
                     className="rounded-lg border border-border p-1.5 text-content-muted hover:text-content min-h-10 lg:min-h-0">
                     <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
@@ -340,8 +333,7 @@ export default function LiveStudio() {
               )}
               {streamReady && liveOptions?.token_required && (
                 <p className="mt-1 text-content-subtle">
-                  This app asks other machines for its access token: in VLC, add <code>?token=</code> to the
-                  address (the token is under Settings › Server).
+                  For remote VLC access, add <code>?token=</code> to the URL. Find the token in Settings › Server.
                 </p>
               )}
             </section>

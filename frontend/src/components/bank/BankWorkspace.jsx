@@ -1242,7 +1242,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
     const engine = watermarkMethod === 'klein' ? 'Klein' : 'LaMa'
     const count = selected.size.toLocaleString()
     if (!window.confirm(`Clean ${count} selected ${selected.size === 1 ? 'image' : 'images'} with ${engine}?\n\n`
-      + 'This replaces source files in the Bank folder in place. Each original is kept as a .orig copy for Undo.')) return
+      + 'This replaces source files in the Bank folder in place. Each original has a .orig copy for Undo.')) return
     return act(() => postJson(`/api/bank/${bankId}/watermark/inpaint`, {
       clean_selected: true,
       image_ids: [...selected],
@@ -1262,7 +1262,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
   })
   const changeReadOnly = async (readOnly) => {
     if (savingReadOnly || live) return
-    if (!readOnly && !window.confirm('Turn off read-only protection?\n\nThis bank will allow source file deletion and new imports again.')) return
+    if (!readOnly && !window.confirm('Allow source deletion and new imports again?')) return
     setSavingReadOnly(true)
     try {
       const result = await patchJson(`/api/bank/${bankId}/read-only`, { read_only: readOnly })
@@ -1713,7 +1713,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
   const watermarkScanControls = (
     <div className="space-y-2 border-t border-border pt-2">
       <div className="flex min-h-10 flex-wrap items-center gap-2 text-xs">
-        <label className="inline-flex min-h-10 items-center gap-2 lg:min-h-7" title="Scan only the first images in scope.">
+        <label className="inline-flex min-h-10 items-center gap-2 lg:min-h-7" title="Scans the first images only.">
           <input type="checkbox" checked={wmSampleOn}
             onChange={(e) => setWmSampleOn(e.target.checked)} disabled={live} />
           Sample Run
@@ -1721,12 +1721,12 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
         <input type="number" min="1" max="10000" value={wmSampleSize}
           onChange={(e) => setWmSampleSize(e.target.value)}
           disabled={live || !wmSampleOn} aria-label="Sample size"
-          title="Number of images in the sample" className="text-base/[inherit] h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
+          title="Sample Size" className="text-base/[inherit] h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
       </div>
       <WatermarkEngineChoice caps={caps} disabled={live}
         onChanged={(engine) => setWmEngine(engine)} />
       {watermarkEngineStatus(wmEngine, caps).runs === 'detector' ? (
-        <label className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 text-xs" title="Lower values flag fainter marks and can add false flags. Shared by Bank and Dataset.">
+        <label className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 text-xs" title="Lower values increase false positives in Bank and Dataset.">
           <span className="font-medium text-content">Detector Threshold</span>
           <span className="flex flex-wrap items-center gap-2">
             <input type="range" min="0.50" max="0.99" step="0.01"
@@ -1751,7 +1751,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
   const textScanControls = (
     <div className="space-y-2 border-t border-border pt-2">
       <div className="flex min-h-10 flex-wrap items-center gap-2 text-xs">
-        <label className="inline-flex min-h-10 items-center gap-2 lg:min-h-7" title="Scan only the first images in scope.">
+        <label className="inline-flex min-h-10 items-center gap-2 lg:min-h-7" title="Scans the first images only.">
           <input type="checkbox" checked={textSampleOn}
             onChange={(e) => setTextSampleOn(e.target.checked)} disabled={live} />
           Sample Run
@@ -1759,9 +1759,9 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
         <input type="number" min="1" max="10000" value={textSampleSize}
           onChange={(e) => setTextSampleSize(e.target.value)}
           disabled={live || !textSampleOn} aria-label="Sample size"
-          title="Number of images in the sample" className="text-base/[inherit] h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
+          title="Sample Size" className="text-base/[inherit] h-10 w-20 rounded border border-border bg-app px-2 text-content lg:h-7" />
       </div>
-      <label className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 text-xs" title="Lower values detect fainter lettering and can add false zones. Shared by Bank and Dataset.">
+      <label className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 text-xs" title="Lower values increase false positives in Bank and Dataset.">
         <span className="font-medium text-content">Sensitivity</span>
         <span className="flex flex-wrap items-center gap-2">
           <input type="range" min="0.30" max="0.70" step="0.05"
@@ -1830,7 +1830,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
           disabled={live || labPile.length === 0}
           aria-label="Open the Caption Lab"
           title={labPile.length === 0
-            ? 'Nothing on this page to bench · clear a filter, or select the images you want.'
+            ? 'No images on this page. Clear a filter or select images.'
             : 'Try up to four caption configs (engine, vision model, register, length) on '
               + 'one image and read them side by side. Nothing is written until you keep a '
               + 'result, and the winning config can be loaded into the dials above.'}
@@ -1843,7 +1843,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
           Engine
           <Select size="md" value={captionEngine} onChange={(e) => setCaptionEngine(e.target.value)}
             disabled={live} aria-label="Caption engine"
-            title="If Qwen3-VL is unavailable, Auto uses JoyCaption first."
+            title="Auto falls back to JoyCaption."
             className={captionSelectClass}>
             {/* 'none' is dropped on purpose: "caption with nothing" is not a pass. */}
             {ENGINE_OPTIONS.filter((o) => o.id !== 'none')
@@ -1873,7 +1873,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
           Length
           <Select size="md" value={captionLength} onChange={(e) => setCaptionLength(e.target.value)}
             disabled={live} aria-label="Caption length"
-            title="How much the captioner writes. Concise aims for one short sentence, Detailed for several - a target the model follows loosely, not a hard cap. Standard leaves the prompt untouched. Longer captions give the search more to match on."
+            title="Length is approximate."
             className={captionSelectClass}>
             {CAPTION_LENGTH_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </Select>
@@ -2028,10 +2028,10 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
   const excludeFolderButton = (extraClass) => (
     <Button type="button" size="md" noShrink onClick={() => setExcludingFolders(true)}
       disabled={!workspaceReady}
-      title="Hide nested folders from this bank. The files stay on disk, and you can show them again."
+      title="Files stay on disk."
       className={extraClass}>
       <FolderMinus aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />
-      Exclude folder{excludedCount > 0 ? ` (${excludedCount})` : ''}
+      Exclude Folder{excludedCount > 0 ? ` (${excludedCount})` : ''}
     </Button>
   )
 
@@ -2078,18 +2078,17 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
               </p>
               <Button type="button" size="md" noShrink onClick={openSourceFolder}
                 disabled={openingSourceFolder || !workspaceReady} aria-busy={openingSourceFolder}
-                title="Open this Bank's source folder in the system file explorer."
+                title="Open Source Folder"
                 className="disabled:cursor-wait">
-                <FolderOpen aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{openingSourceFolder ? 'Opening' : 'Open folder'}
+                <FolderOpen aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{openingSourceFolder ? 'Opening' : 'Open Folder'}
               </Button>
               {/* Cold path. The folder-sync note below offers this too, but only once
                   the folder is already gone — and the real move is PLANNED: you look
                   for the option before you drag 30 000 files to another drive, not
                   after breaking the bank to discover it could have been repaired. */}
               <Button type="button" size="md" noShrink onClick={() => setRelocating(true)}
-                disabled={bankBusy}
-                title="Moving this folder to another disk? Point the bank at its new location.">
-                <FolderInput aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Move folder
+                disabled={bankBusy}>
+                <FolderInput aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Move Folder
               </Button>
               {excludeFolderButton()}
             </div>
@@ -2130,14 +2129,13 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
             </Button>
           )}
           <Button type="button" size="md" noShrink onClick={togglePasses}
-            aria-expanded={passesOpen} aria-controls="bank-passes-panel"
-            title="Open the analysis passes · scan, score, group by person, framing, medium, crops, watermarks and captions.">
+            aria-expanded={passesOpen} aria-controls="bank-passes-panel">
             {passesButtonLabel(live)}
           </Button>
           <Button type="button" size="md" noShrink variant="primary" onClick={() => setLaunchOpen(true)} disabled={bankBusy || !(counts?.total > 0)}
-            title={`Run the whole triage in one go · scan, auto-reject, Score${semanticState.engine === 'siglip2' ? ', SigLIP 2 semantic index' : ''}, crops/variants, watermarks, group by person and (optionally) caption. Start it and walk away. If the person pass is in, it checks your folders first and asks once, before the run.`}
+            title={`Runs scan, auto-reject, Score${semanticState.engine === 'siglip2' ? ', SigLIP 2 semantic index' : ''}, plus other selected passes. Person grouping checks folders first.`}
             className="font-bold shadow">
-            <Rocket aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Launch all
+            <Rocket aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Launch All
           </Button>
           {/* From xl the counters fill this row's gap instead of taking a row of their own. */}
           <div className="hidden min-w-0 flex-1 px-2 xl:block [@media(max-height:500px)]:!hidden">
@@ -2151,7 +2149,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
             onClick={() => setProfileMoveOpen(true)}>Move to Profile</Button>
           <Button type="button" size="md" noShrink variant="primary" onClick={() => setPromoteOpen(true)} disabled={bankBusy || !canPromote}
             title={canPromote
-              ? 'Copy the kept selection into a dataset · or into a brand-new bank, to keep working on a shortlist apart'
+              ? 'Copies kept images to a dataset or new bank.'
               : 'Keep some images first'}
             >
             ⬆ Promote
@@ -2162,12 +2160,12 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
           <Button type="button" size="md" noShrink onClick={() => setDeleteRejectedOpen(true)}
             disabled={bankBusy || savingReadOnly || !(counts?.reject > 0) || !!payload?.dataset_conflict || !!payload?.source_write_block}
             title={payload?.source_write_block || (payload?.dataset_conflict
-              ? 'This bank sits on a dataset’s image folder · deleting these files would delete the dataset’s images.'
+              ? 'Deleting these files would remove dataset images.'
               : (counts?.reject > 0)
-                ? 'Delete the rejected images from your disk (OS trash when available). Irreversible · asks you to type DELETE first. Kept images are untouched.'
+                ? 'Type DELETE to remove rejected files from disk. Uses system trash when available.'
                 : 'No rejected images to delete')}
             className="col-span-3 border-rose-500/50 text-rose-300 hover:bg-rose-500/10 sm:col-span-1 lg:col-auto">
-            <Trash2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Delete rejected from disk{(counts?.reject > 0) ? ` (${counts.reject})` : ''}
+            <Trash2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Delete Rejected Files{(counts?.reject > 0) ? ` (${counts.reject})` : ''}
           </Button>
         </div>
       </header>
@@ -2180,7 +2178,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
         <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface px-2 py-1">
           <span role="status" className="mr-auto text-sm">Archive this bank?</span>
           <Button size="sm" disabled={savingArchived} onClick={() => changeArchived(true)}>Archive</Button>
-          <Button size="sm" onClick={() => setShowArchivePrompt(false)}>Not now</Button>
+          <Button size="sm" onClick={() => setShowArchivePrompt(false)}>Not Now</Button>
         </div>
       )}
 
@@ -2348,18 +2346,17 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
               the tile click stays the bulk-selection gesture it has always been. */}
           <button type="button" onClick={() => openReview(null)} disabled={reviewLoading || !(page.total > 0)}
             aria-label="Review from the current filter"
-            title="Review the images of this filter one at a time, full size."
             className={`${TOOLBAR_CELL} border font-semibold ${FILTER_ACTIVE} ${FILTER_HOVER} ${CONTROL_DISABLED}`}>
             {reviewLoading ? 'Preparing' : 'Review'}
           </button>
           <button type="button" onClick={cleanSelected}
             disabled={!selected.size || bankBusy || !!payload?.source_write_block}
-            title={payload?.source_write_block || 'Repaint selected images with the Level 3 engine. The entire frame can change. Undo restores the original.'}
+            title={payload?.source_write_block || 'Level 3 may change the entire frame. Undo restores the original.'}
             className={`${TOOLBAR_CELL} border ${FILTER_IDLE} ${FILTER_HOVER} ${CONTROL_DISABLED}`}>
             Clean Selected
           </button>
           <button type="button" onClick={selectAllCurrent} disabled={!(page.total > 0)}
-            title="Selects every image the current filters show · all pages, not just the tiles on screen"
+            title="Includes all filtered pages."
             className={`${TOOLBAR_CELL} border ${FILTER_IDLE} ${FILTER_HOVER} ${CONTROL_DISABLED}`}>
             Select All
           </button>
@@ -2368,7 +2365,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
           <div className="relative min-w-0">
             <button type="button" onClick={() => setShowAutoReject((v) => !v)} disabled={bankBusy || !counts}
               aria-expanded={showAutoReject}
-              title="Bulk-reject the still-undecided images carrying the chosen quality flags"
+              title="Affects only undecided images with selected flags."
               className={`${TOOLBAR_CELL} border ${showAutoReject ? FILTER_ACTIVE : FILTER_IDLE} ${FILTER_HOVER} ${CONTROL_DISABLED}`}>
               Auto-Reject
             </button>
@@ -2442,7 +2439,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
                   )}
                   <button type="button" onClick={applyAutoReject} disabled={!rejectFlags.size}
                     className="min-h-10 lg:min-h-0 w-full rounded-md bg-gradient-primary px-3 py-1 text-xs font-semibold text-gray-950 disabled:opacity-50">
-                    Reject them
+                    Reject Images
                   </button>
                 </div>
               </>
@@ -2462,7 +2459,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
               aria-pressed={showSelected}
               title={showSelected
                 ? 'Back to the full grid with its filters'
-                : 'Show only the selected images (as their own view), so a scattered curation/similarity result is visible in one place'}
+                : 'Show selection only'}
               className={`inline-flex min-h-10 w-full items-center justify-center rounded-md border px-2 text-xs font-medium lg:min-h-0 lg:h-7 ${FILTER_HOVER} ${showSelected ? FILTER_ACTIVE : FILTER_IDLE}`}>
               {showSelected ? <><Undo2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Show All</> : <><Search aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Show Selected ({selected.size})</>}
             </button>
@@ -2488,10 +2485,10 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
               onClick={() => setCurateOpen((v) => (v === 'diverse' ? null : 'diverse'))}
               aria-expanded={curateOpen === 'diverse'}
               title={semanticReady
-                ? `Pick the N images that best COVER the visual variety of the current filter (varied angles/outfits/scenes) using the ${semanticState.label} semantic index.`
+                ? `Diversifies filtered images using the ${semanticState.label} semantic index.`
                 : semanticBlocked}
               className={CURATE_BTN}>
-              <Palette aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Pick diverse{diverseBusy && ' (sampling)'}
+              <Palette aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Pick Diverse{diverseBusy && ' (sampling)'}
             </button>
             {curateOpen === 'diverse' && (
               <>
@@ -2503,10 +2500,6 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
                     and a layer is exempt from the fold budget either way. */}
                 <div data-probe-chrome="curate-diverse" data-probe-panel="curate-diverse" data-probe-layer
                   className="fixed inset-x-4 bottom-4 z-50 max-h-[75vh] overflow-y-auto rounded-lg border border-border bg-surface-overlay p-3 shadow-xl space-y-2 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:mt-1 sm:w-72">
-                  <p className="text-xs text-content-muted">
-                    Covers visual variety within the current filter. The selection policy protects
-                    pinned picks and controls technical quality, duplicate groups and LoRA kind.
-                  </p>
                   <label className="flex items-center gap-2 text-sm text-content">
                     Image Count
                     <input type="number" min={1} max={2000} value={diverseN}
@@ -2528,8 +2521,8 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
                   </label>
                   <p className="text-2xs leading-snug text-content-muted">
                     {diverseTypicality === 0
-                      ? 'The isolation penalty is off. Quality, duplicate limits and pins still apply.'
-                      : 'Isolated images receive less priority. Rarity does not prove an error. Pin unusual views that you want to preserve.'}
+                      ? 'Outlier Guard is off. Quality, duplicate limits and pins still apply.'
+                      : 'Isolated images rank lower. Pin unusual views to keep them.'}
                   </p>
                   <button type="button" onClick={pickDiverse} disabled={diverseBusy}
                     className="min-h-10 w-full rounded-md bg-gradient-primary px-3 py-1 text-xs font-semibold text-gray-950 disabled:opacity-60">
@@ -2551,10 +2544,10 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
               onClick={() => setCurateOpen((v) => (v === 'balanced' ? null : 'balanced'))}
               aria-expanded={curateOpen === 'balanced'}
               title={balanceReady.ready
-                ? `Select N images SPREAD OVER the framings (face / bust / body / back), then diversify each bucket with the ${semanticState.label} semantic index.`
+                ? `Balances framing types using the ${semanticState.label} semantic index.`
                 : balanceReady.reason}
               className={CURATE_BTN}>
-              ⚖️ Balanced pick{balanceBusy && ' (sampling)'}
+              ⚖️ Balanced Pick{balanceBusy && ' (sampling)'}
             </button>
             {curateOpen === 'balanced' && (
               <>
@@ -2598,12 +2591,12 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
               title={!semanticReady
                 ? semanticBlocked
                 : selected.size === 1
-                  ? `Rank the current filter against the selected references with the ${semanticState.label} semantic index.`
+                  ? `Ranks filtered images by reference using the ${semanticState.label} semantic index.`
                   : similarLast
                     ? 'Extend the last run · add the next closest images from the same ranking.'
                     : 'Select one reference, or save several with Use References'}
               className={CURATE_BTN}>
-              <Target aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Similar to selected{similarBusy && ' (ranking)'}
+              <Target aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Similar to Selected{similarBusy && ' (ranking)'}
             </button>
             {curateOpen === 'similar' && (
               <>
@@ -2611,8 +2604,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
                 <div data-probe-chrome="curate-similar" data-probe-panel="curate-similar" data-probe-layer
                   className="fixed inset-x-4 bottom-4 z-50 max-h-[75vh] overflow-y-auto rounded-lg border border-border bg-surface-overlay p-3 shadow-xl space-y-2 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:mt-1 sm:w-72">
                   <p className="text-xs text-content-muted">
-                    Ranks candidates against one or more references. Quality preferences and duplicate
-                    limits also apply. Pin a reference if it must remain in the selection.
+                    Pin references to include them in the selection.
                   </p>
                   {(selected.size === 1 || curationPolicy.reference_ids.length > 0) && (
                     <>
@@ -2637,9 +2629,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
                        than discovered. */
                     <div className={`space-y-2 ${selected.size === 1 ? 'border-t border-border pt-2' : ''}`}>
                       <p className="m-0 text-xs text-content-muted">
-                        Last run selected {similarLast.taken} around its reference.
-                        Add the NEXT closest from the same ranking · anything you
-                        unselected by hand since then is selected again.
+                        Last run selected {similarLast.taken} matches. Adding more reselects images you deselected.
                       </p>
                       <label className="flex items-center gap-2 text-sm text-content">
                         Add
@@ -2666,10 +2656,10 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
               onClick={openTextSearch}
               aria-expanded={curateOpen === 'text'}
               title={semanticReady
-                ? `Describe what you are looking for in words ("brunette outdoors, wide shot") and rank the current filter with ${semanticState.label}.`
+                ? `Ranks filtered images with ${semanticState.label}.`
                 : semanticBlocked}
               className={CURATE_BTN}>
-              <Type aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Find by text
+              <Type aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Find by Text
             </button>
             {curateOpen === 'text' && (
               <>
@@ -2687,8 +2677,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
                 <div data-probe-chrome="curate-text" data-probe-panel="curate-text" data-probe-layer
                   className="fixed inset-x-4 bottom-4 z-50 max-h-[75vh] overflow-y-auto rounded-lg border border-border bg-surface-overlay p-3 shadow-xl space-y-2 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:mt-1 sm:max-h-none sm:w-80 sm:overflow-visible">
                   <p className="text-xs text-content-muted">
-                    Ranks the <strong>current filter</strong> by how close each image is to your
-                    words. It refines what the grid is showing · it does not search the whole bank.
+                    Searches the <strong>current filter</strong> only.
                   </p>
                   <label htmlFor="bank-text-search" className="block text-sm text-content">
                     What are you looking for?
@@ -2712,7 +2701,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
                           setTextQuery(withoutNegation(textQuery))
                         }}
                         className="underline underline-offset-2 hover:text-amber-200">
-                        Push “{suggestPushDown(textQuery)}” down instead?
+                        Rank “{suggestPushDown(textQuery)}” Down
                       </button>
                     </p>
                   )}
@@ -2765,9 +2754,8 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
           </div>
           <button type="button" onClick={() => setCoverageOpen((v) => !v)}
             aria-expanded={coverageOpen}
-            title="See what your kept set leans on and what's thin for a good LoRA · advice only, nothing is kept or rejected."
             className={`${CURATE_BTN} col-span-2`}>
-            <BarChart3 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Coverage advice{coverageOpen ? ' ▲' : ' ▼'}
+            <BarChart3 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Coverage Advice{coverageOpen ? ' ▲' : ' ▼'}
           </button>
           <button type="button" disabled={bankBusy || semanticOperationBusy || !counts?.total}
             onClick={() => act(() => postJson(`/api/bank/${bankId}/auto-curate`, {
@@ -2796,7 +2784,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
                 <button type="button"
                   onClick={() => { setTextResult(null); setShowSelected(false); refreshImages(filter, 0, { on: false }) }}
                   className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs text-content hover:bg-surface-raised">
-                  Clear search
+                  Clear Search
                 </button>
               </div>
               {/* What the push-down did HERE, measured on this bank for this
@@ -2807,7 +2795,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
               )}
               {textResult.cached === false && (
                 <p className="text-content-subtle">
-                  This phrase is now cached · searching it again is instant, even after a restart.
+                  Phrase cached
                 </p>
               )}
               <p className="text-amber-300/80">{limitsSentence(semanticState.engine)}</p>
@@ -2869,12 +2857,10 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
           {payload?.dataset_conflict && (
             <div role="alert"
               className="rounded-md border border-rose-500/70 bg-rose-500/15 p-3 text-sm text-rose-100 space-y-1">
-              <p className="font-semibold">⛔ This bank sits on a dataset’s image folder</p>
+              <p className="font-semibold">⛔ Shared Dataset Folder</p>
               <p className="text-rose-100/90">{payload.dataset_conflict.message}</p>
               <p className="text-rose-100/90">
-                Delete rejected is disabled here. Use Move folder to point this
-                bank at a folder of its own, or remove the bank · removing a bank never
-                touches files.
+                Deletion disabled. Use Move Folder or remove the bank. Files stay on disk.
               </p>
             </div>
           )}
@@ -3085,7 +3071,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
         {labPickerOpen && (
           <CaptionLabPicker images={labPile}
             thumbUrl={(img) => `/api/bank/${bankId}/thumb/${img.id}${imageVersionQuery(img)}`}
-            emptyNote="Nothing on this page to bench · clear a filter, or select the images you want."
+            emptyNote="No images on this page. Clear a filter or select images."
             onClose={() => setLabPickerOpen(false)}
             onPick={(img) => { setLabPickerOpen(false); setLabImage(img) }} />
         )}
@@ -3097,7 +3083,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
             /* A bank caption is a plain description whose job is SEARCH — the dataset's
                "without the face" rule is about binding identity to a trigger and does
                not apply here. */
-            captionPlaceholder="Caption · a plain description, used for search"
+            captionPlaceholder="Caption"
             labSurface={bankLabSurface({
               bankInstanceId: payload?.instance_id, imageInstanceId: labImage.instance_id,
               bankId, imageId: labImage.id, onApplyRunConfig: applyLabConfig })}

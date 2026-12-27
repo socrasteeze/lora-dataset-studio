@@ -49,10 +49,9 @@ export default function ExcludeFolderDialog({ bankId, onClose, onChanged }) {
       data-probe-chrome="exclude-folders" data-probe-layer
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4">
       <div className="flex max-h-[90vh] w-full max-w-lg flex-col gap-3 overflow-hidden rounded-xl border border-border bg-surface-overlay p-4 shadow-2xl sm:p-5">
-        <h2 className="text-base font-bold text-content">Exclude folder</h2>
+        <h2 className="text-base font-bold text-content">Exclude Folder</h2>
         <p className="text-sm text-content-muted">
-          Uncheck a folder to hide it from this bank. The files stay on disk, and
-          checking it again brings those images back with their decisions.
+          Hidden folders keep their files and decisions.
         </p>
         {error && (
           <p className="rounded-md border border-rose-500/60 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
@@ -99,8 +98,7 @@ export default function ExcludeFolderDialog({ bankId, onClose, onChanged }) {
         )}
         {rootImages > 0 && (
           <p className="text-xs text-content-subtle">
-            {rootImages} image{rootImages === 1 ? '' : 's'} in the bank folder stay visible.
-            They are not inside a nested folder.
+            {rootImages} image{rootImages === 1 ? '' : 's'} in the bank root stay visible.
           </p>
         )}
         <div className="flex justify-end">

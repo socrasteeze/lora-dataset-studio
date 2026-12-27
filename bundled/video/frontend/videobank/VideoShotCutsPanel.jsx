@@ -77,14 +77,11 @@ export default function VideoShotCutsPanel({ bankId, shotDetect, onChanged }) {
   return (
     <details className="lds-section">
       <summary className="min-h-10 lg:min-h-0 cursor-pointer px-3 py-2 text-sm font-semibold text-content">
-        🎬 Find shots · cut sensitivity
+        🎬 Shot Sensitivity
       </summary>
       <div className="space-y-3 border-t border-border p-3">
         <p className="text-xs text-content-muted">
-          A higher number cuts less often · fewer, longer shots, and fewer cuts
-          invented inside a single take. A lower one catches the boundaries a
-          slow dissolve hides, and finds more of them everywhere else too.
-          Preview first: no threshold is right for every folder.
+          Higher values produce fewer cuts.
         </p>
         {/* One column at 400 px; the hint sits under the field, never beside it. */}
         <label className="block min-w-0 sm:max-w-xs">
@@ -99,24 +96,23 @@ export default function VideoShotCutsPanel({ bankId, shotDetect, onChanged }) {
             className="mt-0.5 w-full rounded-md border border-border bg-app px-2 py-1 text-sm text-content"
           />
           <span className="mt-0.5 block text-2xs leading-tight text-content-subtle">
-            Leave empty to use the app default ({Number(fallback).toFixed(2)}).
-            Empty is not zero · zero would cut on every frame.
+            Leave empty to use the app default ({Number(fallback).toFixed(2)}). Zero cuts every frame.
           </span>
         </label>
 
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={dryRun} disabled={working || !cached}
             className="min-h-10 lg:min-h-0 rounded-md border border-border bg-surface-raised px-3 py-1.5 text-xs font-semibold text-content hover:bg-surface disabled:opacity-40">
-            👁 Preview how many shots each threshold gives
+            👁 Preview Cuts
           </button>
           <button type="button" onClick={save} disabled={working}
             className="min-h-10 lg:min-h-0 rounded-md border border-border bg-surface-raised px-3 py-1.5 text-xs font-semibold text-content hover:bg-surface disabled:opacity-40">
             Save
           </button>
           <button type="button" onClick={recut} disabled={working || !cached}
-            title="Cuts every file again from what the detector already measured · no GPU, no waiting"
+            title="Uses cached measurements."
             className="min-h-10 lg:min-h-0 rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-gray-950 disabled:opacity-40">
-            Save &amp; re-cut this bank
+            Save &amp; Recut
           </button>
         </div>
 
@@ -124,8 +120,7 @@ export default function VideoShotCutsPanel({ bankId, shotDetect, onChanged }) {
             simply grey and the user has no idea what would make them work. */}
         {!cached && (
           <p className="text-xs text-amber-200/90">
-            No file in this bank has been through 🎬 Find shots yet. Run it once
-            and every threshold change afterwards is instant.
+            Run 🎬 Find Shots first.
           </p>
         )}
 
@@ -150,10 +145,7 @@ export default function VideoShotCutsPanel({ bankId, shotDetect, onChanged }) {
         )}
 
         <p className="text-2xs leading-tight text-content-subtle">
-          A re-cut never touches a shot you cut by hand, a shot already in a
-          built dataset, or a file you marked as a single take. Everything else
-          is replaced, and loses its thumbnail and its quality scores · they
-          measured bounds that no longer exist.
+          Recutting replaces shots, thumbnails and scores except for manual cuts, dataset shots and single takes.
         </p>
       </div>
     </details>

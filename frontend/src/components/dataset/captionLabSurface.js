@@ -33,8 +33,8 @@ export function datasetLabSurface({ instanceId, datasetId, imageId, filename }) 
     cancel: () => postJson(`/api/dataset/${datasetId}/caption/cancel`, {}),
     applyConfig: (config) => postJson(`/api/dataset/${datasetId}/caption/options`, config),
     applyLabel: '⚙️ Make default',
-    applyTitle: "Store this config as the dataset's default caption method",
-    applyDone: 'Saved as this dataset’s default caption method',
+    applyTitle: "Set as the dataset default.",
+    applyDone: 'Caption default saved',
   };
 }
 
@@ -57,7 +57,7 @@ export function bankLabSurface({ bankInstanceId, imageInstanceId, bankId, imageI
     draftKey: bankInstanceId && imageInstanceId
       ? `bank:${bankInstanceId}:${imageInstanceId}`
       : null,
-    promptHelp: 'Uses the descriptive bank prompt, including visible identity features.',
+    promptHelp: 'Bank captions include visible identity traits.',
     preview: (body) => postJson(
       `/api/bank/${bankId}/image/${imageId}/caption/preview`, body),
     // The Bank has ONE Stop for whatever holds it, and the bench takes the bank lease
@@ -65,9 +65,7 @@ export function bankLabSurface({ bankInstanceId, imageInstanceId, bankId, imageI
     cancel: () => postJson(`/api/bank/${bankId}/cancel`, {}),
     applyConfig: async (config) => { onApplyRunConfig(config); },
     applyLabel: '⚙️ Use for the next run',
-    applyTitle: 'Load this config into the caption dials above. A bank picks its engine, '
-      + 'model, register and length per run rather than storing them, so this is what '
-      + '"make it the default" means here.',
-    applyDone: 'Loaded into the caption dials for the next run',
+    applyTitle: 'Use these settings for the next run only.',
+    applyDone: 'Settings loaded for the next run',
   };
 }

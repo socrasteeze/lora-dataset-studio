@@ -11,7 +11,7 @@ export default function ImproveEnginePreference({ config, configDefaults, setFie
   return (
     <div>
       <label htmlFor="improve-engine" className="block text-sm font-medium text-content">Improvement Engine</label>
-      <select id="improve-engine" value={selected} className={INPUT_CLASS} title="Default for single Improve actions."
+      <select id="improve-engine" value={selected} className={INPUT_CLASS}
         onChange={event => setField('improve', 'engine', event.target.value)}>
         {engines.map(engine => <option key={engine.id} value={engine.id}>{engine.label}</option>)}
       </select>

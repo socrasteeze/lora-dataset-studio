@@ -11,7 +11,7 @@ test('large group comparison renders a bounded page with explicit framing and de
     group: { ids: Array.from({ length: 1000 }, (_, index) => index + 1), kind: 'style', title: 'Demo' },
     onClose() {}, onSaveCollection() {} });
   assert.equal((html.match(/<article\b/g) || []).length, 24);
-  assert.match(html, /Different framings are not aligned/);
+  assert.match(html, /Images may differ in framing/);
   assert.match(html, /Undecide/);
   assert.match(html, /✓ Keep/);
   assert.doesNotMatch(html, />Resolve Copies</);
@@ -23,7 +23,7 @@ test('duplicate comparison exposes explicit resolve and distinct controls', () =
     group: { ids: [1, 2, 3], kind: 'exact', groupId: 1 }, onClose() {}, onSaveCollection() {} });
   assert.match(html, />Resolve Copies</);
   assert.match(html, />Mark Distinct</);
-  assert.match(html, /Mark Distinct changes no image decisions/);
+  assert.match(html, /Mark Distinct keeps decisions/);
 });
 
 test('empty comparison and collection loading do not throw and retain clear controls', () => {

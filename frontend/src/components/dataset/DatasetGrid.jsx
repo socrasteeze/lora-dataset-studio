@@ -115,7 +115,7 @@ function AutoTriageBar({ images, allImages, datasetId, faceThresholds, onBatch, 
         <span className="inline-flex items-center gap-1.5 text-content-muted text-sm font-semibold shrink-0"><Target aria-hidden="true" className="h-4 w-4" /> Auto-triage</span>
          {empty.kind === 'never_scored'
           ? <button type="button" className={btnClass({ size: 'sm' })} disabled={busy}
-              onClick={onAnalyzeFaces}>Analyze faces</button>
+              onClick={onAnalyzeFaces}>Analyze Faces</button>
           : <span role="status" className="text-xs text-content-subtle">{empty.message}</span>}
       </div>
     );
@@ -569,7 +569,7 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
                   pages"). A selection also survives a page change. */}
               <button type="button" data-workspace-focus
                 disabled={bulkBusy}
-                title="Select all matching images across pages"
+                title="Includes all matching pages."
                 onClick={() => setSelected(new Set(selectable.map((i) => i.id)))}
                 className={btnClass()}>Select All ({selectable.length})</button>
             </>
@@ -585,19 +585,17 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
               )}
               <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 max-sm:[&>button:last-child:nth-child(odd)]:col-span-full">
               <button type="button" disabled={curationWriteBusy} onClick={() => act('reject')}
-                title="Reject the selected images (R)" aria-keyshortcuts="R"
+                aria-keyshortcuts="R"
                 className={`${batchBtn} bg-red-600/80 text-white`}>✕ Reject<ShortcutKey>R</ShortcutKey></button>
               <button type="button" disabled={curationWriteBusy} onClick={() => act('keep')}
-                title="Keep the selected images (K)" aria-keyshortcuts="K"
+                aria-keyshortcuts="K"
                 className={`${batchBtn} bg-green-600/80 text-white`}>✓ Keep<ShortcutKey>K</ShortcutKey></button>
               <button type="button" disabled={curationWriteBusy} onClick={() => act('pending')}
                 title="Back to undecided" className={`${batchBtn} bg-surface text-content border border-border`}>↺ Undecide</button>
               <button type="button" disabled={curationWriteBusy} onClick={() => act('clear_caption')}
-                title="Clear captions on selected images."
                 className={`${batchBtn} bg-surface text-content border border-border`}>🧹 Clear Captions</button>
               {onAddTag && (
                 <button type="button" disabled={curationWriteBusy} onClick={addTag}
-                  title="Add a tag to selected captions."
                   className={`${batchBtn} bg-surface text-content border border-border`}>🏷️ Add Tag</button>
               )}
               {/* One button per engine that can actually run, because the two
@@ -635,7 +633,7 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
               )}
               <span className="grid w-full grid-cols-2 gap-2">
                 <button type="button" disabled={bulkBusy}
-                  title="Select all matching images across pages"
+                  title="Includes all matching pages."
                   onClick={() => setSelected(new Set(selectable.map((i) => i.id)))}
                   className={btnClass({ size: 'sm' })}>Select All ({selectable.length})</button>
                 <button type="button" disabled={bulkBusy} onClick={() => setSelected(new Set())}

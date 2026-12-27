@@ -40,19 +40,19 @@ import { motionDialsUrl, motionModelUrl, motionModelsUrl, motionObserverUrl } fr
    provider refuses. */
 const DIAL_ROWS = [
   { key: 'temp_auto', label: '✨ Auto temperature', step: 0.05,
-    hint: 'How far a proposal may stray from the still. Higher invents more, lower repeats itself.' },
+    hint: 'Higher values allow more variation.' },
   { key: 'temp_enhance', label: '✨ Enrich temperature', step: 0.05,
-    hint: 'How far a rewrite may stray from what you typed. Kept low so Enrich stays yours.' },
+    hint: 'Higher values allow larger rewrites.' },
   { key: 'max_tokens', label: 'Length (tokens)', step: 10,
-    hint: 'The budget the writer gets. 500 fits H3’s three fields with room; past ~1000 a looping model just fills it.' },
+    hint: 'High limits can cause repetition.' },
   { key: 'top_p', label: 'Top-p', step: 0.05,
-    hint: 'Nucleus sampling. Lower narrows the words considered at each step.' },
+    hint: 'Lower values narrow word choice.' },
   { key: 'top_k', label: 'Top-k', step: 1,
-    hint: 'Candidates per step. 20 keeps a small model from looping on the field labels.' },
+    hint: 'Candidates per step' },
   { key: 'min_p', label: 'Min-p', step: 0.01,
-    hint: 'Drops candidates below this share of the top one. 0 = off.' },
+    hint: 'Set to 0 to disable.' },
   { key: 'presence_penalty', label: 'Presence penalty', step: 0.05,
-    hint: 'Pushes the writer away from words it already used. 1.0 shipped.' },
+    hint: 'Higher values discourage repetition.' },
 ];
 
 export default function MotionModelDialog({ onClose, onSaved }) {
@@ -140,11 +140,7 @@ export default function MotionModelDialog({ onClose, onSaved }) {
       <form onSubmit={save}
         className="flex w-full max-w-md max-h-[92vh] flex-col overflow-hidden rounded-xl border border-border bg-surface-overlay shadow-2xl">
         <header className="shrink-0 space-y-1 border-b border-border p-4">
-          <h2 className="text-base font-bold text-content">⚙ Model that writes the motion</h2>
-          <p className="text-sm text-content-muted">
-            Used by ✨ Auto and ✨ Enrich. Its own setting: the image passes keep
-            the model you gave them.
-          </p>
+          <h2 className="text-base font-bold text-content">⚙ Motion Model</h2>
           {state && (
             <p className="text-xs text-content-subtle">
               {`Through ${state.label || 'your local LLM'}`}
@@ -159,9 +155,6 @@ export default function MotionModelDialog({ onClose, onSaved }) {
               checked={!picked} onChange={() => setPicked('')} />
             <span className="min-w-0">
               <span className="font-semibold">The provider’s own vision model</span>
-              <span className="block text-xs text-content-muted">
-                Whatever the image passes use. Nothing extra to keep in step.
-              </span>
             </span>
           </label>
 
@@ -178,26 +171,20 @@ export default function MotionModelDialog({ onClose, onSaved }) {
             <p className="rounded-lg border border-dashed border-border px-3 py-4 text-xs text-content-muted">
               {state.reachable
                 ? 'No model listed · pull one in your local LLM and reopen this.'
-                : 'The server did not answer, so its models could not be listed. Your current choice is kept.'}
+                : 'Server unavailable. Current model retained.'}
             </p>
           )}
 
           {observerState && (
             <section className="mt-3 space-y-1.5 border-t border-border pt-3" data-testid="reference-observer">
-              <h3 className="text-sm font-semibold text-content">Pictures, frames and reference videos</h3>
-              <p className="text-xs text-content-muted">
-                How the start frame, a last frame, the frame guides, the reference pictures
-                and the reference videos are read before the writer sees them.
-              </p>
+              <h3 className="text-sm font-semibold text-content">Reference Media</h3>
               <label className="flex min-h-10 cursor-pointer items-start gap-2 rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-content has-[:checked]:border-sky-400/70 has-[:checked]:bg-sky-500/10">
                 <input type="radio" name="reference-observer" className="mt-0.5"
                   checked={observer === 'vision'} onChange={() => setObserver('vision')} />
                 <span className="min-w-0">
                   <span className="font-semibold">Vision model</span>
                   <span className="block text-xs text-content-muted">
-                    The writer’s own vision model describes a still in a few sentences · its
-                    reasoning switched off, with a local model · and sums a video up from two
-                    frames of the visible portion.
+                    Uses two frames per video.
                   </span>
                 </span>
               </label>
@@ -207,17 +194,11 @@ export default function MotionModelDialog({ onClose, onSaved }) {
                 <span className="min-w-0">
                   <span className="font-semibold">JoyCaption</span>
                   <span className="block text-xs text-content-muted">
-                    Every still is described on its own by JoyCaption · a frame or a picture
-                    in one description, a video as its first, middle and last frame · and
-                    handed whole to the writer, which reads the movement between a video’s
-                    three. Explicit content is described as it is, nothing softened or
-                    replaced. JoyCaption loads when a frame, the references, the writer or the
-                    clip length change · about 20 s per described frame on a 24 GB card; the
-                    descriptions are kept for ten minutes, like the vision read.
+                    JoyCaption reads three frames per video. Descriptions expire after 10 minutes.
                   </span>
                   {joyReady && observerState.joycaption?.weights_cached === false && (
                     <span className="block text-xs text-amber-200">
-                      First press downloads JoyCaption’s ~7 GB model; it is kept afterwards.
+                      First use downloads about 7 GB.
                     </span>
                   )}
                   {!joyReady && (
@@ -234,7 +215,7 @@ export default function MotionModelDialog({ onClose, onSaved }) {
           {dials && (
             <section className="mt-3 space-y-2 border-t border-border pt-3" data-testid="motion-dials">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-content">How it writes</h3>
+                <h3 className="text-sm font-semibold text-content">Writing Settings</h3>
                 <button type="button"
                   onClick={() => setDialsState((cur) => (cur ? { ...cur, dials: { ...cur.defaults } } : cur))}
                   className="min-h-10 rounded-md px-2 text-xs text-content-muted underline decoration-dotted hover:text-content lg:min-h-0"

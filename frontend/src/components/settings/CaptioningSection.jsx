@@ -15,20 +15,20 @@ import { importInputLimitLine, IMPORT_INPUT_UNLIMITED_NOTE } from '../dataset/im
 // the limit" is a legitimate answer for a panorama or a camera master; it is
 // last, and it says what it disarms.
 const INPUT_MAX_PIXELS_OPTIONS = [
-  { value: 16 * 1024 * 1024, label: '16 Mi-pixels · ~48 MiB per decode (old fixed limit)' },
+  { value: 16 * 1024 * 1024, label: '16 Mi-pixels · ~48 MiB per decode' },
   { value: 32 * 1024 * 1024, label: '32 Mi-pixels · ~96 MiB per decode' },
   { value: 64 * 1024 * 1024, label: '64 Mi-pixels · ~192 MiB per decode (default)' },
   { value: 128 * 1024 * 1024, label: '128 Mi-pixels · ~384 MiB per decode' },
   { value: 256 * 1024 * 1024, label: '256 Mi-pixels · ~768 MiB per decode' },
-  { value: 0, label: 'No limit · accept any pixel count' },
+  { value: 0, label: 'No Limit' },
 ]
 
 const INPUT_MAX_SIDE_OPTIONS = [
-  { value: 8192, label: '8192 px (old fixed limit)' },
+  { value: 8192, label: '8192 px' },
   { value: 16384, label: '16384 px (default)' },
   { value: 32768, label: '32768 px' },
   { value: 65536, label: '65536 px' },
-  { value: 0, label: 'No limit · accept any side' },
+  { value: 0, label: 'No Limit' },
 ]
 
 // The stored id 'ollama' is in users' config files and means "the configured local
@@ -36,8 +36,8 @@ const INPUT_MAX_SIDE_OPTIONS = [
 // two panels up, in Local tools.
 const captioningOptions = (llm) => [
   { id: 'auto', label: AUTO_CAPTION_LABEL },
-  { id: 'qwen3vl', label: 'Qwen3-VL only' },
-  { id: 'joycaption', label: 'JoyCaption only' },
+  { id: 'qwen3vl', label: 'Qwen3-VL Only' },
+  { id: 'joycaption', label: 'JoyCaption Only' },
   { id: 'wd14', label: 'WD14 Tagger' },
   { id: 'ollama', label: `${llm} vision` },
   { id: 'none', label: 'None' },
@@ -49,9 +49,9 @@ const captioningOptions = (llm) => [
 // watermarks surfaces (bank and dataset), which used to disagree: the bank had
 // always taken the detector when present, the dataset had never looked.
 const WATERMARK_BACKEND_OPTIONS = [
-  { id: 'auto', label: 'Auto (fastest available)' },
-  { id: 'detector', label: 'Watermark detector (fast, scored)' },
-  { id: 'vision', label: 'Vision model (Ollama)' },
+  { id: 'auto', label: 'Auto' },
+  { id: 'detector', label: 'Watermark Detector' },
+  { id: 'vision', label: 'Vision Model (Ollama)' },
 ]
 
 export default function CaptioningSection({ config, setField, configDefaults }) {
@@ -89,79 +89,66 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
 
       <SettingsGroup {...groupProps(importGroup)}>
       <Card
-        title="Dataset import"
-        help={`What happens to a photo the moment it enters a dataset. Preserve originals keeps the master file; training makes a temporary working copy only when a run starts. Every import must fit within ${inputLimit}; convert or resize a larger source before importing.`}
+        title="Dataset Import"
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="dataset-import-max-side" className="block text-sm font-medium text-content">
-              Stored resolution for WebP modes
+              WebP Resolution
             </label>
             <select id="dataset-import-max-side"
               value={String(config.dataset_import?.max_side ?? importDefault('max_side'))}
               onChange={(e) => setField('dataset_import', 'max_side', Number(e.target.value))}
               className={INPUT_CLASS}>
-              <option value="1024">1024 px long side</option>
-              <option value="1536">1536 px long side</option>
-              <option value="2048">2048 px long side</option>
-              <option value="4096">4096 px long side</option>
-              <option value="0">Original size · no downscale</option>
+              <option value="1024">1024 px</option>
+              <option value="1536">1536 px</option>
+              <option value="2048">2048 px</option>
+              <option value="4096">4096 px</option>
+              <option value="0">Original Size</option>
             </select>
             <p className="mt-0.5 text-xs text-content-muted">
               {preservesOriginals
-                ? 'Preserve originals ignores this setting: no resize is performed. It becomes active only if you choose a WebP mode below.'
-                : 'Longest side kept; the aspect ratio is always preserved and an image is never enlarged. WebP normalization starts only after the source passes the import safety limit below.'}
+                ? 'Preserve Originals skips resizing.'
+                : 'WebP keeps the aspect ratio and never enlarges images.'}
             </p>
-            <ResetToDefault label="Stored resolution" section="dataset_import" field="max_side"
+            <ResetToDefault label="WebP Resolution" section="dataset_import" field="max_side"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="dataset-import-encoding" className="block text-sm font-medium text-content">
-              Stored encoding
+              Encoding
             </label>
             <select id="dataset-import-encoding"
               value={importEncoding}
               onChange={(e) => setField('dataset_import', 'encoding', e.target.value)}
               className={INPUT_CLASS}>
-              <option value="preserve">Preserve originals · no resize or conversion (default)</option>
-              <option value="standard">Standard · resize + WebP quality 92</option>
-              <option value="high">High · WebP quality 100</option>
-              <option value="lossless">Lossless · pixel-identical</option>
+              <option value="preserve">Preserve Originals (Default)</option>
+              <option value="standard">WebP 92</option>
+              <option value="high">WebP 100</option>
+              <option value="lossless">Lossless WebP</option>
             </select>
-            <p className="mt-0.5 text-xs text-content-muted">
-              {preservesOriginals
-                ? 'Non-cropped JPEG, PNG, WebP and BMP files keep their exact bytes with the matching extension. ai-toolkit receives a disposable PNG copy only when training starts.'
-                : 'WebP modes are opt-in normalization: they resize and re-encode each new import. Lossless keeps every pixel and costs about 5× the disk space (measured on a noisy photo: 158 KB → 797 KB).'}
-            </p>
-            <ResetToDefault label="Stored encoding" section="dataset_import" field="encoding"
+            {importEncoding === 'lossless' && (
+              <p className="mt-0.5 text-xs text-content-muted">Lossless WebP can use about 5× as much disk space.</p>
+            )}
+            <ResetToDefault label="Encoding" section="dataset_import" field="encoding"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
         </div>
         <p className="mt-3 text-xs text-content-muted">
-          <span className="font-medium">Import safety limit:</span> every source, including
-          WebP modes and Auto head-crop, must be no larger than {inputLimit}. A larger file is
-          rejected · change the budget in <span className="font-medium">Image size budget</span> below,
-          or resize the file before importing.
+          <span className="font-medium">All imports</span> must fit {inputLimit}, including WebP and auto head crops. Resize larger images or raise the Image Size Limit.
         </p>
         <p className="mt-3 text-xs text-content-muted">
-          Applies to images imported <span className="font-medium">from now on</span>: changing
-          it mid-way can leave a dataset holding mixed formats or sizes. That is harmless for
-          training (every trainer buckets and downscales on its own) but it does mean the folder
-          is no longer uniform. Auto head-crop intentionally creates a derived WebP; existing
-          WebPs cannot be turned back into their original files. Generated images and copies sent
-          to an image API keep their own fixed sizes. Thanks to Qeeyana (Reddit) for asking why
-          this was decided for you.
+          Applies to <span className="font-medium">new imports only</span>. You cannot recover originals from converted WebP files.
         </p>
       </Card>
 
       <Card
-        title="Image size budget"
-        help="How large a source image any part of the app is allowed to decode. Not an import-only rule: dataset import, ZIP and scrape ingest, Bank scan and thumbnails, edits, ComfyUI staging and Ollama vision all read these two numbers, so an image you can import is also an image you can look at."
+        title="Image Size Limit"
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="image-input-max-pixels" className="block text-sm font-medium text-content">
-              Maximum total pixels
+              Maximum Pixels
             </label>
             <select id="image-input-max-pixels"
               value={String(inputMaxPixels)}
@@ -172,17 +159,14 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
               ))}
             </select>
             <p className="mt-0.5 text-xs text-content-muted">
-              This is a memory budget: a decoded RGB pixel costs 3 bytes, and an edit or analysis
-              pass can hold a second copy at once, so the real peak is roughly double the figure
-              shown. The default admits current phone and 35 mm camera masters (a 61 MP frame is
-              57 Mi-pixels) and ordinary panoramas.
+              Edits and analysis can use twice the memory shown.
             </p>
-            <ResetToDefault label="Maximum total pixels" section="image_input" field="max_pixels"
+            <ResetToDefault label="Maximum Pixels" section="image_input" field="max_pixels"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="image-input-max-side" className="block text-sm font-medium text-content">
-              Maximum side
+              Maximum Side
             </label>
             <select id="image-input-max-side"
               value={String(inputMaxSide)}
@@ -192,12 +176,7 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
                 <option key={o.value} value={String(o.value)}>{o.label}</option>
               ))}
             </select>
-            <p className="mt-0.5 text-xs text-content-muted">
-              Longest and shortest side of the source file. A very wide panorama can sit well
-              inside the pixel budget and still exceed a side limit, which is why the two are
-              separate knobs.
-            </p>
-            <ResetToDefault label="Maximum side" section="image_input" field="max_side"
+            <ResetToDefault label="Maximum Side" section="image_input" field="max_side"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
         </div>
@@ -207,10 +186,7 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
           </p>
         )}
         <p className="mt-3 text-xs text-content-muted">
-          Current budget: {inputLimit}. JoyCaption captioning follows it. Image Bank inference
-          workers (face, aesthetic and NSFW scoring, watermark inpainting) run in a separate
-          Python interpreter and keep their own fixed 16 Mi-pixel / 8192 px guard: a larger
-          image imports, displays and captions, but those workers skip it.
+          Bank inference skips images over 16 Mi-pixels or 8192 px per side.
         </p>
       </Card>
 
@@ -219,7 +195,7 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
       <SettingsGroup {...groupProps(captionGroup)}>
       <Card
         title="Captioning"
-        help={`${AUTO_CAPTION_HELP} Anima goes straight to the local LLM in that case.`}
+        help={`${AUTO_CAPTION_HELP} Anima uses the local LLM instead.`}
       >
         <div>
           <label htmlFor="captioning-backend" className="block text-sm font-medium text-content">Captioning Backend</label>
@@ -244,31 +220,27 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
             onChange={(e) => setField('captioning', 'bank_sidecar_sync', e.target.checked)}
             className="mt-0.5" />
           <span>
-            <span className="font-medium">Write Bank caption files</span>
+            <span className="font-medium">Write Caption Files</span>
             <span className="block text-xs text-content-muted">
-              On: a Bank caption write updates the same-stem .txt next to the image.
-              Clearing a caption leaves the file in place. Read-only Source banks
-              write no file. Tags stay in their own columns. Off: captions stay in
-              the database only.
+              Updates the matching .txt file in writable banks. Clearing a caption keeps the file.
             </span>
           </span>
         </label>
-        <ResetToDefault label="Write Bank caption files" section="captioning" field="bank_sidecar_sync"
+        <ResetToDefault label="Write Caption Files" section="captioning" field="bank_sidecar_sync"
           config={config} configDefaults={configDefaults} setField={setField} />
       </Card>
       <Card
         title="Tagging (WD14)"
-        help="Where the WD14 tagger runs. GPU refuses to tag on the CPU: a tag pass stops with a reason instead of loading every core."
       >
         <div>
           <label htmlFor="wd14-device" className="block text-sm font-medium text-content">Tagging Device</label>
           <select id="wd14-device" value={config.wd14?.device || defaultValueAt(configDefaults, 'wd14', 'device')}
             onChange={(e) => setField('wd14', 'device', e.target.value)} className={INPUT_CLASS}>
-            <option value="auto">Auto (GPU when available, otherwise CPU)</option>
-            <option value="cuda">GPU only (CUDA required; never the CPU)</option>
-            <option value="cpu">CPU (keeps the GPU free)</option>
+            <option value="auto">Auto (GPU/CPU)</option>
+            <option value="cuda">GPU (CUDA Required)</option>
+            <option value="cpu">CPU</option>
           </select>
-          <ResetToDefault label="Tagging device" section="wd14" field="device"
+          <ResetToDefault label="Tagging Device" section="wd14" field="device"
             config={config} configDefaults={configDefaults} setField={setField} />
           {caps?.wd14_gpu_warning && (
             <p role="status" className="mt-2 text-xs text-amber-400">{caps.wd14_gpu_warning}</p>
@@ -280,18 +252,17 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
 
       <SettingsGroup {...groupProps(watermarkGroup)}>
       <Card
-        title="Watermark inpainting"
-        help="Choose where LaMa removes small off-center watermarks. Auto uses CUDA when the configured ML Python supports it and otherwise falls back to CPU."
+        title="Watermark Inpainting" help="GPU cleaning pauses ComfyUI."
       >
         <div>
           <label htmlFor="watermark-device" className="block text-sm font-medium text-content">Processing Device</label>
           <select id="watermark-device" value={config.watermark?.device || defaultValueAt(configDefaults, 'watermark', 'device')}
             onChange={(e) => setField('watermark', 'device', e.target.value)} className={INPUT_CLASS}>
-            <option value="auto">Auto (GPU when available, otherwise CPU)</option>
-            <option value="cuda">GPU (CUDA required; pauses ComfyUI while cleaning)</option>
-            <option value="cpu">CPU (keeps the GPU free)</option>
+            <option value="auto">Auto (GPU/CPU)</option>
+            <option value="cuda">GPU (CUDA Required)</option>
+            <option value="cpu">CPU</option>
           </select>
-          <ResetToDefault label="Processing device" section="watermark" field="device"
+          <ResetToDefault label="Processing Device" section="watermark" field="device"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
         <label className="mt-3 flex items-start gap-2 text-sm text-content">
@@ -302,29 +273,26 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
           <span>
             <span className="font-medium">Automatic Crop</span>
             <span className="block text-xs text-content-muted">
-              On: a watermark sitting in a border is cropped off (no invented pixels). Off:
-              border marks are repainted instead (LaMa/Klein). You can still override this per
-              image in the watermark review. Also toggleable from the Clean bar.
+              When off, the app repaints border marks.
             </span>
           </span>
         </label>
         <TextField id="watermark-custom-workflow" label="Custom Klein Workflow"
           value={config.watermark_clean?.custom_workflow ?? ''}
           onChange={(value) => setField('watermark_clean', 'custom_workflow', value)}
-          help="Enter a ComfyUI API JSON path on the LDS host. Leave blank to use the shipped workflow." />
+          help="Use a ComfyUI API JSON path on the host. Leave blank for the default." />
       </Card>
 
       </SettingsGroup>
 
       <SettingsGroup {...groupProps(qualityGroup)}>
       <Card
-        title="Face similarity"
-        help="Every image is scored against the reference face (InsightFace). These thresholds set where the badges flip."
+        title="Face Similarity"
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="face-threshold-green" className="block text-sm font-medium text-content">
-              Face score · green threshold
+              Green Threshold
             </label>
             <input
               id="face-threshold-green"
@@ -336,12 +304,12 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
               onChange={(e) => setField('face_scoring', 'green', parseFloat(e.target.value) || 0)}
               className={INPUT_CLASS}
             />
-            <ResetToDefault label="Face score · green threshold" section="face_scoring" field="green"
+            <ResetToDefault label="Green Threshold" section="face_scoring" field="green"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="face-threshold-orange" className="block text-sm font-medium text-content">
-              Face score · orange threshold
+              Orange Threshold
             </label>
             <input
               id="face-threshold-orange"
@@ -353,228 +321,213 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
               onChange={(e) => setField('face_scoring', 'orange', parseFloat(e.target.value) || 0)}
               className={INPUT_CLASS}
             />
-            <ResetToDefault label="Face score · orange threshold" section="face_scoring" field="orange"
+            <ResetToDefault label="Orange Threshold" section="face_scoring" field="orange"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
         </div>
-        <p className="text-xs text-content-muted">
-          Green marks a strong match to the reference face; orange is borderline · review it before keeping.
-          Anything below orange is likely a different person and worth rejecting.
-        </p>
       </Card>
 
       <Card
         id="bank-quality-thresholds"
-        title="Image bank triage"
+        title="Bank Triage"
         help="Quality flags update when you save."
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="bank-sharpness-min" className="block text-sm font-medium text-content">
-              Sharpness minimum
+              Minimum Sharpness
             </label>
             <input id="bank-sharpness-min" type="number" min="0" step="10"
               value={config.bank?.sharpness_min ?? bankDefault('sharpness_min')}
               onChange={(e) => setField('bank', 'sharpness_min', parseFloat(e.target.value) || 0)}
-              title="Values below this flag blurry images."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Sharpness minimum" section="bank" field="sharpness_min"
+            <ResetToDefault label="Minimum Sharpness" section="bank" field="sharpness_min"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-noise-max" className="block text-sm font-medium text-content">
-              Noise maximum
+              Maximum Noise
             </label>
             <input id="bank-noise-max" type="number" min="0" step="1"
               value={config.bank?.noise_max ?? bankDefault('noise_max')}
               onChange={(e) => setField('bank', 'noise_max', parseFloat(e.target.value) || 0)}
-              title="Values above this flag noisy images."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Noise maximum" section="bank" field="noise_max"
+            <ResetToDefault label="Maximum Noise" section="bank" field="noise_max"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-uniformity-min" className="block text-sm font-medium text-content">
-              Uniformity minimum
+              Minimum Uniformity
             </label>
             <input id="bank-uniformity-min" type="number" min="0" step="1"
               value={config.bank?.uniformity_min ?? bankDefault('uniformity_min')}
               onChange={(e) => setField('bank', 'uniformity_min', parseFloat(e.target.value) || 0)}
-              title="Values below this flag flat images."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Uniformity minimum" section="bank" field="uniformity_min"
+            <ResetToDefault label="Minimum Uniformity" section="bank" field="uniformity_min"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-min-side" className="block text-sm font-medium text-content">
-              Minimum side (px)
+              Minimum Side (px)
             </label>
             <input id="bank-min-side" type="number" min="0" step="64"
               value={config.bank?.min_side ?? bankDefault('min_side')}
               onChange={(e) => setField('bank', 'min_side', parseInt(e.target.value, 10) || 0)}
-              title="Smaller dimensions flag small images."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Minimum side" section="bank" field="min_side"
+            <ResetToDefault label="Minimum Side" section="bank" field="min_side"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-detail-min" className="block text-sm font-medium text-content">
-              Real-detail minimum
+              Minimum Detail
             </label>
             <input id="bank-detail-min" type="number" min="0" max="1" step="0.02"
               value={config.bank?.detail_min ?? bankDefault('detail_min')}
               onChange={(e) => setField('bank', 'detail_min', parseFloat(e.target.value) || 0)}
-              title="Values below this flag soft detail. Blur and enlargement can both lower the score."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Real-detail minimum" section="bank" field="detail_min"
+            <ResetToDefault label="Minimum Detail" section="bank" field="detail_min"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-bars-max" className="block text-sm font-medium text-content">
-              Black-bar maximum
+              Maximum Black Bars
             </label>
             <input id="bank-bars-max" type="number" min="0" max="1" step="0.01"
               value={config.bank?.bars_max ?? bankDefault('bars_max')}
               onChange={(e) => setField('bank', 'bars_max', parseFloat(e.target.value) || 0)}
-              title="Black-bar coverage above this flags the image."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Black-bar maximum" section="bank" field="bars_max"
+            <ResetToDefault label="Maximum Black Bars" section="bank" field="bars_max"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-dup-distance" className="block text-sm font-medium text-content">
-              Duplicate distance
+              Duplicate Distance
             </label>
             <input id="bank-dup-distance" type="number" min="0" max="16" step="1"
               value={config.bank?.dup_distance ?? bankDefault('dup_distance')}
               onChange={(e) => setField('bank', 'dup_distance', parseInt(e.target.value, 10) || 0)}
-              title="Maximum dHash distance for duplicate grouping. Applies on the next scan."
+              title="Maximum dHash distance on the next scan."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Duplicate distance" section="bank" field="dup_distance"
+            <ResetToDefault label="Duplicate Distance" section="bank" field="dup_distance"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-face-threshold" className="block text-sm font-medium text-content">
-              Same-person similarity
+              Same-Person Similarity
             </label>
             <input id="bank-face-threshold" type="number" min="0" max="1" step="0.01"
               value={config.bank?.face_threshold ?? bankDefault('face_threshold')}
               onChange={(e) => setField('bank', 'face_threshold', parseFloat(e.target.value) || 0)}
-              title="Cosine similarity for the next person grouping pass."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Same-person similarity" section="bank" field="face_threshold"
+            <ResetToDefault label="Same-Person Similarity" section="bank" field="face_threshold"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-aesthetic-min" className="block text-sm font-medium text-content">
-              Aesthetic minimum
+              Minimum Aesthetic Score
             </label>
             <input id="bank-aesthetic-min" type="number" min="0" max="10" step="0.5"
               value={config.bank?.aesthetic_min ?? bankDefault('aesthetic_min')}
               onChange={(e) => setField('bank', 'aesthetic_min', parseFloat(e.target.value) || 0)}
-              title="CLIP aesthetic scores below this are flagged."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Aesthetic minimum" section="bank" field="aesthetic_min"
+            <ResetToDefault label="Minimum Aesthetic Score" section="bank" field="aesthetic_min"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-nsfw-max" className="block text-sm font-medium text-content">
-              NSFW maximum
+              Maximum NSFW Score
             </label>
             <input id="bank-nsfw-max" type="number" min="0" max="1" step="0.05"
               value={config.bank?.nsfw_max ?? bankDefault('nsfw_max')}
               onChange={(e) => setField('bank', 'nsfw_max', parseFloat(e.target.value) || 0)}
-              title="NSFW scores above this are flagged."
               className={INPUT_CLASS} />
-            <ResetToDefault label="NSFW maximum" section="bank" field="nsfw_max"
+            <ResetToDefault label="Maximum NSFW Score" section="bank" field="nsfw_max"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="wmdet-backend" className="block text-sm font-medium text-content">
-              Watermark detection
+              Watermark Detection
             </label>
             <select id="wmdet-backend"
               value={String(config.watermark_detect?.backend
                 ?? defaultValueAt(configDefaults, 'watermark_detect', 'backend'))}
               onChange={(e) => setField('watermark_detect', 'backend', e.target.value)}
-              title="Auto uses the detector when installed. The vision model is the fallback."
+              title="Auto falls back to the vision model."
               className={INPUT_CLASS}>
               {WATERMARK_BACKEND_OPTIONS.map((o) => (
                 <option key={o.id} value={o.id}>{o.label}</option>
               ))}
             </select>
-            <ResetToDefault label="Watermark detection" section="watermark_detect"
+            <ResetToDefault label="Watermark Detection" section="watermark_detect"
               field="backend" config={config} configDefaults={configDefaults}
               setField={setField} />
           </div>
           <div>
             <label htmlFor="wmdet-threshold" className="block text-sm font-medium text-content">
-              Watermark detector sensitivity
+              Detector Sensitivity
             </label>
             <input id="wmdet-threshold" type="number" min="0" max="1" step="0.01"
               value={config.watermark_detect?.threshold
                 ?? defaultValueAt(configDefaults, 'watermark_detect', 'threshold')}
               onChange={(e) => setField('watermark_detect', 'threshold',
                 parseFloat(e.target.value) || 0)}
-              title="Minimum detector score for a flag. Lower values catch fainter marks."
+              title="Lower values detect fainter marks."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Watermark detector sensitivity" section="watermark_detect"
+            <ResetToDefault label="Detector Sensitivity" section="watermark_detect"
               field="threshold" config={config} configDefaults={configDefaults}
               setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-style-threshold" className="block text-sm font-medium text-content">
-              Same-style similarity
+              Same-Style Similarity
             </label>
             <input id="bank-style-threshold" type="number" min="0" max="1" step="0.01"
               value={config.bank?.style_threshold ?? bankDefault('style_threshold')}
               onChange={(e) => setField('bank', 'style_threshold', parseFloat(e.target.value) || 0)}
-              title="Cosine similarity for the next style grouping pass."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Same-style similarity" section="bank" field="style_threshold"
+            <ResetToDefault label="Same-Style Similarity" section="bank" field="style_threshold"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-style-kmeans-k" className="block text-sm font-medium text-content">
-              Style groups (k-means)
+              Style Groups (k-means)
             </label>
             <input id="bank-style-kmeans-k" type="number" min="0" step="1"
               value={config.bank_style?.kmeans_k ?? defaultValueAt(configDefaults, 'bank_style', 'kmeans_k')}
               onChange={(e) => setField('bank_style', 'kmeans_k', Math.max(0, parseInt(e.target.value, 10) || 0))}
-              title="Set the number of style groups. Zero groups by similarity."
+              title="Zero groups images by similarity."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Style groups (k-means)" section="bank_style" field="kmeans_k"
+            <ResetToDefault label="Style Groups (k-means)" section="bank_style" field="kmeans_k"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
           <div>
             <label htmlFor="bank-semantic-dup-threshold" className="block text-sm font-medium text-content">
-              Semantic duplicate similarity
+              Semantic Duplicate Similarity
             </label>
             <input id="bank-semantic-dup-threshold" type="number" min="0" max="1" step="0.01"
               value={config.bank?.semantic_dup_threshold ?? bankDefault('semantic_dup_threshold')}
               onChange={(e) => setField('bank', 'semantic_dup_threshold', parseFloat(e.target.value) || 0)}
-              title="Minimum similarity to group crops and variants. Uses cached embeddings."
               className={INPUT_CLASS} />
-            <ResetToDefault label="Semantic duplicate similarity" section="bank" field="semantic_dup_threshold"
+            <ResetToDefault label="Semantic Duplicate Similarity" section="bank" field="semantic_dup_threshold"
               config={config} configDefaults={configDefaults} setField={setField} />
           </div>
         </div>
       </Card>
       <Card
-        title="Folders the Bank skips"
-        help="Bank passes (scan, score, faces, tags, captions and the rest) never process images in folders with these names, at any depth inside a bank. The images stay visible in the grid."
+        title="Skipped Folders"
+        help="Applies at any depth. Skipped images stay visible."
       >
         <div>
           <label htmlFor="bank-excluded-folder-names" className="block text-sm font-medium text-content">
-            Skipped folder names
+            Folder Names
           </label>
           <input id="bank-excluded-folder-names" type="text"
             key={excludedNames.join(',')}
             defaultValue={excludedNames.join(', ')}
             onBlur={(e) => setField('bank_processing', 'excluded_folder_names', splitFolderNames(e.target.value))}
             className={INPUT_CLASS} />
-          <p className="mt-0.5 text-xs text-content-muted">Comma-separated, not case-sensitive. Leave empty to process every folder.</p>
-          <ResetToDefault label="Skipped folder names" section="bank_processing" field="excluded_folder_names"
+          <p className="mt-0.5 text-xs text-content-muted">Separate names with commas. Case does not matter.</p>
+          <ResetToDefault label="Folder Names" section="bank_processing" field="excluded_folder_names"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
       </Card>

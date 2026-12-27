@@ -98,7 +98,7 @@ function DatasetCaptionDialog({ open, onClose, onChoose }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="caption-dataset-title" className="text-sm font-semibold text-content">
-              <Dices aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Pick a caption source
+              <Dices aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Caption Source
             </h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Close caption source picker"
@@ -110,7 +110,7 @@ function DatasetCaptionDialog({ open, onClose, onChoose }) {
         {loading && (
           <p className="m-0 flex items-center gap-2 rounded-lg border border-border bg-app/60 px-3 py-2 text-xs text-content-muted" role="status">
             <span className="inline-block h-4 w-4 rounded-full border-2 border-purple-400/40 border-t-purple-400 animate-spin" aria-hidden />
-            Loading your datasets and banks
+            Loading Sources
           </p>
         )}
 
@@ -119,15 +119,14 @@ function DatasetCaptionDialog({ open, onClose, onChoose }) {
             <p className="m-0">{error}</p>
             <button type="button" onClick={loadSources}
               className="mt-2 rounded border border-red-300/40 px-2 py-1 text-2xs font-semibold hover:bg-red-500/10">
-              Try again
+              Try Again
             </button>
           </div>
         )}
 
         {!loading && !error && datasets.length === 0 && banks.length === 0 && (
           <p className="m-0 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200" role="status">
-            No datasets or banks yet. Caption some kept images in either one before using
-            this shortcut.
+            No sources yet. Caption kept images in a dataset or bank first.
           </p>
         )}
 
@@ -265,7 +264,7 @@ export default function DatasetCaptionControl({ onCaption }) {
           aria-busy={drawing}
           title={lockedDataset
             ? 'Draw a random kept caption from ' + lockedLabel(lockedDataset)
-            : 'Choose a dataset or a bank, then draw a random caption'}
+            : 'Draw a random caption'}
           className="min-h-7 rounded-l border border-border bg-surface px-2 py-0.5 text-2xs text-content-subtle hover:text-content disabled:opacity-50">
           <Dices aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{drawing ? 'Drawing' : 'Caption'}
         </button>
@@ -291,7 +290,7 @@ export default function DatasetCaptionControl({ onCaption }) {
           {error.message}{' '}
           <button type="button" onClick={retry}
             className="font-semibold underline underline-offset-2 hover:text-white">
-            {error.action === 'choose' ? 'Choose a source' : 'Try again'}
+            {error.action === 'choose' ? 'Choose Source' : 'Try Again'}
           </button>
         </span>
       )}

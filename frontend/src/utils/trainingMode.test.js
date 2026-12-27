@@ -245,7 +245,7 @@ test('dense Advanced renders only the locked server recipe and its honored steps
     panel.indexOf('// FULL_TRANSFORMER_ADVANCED_RECIPE_START'),
     panel.indexOf('// FULL_TRANSFORMER_ADVANCED_RECIPE_END'),
   );
-  assert.match(panel, /Locked full-model recipe · steps/);
+  assert.match(panel, /⚙️ Locked Recipe Steps/);
   assert.match(recipe, /Official Krea 2 Raw · full transformer · unquantized/);
   assert.match(recipe, /1024 px · batch 1 · bf16/);
   assert.match(recipe, /Adafactor · learning rate 1e-6/);

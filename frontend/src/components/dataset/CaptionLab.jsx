@@ -188,7 +188,7 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
         )}
       </div>
 
-      {configLoading && <p role="status" className="text-xs text-content-muted">Loading saved caption method</p>}
+      {configLoading && <p role="status" className="text-xs text-content-muted">Loading Caption Method</p>}
       {configError && <div role="alert" className="text-xs text-amber-300">
         {configError} <button type="button" onClick={() => setConfigAttempt((n) => n + 1)}
           className="min-h-10 underline">Retry</button>
@@ -202,7 +202,7 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
 
       {/* Reference: the caption currently on the image. */}
       <div className="lds-section py-3">
-        <p className="m-0 text-2xs font-semibold uppercase tracking-[0.16em] text-content-subtle">Current caption</p>
+        <p className="m-0 text-2xs font-semibold uppercase tracking-[0.16em] text-content-subtle">Current Caption</p>
         <p className="m-0 mt-1 whitespace-pre-wrap text-xs leading-5 text-content-muted">
           {currentCaption?.trim() ? currentCaption : <span className="italic text-content-subtle">No caption.</span>}
         </p>
@@ -241,12 +241,12 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
               <select aria-label={picker.modelLabel} value={c.ollamaModel} disabled={running || configLoading || !OLLAMA_RELEVANT.has(c.backend)}
                 onChange={(e) => editCandidate(c.id, { ollamaModel: e.target.value })}
                 className={`${selectCls} ${OLLAMA_RELEVANT.has(c.backend) ? '' : 'opacity-40'}`}>
-                <option value="">Default vision model</option>
+                <option value="">Default Vision Model</option>
                 {(c.ollamaModel && !models.includes(c.ollamaModel) ? [c.ollamaModel, ...models] : models)
                   .map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
               {surface.optionsUrl && <label className="text-xs text-content-muted">
-                Extra instructions
+                Extra Instructions
                 <textarea aria-label="Extra instructions" value={c.instructions} maxLength={2000} rows={2} disabled={running || configLoading}
                   onChange={(e) => editCandidate(c.id, { instructions: e.target.value })}
                   className={selectCls + ' mt-1 resize-y'} />
@@ -254,7 +254,7 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
             </div>
 
             {c.prompt && <details className="min-w-0 text-xs text-content-muted">
-              <summary className="min-h-10 cursor-pointer py-2">Prompt sent</summary>
+              <summary className="min-h-10 cursor-pointer py-2">Prompt Sent</summary>
               {c.promptNote && <p className="mb-2 text-amber-300">{c.promptNote}</p>}
               <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-app/60 p-2 font-sans">{c.prompt}</pre>
             </details>}
@@ -262,13 +262,13 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
             {/* Result */}
             <div className="flex min-h-[4rem] flex-1 flex-col rounded-lg border border-border bg-app/60 p-2">
               {c.status === 'running' && <span className="text-xs text-content-subtle">Generating</span>}
-              {c.status === 'idle' && <span className="text-xs italic text-content-subtle">Not generated yet</span>}
-              {c.status === 'cancelled' && <span className="text-xs text-amber-300">Stopped before it finished</span>}
+              {c.status === 'idle' && <span className="text-xs italic text-content-subtle">Not Generated</span>}
+              {c.status === 'cancelled' && <span className="text-xs text-amber-300">Stopped</span>}
               {c.status === 'error' && <span className="text-xs text-rose-400">{c.error}</span>}
               {c.status === 'done' && (
                 <>
                   <p className="m-0 flex-1 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-content">
-                    {c.caption || <span className="italic text-content-subtle">(the model returned an empty caption)</span>}
+                    {c.caption || <span className="italic text-content-subtle">(empty caption)</span>}
                   </p>
                   <span className="mt-1 font-mono text-2xs text-content-subtle">
                     {c.chars} chars · {(c.durationMs / 1000).toFixed(1)}s
@@ -285,7 +285,7 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
               </button>
               <button type="button" onClick={() => onKeep(c.caption)} disabled={c.status !== 'done' || !c.caption}
                 className="inline-flex min-h-10 items-center justify-center lg:min-h-0 rounded-lg bg-emerald-600/90 px-2.5 py-1 text-2xs font-semibold text-white disabled:opacity-30">
-                ✓ Keep this one
+                ✓ Keep Candidate
               </button>
             </div>
           </div>
@@ -294,7 +294,7 @@ export default function CaptionLab({ surface, currentCaption, onKeep }) {
         {candidates.length < MAX_CANDIDATES && (
           <button type="button" onClick={addCandidate} disabled={running || configLoading || Boolean(configError)}
             className="flex min-h-[4rem] items-center justify-center rounded-xl border border-dashed border-border text-sm text-content-subtle hover:text-content disabled:opacity-40">
-            + Add candidate
+            + Add Candidate
           </button>
         )}
       </div>

@@ -62,7 +62,6 @@ export function UndoBar({ offer, busy, onUndo, onDismiss }) {
         {busy ? 'Undoing' : '↩ Undo'}
       </button>
       <button type="button" onClick={onDismiss} disabled={busy}
-        title="Keep the change and hide this"
         className="rounded border border-border px-2 py-1 text-xs text-content-muted hover:bg-surface-raised hover:text-content disabled:opacity-50">
         Dismiss
       </button>

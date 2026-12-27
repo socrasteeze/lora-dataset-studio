@@ -25,7 +25,7 @@ test('move progress is null until the job knows how much it has to carry', () =>
   assert.equal(movePercent({ phase: 'scanning' }), null);
   assert.equal(movePercent({ phase: 'copying', bytes: 500, bytes_total: 1000 }), 50);
   assert.equal(movePercent({ phase: 'copying', bytes: 9e9, bytes_total: 1e9 }), 100);
-  assert.match(moveLabel({ phase: 'scanning' }), /Looking at/);
+  assert.match(moveLabel({ phase: 'scanning' }), /Checking Files/);
   assert.equal(moveLabel({ phase: 'error', error: 'disk full' }), 'disk full');
   assert.match(moveLabel({ phase: 'copying', files: 2, files_total: 4, bytes: 1, bytes_total: 2 }),
     /2 \/ 4 files · 50%/);
@@ -41,10 +41,10 @@ test('both choices are offered, and neither happens implicitly', () => {
     validation: { ok: true, free_bytes: 5e11 }, currentSize: 4e9,
   });
   assert.deepEqual(choices.map((c) => c.id), ['move', 'adopt']);
-  assert.match(choices[0].label, /Move the 4\.0 GB/);
+  assert.match(choices[0].label, /Move 4\.0 GB/);
   assert.equal(choices[0].disabled, false);
   // "adopt" must say out loud that the old files are neither moved nor deleted
-  assert.match(choices[1].detail, /keeps its files/);
+  assert.match(choices[1].detail, /stops using the old files but keeps them on disk/);
 });
 
 test('a move that would not fit is offered but disabled, with the numbers', () => {
@@ -53,7 +53,7 @@ test('a move that would not fit is offered but disabled, with the numbers', () =
   });
   assert.equal(choices[0].disabled, true);
   assert.match(choices[0].detail, /1\.0 GB free/);
-  assert.match(choices[0].detail, /100\.0 GB to move/);
+  assert.match(choices[0].detail, /Free up enough space for 100\.0 GB/);
   // adopting stays available: on a full disk it is often the only answer
   assert.equal(choices[1].disabled, undefined);
 });
@@ -61,7 +61,7 @@ test('a move that would not fit is offered but disabled, with the numbers', () =
 test('going back to the default is a single, explicit choice', () => {
   const choices = relocationChoices({ validation: { ok: true, default: true } });
   assert.deepEqual(choices.map((c) => c.id), ['adopt']);
-  assert.match(choices[0].detail, /stay where they are/);
+  assert.match(choices[0].detail, /Files in other folders stay there/);
 });
 
 test('the map distinguishes "measured 0" from "not measured"', () => {

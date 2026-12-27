@@ -29,17 +29,16 @@ export default function Dlss5Settings() {
     {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
     <section className="lds-section py-4">
       <h2 className="text-base font-semibold text-content">DLSS Engine</h2>
-      <p className="mt-2 text-sm text-content-muted">A dedicated Python environment contains NumPy and the video encoder. Video lane, ComfyUI and other plugins are not required.</p>
       {environment?.action && <div className="mt-3"><InstallRunner action={environment.action}
         buttonLabel={environment.ready ? 'Repair DLSS engine' : 'Install DLSS engine'} onDone={refresh} /></div>}
       {environment?.reason && <p className="mt-2 text-sm text-content-muted">{environment.reason}</p>}
       <details className="mt-4">
-        <summary className="cursor-pointer text-sm text-content-muted">Advanced: use an existing Python environment</summary>
+        <summary className="cursor-pointer text-sm text-content-muted">Custom Python</summary>
         <label className="mt-3 block text-sm text-content">Python executable
           <input value={python} onChange={event => setPython(event.target.value)} placeholder="Use the managed DLSS engine"
             className="mt-1 min-h-10 w-full rounded-md border border-border bg-surface-raised px-3 text-content" />
         </label>
-        <p className="mt-2 text-xs text-content-muted">Optional. This environment must contain NumPy and imageio-ffmpeg. Clear the field to use the managed engine. Your former Video interpreter choice is preserved once, and can then be changed independently.</p>
+        <p className="mt-2 text-xs text-content-muted">Requires NumPy and imageio-ffmpeg. Clear to use the managed engine.</p>
         <button type="button" disabled={busy || !facts} onClick={save}
           className="mt-3 min-h-10 rounded-md border border-border px-3 text-sm text-content disabled:opacity-50">Save</button>
       </details>

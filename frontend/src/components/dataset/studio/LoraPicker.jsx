@@ -160,7 +160,7 @@ export default function LoraPicker({ preselectDataset, preselectFamily = null, o
         <p className="text-content-subtle text-sm">Loading LoRA</p>
       ) : loras.length === 0 ? (
         <p className="text-content-subtle text-sm">
-          No trained LoRA available. You can generate with a base model below.
+          No trained LoRAs. Select a base model.
         </p>
       ) : (
         <div className="max-h-72 overflow-auto flex flex-col gap-1.5">

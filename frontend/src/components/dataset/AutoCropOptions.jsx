@@ -29,7 +29,7 @@ export default function AutoCropOptions({ enabled, onEnabledChange, confidence,
       </label>
       <HelpBadge topic="auto-crop-framing" />
     </div>}
-    <label htmlFor={id} title="Only images at or above this score can be cropped."
+    <label htmlFor={id}
       className="flex min-h-10 flex-wrap items-center gap-2 text-sm text-content">
       <span className="min-w-0 flex-1">Minimum Confidence</span>
       <input id={id} type="number" min="0" max="100" step="any" value={confidence}
@@ -38,7 +38,7 @@ export default function AutoCropOptions({ enabled, onEnabledChange, confidence,
       <span>%</span>
     </label>
     {enabled && !validCropConfidence(confidence) && <p role="alert" className="m-0 text-xs text-danger">
-      Enter a confidence greater than 0 and at most 100%.
+      Enter a value above 0 and up to 100%.
     </p>}
     {enabled && <p className="m-0 text-xs text-content-muted">
       {note && <>{note}{' '}</>}Confidence is uncalibrated.

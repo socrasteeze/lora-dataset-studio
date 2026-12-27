@@ -71,11 +71,9 @@ export default function H3AttentionInstallRow({ caps, onDone }) {
     <div className="mt-4 border-t border-border pt-3" data-testid="h3-attention-install-row">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-semibold">Block attention switch (speed lever)</p>
+          <p className="text-sm font-semibold">Block Attention</p>
           <p className="text-xs text-content-muted">
-            Runs the middle of the H3 stack on sage or int8 attention, the ends on full precision ·
-            the live channel&apos;s largest single speed lever on one card (after jacokon&apos;s FastH3 Live, Apache-2.0).
-            Optional: the video lane renders without it.
+            Optional. Based on jacokon's FastH3 Live (Apache-2.0).
           </p>
         </div>
         {installed && !missing && !justInstalled ? (

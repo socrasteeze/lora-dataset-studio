@@ -18,7 +18,7 @@ export default function BestPerModelList({ items, breakdown, datasetId, onMemori
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
         className="flex items-center gap-2 text-left text-content-muted text-2xs uppercase">
         <span aria-hidden>{open ? '▾' : '▸'}</span>
-        Best setting per model ({items.length})
+        Best per Model ({items.length})
       </button>
       {open && items.map((m) => (
         <div key={m.checkpoint} className="flex flex-col gap-0.5">

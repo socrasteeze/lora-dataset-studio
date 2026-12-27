@@ -6,11 +6,9 @@ export default function QwenSettings({ config, configDefaults, setField, caps })
   const defaults = configDefaults?.plugins?.qwen_dataset || {}
   const set = (key, value) => setField('plugins', 'qwen_dataset', { ...values, [key]: value })
   return <div className="space-y-3">
-    <Card title="Dataset generation" help="Choose Qwen-Image 2.1 in your dataset’s Generate variations panel. It uses the same shot selection, reference photos, output size and curation grid.">
+    <Card title="Dataset generation">
       <p className="text-xs text-content-subtle">
-        The starting recipe is 25 steps, CFG 3, res_multistep / simple. Add useful side or profile views
-        to the dataset references to guide angles the main photo does not show. Up to 10 references
-        are supported, including the primary photo.
+        Up to 10 references, including the primary photo.
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
@@ -63,8 +61,7 @@ export default function QwenSettings({ config, configDefaults, setField, caps })
           onChange={event => set('reference_resolution', event.target.value === ''
             ? defaults.reference_resolution ?? 1024 : Number(event.target.value))} />
         <p className="mt-1 text-xs text-content-muted">
-          Resolution used when encoding reference photos. Higher values use more memory.
-          Set the generated image size with Output size (MP) in Generate variations.
+          Higher resolutions use more memory.
         </p>
       </div>
       <div>
@@ -79,14 +76,14 @@ export default function QwenSettings({ config, configDefaults, setField, caps })
         steps: defaults.steps ?? 25, cfg: defaults.cfg ?? 3,
         sampler_name: defaults.sampler_name ?? 'res_multistep', scheduler: defaults.scheduler ?? 'simple' })}
         className="min-h-10 self-start rounded-md border border-border px-3 py-2 text-sm text-content">
-        Restore recommended sampling
+        Restore Sampling
       </button>
       <p className="text-xs text-content-subtle">
         Current sampler: {values.sampler_name || defaults.sampler_name || 'res_multistep'} / {values.scheduler || defaults.scheduler || 'simple'}.
         Save your changes before starting a batch.
       </p>
     </Card>
-    <Card title="Model files" help="Leave empty for automatic selection. Use official INT8 or BF16 filenames, with an optional subfolder. Renamed files and custom builds are not supported.">
+    <Card title="Model files" help="Leave blank for Auto. Use official INT8 or BF16 filenames, optionally with a subfolder.">
       <TextField id="qwen-dataset-unet" label="Qwen-Image 2.1 model filename"
         value={values.unet} onChange={value => set('unet', value)} placeholder="Automatic"
         help={caps?.qwen_dataset?.models?.unet ? `Detected: ${caps.qwen_dataset.models.unet}` : 'The Qwen-Image 2.1 diffusion model.'} />

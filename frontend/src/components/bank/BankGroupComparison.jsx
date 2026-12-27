@@ -68,7 +68,7 @@ export default function BankGroupComparison({ bankId, group, live = false, suspe
           ids: wanted, status, ...(collectionId != null ? { collection_id: collectionId } : {}),
         });
         if (result?.ok === false || result?.changed !== wanted.length) {
-          throw new Error('Some selected images were not saved. Reload the page and check the selection.');
+          throw new Error('Some changes failed. Reload and check the selection.');
         }
         setMeta((old) => Object.fromEntries(Object.entries(old).map(([id, image]) =>
           [id, image && selected.has(Number(id)) ? { ...image, status } : image])));
@@ -113,14 +113,14 @@ export default function BankGroupComparison({ bankId, group, live = false, suspe
         <IconButton label="Close comparison" onClick={close} disabled={busy}>✕</IconButton>
       </header>
       <div className="shrink-0 px-3 py-2 text-xs text-content-muted">
-        <p>Each image fits its frame. Different framings are not aligned. Open an image for full-size detail.</p>
-        <p>{duplicatePaths ? 'Resolve Copies rejects the other copies. Mark Distinct changes no image decisions.'
+        <p>Images may differ in framing.</p>
+        <p>{duplicatePaths ? 'Resolve Copies rejects alternatives. Mark Distinct keeps decisions.'
           : 'Keep several useful examples. Similarity alone does not reject images.'}</p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {ids.length === 0 && <p className="text-content-muted">This group has no members.</p>}
         {loading && <p role="status" className="text-sm text-content-muted">Loading candidates</p>}
-        {unavailable > 0 && <p role="status" className="mb-2 text-sm text-amber-300">{unavailable} source images on this page are unavailable. Membership is retained.</p>}
+        {unavailable > 0 && <p role="status" className="mb-2 text-sm text-amber-300">{unavailable} source images unavailable. Membership retained.</p>}
         <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
           {pageIds.map((id) => {
             const image = meta[id];
@@ -167,7 +167,7 @@ export default function BankGroupComparison({ bankId, group, live = false, suspe
           <Button disabled={busy} onClick={() => { setError(null); setMissing(new Set()); setRetry((old) => old + 1); }}>Reload</Button>
           <span className="text-xs tabular-nums text-content-muted">{ids.length ? offset + 1 : 0}-{Math.min(offset + COMPARISON_PAGE_SIZE, ids.length)} / {ids.length}</span>
         </div>
-        {live && <p className="text-xs text-amber-300">A Bank pass is running. Decisions are temporarily unavailable.</p>}
+        {live && <p className="text-xs text-amber-300">Decisions pause during a Bank pass.</p>}
         <p className="text-2xs text-content-subtle">K keep · R reject · U undecide · ← → pages · Esc close</p>
       </footer>
       {detailId != null && <BankReviewLightbox bankId={bankId} collectionId={collectionId}

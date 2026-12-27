@@ -12,9 +12,9 @@
 
 // Axis ids are persisted (localStorage) — NEVER rename one without an alias.
 export const BALANCE_AXES = [
-  { id: 'framing', label: 'Framing', hint: 'Face / bust / body / back · the 📐 Framing pass' },
+  { id: 'framing', label: 'Framing', hint: 'Requires 📐 Framing' },
   { id: 'framing+person', label: 'Framing × person',
-    hint: 'Also splits per person · for a bank that really holds several subjects' },
+    hint: 'Splits by person' },
 ]
 export const BALANCE_DEFAULT_AXIS = 'framing'
 export const MULTI_PERSON_MODES = ['exclude', 'cap', 'allow']

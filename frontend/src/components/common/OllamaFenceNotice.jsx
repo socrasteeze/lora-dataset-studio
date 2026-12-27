@@ -39,7 +39,7 @@ export default function OllamaFenceNotice({ fence, onUnload, onStop, className =
           {model.canCancel && (
             <button type="button" onClick={onStop}
               className="text-left text-content-subtle underline hover:text-content">
-              Stop waiting
+              Stop Waiting
             </button>
           )}
         </div>

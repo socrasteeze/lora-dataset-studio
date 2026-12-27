@@ -122,7 +122,7 @@ test('the Settings door drops only the chrome — every control survives', () =>
   // The Card around it already carries the title and the one-sentence what/when,
   // so saying them again inside is the only thing framed={false} removes.
   assert.doesNotMatch(html, /bg-sky-400\/10/)
-  assert.doesNotMatch(html, /not the same thing as the/)
+  assert.doesNotMatch(html, /Writes a separate fp8 file/)
   for (const re of CONTROLS) assert.match(html, re)
 })
 
@@ -150,7 +150,7 @@ test('Model tools settings render the tool, while core Storage keeps its own con
   const core = renderToStaticMarkup(createElement(ToastProvider, null, createElement(StorageSection, storageProps)))
   assert.doesNotMatch(core, /id="storage-fp8-quantize"/)
   assert.match(core, /Trash/)
-  assert.match(core, /What lives where/)
+  assert.match(core, /Storage Usage/)
   assert.equal(modelTools.slots['settings.group'][0].id, 'model-tools')
 })
 

@@ -63,14 +63,14 @@ export default function BankQueuePanel({ queue, nameOf, onCancel, onRetry, onCle
         <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
           {waiting > 0 && (
             <button type="button" onClick={onClearWaiting}
-              title="Remove every waiting bank. The running bank keeps going."
+              title="The active bank keeps running."
               className={`${ACTION} border-border text-content-muted hover:text-content hover:bg-surface-raised`}>
               Clear Waiting
             </button>
           )}
           {running > 0 && (
             <button type="button" onClick={onStopRunning}
-              title="Stop the running bank. Its finished steps are kept."
+              title="Completed steps stay saved."
               className={`${ACTION} border-rose-400/50 text-rose-300 hover:bg-rose-500/15`}>
               Stop Running
             </button>

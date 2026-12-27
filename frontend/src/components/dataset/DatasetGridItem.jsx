@@ -178,9 +178,9 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
     || (scoreFaceBusy
       ? 'Scoring facial resemblance to the reference'
       : faceScoringBusy
-        ? 'Face scoring is already running for another image'
+        ? 'Another image is being scored.'
         : curationRefused
-          ? (busyReason || 'Wait for the current dataset action to finish before scoring.')
+          ? (busyReason || 'Wait for the current action to finish.')
           : 'Score facial resemblance to the reference');
   const generateRefusedReason = generateRefused ? busyReason : null;
 
@@ -221,7 +221,6 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
         {onToggleSelect && img.filename && (
           <label
             className="dataset-grid-item__actions dataset-grid-item__select absolute bottom-1 left-1 z-10 flex items-center justify-center w-6 h-6 rounded bg-black/60 cursor-pointer"
-            title="Select for bulk actions"
             onClick={(e) => e.stopPropagation()}>
             {/* NOT gated on `busy`: ticking changes nothing on the server, and
                 a running pass was handed its id list at launch time — a
@@ -350,14 +349,14 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
             <button type="button" disabled={pixelEditRefused || busy}
               onClick={e => { e.stopPropagation(); onSwapFace(img); }}
               className="min-h-10 whitespace-nowrap rounded bg-black/70 px-2 text-xs text-white disabled:opacity-45">
-              {img.face_swapped ? '↩ Undo' : 'Face swap'}
+              {img.face_swapped ? '↩ Undo' : 'Face Swap'}
             </button>
           )}
           {canRegenerate && (
             <button type="button"
               onClick={(e) => { e.stopPropagation(); onRegenerate?.(img.id); }}
               disabled={generateRefused}
-              title={generateRefusedReason || 'Regenerate this variation (new seed)'}
+              title={generateRefusedReason || 'Regenerate with a new seed'}
               aria-label={generateRefusedReason || 'Regenerate this variation (new seed)'}
               className="px-1.5 py-0.5 rounded bg-black/60 text-white text-2xs disabled:cursor-not-allowed disabled:opacity-45">🔄</button>
           )}
@@ -365,7 +364,7 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
             <button type="button"
               onClick={(e) => { e.stopPropagation(); setEditingPrompt(true); }}
               disabled={generateRefused}
-              title={generateRefusedReason || 'Edit the prompt, then regenerate this variation'}
+              title={generateRefusedReason || 'Edit prompt and regenerate'}
               aria-label={generateRefusedReason || 'Edit the prompt, then regenerate this variation'}
               className="px-1.5 py-0.5 rounded bg-black/60 text-white text-2xs disabled:cursor-not-allowed disabled:opacity-45">✏️</button>
           )}
@@ -388,7 +387,7 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
                 ? `Mirroring ${displayLabel(img.variation_label) || 'this image'} horizontally`
                 : `Mirror ${displayLabel(img.variation_label) || 'this image'} horizontally`)}
               title={pixelEditReason
-                || (mirrorBusy ? 'Mirroring horizontally' : 'Mirror horizontally (flip left and right)')}
+                || (mirrorBusy ? 'Mirroring horizontally' : 'Mirror horizontally')}
               className="grid min-h-7 min-w-7 place-items-center rounded bg-black/60 text-2xs text-white disabled:cursor-not-allowed disabled:opacity-45">
               <span aria-hidden="true">{mirrorBusy ? '' : '⇆'}</span>
             </button>
@@ -462,7 +461,7 @@ export default function DatasetGridItem({ img, datasetId, datasetInstanceId = nu
                   onClick={() => { editingRef.current = false; setCap(''); onCaption(img.id, ''); }}
                   disabled={curationRefused || !cap}
                   title={curationRefusedReason || (cap
-                    ? 'Delete this image’s caption (then “Caption” regenerates it via JoyCaption)'
+                    ? 'Delete caption'
                     : 'No caption to delete')}
                   aria-label={curationRefusedReason || 'Delete this image’s caption'}
                   className={CAPTION_ACTION_CLASS}>

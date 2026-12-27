@@ -70,12 +70,12 @@ export default function BankOverview({ payload, compact = false }) {
       <div id={contentId} hidden={!open} className="space-y-3">
         {!model.available ? (
           <p role="status" className="text-xs text-amber-300/90">
-            Overview unavailable · waiting for bank data.
+            Waiting for bank data.
           </p>
         ) : (
           <>
             <div className="space-y-1">
-              <h3 className="sr-only">Curation status</h3>
+              <h3 className="sr-only">Curation Status</h3>
               {model.total > 0 ? (
                 <div className="flex h-3 overflow-hidden rounded-full bg-surface-raised"
                   role="img" aria-label={model.status.map((row) => `${row.label}: ${row.value}, ${row.percent}%`).join('; ')}>
@@ -98,7 +98,7 @@ export default function BankOverview({ payload, compact = false }) {
             </div>
 
             <div>
-              <h3 className="mb-1 text-2xs font-semibold uppercase tracking-wide text-content-muted">Pass coverage</h3>
+              <h3 className="mb-1 text-2xs font-semibold uppercase tracking-wide text-content-muted">Pass Coverage</h3>
               <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 xl:grid-cols-4">
                 {model.passes.map((pass) => (
                   <li key={pass.key} className="rounded-md border border-border bg-surface-raised px-2 py-1.5">

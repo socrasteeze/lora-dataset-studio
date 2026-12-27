@@ -34,7 +34,7 @@ test('a redundant pool is a warning and names the number', () => {
   assert.equal(r.tone, 'warn');
   assert.equal(r.percent, 91);
   assert.match(r.detail, /91% average similarity across 250 images with CLIP embeddings/);
-  assert.match(r.detail, /teaches one look/);
+  assert.match(r.detail, /Repetition limits variety/);
 });
 
 test('a varied pool reads positive without pretending it is a verdict', () => {
@@ -82,9 +82,9 @@ test('the bank panel keeps the @antonp credit', () => {
 });
 
 test('the panel states its three sources and the caption caveat', () => {
-  assert.match(ws, /words, not pixels/);
-  assert.match(ws, /still counts as a smile/);
-  assert.match(ws, /Judged as a character source/);
+  assert.match(ws, /labels, caption words and the \{semanticLabel\} index/);
+  assert.match(ws, /Negated words still count/);
+  assert.match(ws, /Character estimates/);
 });
 
 test('the variety axes reuse the dataset helpers instead of a copy', () => {

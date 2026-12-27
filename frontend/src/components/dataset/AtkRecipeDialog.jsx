@@ -116,11 +116,11 @@ export default function AtkRecipeDialog({ settings, optimizer, instanceId, onSav
     setError('');
     try {
       const saved = await onSave(patch);
-      if (!saved) { setError('Recipe was not saved. Correct the reported setting and retry.'); return; }
+      if (!saved) { setError('Check the recipe settings and retry.'); return; }
       clearDraft();
       onClose();
     } catch {
-      setError('Recipe was not saved. Check the connection and retry.');
+      setError('Check the connection and save again.');
     } finally { setBusy(false); }
   };
 
@@ -134,16 +134,16 @@ export default function AtkRecipeDialog({ settings, optimizer, instanceId, onSav
           <button type="button" onClick={dismiss} disabled={busy} className={btnClass()}>Close</button>
         </header>
         <fieldset disabled={busy} className="m-0 min-h-0 min-w-0 space-y-4 overflow-y-auto border-0 p-4">
-          <p className="m-0 text-xs text-content-muted">Blank numbers use defaults. LR limits apply only to Automagic3. Caption dropout uses a fraction from 0 to 1.</p>
+          <p className="m-0 text-xs text-content-muted">Blank fields use defaults. LR limits apply only to Automagic3. Caption dropout must be 0 to 1.</p>
           {showRecovery && <div role="status" className="space-y-2 text-sm text-amber-300">
-            <p>A local draft exists. It is not saved to the dataset.{JSON.stringify(recovery.base) !== JSON.stringify(base) ? ' Saved settings have changed.' : ''}</p>
+            <p>Unsaved local draft{JSON.stringify(recovery.base) !== JSON.stringify(base) ? ' Saved settings have changed.' : ''}</p>
             <div className="flex gap-2">
               <button type="button" className={btnClass()} onClick={() => { setDraft(recovery.draft); setRecovered(true); setShowRecovery(false); }}>Restore Draft</button>
               <button type="button" className={btnClass()} onClick={() => { clearDraft(); setShowRecovery(false); }}>Discard Draft</button>
             </div>
           </div>}
-          {recovered && <p role="status" className="text-xs text-amber-300">Local draft restored. Review it before you save.</p>}
-          {storageError && <p role="status" className="text-xs text-amber-300">Local recovery is unavailable. Keep this dialog open until you save.</p>}
+          {recovered && <p role="status" className="text-xs text-amber-300">Draft restored. Review before saving.</p>}
+          {storageError && <p role="status" className="text-xs text-amber-300">Draft recovery unavailable. Save before closing.</p>}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {NUMBERS.map(([key, label, example]) => <label key={key} className="flex min-w-0 flex-col gap-1 text-xs text-content">
               <span>{label}</span>
@@ -158,12 +158,12 @@ export default function AtkRecipeDialog({ settings, optimizer, instanceId, onSav
               </select>
             </label>)}
           </div>
-          <p className="m-0 text-xs text-content-muted">RAM caching uses system memory. Anima caches text embeddings by default. ATK unloads cached encoders even when Unload Text Encoder is off.</p>
+          <p className="m-0 text-xs text-content-muted">Anima caches text embeddings by default. ATK always unloads cached encoders.</p>
           <label className="flex flex-col gap-1 text-xs text-content">
             <span>Layer Exclusions</span>
             <textarea rows={7} value={draft.ignore_if_contains} onChange={(event) => change('ignore_if_contains', event.target.value)}
               spellCheck={false} className="w-full min-w-0 rounded-md border border-border bg-surface p-2 font-mono text-base/4 text-content" />
-            <span className="text-content-muted">Enter one layer-name substring per line. These patterns exclude matching layers from LoRA training.</span>
+            <span className="text-content-muted">One pattern per line. Training skips layers whose names contain a pattern.</span>
           </label>
           <label className="training-toggle-chip">
             <input type="checkbox" checked={draft.negativeOverride} onChange={(event) => change('negativeOverride', event.target.checked)} />

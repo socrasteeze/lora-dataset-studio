@@ -163,106 +163,70 @@ export function thresholdFields() {
     // shots to scroll past.
     { key: 'min_duration_s', flag: 'brief', direction: 'below',
       label: 'Minimum length (s)',
-      hint: 'Flags shots shorter than this, in seconds. Works straight after '
-        + 'detection · no measuring pass needed. Shots too short for your '
-        + 'target profile are refused at promotion anyway; this is how you see '
-        + 'and sort them BEFORE spending triage time on them.' },
+      hint: 'Promotion skips shots shorter than the target length.' },
     // The ceiling the floor never had. Not a defect — footage the export will
     // truncate, since it takes the first N frames of a shot and leaves the
     // rest. Seeing them is what makes "cut it by hand" or "slice it at export"
     // a choice rather than a discovery after the build.
     { key: 'max_duration_s', flag: 'lengthy', direction: 'above',
       label: 'Maximum length (s)',
-      hint: 'Flags shots longer than this, in seconds. Also works straight '
-        + 'after detection. A shot longer than your target\u2019s clip length '
-        + 'is exported as its FIRST N frames and the rest never trains · set '
-        + 'this to that length to see which shots that is.' },
+      hint: 'Export uses only the first clip unless you split long shots.' },
     { key: 'motion_floor', flag: 'still', direction: 'below',
       label: 'Motion floor',
-      hint: 'Flags clips whose average motion falls below this.' },
+      hint: 'Minimum average motion' },
     { key: 'motion_ceiling', flag: 'agitated', direction: 'above',
       label: 'Motion ceiling',
-      hint: 'Flags clips whose busiest moments exceed this.' },
+      hint: 'Maximum peak motion' },
     { key: 'luma_floor', flag: 'black', direction: 'below',
       label: 'Darkest moment',
-      hint: 'Flags clips whose darkest frame falls below this brightness.' },
+      hint: 'Minimum frame brightness' },
     { key: 'freeze_max', flag: 'freeze', direction: 'above',
       label: 'Frozen share',
-      hint: 'Flags clips where more than this share of frames do not move.' },
+      hint: 'Maximum still-frame share' },
     { key: 'sharpness_floor', flag: 'soft', direction: 'below',
       label: 'Sharpness floor',
-      hint: 'Flags clips whose sharpest stretch stays below this.' },
+      hint: 'Minimum peak sharpness' },
     // Supported by the backend since the quality wave and named nowhere until
     // now, which made it settable only by hand-editing config.json — the exact
     // failure the comment above this table warns about.
     { key: 'first_frame_floor', flag: 'soft_start', direction: 'below',
       label: 'First-frame sharpness',
-      hint: 'Flags clips whose FIRST frame is soft. Mostly matters for '
-        + 'image-to-video targets, where that frame is the conditioning image.' },
+      hint: 'Image-to-video uses the first frame as input.' },
     // Audio. Only meaningful for the targets that keep a track (LTX, MiniMax H3
     // — Wan datasets have no audio by design), and a clip with no track is never
     // flagged by either.
     { key: 'silence_max', flag: 'silent', direction: 'above',
       label: 'Silent share',
-      hint: 'Flags clips where more than this share of the sound is silence. '
-        + '0.5 means half the clip. Clips measured before sound was looked at '
-        + 'carry no reading and are never flagged · re-measure to include them.' },
+      hint: '0.5 means half the clip. Remeasure clips without audio readings.' },
     { key: 'audio_floor', flag: 'quiet', direction: 'below',
       label: 'Loudness floor (dBFS)',
-      hint: 'Flags clips quieter than this overall. dBFS is negative: -40 is '
-        + 'very quiet, -12 is a healthy level. A clip with no sound track is '
-        + 'never flagged · that is not a defect, it is the file.' },
+      hint: '−40 dBFS is very quiet. Clips without audio are skipped.' },
     // The one cut here that arrives with a number, because it is not a property
     // of your footage but of a classifier — see config.py. It reads what the
     // 🔖 Watermarks pass stored; a shot that pass never judged is never flagged.
     { key: 'watermark_max', flag: 'watermark', direction: 'above',
       label: 'Watermark score',
-      hint: 'Flags clips whose watermark score exceeds this, after the '
-        + '🔖 Watermarks pass has run. The scores sit close to 1, so 0.94 is the '
-        + 'measured cut, not 0.5 · lower it to catch faint marks and hand-check '
-        + 'a few clean shots. Shots that pass has not judged are never flagged.' },
+      hint: 'Requires 🔖 Watermarks. Lower the 0.94 threshold to catch fainter marks.' },
     // The look score. Empty by default like the footage cuts, because the LAION
     // references were chosen to filter a web crawl and deliberately-shot rushes
     // sit well above them — so they belong in this hint, not in a default that
     // would decide for the user what is beautiful.
     { key: 'aesthetic_floor', flag: 'low_aesthetic', direction: 'below',
       label: 'Aesthetic floor',
-      hint: 'Flags shots the LAION aesthetic head rates below this · the same '
-        + '~1-10 rating, and the same model, the Bank’s ✨ Score puts on a '
-        + 'still. LAION reference: 4 casual, 4.75 strict, both set for filtering '
-        + 'a web crawl, so start by previewing 4 against your own bank. Shots '
-        + 'rate after 🔎 Find scenes has run; an unrated shot is never flagged.' },
+      hint: '🔎 Find Scenes uses LAION scores. Reference cutoffs are 4 and 4.75.' },
     // 🔳 The safe zone. All three read what that pass measured on three frames
     // of each shot, and all three ship empty: bands and burned-in text are
     // properties of somebody's footage rather than of a classifier, so the
     // published figures belong in these hints and in no default.
     { key: 'bars_max', flag: 'letterboxed', direction: 'above',
       label: 'Letterbox share',
-      hint: 'Flags shots where more than this share of the frame is a flat band '
-        + '· letterbox, pillarbox, or a vertical video padded into a wide one. '
-        + 'The same number the Bank puts on a still, where 0.04 was the measured '
-        + 'cut. Bands survive a training crop, so they are worth seeing; a '
-        + '2.35:1 film honestly carries about 0.12 and is not a defect. Needs '
-        + 'the 🔳 Safe zone pass; a shot it has not measured is never flagged.' },
+      hint: 'Requires 🔳 Safe Zone. The 0.04 reference can flag normal 2.35:1 footage (0.12).' },
     { key: 'text_coverage_max', flag: 'burned_text', direction: 'above',
       label: 'Burned-in text share',
-      hint: 'Flags shots where subtitles, chyrons or a text watermark cover more '
-        + 'than this share of the frame. Only text that HOLDS STILL across the '
-        + 'shot counts · a passing shop sign is scene content and is never '
-        + 'counted. 0.01 is already a full subtitle line. Needs the 🔳 Safe zone '
-        + 'pass AND its text extra from Setup; with the extra missing the pass '
-        + 'measures bands only and no shot is ever flagged here.' },
+      hint: 'Requires 🔳 Safe Zone and the Setup text extra. Without it, text is never flagged.' },
     { key: 'safe_area_min', flag: 'small_safe_zone', direction: 'below',
       label: 'Usable frame floor',
-      hint: 'Flags shots where cropping away the bands AND the burned-in text '
-        + 'would leave less than this share of the frame. HunyuanVideo 1.5 keeps '
-        + 'only clips whose crop leaves 60 % or more; below about 50 % there is '
-        + 'not enough picture left to be worth the trouble. Text in the MIDDLE '
-        + 'of a frame lands here rather than under the share above · it is '
-        + 'small, and there is no crop that removes it. Needs the 🔳 Safe zone '
-        + 'pass AND its text extra from Setup: without the extra the pass '
-        + 'measures bands only and stores no usable-frame reading at all, so '
-        + 'this cut flags nothing rather than clearing every shot.' },
+      hint: 'Requires 🔳 Safe Zone and the Setup text extra. HunyuanVideo 1.5 requires 60% after cropping.' },
     // 🩻 The defect sweep. All three read one ffmpeg pass per SOURCE FILE and
     // all three ship empty — and here the reason is not only "it is your
     // footage": the two quality scores are raw filter outputs whose absolute
@@ -272,32 +236,13 @@ export function thresholdFields() {
     // gives an order of magnitude instead of a value to type.
     { key: 'dup_frames_max', flag: 'dup_frames', direction: 'above',
       label: 'Duplicated frames',
-      hint: 'Flags shots where more than this share of frames is a repeat of '
-        + 'the one before. 0.1 means a tenth. This is what 24 fps material '
-        + 'uploaded as 30 fps looks like · one frame in five is a copy, so 0.15 '
-        + 'catches it · and it is NOT the frozen-share cut above: that one says '
-        + 'nothing moved, this one says the same picture arrived twice. Needs '
-        + 'the 🩻 Defects pass; a shot it has not swept is never flagged.' },
+      hint: '🩻 Defects detects repeated frames from frame rate conversion.' },
     { key: 'block_max', flag: 'blocky', direction: 'above',
       label: 'Compression blocks',
-      hint: 'Flags shots where the macroblock grid shows through. No default, '
-        + 'and no useful published one: the score depends on what is IN the '
-        + 'frame as much as on the damage · measured here, the same scene from '
-        + 'a good encode to a ruined one moved from 13 to 43, while four '
-        + 'different scenes at ONE quality spanned 1 to 25 000. So read your own '
-        + 'bank: preview a value, look at what it caught, move it. Needs the '
-        + '🩻 Defects pass.' },
+      hint: 'No default. Preview 🩻 Defects scores against your own bank.' },
     { key: 'blur_max', flag: 'blurry', direction: 'above',
       label: 'Blurred edges',
-      hint: 'Flags shots whose edges stay wide even at their sharpest, measured '
-        + 'at FULL resolution. This is the one that catches footage upscaled '
-        + 'from something smaller, which the sharpness floor above cannot see at '
-        + 'all · it measures a 160-pixel-wide copy, where a 480p upscale and the '
-        + 'real 1080p are the same picture (measured: 353.7 against 354.4). '
-        + 'Typical readings are 4-6 for clean footage and 7-12 for upscaled or '
-        + 'heavily squeezed material. Deliberately reads the SHARPEST tenth of '
-        + 'each shot, so a fast pan is not called blurry. Needs the 🩻 Defects '
-        + 'pass.' },
+      hint: '🩻 Defects measures blur at full resolution to catch upscaling.' },
     // 🤖 The AI check — the only cut in this table whose LOW side is the
     // suspicious one, and the only one whose hint has to carry an accuracy
     // figure. Both are deliberate: a user who reads this as "high is bad" sets
@@ -305,20 +250,7 @@ export function thresholdFields() {
     // reads the flag as a verdict throws away real footage.
     { key: 'motion_irregularity_floor', flag: 'maybe_generated', direction: 'below',
       label: 'Motion irregularity floor',
-      hint: 'Flags shots whose motion is suspiciously SMOOTH · the low side is '
-        + 'the suspect one here, so raising this flags more. Real footage is '
-        + 'erratic (a hand shakes, a subject accelerates, the sensor is noisy) '
-        + 'and generated footage tends to be smoother than the world. '
-        + 'HOW RELIABLE: about three shots in four. Measured blind, the best '
-        + 'detector in the field scored 0.86 on untouched video and 0.74 once '
-        + 'it had been re-compressed · and anything scraped is re-compressed. '
-        + 'The method was also measured only against 2023-24 generators, and it '
-        + 'is worst on cheap, glitchy or heavily stylised output, which it reads '
-        + 'as MORE real. So treat a flag as "look at this one", never as a '
-        + 'verdict. There is no published value to type · the score has no '
-        + 'calibrated scale · so preview against your own bank. Needs the '
-        + '🤖 AI check pass; a shot it has not measured, or one too short for '
-        + 'its two-second window, is never flagged.' },
+      hint: '🤖 AI Check needs two seconds. Smooth motion can flag real footage. Review each match.' },
     // 🎥 Camera motion's only cut. Its hint carries two things no other hint
     // here needs: the scale (because this number IS comparable between banks,
     // unlike block_score, so real figures help) and the warning that it is not
@@ -326,19 +258,7 @@ export function thresholdFields() {
     // one number will set this and wonder why the labels did not move.
     { key: 'camera_shake_max', flag: 'shaky', direction: 'above',
       label: 'Camera shake',
-      hint: 'Flags shots whose camera wobbles more than you want · the '
-        + 'high-frequency part of the movement, as a percentage of the frame '
-        + 'width. Unlike the cuts above, this number IS comparable between '
-        + 'banks: it does not move with resolution, content or encoder. For '
-        + 'scale, a smoothly-moved or locked-off shot measures under 0.10 and '
-        + 'strong handheld tremor measures about 1.16, so a cut around 0.3 '
-        + 'separates them. NO DEFAULT on purpose, because which side you want '
-        + 'is the whole question: filtering FOR the wobble is exactly how you '
-        + 'build a handheld-look training set. This is NOT the same threshold '
-        + 'as the "handheld shot" camera label, which fires at a fixed internal '
-        + 'floor · the label says what the shot is, this cut says what you '
-        + 'reject. Needs the 🎥 Camera pass; a shot it has not read is never '
-        + 'flagged.' },
+      hint: '🎥 Camera measures shake as frame width (steady under 0.10%, strong around 1.16%). No default. The handheld label uses a separate threshold.' },
     // 🔗 Temporal coherence. Empty like the rest, and its hint is the only one
     // here that has to spend its length on ACCURACY rather than on scale: the
     // measurement is a genuine 0.72, so a user who reads a flag as a verdict
@@ -347,21 +267,7 @@ export function thresholdFields() {
     // calibration found and the user will meet it on their first long take.
     { key: 'coherence_floor', flag: 'missed_cut', direction: 'below',
       label: 'Scene coherence floor',
-      hint: 'Flags shots whose first and last frames have drifted so far apart '
-        + 'that the shot probably holds a cut the detector missed · one “shot” '
-        + 'that is really two scenes, which trains a transition nobody asked '
-        + 'for. The number is the CLIP similarity between those two frames, so '
-        + '1.00 is “the same picture” and lower means “the scene changed”. '
-        + 'HOW RELIABLE: a ranking, not a verdict. Measured on real footage '
-        + 'against shots of the same LENGTH, a cut at 0.80 catches about a '
-        + 'third of the missed cuts and flags about one honest shot in seven; '
-        + '0.75 catches a fifth for one in ten. So use it to decide which shots '
-        + 'to LOOK at first, and expect to keep some of what it flags. '
-        + 'WHY A LONG SHOT SCORES LOWER: this falls with elapsed time whether '
-        + 'or not anything was cut · a twenty-second locked-off take can read '
-        + '0.84 with no cut in it at all. Needs 🔎 Find scenes; a shot with no '
-        + 'vectors, or one under a second (too short to hold two embedded '
-        + 'frames), carries no reading and is never flagged.' },
+      hint: 'At 0.80, 🔎 Find Scenes catches a third of missed cuts and flags one clean shot in seven. Long takes can score 0.84. Unmeasured shots are never flagged.' },
   ]
 }
 

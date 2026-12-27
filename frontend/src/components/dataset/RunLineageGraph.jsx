@@ -300,15 +300,15 @@ export default function RunLineageGraph({ tree, onSelect, onContinueCheckpoint,
           glance (ComfyUI-style), no clicking each. Persisted; default compact. */}
       <button type="button" onClick={toggleBigPreviews}
         aria-pressed={bigPreviews}
-        title={bigPreviews ? 'Back to compact pills' : 'Enlarge the generated previews to compare checkpoints at a glance'}
+        title={bigPreviews ? 'Back to compact pills' : 'Enlarge previews'}
         className={'mr-auto rounded-md border px-2 py-0.5 text-2xs font-semibold transition-colors '
           + (bigPreviews
             ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 '
             : 'border-border bg-app/60 text-content-muted hover:text-content ')}>
-        🔍 Big previews
+        🔍 Large Previews
       </button>
       {selectedForDiff.length === 0 ? (
-        <span><span className="font-semibold">⇧ Shift-click</span> two runs to compare · tick the <span aria-hidden>☑</span> corner box on an <span className="font-semibold">imported</span> checkpoint to preview it (import one with first)</span>
+        <span>⇧ Shift-click two runs to compare. ☑ Select imported checkpoints to preview.</span>
       ) : (
         <>
           <span className="text-amber-200">
@@ -326,7 +326,7 @@ export default function RunLineageGraph({ tree, onSelect, onContinueCheckpoint,
     {selectedCk.size > 0 && (
       <div className="lds-lgen mb-2 rounded-xl border border-indigo-400/40 bg-indigo-500/5 p-2.5">
         <div className="mb-1.5 flex items-center gap-2 text-2xs">
-          <span className="font-semibold text-content">🎨 Generate previews</span>
+          <span className="font-semibold text-content">🎨 Generate Previews</span>
           <span className="text-content-muted">{sel.testableCount} checkpoint{sel.testableCount !== 1 ? 's' : ''}, one shared prompt + seed, strength 1.0</span>
           <button type="button" onClick={() => setSelectedCk(new Set())}
             className="ml-auto text-content-subtle underline decoration-dotted hover:text-content">Clear</button>

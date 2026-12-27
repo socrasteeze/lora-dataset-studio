@@ -62,7 +62,7 @@ test('a broken OPTIONAL file is named, and says the engine still works', () => {
   assert.match(out, /On disk, unreadable · optional/)
   assert.match(out, /still works without it/i)
   // The action is there, so "informative" does not mean "dead end".
-  assert.match(out, /Download again/)
+  assert.match(out, /Download Again/)
 })
 
 test('the optional row is amber, the required one red — a colour that means something', () => {

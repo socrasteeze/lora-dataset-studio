@@ -21,7 +21,7 @@ test('the loaded Bank overview renders expanded with an accessible controlled re
   assert.ok(controls)
   assert.ok(html.includes(`id="${controls}"`), 'aria-controls points at the details region')
   assert.match(html, />3 images</)
-  assert.match(html, /Pass coverage/)
+  assert.match(html, /Pass Coverage/)
   assert.match(html, /Structure/)
 })
 
@@ -32,6 +32,6 @@ test('the unavailable Bank overview keeps the same usable header and total contr
   assert.match(html, /Bank overview/)
   assert.match(html, /Total unavailable/)
   assert.match(html, /role="status"/)
-  assert.match(html, /Overview unavailable · waiting for bank data/)
-  assert.doesNotMatch(html, /Pass coverage/)
+  assert.match(html, /Waiting for bank data/)
+  assert.doesNotMatch(html, /Pass Coverage/)
 })

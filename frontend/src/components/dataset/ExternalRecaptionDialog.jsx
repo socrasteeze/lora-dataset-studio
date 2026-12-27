@@ -46,15 +46,14 @@ export default function ExternalRecaptionDialog({ onClose }) {
       <div
         className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl border border-border bg-surface-overlay p-4 sm:p-5 shadow-2xl space-y-4">
         <h2 className="flex items-center gap-2 text-base font-bold text-content">
-          <Tags aria-hidden="true" className="h-4 w-4" /> Caption an outside folder
+          <Tags aria-hidden="true" className="h-4 w-4" /> Caption Folder
           <HelpBadge topic="external-folder-recaption" />
         </h2>
         <p className="text-sm text-content-muted">
           Anima writes booru tags. Krea writes prose captions.
         </p>
         <p className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
-          Captions go only to the output folder, never beside the source images.
-          Images are never copied or moved.
+          Only the output folder changes.
         </p>
 
         <fieldset disabled={busy} className="space-y-3 disabled:opacity-60">
@@ -75,27 +74,27 @@ export default function ExternalRecaptionDialog({ onClose }) {
               );
             })}
           </div>
-          <FolderPickerField id="external-recaption-source" label="Source folder"
+          <FolderPickerField id="external-recaption-source" label="Source Folder"
             value={source} onChange={setSource} required
             hint="Images directly inside it. Subfolders are not read." />
-          <FolderPickerField id="external-recaption-output" label="Output folder"
+          <FolderPickerField id="external-recaption-output" label="Output Folder"
             value={output} onChange={setOutput} required
-            hint={`Gets one .txt per caption${format === 'anima' ? ', plus a summary .txt named after this folder' : ''}. A .txt with the same name is replaced. Type a new path to create it.`} />
+            hint={`One .txt per caption${format === 'anima' ? ' plus a folder summary .txt' : ''}. Matching files are overwritten.`} />
           <div>
-            <label htmlFor="external-recaption-trigger" className="block text-sm font-medium text-content">Trigger word</label>
+            <label htmlFor="external-recaption-trigger" className="block text-sm font-medium text-content">Trigger Word</label>
             <Input id="external-recaption-trigger" value={trigger} required
               onChange={(e) => setTrigger(e.target.value)} spellCheck={false}
               className="mt-1 w-full font-mono" />
           </div>
           <div>
             <label htmlFor="external-recaption-traits" className="block text-sm font-medium text-content">
-              Signature traits <span className="font-normal text-content-subtle">(optional)</span>
+              Signature Traits <span className="font-normal text-content-subtle">(optional)</span>
             </label>
             <Input id="external-recaption-traits" value={traits}
               onChange={(e) => setTraits(e.target.value)} spellCheck={false}
               placeholder="red eyes, armor" className="mt-1 w-full" />
             <p className="mt-1 text-xs text-content-muted">
-              Comma-separated. Kept out of every caption so they bind to the trigger.
+              Comma-separated traits to omit from captions.
               {format === 'anima' && ' Leave empty to apply the suggested list.'}
             </p>
           </div>
@@ -104,7 +103,7 @@ export default function ExternalRecaptionDialog({ onClose }) {
         {busy && (
           <p role="status" className="flex items-center gap-2 text-sm text-content-muted">
             <Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 animate-spin" />
-            Captioning the folder. This can take several minutes; keep this open.
+            Keep this window open until captioning finishes.
           </p>
         )}
         {error && (

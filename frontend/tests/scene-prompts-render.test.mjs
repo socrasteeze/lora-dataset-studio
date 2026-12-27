@@ -68,11 +68,11 @@ test('each source names the LIST route it asks, and the scenes route follows it'
 
 test('nothing loaded: the panel says what it is for, offers both sources, no list', () => {
   const html = render(EMPTY)
-  assert.ok(html.includes('🎬 Scenes from a bank or dataset'))
-  assert.ok(html.includes('run a bank’s or a dataset’s captions in order'))
+  assert.ok(html.includes('🎬 Scene Source'))
+  assert.ok(html.includes('One pass per selected scene, in order.'))
   assert.ok(html.includes('🗃 Bank') && html.includes('📁 Dataset'),
     'both sources must be offered before anything is loaded — that IS the choice')
-  assert.ok(!html.includes('Select all'), 'nothing to select yet')
+  assert.ok(!html.includes('Select All'), 'nothing to select yet')
 })
 
 test('loaded: every scene is numbered in SOURCE order, whatever the tick order', () => {

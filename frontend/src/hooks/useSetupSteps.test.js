@@ -282,8 +282,8 @@ test('comfyuiDirVerdict maps each backend status to an actionable message', () =
   assert.match(nested.message, /launcher\/parent folder/);
 
   assert.match(comfyuiDirVerdict({ status: 'missing' }).message, /doesn't exist/);
-  assert.match(comfyuiDirVerdict({ status: 'empty_dir' }).message, /empty/);
-  assert.match(comfyuiDirVerdict({ status: 'not_comfyui' }).message, /isn't a ComfyUI install/);
+  assert.match(comfyuiDirVerdict({ status: 'empty_dir' }).message, /Empty folder/);
+  assert.match(comfyuiDirVerdict({ status: 'not_comfyui' }).message, /Select the ComfyUI folder containing main\.py and models/);
   for (const s of ['missing', 'empty_dir', 'not_comfyui']) {
     assert.equal(comfyuiDirVerdict({ status: s }).tone, 'warn');
     assert.equal(comfyuiDirVerdict({ status: s }).suggestion, '');
@@ -638,7 +638,7 @@ const DIR = '/opt/ai-toolkit';
 test('a folder with no interpreter reports the FINDING, never "a venv is missing"', () => {
   const v = aitoolkitVerdict(trainStep({ valid: false, dir_valid: true }), DIR);
   assert.equal(v.kind, 'no_interpreter');
-  assert.match(v.headline, /no Python interpreter was found/i);
+  assert.match(v.headline, /No Python interpreter found in/i);
   assert.match(v.headline, new RegExp(DIR));
   // The headline must not diagnose a missing venv — that is the claim that was wrong.
   assert.doesNotMatch(v.headline, /venv/i);
@@ -650,12 +650,13 @@ test('both routes are offered, and the existing-interpreter one is not a footnot
   assert.match(v.body, /create a venv/i);
   // Route B: use the one you already have — named, in the same sentence, with the
   // real-world shapes spelled out (Psyko_2000's is the portable/embedded one).
-  assert.match(v.body, /already run ai-toolkit with/i);
+  assert.match(v.body, /use an existing interpreter/i);
   for (const shape of [/conda/i, /\buv\b/i, /system Python/i, /python_embeded/])
     assert.match(v.body, shape, `the body must name ${shape}`);
   // And a click that reaches the setting, not just prose about it.
   assert.equal(v.settingsSection, 'local-tools');
-  assert.match(v.action, /ai-toolkit Python interpreter/);
+  assert.equal(v.action, 'Choose Python');
+  assert.equal(v.settingsFocus, 'aitoolkit-python');
   // The section id is a real Settings route, not a hopeful string.
   const registry = fs.readFileSync(new URL('../components/settings/registry.js', import.meta.url), 'utf8');
   const known = new Set([...registry.matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]));
@@ -715,7 +716,7 @@ test('the no-interpreter verdict names that installer too, both doors still open
   assert.match(v.body, /manager install/);
   assert.match(v.body, /driver/i);
   // The Psyko_2000 lesson holds: the borrowed-interpreter door stays a peer.
-  assert.match(v.body, /already run ai-toolkit with/i);
+  assert.match(v.body, /use an existing interpreter/i);
 });
 
 // `manager/` landed upstream on 2026-07-27. On an older checkout the command is
@@ -729,14 +730,14 @@ test('the manager command is presented as live only on a checkout that has it', 
     trainStep({ valid: false, dir_valid: true, has_manager: false }), DIR);
   assert.notEqual(withIt.body, without.body, 'the flag must change what is said');
   // Present: run it. Absent: update first, and never an unqualified "run this".
-  assert.match(withIt.body, /running `python -m manager install` from there/);
-  assert.doesNotMatch(without.body, /running `python -m manager install` from there/);
-  assert.match(without.body, /updating ai-toolkit first/i);
+  assert.match(withIt.body, /Run `python -m manager install` in the ai-toolkit folder/);
+  assert.doesNotMatch(without.body, /Run `python -m manager install` in the ai-toolkit folder/);
+  assert.match(without.body, /Update ai-toolkit first/i);
   assert.match(without.body, /since July 2026/);
   // Both keep the peer route and the reason the choice matters at all.
   for (const body of [withIt.body, without.body]) {
     assert.match(body, /driver/i);
-    assert.match(body, /already run ai-toolkit with/i);
+    assert.match(body, /use an existing interpreter/i);
     assert.match(body, /python_embeded/);
   }
 });
@@ -951,7 +952,7 @@ test('a ready JoyCaption lifts the Ollama gate', () => {
   const caps = { ollama: { reachable: false, installed: false } };
   const blocked = ollamaStepOf(caps);
   assert.equal(blocked.joycaptionReady, false);
-  assert.match(ollamaGateReason(blocked), /isn't installed/);
+  assert.match(ollamaGateReason(blocked), /Install Ollama and start it on port 11434/);
 
   const withJoy = ollamaStepOf({ ...caps, captioners: { joycaption: true } });
   assert.equal(withJoy.joycaptionReady, true);
@@ -961,9 +962,9 @@ test('a ready JoyCaption lifts the Ollama gate', () => {
 
 test('the gate still holds on states the user can act on right here', () => {
   const missing = { status: 'available', reachable: false, installed: false };
-  assert.match(ollamaGateReason(missing), /isn't installed/);
+  assert.match(ollamaGateReason(missing), /Install Ollama and start it on port 11434/);
   const stopped = { status: 'available', reachable: false, installed: true };
-  assert.match(ollamaGateReason(stopped), /not running/);
+  assert.match(ollamaGateReason(stopped), /Start Ollama to continue/);
   assert.equal(ollamaGateReason({ status: 'skipped', disabled: true }), null);
 });
 

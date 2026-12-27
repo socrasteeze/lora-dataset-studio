@@ -10,7 +10,7 @@ export default function AutoContinuePanel({ session, ready, busy, error, directi
     <section aria-label="Auto continuation" data-testid="auto-continue-panel"
       className="lds-section space-y-2 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-content">Auto continuation <HelpBadge topic="video-auto-continue" /></h3>
+        <h3 className="text-sm font-semibold text-content">Auto Continuation <HelpBadge topic="video-auto-continue" /></h3>
         {session && <span className="text-xs text-content-muted">
           From clip #{session.root_clip_id} · {session.completed} added{session.max_clips ? ` / ${session.max_clips}` : ''}
         </span>}
@@ -24,8 +24,7 @@ export default function AutoContinuePanel({ session, ready, busy, error, directi
       )}
       {session?.panel_lora && (
         <p className="text-xs text-amber-200" data-testid="auto-continue-panel-lora">
-          The panel’s {String(session.panel_lora).split('/').pop()} was not used: a take keeps its chain’s LoRA.
-          To change character, render one part by hand with the other LoRA, then continue from it.
+          The panel’s {String(session.panel_lora).split('/').pop()} was not used: a take keeps its chain’s LoRA. To switch, render one part by hand with the other LoRA, then continue from it.
         </p>
       )}
       <p role="status" className="text-xs text-content-muted">{ready ? autoPhaseLabel(session) : 'Reading Auto status'}</p>
@@ -47,16 +46,15 @@ export default function AutoContinuePanel({ session, ready, busy, error, directi
       {!valid && <p role="alert" className="text-xs text-red-300">Enter a whole number from 0 to 10000.</p>}
       <p className="text-xs text-content-muted">
         {referenceMode
-          ? 'Auto continuation uses image-to-video clips. Switch to From an image to start a new loop; an existing loop keeps its captured settings and can still be stopped here. '
+          ? 'Start loops in From an Image. Active loops keep their settings. '
           : 'Uses the current render settings and the motion model chosen under ⚙. '}
-        Each next clip starts from the previous clip’s last frame.
-        Auto keeps running if you leave this page. Uncheck Auto to finish the current clip and stop.
+        Auto continues after you leave. Turn it off to stop after the current clip.
       </p>
       {(error || session?.error) && <p role="alert" className="break-words text-xs text-red-300">{error || session.error}</p>}
       <div className="flex flex-wrap gap-2">
         {session && changed && <button type="button" onClick={onApply} disabled={busy || !ready || !valid}
           className="min-h-10 rounded-lg border border-border px-3 text-xs text-content disabled:opacity-40">
-          Apply to next clips
+          Apply
         </button>}
         {/* A PAUSED take (a restart, a failed step) is not over: it can Resume,
             and it must be able to END — without this button the only way out

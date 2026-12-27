@@ -77,7 +77,7 @@ export default function Tile({ img, bankId, selected, shape, fit = 'fit', onTogg
         )}
       </div>
       <button type="button" onClick={onReview}
-        title="Review from this image · full size, one at a time, with Keep/Reject/Skip"
+        title="Review Image"
         aria-label={`Review from ${img.name}`}
         className="block h-[18px] w-full whitespace-nowrap bg-teal-700 text-2xs font-semibold text-white hover:bg-teal-800">
         <span aria-hidden="true">▶</span> Review

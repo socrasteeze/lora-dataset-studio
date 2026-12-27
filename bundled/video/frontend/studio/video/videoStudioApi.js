@@ -104,11 +104,11 @@ export const clipComparisonUrl = (id) => `${VIDEO_STUDIO_BASE}/clip/${id}/compar
  * is the node's vocabulary, not a user's, and the only decision here is how
  * much prompt fidelity to trade for speed. */
 export const SPARSE_CHOICES = [
-  { value: '', label: 'Off', hint: 'Dense attention · the reference render.' },
+  { value: '', label: 'Off', hint: 'Dense attention' },
   { value: 'conservative', label: 'Conservative',
-    hint: 'Faster, edges of the schedule kept dense. Safest with a prompt that matters.' },
+    hint: 'Dense first and last steps' },
   { value: 'default', label: 'Default',
-    hint: 'The node author\'s defaults · roughly 1.6× faster.' },
+    hint: 'About 1.6× faster' },
   { value: 'max', label: 'Max',
     hint: 'Sparse on every pass, including the one that sets the composition. '
         + 'Fastest, and the prompt is followed less closely.' },

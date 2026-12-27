@@ -52,12 +52,11 @@ export default function SmoothDialog({ clip, busy, onSmooth, onClose }) {
         <header className="shrink-0 space-y-1 border-b border-border p-4">
           <h2 className="flex items-center gap-2 text-base font-bold text-content">
             <Waves aria-hidden="true" className="h-4 w-4" />
-            Smooth clip #{clip.id}
+            Smooth Clip #{clip.id}
             <HelpBadge topic="video-smooth-rate" />
           </h2>
           <p className="text-sm text-content-muted">
-            Frames are added between the existing ones, keeping the motion speed at the rate
-            you pick. Audio is kept when present. A NEW clip in the list; this one stays as it is.
+            Saves a new clip with the original audio.
           </p>
         </header>
 
@@ -83,12 +82,11 @@ export default function SmoothDialog({ clip, busy, onSmooth, onClose }) {
             {costLine}
           </p>
           {tooFewFrames && <p role="alert" className="text-xs text-content-muted">
-            Smooth needs at least 2 frames in the source clip.
+            Requires at least two frames.
           </p>}
           <p className="text-2xs text-content-subtle">
-            Whole factors only: the interpolator writes 1, 2 or 3 frames between each pair. Any other
-            rate would mean dropping frames unevenly afterwards, which reads as judder.
-            {' '}The saved video can be slightly shorter, by less than one source frame.
+            Only 2×, 3× and 4× rates are supported.
+            {' '}Output may be shorter by less than one frame.
           </p>
         </div>
 

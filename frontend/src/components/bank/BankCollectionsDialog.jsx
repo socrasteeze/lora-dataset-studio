@@ -194,7 +194,7 @@ export default function BankCollectionsDialog({ bankId, bankName, initialIds = [
             <Button disabled={busy} onClick={() => setConfirmDelete(true)}>Delete Collection</Button>
           </div>
           {confirmDelete && <div className="space-y-2 rounded border border-rose-400/50 p-2">
-            <p className="text-xs text-content">Delete this collection? Images and other collections remain.</p>
+            <p className="text-xs text-content">Delete collection? Images and other collections stay.</p>
             <div className="grid grid-cols-2 gap-2">
               <Button disabled={busy} onClick={() => apply('delete')}>Delete Collection</Button>
               <Button disabled={busy} onClick={() => setConfirmDelete(false)}>Cancel</Button>
@@ -204,7 +204,7 @@ export default function BankCollectionsDialog({ bankId, bankName, initialIds = [
         <div className="p-3">
           {current && !ready && <p className="text-sm text-content-muted">Loading members</p>}
           {ready && count === 0 && <p className="text-sm text-content-muted">This collection is empty.</p>}
-          {members.some((member) => member.missing || unavailable.has(member.id)) && <p className="mb-2 text-xs text-amber-300">Unavailable sources remain members. Promotion skips missing sources.</p>}
+          {members.some((member) => member.missing || unavailable.has(member.id)) && <p className="mb-2 text-xs text-amber-300">Promotion skips unavailable sources without removing them.</p>}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
             {members.map((member) => <label key={member.id} className="min-w-0 cursor-pointer overflow-hidden rounded border border-border">
               <span className="flex aspect-square items-center justify-center bg-black/40">
@@ -242,8 +242,8 @@ export default function BankCollectionsDialog({ bankId, bankName, initialIds = [
               onClick={() => apply('split', { image_ids: [...selection], ...(target
                 ? { target_id: target.id, target_revision: target.revision } : { name: newName }) })}>Split Selected</Button>
           </div>
-          {targetId && !target && <p role="alert" className="pt-2 text-xs text-rose-300">Destination collection is unavailable. Reload or choose another.</p>}
-          {!target && selection.size > 0 && <p className="pt-2 text-xs text-content-muted">For a new split, enter its name in the New collection name field.</p>}
+          {targetId && !target && <p role="alert" className="pt-2 text-xs text-rose-300">Collection unavailable. Reload or choose another.</p>}
+          {!target && selection.size > 0 && <p className="pt-2 text-xs text-content-muted">Enter a new collection name to split.</p>}
           </details>
           <div className="flex flex-wrap items-center gap-2">
             <Button disabled={busy || offset === 0} onClick={() => setOffset((old) => old - PAGE_SIZE)}>Previous</Button>

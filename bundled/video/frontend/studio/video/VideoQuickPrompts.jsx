@@ -69,11 +69,11 @@ export default function VideoQuickPrompts({ mode, onAppend, hasReferenceImages =
       </div>
 
       <span className="text-2xs text-content-subtle">
-        Each chip adds a line · stack a scenario, a camera move and an audio bed.
+        Each preset adds one line.
         {mode === 'ref2va'
-          ? (hasReferenceImages ? ' Picture 1 supplies the visual subject. Edit the tags to use your other references.' : ' Add picture references to use their identity; these presets currently describe the scene without a picture tag.')
+          ? (hasReferenceImages ? ' Picture 1 sets the subject.' : ' Add pictures to use identity tags.')
           : mode === 't2v'
-          ? ' Text-to-video: the presets drop their reference to a start frame, since there is none.'
+          ? ' Text-to-video omits start frames.'
           : ' The scenarios point at your start frame the way H3’s own template does.'}
       </span>
     </section>

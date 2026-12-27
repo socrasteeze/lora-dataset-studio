@@ -126,7 +126,7 @@ export default function ResolutionSelector({
         </span>
         {overTrain && (
           <span className="text-2xs text-amber-400/90 normal-case tracking-normal leading-snug">
-            Beyond ~1.5× the training resolution, Krea/Z-Image may soften, duplicate or OOM on the GPU.
+            Above 1.5× training size, Krea/Z-Image may blur, duplicate details or exceed GPU memory.
           </span>
         )}
       </div>

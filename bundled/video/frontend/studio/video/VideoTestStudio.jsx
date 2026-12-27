@@ -712,7 +712,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
   const perPictureReady = mode === 'i2v' && promptMode === 'per-image' && sources.length > 1;
   const blocked = invalidRefmods || busy || !!motionBusy || reference.staging || needsImage || needsReferences || referenceProfileMissing || removedReference || (!prompt.trim() && !perPictureReady);
   const reason = invalidRefmods ? 'RefMods accept identity images only. Remove video or audio references.' : needsReferences ? (useRefmods ? 'Add an identity image.' : 'Add an image, video or audio reference.')
-    : referenceProfileMissing ? 'Install the selected reference profile from Setup, then refresh this panel.'
+    : referenceProfileMissing ? 'Install the profile in Setup and refresh.'
       : removedReference ? `The motion contains ${removedReference[0]}. Edit this mention before generating.` : needsImage
     ? 'Pick a start frame, add an identity reference, or switch to text-only.'
     : (!prompt.trim() && !perPictureReady ? 'Describe the motion first.' : null);
@@ -892,7 +892,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
   const toggleAuto = async (clip, checked) => {
     if (!checked) { await stopAuto(); return; }
     if (!canAutoContinue(clip, mode)) {
-      toast.info('Auto continuation uses image-to-video clips. Switch to From an image to start a loop.'); return;
+      toast.info('Select From an Image to start a loop.'); return;
     }
     const limit = autoLimit(autoMaxClips);
     if (limit === null) { toast.error('Choose a whole number of clips, or 0 for no limit.'); return; }
@@ -927,7 +927,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
           MiniMax H3 · beta
         </span>
         <span className="hidden text-xs text-content-subtle sm:inline">
-          {isReference ? 'One clip from your references · keep identities, motion and sound together.'
+          {isReference ? 'One clip per reference set.'
             : 'One clip per start frame · compare in time, same seed, one dial changed.'}
         </span>
       </header>
@@ -940,9 +940,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
         <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm">
           <p className="font-semibold text-amber-200">This lane is not installed yet</p>
           <p className="mt-1 text-content-muted">
-            {(options.missing_weights || []).filter((m) => m.required).length} required
-            file(s) are missing · about 39.5 GB in total. Install them from the
-            Setup screen, under 🎬 Video Test Studio.
+            {(options.missing_weights || []).filter((m) => m.required).length} files missing. Install in Setup › 🎬 Video Test Studio (about 39.5 GB total).
           </p>
           <ul className="mt-1 list-disc pl-5 text-2xs text-content-subtle">
             {(options.missing_weights || []).filter((m) => m.required).map((m) => (
@@ -963,8 +961,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
           <p className="font-semibold text-amber-200">{launchAdvice.title}</p>
           <p className="mt-1 text-content-muted">
             The video weights (about {options.launch_advice.weights_gb} GB) are then kept in
-            system RAM, and the machine running ComfyUI has {options.launch_advice.ram_total_gb} GB
-            · clips take minutes instead of seconds while models page in and out.{' '}
+            system RAM, and the machine running ComfyUI has {options.launch_advice.ram_total_gb} GB. Rendering may take minutes.{' '}
             {launchAdvice.action}
           </p>
         </div>
@@ -1051,7 +1048,6 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
               </button>
               <button type="button" onClick={enhanceMotion}
                 disabled={busy || reference.staging || !!motionBusy || !prompt.trim()}
-                title="Rewrite what is written with more of the detail a sampler can use"
                 className="min-h-10 rounded-lg border border-border px-2 py-1 text-2xs text-content-muted hover:text-content disabled:opacity-40 lg:min-h-0">
                 {motionBusy === 'enhance' ? '' : '✨ Enrich'}
               </button>
@@ -1071,23 +1067,21 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
                   the moment somebody wonders about them, not permanently
                   beside the buttons that use them. */}
               <button type="button" onClick={() => setModelOpen(true)}
-                title="Which model writes the motion"
+                title="Motion Model"
                 aria-label="Which model writes the motion"
                 className="min-h-10 rounded-lg border border-border px-2 py-1 text-2xs text-content-muted hover:text-content lg:min-h-0">
                 ⚙
               </button>
             </span>
             <textarea id="vs-motion-text" value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={5}
-              placeholder={isReference ? 'The person in <Picture 1> wears the outfit from <Picture 2> and follows the movement in <Video 1>'
-                : 'What happens in the shot · she turns her head and smiles, the camera pushes in slowly'}
+              placeholder={isReference ? '<Picture 1> wears the outfit from <Picture 2> and moves like <Video 1>'
+                : 'She turns and smiles as the camera moves closer.'}
               className="w-full resize-y rounded-lg border border-border bg-app px-2.5 py-2 text-sm text-content" />
             <span className="text-2xs text-content-subtle">
-              {isReference ? 'Name the tags above to say what each reference contributes. Auto and Enrich read the references together and keep those roles in H3’s reference prompt.' : <>Describe the movement, not the picture: the start frame already says
-              what the scene looks like. ✨ Auto and ✨ Enrich answer in H3’s own
-              three-field prompt, paced to the clip length you set.</>}
+              {isReference ? 'Use each reference tag to describe its role.' : <>Describe the motion.</>}
             </span>
             {isReference && reference.references.some((r) => r.kind === 'audio' || (r.kind === 'video' && r.include_audio)) && (
-              <p className="text-2xs text-amber-200">The prompt writer does not transcribe reference audio. Describe speech, rhythm or ambience in its role; the audio still conditions the generated clip.</p>
+              <p className="text-2xs text-amber-200">The writer cannot transcribe audio. Describe its role.</p>
             )}
             {writerNotice && <p role="status" className="text-xs text-amber-200">{writerNotice}</p>}
             {/* 🎬 Shots. The server has always known how to cut a clip into
@@ -1125,7 +1119,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
                   ? `Too short to cut: ${shotsCapNote}. Lengthen the clip for timecoded shots.`
                   : opts.shots > 1
                     ? `${opts.shots} shots: ✨ cuts the clip evenly, each cut written as “[Shot K] At mm:ss.mmm, the camera cuts to”.`
-                    : `One continuous take: no cuts, no timecodes. Pick 2 or more for timecoded shots${
+                    : `Select two or more for timecodes.${
                       shotsCap < SHOT_CHOICES.length ? ` (${shotsCapNote})` : ''}.`}
               </span>
             </div>
@@ -1144,9 +1138,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
               <span className="min-w-0">
                 <span className="font-semibold text-content">✨ Enrich at launch</span>
                 <span className="block">
-                  Rewrites the motion with more detail when you press Generate,
-                  and the clip records what actually ran · your field is left as
-                  you typed it.
+                  The clip saves the rewritten prompt. Your text stays unchanged.
                 </span>
               </span>
             </label>
@@ -1167,8 +1159,8 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
                 </div>
                 <span className="text-content-muted">
                   {promptMode === 'per-image'
-                    ? 'Before anything is queued, ✨ reads each picture and writes its prompt: your motion enriched with it, or a proposal from the picture alone when the field is empty. One short call per picture, while ComfyUI is idle.'
-                    : 'Every clip runs the motion above, on one seed: the clips differ by their picture and nothing else.'}
+                    ? '✨ Writes one prompt per picture before queuing.'
+                    : 'All clips share the same motion and seed.'}
                 </span>
               </div>
             )}
@@ -1196,7 +1188,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
             {removedReference && (
               <button type="button" onClick={editRemovedReference}
                 className="min-h-10 text-left text-xs text-primary underline lg:min-h-0">
-                Edit missing reference in Motion
+                Edit Reference
               </button>
             )}
           </div>
@@ -1205,7 +1197,7 @@ export default function VideoTestStudio({ datasetId = null } = {}) {
 
       <section id="vs-clips" className="flex flex-col gap-2 scroll-mt-16">
         <h2 className="font-mono text-2xs uppercase tracking-[0.18em] text-content-subtle">
-          Clips · newest first
+          Clips
         </h2>
         <AutoContinuePanel session={auto.session} ready={auto.ready} busy={auto.busy} error={auto.error}
           referenceMode={isReference}

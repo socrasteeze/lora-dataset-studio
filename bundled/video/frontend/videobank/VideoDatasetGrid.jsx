@@ -72,7 +72,7 @@ export default function VideoDatasetGrid({
                   captioned tile would drown the three that still need one. */}
               {!hasCaption(clip) && (
                 <span className="pointer-events-none absolute left-1 top-1 rounded bg-amber-600/90 px-1 text-2xs font-bold text-white"
-                  title="No caption · this clip trains on the trigger word alone">
+                  title="No caption. Training uses only the trigger word.">
                   no caption
                 </span>
               )}

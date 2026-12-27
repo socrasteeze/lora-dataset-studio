@@ -22,7 +22,7 @@ function review(watermarkState) {
 
 test('Review starts with the normal controls and compact crop tools', () => {
   const markup = review('unchecked')
-  assert.match(markup, /<button[^>]*>Trim borders<\/button><button[^>]*disabled=""[^>]*>Dup &amp; Crop<\/button>/)
+  assert.match(markup, /<button[^>]*>Trim Borders<\/button><button[^>]*disabled=""[^>]*>Dup &amp; Crop<\/button>/)
   assert.match(markup, /Back<kbd[^>]*>↓<\/kbd>/)
   assert.match(markup, /✕ Reject[\s\S]*⏭ Skip[\s\S]*✓ Keep/)
   assert.match(markup, /aria-label="Crop aspect ratio"/)
@@ -73,7 +73,7 @@ test('Dup & Crop copies first, crops the same image and then keeps it', async (t
     assert.equal(row.props.className, 'grid grid-cols-2 gap-2')
     assert.ok(!block.props.inert && !row.props.inert)
     const buttons = Children.toArray(row.props.children)
-    assert.deepEqual(buttons.map(button => button.props.children), ['Trim borders', 'Dup & Crop'])
+    assert.deepEqual(buttons.map(button => button.props.children), ['Trim Borders', 'Dup & Crop'])
     assert.equal(buttons[1].props.className, buttons[0].props.className)
     assert.equal(buttons[1].props.disabled, false)
     const cropRow = Children.toArray(grid.props.children).at(-1)

@@ -180,7 +180,7 @@ test('a selection retargets ↩ Revert at the selection, not the whole bank', ()
 test('one selected image uses singular copy and leaves improve available', () => {
   const html = panel({ payload: payload(1, 0, 0), selectedIds: [1] })
   assert.match(html, />1 image</)
-  assert.match(html, /<button(?![^>]*disabled="")[^>]*>✨ Upscale &amp; improve<\/button>/)
+  assert.match(html, /<button(?![^>]*disabled="")[^>]*>✨ Upscale &amp; Improve<\/button>/)
 })
 
 test('the feature is announced and documented', () => {

@@ -28,7 +28,7 @@ export default function BankSemanticEngine({ state, disabled = false,
     <fieldset className="lds-section py-3 space-y-2"
       disabled={disabled || switching || live}>
       <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-content-muted">
-        Semantic engine
+        Semantic Engine
       </legend>
       {/* The choice and its readiness share a line where the width allows. */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -78,9 +78,8 @@ export default function BankSemanticEngine({ state, disabled = false,
           </p>}
           {onPickPython && (
             <Button type="button" size="md" onClick={onPickPython}
-              disabled={disabled || switching || live}
-              title="Inspect, test or change the Python used by the SigLIP 2 index">
-              Manage SigLIP 2 Python
+              disabled={disabled || switching || live}>
+              SigLIP 2 Python
             </Button>
           )}
         </div>

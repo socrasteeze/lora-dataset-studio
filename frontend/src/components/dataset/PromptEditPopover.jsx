@@ -55,7 +55,7 @@ export default function PromptEditPopover({ initialPrompt = '', onSubmit, onClos
       <div role="dialog" aria-modal="true" aria-label="Edit prompt & regenerate"
         className="w-full max-w-[20rem] max-h-[85vh] overflow-y-auto rounded-lg border border-border bg-surface-overlay p-3 shadow-2xl flex flex-col gap-2"
         onClick={(e) => e.stopPropagation()}>
-        <span className="text-2xs uppercase text-content-muted">Edit prompt &amp; regenerate</span>
+        <span className="text-2xs uppercase text-content-muted">Edit &amp; Regenerate</span>
         <textarea ref={areaRef} value={text} onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Escape') { e.preventDefault(); dismiss(); }

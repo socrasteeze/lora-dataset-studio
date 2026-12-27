@@ -561,7 +561,7 @@ export default function GalleryPage() {
             <button type="button" data-testid="gallery-download-files"
               onClick={runFiles} disabled={!!filesProgress}
               aria-busy={!!filesProgress}
-              title="Save each selected image as its own file · no archive to unpack; your browser may ask once to allow multiple downloads"
+              title="Your browser may request permission for multiple downloads."
               className={`${btnClass({ size: 'sm', noShrink: true })} hover:border-indigo-400/50`}>
               {filesProgress
                 ? `Saving ${Math.min(filesProgress.done + 1, filesProgress.total)}/${filesProgress.total}`
@@ -629,7 +629,7 @@ export default function GalleryPage() {
         onClose={() => setZoomIndex(null)}
         onImprove={canImproveCanvasImage(zoom) ? improveImage : undefined}
         actions={zoom && <details key={zoom.id} className="w-full min-w-0">
-          <summary className="min-h-10 cursor-pointer whitespace-nowrap py-2">Face swap</summary>
+          <summary className="min-h-10 cursor-pointer whitespace-nowrap py-2">Face Swap</summary>
           <FaceSwapForm render={zoom} onSaved={image => {
             setFeed(cur => ({ ...cur, images: mergeGalleryHead(cur.images, [image]),
               count: cur.count + (cur.images.some(row => row.id === image.id) ? 0 : 1) }));

@@ -139,10 +139,10 @@ export default function CoveragePanel({ coverage, semanticEngine, semanticLabel,
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={onBalance || undefined} disabled={!onBalance}
           title={onBalance
-            ? 'Select a set spread evenly over the framings, instead of the top of one ranking'
+            ? 'Balances framing types.'
             : balanceReason}
           className="rounded-md border border-emerald-400/40 bg-emerald-500/10 px-2 py-0.5 text-xs text-content disabled:opacity-50 hover:bg-emerald-500/20">
-          ⚖️ Pick a balanced set
+          ⚖️ Balance Selection
         </button>
         {!onBalance && balanceReason && (
           <span className="text-2xs text-content-subtle">{balanceReason}</span>
@@ -150,10 +150,7 @@ export default function CoveragePanel({ coverage, semanticEngine, semanticLabel,
       </div>
       <VarietyAxes variety={coverage.variety} />
       <p className="text-2xs text-content-subtle">
-        Advice only · nothing is kept or rejected. Based on what the passes already computed:
-        the labels, your captions (words, not pixels · a shot the captioner never described is
-        invisible here, and “not smiling” still counts as a smile) and the {semanticLabel} semantic index.
-        Judged as a character source, like the framing target above.
+        Character estimates use labels, caption words and the {semanticLabel} index. Negated words still count.
       </p>
     </div>
   )

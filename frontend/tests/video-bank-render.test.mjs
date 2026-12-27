@@ -166,8 +166,8 @@ test('the lightbox renders its position and keeps its triage keys visible', () =
     bankId: 4, clip: CLIPS[1], onClose: () => {}, hasPrev: false, hasNext: true,
   })
   assert.ok(html.includes('0:41 · 0:46 (5.3s)'), 'the shot’s position in its source')
-  assert.match(html, /K to keep/)
-  assert.match(html, /R to reject/)
+  assert.match(html, /K Keep/)
+  assert.match(html, /R Reject/)
 })
 
 // ---- (2b) the retouch tools live UNDER that one player ----------------------
@@ -184,7 +184,7 @@ test('the retouch tools add NO second player', () => {
     onClose: () => {}, hasPrev: false, hasNext: false,
   })
   assert.equal(countTag(html, 'video'), 1, 'the lane holds ONE player, tools included')
-  assert.match(html, /Trim &amp; split this shot/)
+  assert.match(html, /Trim &amp; Split/)
 })
 
 test('the trim panel says the first frame is the i2v conditioning image', () => {
@@ -237,7 +237,7 @@ test('a probed file offers a hand cut even when it has no shots at all', () => {
       file_size: 400, probe_state: 'ok', detect_state: null, clips: 0 }],
     activeSourceId: null, onFilter: () => {}, onCut: () => {},
   })
-  assert.match(html, /Cut a shot by hand/)
+  assert.match(html, /Cut Manually/)
 })
 
 test('an UNPROBED file offers no hand cut — its length is not known yet', () => {
@@ -248,7 +248,7 @@ test('an UNPROBED file offers no hand cut — its length is not known yet', () =
       file_size: 400, probe_state: null, detect_state: null, clips: 0 }],
     activeSourceId: null, onFilter: () => {}, onCut: () => {},
   })
-  assert.ok(!html.includes('Cut a shot by hand'))
+  assert.ok(!html.includes('Cut Manually'))
 })
 
 // ---- (3) the capability strip names PIECES, never one verdict ---------------

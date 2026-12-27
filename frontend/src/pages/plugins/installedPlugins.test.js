@@ -17,7 +17,7 @@ test('the installed list names the plugin and its on-off control', () => {
   })))
   assert.match(html, /plugin-row-video/)
   assert.match(html, /Video/)
-  assert.match(html, /Turn off/)
+  assert.match(html, /Turn Off/)
   assert.match(html, /Settings for Video/)
 })
 
@@ -28,12 +28,12 @@ test('a locked browser shows the plugin admin token panel', async () => {
   }))
   assert.match(html, /id="plugin-administration"/)
   assert.match(html, /plugin-admin-token/)
-  assert.match(html, /Unlock plugin changes/)
+  assert.match(html, /Unlock Changes/)
 })
 
 test('an empty install says no plugin is installed', () => {
   const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(InstalledPlugins, { plugins: [] })))
-  assert.match(html, /No plugin installed yet/)
+  assert.match(html, /No plugins installed/)
 })
 
 const activePlugin = {
@@ -67,20 +67,20 @@ for (const [kind, reason] of [
     const html = renderWithProblems([{ plugin: 'video', reason }])
     assert.match(html, new RegExp(reason.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
     assert.match(html, /Reload Page/)
-    assert.doesNotMatch(html, /Active now/)
+    assert.doesNotMatch(html, />Active</)
   })
 }
 
 test('a backend-active plugin with no load problem still says Active now', () => {
   const html = renderWithProblems([])
-  assert.match(html, /Active now/)
+  assert.match(html, />Active</)
   assert.doesNotMatch(html, /Reload Page/)
-  assert.doesNotMatch(html, /Interface did not load/)
+  assert.doesNotMatch(html, /Interface Unavailable/)
 })
 
 test('plugin settings still explain a load failure and offer reload', () => {
   const src = readFileSync(new URL('../PluginSettingsPage.jsx', import.meta.url), 'utf8')
-  assert.match(src, /This plugin’s interface did not load\. Reload the page, or repair the plugin from Plugins\./)
+  assert.match(src, /Plugin interface unavailable\. Reload or repair the plugin\./)
   assert.match(src, />Reload Page</)
   assert.match(src, /window\.location\.reload\(\)/)
 })

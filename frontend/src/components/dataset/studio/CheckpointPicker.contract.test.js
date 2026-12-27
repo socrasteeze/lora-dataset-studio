@@ -7,8 +7,8 @@ const form = readFileSync(new URL('../../../hooks/useStudioForm.js', import.meta
 const panel = readFileSync(new URL('./RunSetupPanel.jsx', import.meta.url), 'utf8');
 
 test('the picker has independent Mine and Theirs groups', () => {
-  assert.match(picker, /Checkpoints to test/);
-  assert.match(picker, /Compare with other LoRAs/);
+  assert.match(picker, /Test Checkpoints/);
+  assert.match(picker, /Compare Other LoRAs/);
   assert.match(picker, /<details/);
   assert.match(picker, /useKleinGenerationLoras\(family\)/);
   assert.match(picker, /HelpBadge topic="studio-guest-checkpoints"/);

@@ -79,5 +79,5 @@ test('preparation reports model readiness and offers a capability recheck', () =
   }) })
   assert.match(html, /Ready · ComfyUI reports/)
   assert.doesNotMatch(html, />Prepare Qwen3-VL text encoder</)
-  assert.match(html, /Re-check preparation/)
+  assert.match(html, /Check Setup/)
 })

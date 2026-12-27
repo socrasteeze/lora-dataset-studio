@@ -29,8 +29,8 @@ export const TEMPORAL_MIN_WIDTH = 704
 
 export const TEMPORAL_MODES = Object.freeze([
   { id: 'auto', label: 'Auto', hint: `Keeps the frame history when the clip is at least ${TEMPORAL_MIN_WIDTH} px wide, still mode otherwise.` },
-  { id: 'on', label: 'Temporal', hint: 'Motion-aware: steadier across frames. Needs a clip at least 704 px wide.' },
-  { id: 'off', label: 'Still', hint: 'Every frame on its own. Works at any size; may shimmer a little on fine detail.' },
+  { id: 'on', label: 'Temporal', hint: 'Requires a width of at least 704 px.' },
+  { id: 'off', label: 'Still', hint: 'Any size. Fine detail may shimmer.' },
 ])
 
 /** The two starting points worth naming. "Keep tones" exists because at its

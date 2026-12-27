@@ -27,7 +27,7 @@ export default function ImproveFinishCard({ config, setField, configDefaults }) 
     <Card
       id="improve-finish"
       title="Klein finishing pass"
-      help="Colour, sharpening, and grain run on the CPU."
+      help="Colour, sharpening and grain use the CPU."
     >
       {!anyOn && (
         <p className="rounded border border-border-subtle bg-surface-subtle px-2 py-1.5 text-2xs text-content-subtle">
@@ -106,7 +106,7 @@ export default function ImproveFinishCard({ config, setField, configDefaults }) 
           step={0.05}
           value={grainSat}
           onChange={(e) => setField('improve', 'grain_saturation', Number(e.target.value))}
-          title="Zero is monochrome grain. Higher values add colour."
+          title="Zero gives monochrome grain."
           className="mt-1 w-full accent-primary"
         />
         <ResetToDefault label="Grain Colour" section="improve"

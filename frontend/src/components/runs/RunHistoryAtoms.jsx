@@ -62,7 +62,7 @@ export function RunThumb({ run, broken, onBroken }) {
   if (run.preview_url && !broken) {
     return (
       <a href={run.preview_url} target="_blank" rel="noreferrer"
-        title="Last sample this run generated (open full size)"
+        title="Open latest sample"
         className="relative block h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-border hover:border-indigo-400">
         {/* `?s=` on the img, nothing on the <a>: the card draws a 64-80 px
             square and the hub lists every run ever launched, so downloading a
@@ -89,10 +89,9 @@ export function PodKeptNote({ fullModel = false }) {
   return (
     <div role="alert"
       className="w-full rounded-md border border-amber-400/40 bg-amber-500/10 px-2.5 py-2 text-amber-200 text-2xs leading-relaxed">
-      <span className="font-semibold">⚠ Pod kept for manual checkpoint recovery</span> · it keeps
-      billing until reaped. {fullModel
-        ? 'Verify or recover the full-model weights on Hugging Face before the recovery window expires.'
-        : 'Download its LoRA, then it is cleaned up automatically after the recovery window.'}
+      <span className="font-semibold">⚠ Pod kept for checkpoint recovery</span> · Billing continues until cleanup. {fullModel
+        ? 'Verify or recover the weights on Hugging Face before recovery expires.'
+        : 'Download the LoRA before automatic cleanup.'}
     </div>
   );
 }
@@ -133,7 +132,7 @@ function DenseLocalStatus({ run, onFetch, fetching = false }) {
       {(canFetch || fetching) && (
         <button type="button" onClick={() => onFetch(run, fetching)}
           className="mt-1.5 block rounded-md border border-sky-300/50 bg-sky-400/10 px-2.5 py-1 font-semibold text-sky-50 hover:bg-sky-400/20">
-          {fetching ? 'Stop fetching (what landed is kept)' : 'Fetch to this computer'}
+          {fetching ? 'Stop Fetching' : 'Fetch Locally'}
         </button>
       )}
     </div>
@@ -175,22 +174,22 @@ export function FullArtifactStatus({ run, onRecheck, rechecking = false,
         {view.href && (
           <a href={view.href} target="_blank" rel="noreferrer"
             className="mt-1 inline-block font-semibold text-sky-200 underline hover:text-sky-100">
-            Open private model on Hugging Face ↗
+            Hugging Face Model ↗
           </a>
         )}
         {!view.href && view.repositoryHref && (
           <a href={view.repositoryHref} target="_blank" rel="noreferrer"
-            title="This link only opens the repository; the model weights have not been verified yet"
+            title="Model weights remain unverified."
             className="mt-1 inline-block font-semibold text-amber-100 underline hover:text-white">
-            Inspect Hugging Face repository (delivery not verified) ↗
+            Unverified Repository ↗
           </a>
         )}
         {canRecheck && (
           <button type="button" onClick={() => onRecheck(run)} disabled={rechecking}
             className="mt-1.5 block rounded-md border border-amber-300/50 bg-amber-400/10 px-2.5 py-1 text-amber-50 font-semibold hover:bg-amber-400/20 disabled:opacity-40">
             {rechecking
-              ? (view.cleanupPending ? 'Cleaning up pod' : 'Verifying Hugging Face delivery')
-              : (view.cleanupPending ? 'Retry pod cleanup' : 'Verify Hugging Face delivery')}
+              ? (view.cleanupPending ? 'Cleaning Up Pod' : 'Verifying Delivery')
+              : (view.cleanupPending ? 'Retry Pod Cleanup' : 'Verify Delivery')}
           </button>
         )}
       </div>
@@ -227,7 +226,7 @@ export function RecipeWarning({ run }) {
       className="w-full rounded-md border border-amber-400/40 bg-amber-500/10 px-2.5 py-2 text-amber-200 text-2xs leading-relaxed">
       <span className="font-semibold">⚠ Z-Image recipe warning:</span> {run.recipe_warning}
       {replayBlocked && (
-        <span className="font-semibold"> Retry and Continue are disabled; start a fresh validated run.</span>
+        <span className="font-semibold"> Start a new validated run. Retry and Continue are unavailable.</span>
       )}
     </div>
   );

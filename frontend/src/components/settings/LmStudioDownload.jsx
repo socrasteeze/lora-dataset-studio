@@ -89,8 +89,8 @@ export default function LmStudioDownload({ refreshCaps, toast }) {
       {running && (
         <p role="status" aria-live="polite" className="text-xs text-content-muted">
           Downloading <span className="font-mono">{job.model}</span>
-          {Number.isFinite(job.progress) ? ` · ${job.progress}%` : ''} The download runs
-          inside LM Studio, so leaving this page does not stop it.
+          {Number.isFinite(job.progress) ? ` · ${job.progress}%` : ''} Downloads continue
+          in LM Studio after you leave.
         </p>
       )}
       {job?.state === 'error' && job.error && (
@@ -98,8 +98,7 @@ export default function LmStudioDownload({ refreshCaps, toast }) {
       )}
       {job?.state === 'done' && (
         <p className="text-xs text-emerald-400">
-          ✓ <span className="font-mono">{job.model}</span> is downloaded · it loads by
-          itself the first time a pass needs it.
+          ✓ <span className="font-mono">{job.model}</span> downloaded. It loads on first use.
         </p>
       )}
     </div>

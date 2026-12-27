@@ -28,11 +28,11 @@
 export const VIDEO_DATASET_SECTIONS = [
   { id: 'import', title: 'Add videos', icon: 'upload', eyebrow: 'sources',
     helpTopic: 'video-dataset-import', when: 'takesVideos',
-    description: 'Add video files or scan a website and import the clips you choose.',
+    description: 'Local files or web imports',
     panels: [{ id: 'sources', title: 'Import videos', targetId: 'vds-import-sources', when: 'always' }] },
   { id: 'clips', title: 'Clips', icon: 'clapperboard', eyebrow: 'overview',
     helpTopic: 'video-dataset-clips',
-    description: 'Every clip in the set · play one, read what it will train as, and drop the ones that should never have been cut.',
+    description: 'Removing a clip excludes it from training.',
     panels: [
       { id: 'review', title: 'Review clips', targetId: 'vds-clips-review', when: 'always' },
       { id: 'bulk', title: 'Bulk actions', targetId: 'vds-clips-bulk', when: 'hasSelection' },
@@ -41,7 +41,7 @@ export const VIDEO_DATASET_SECTIONS = [
     helpTopic: 'video-dataset-captions',
     // Said here because it is the one fact that makes this section different
     // from the image one: the trainer reads the FILE, never our database.
-    description: 'Captions are what training reads each clip by. Every save here rewrites the .txt sitting next to the .mp4 · that file is what the trainer opens.',
+    description: 'Saving overwrites the matching .txt file.',
     panels: [
       { id: 'list', title: 'Edit captions', targetId: 'vds-captions-list', when: 'always' },
       // On CLIPS, not on captions. The prefix operation is written for the
@@ -55,13 +55,13 @@ export const VIDEO_DATASET_SECTIONS = [
   // it is not in the rail at all — see visibleVideoDatasetSections.
   { id: 'references', title: 'References', icon: 'paperclip', eyebrow: 'identity',
     helpTopic: 'video-dataset-references', when: 'requiresReferences',
-    description: 'The identity images this target trains against. Without them the trainer runs unconditioned in silence, so the server refuses the launch instead.',
+    description: 'Training requires identity images.',
     panels: [
       { id: 'attach', title: 'Attach references', targetId: 'vds-references-attach', when: 'always' },
     ] },
   { id: 'training', title: 'Training', icon: 'graduation-cap', eyebrow: 'train',
     helpTopic: 'video-dataset-training',
-    description: 'Turn the clips into a video LoRA on this machine.',
+    description: 'Local training',
     panels: [
       { id: 'launch', title: 'Launch & progress', targetId: 'vds-training-launch', when: 'always' },
     ] },
@@ -73,13 +73,13 @@ export const VIDEO_DATASET_SECTIONS = [
   // section says "no checkpoints yet" where a vanished entry says nothing.
   { id: 'checkpoints', title: 'Checkpoints & LoRAs', icon: 'package', eyebrow: 'results',
     helpTopic: 'video-dataset-checkpoints',
-    description: 'Every save either lane brought back, step by step · download it, deploy it into ComfyUI, train further from it, or clear it. A Wan 2.2 save is two files at one step, and they travel together here.',
+    description: 'Wan 2.2 checkpoints pair two files per step.',
     panels: [
       { id: 'manager', title: 'Saves & LoRAs', targetId: 'vds-checkpoints-manager', when: 'always' },
     ] },
   { id: 'studio', title: 'Studio', icon: 'sliders-horizontal', eyebrow: 'test',
     helpTopic: 'video-dataset-studio',
-    description: 'Judge a deployed video LoRA on the clip it renders, not on its loss curve · the Video tab of the Test Studio, next door.',
+    description: 'Deploy a LoRA before previewing it.',
     panels: [
       { id: 'launcher', title: 'Open Studio', targetId: 'vds-studio-launcher', when: 'always' },
     ] },

@@ -16,10 +16,10 @@ export function PluginAdminLock({ value, onChange, onUnlock, checking, rejected 
   return (
     <section id="plugin-administration" aria-labelledby="plugin-administration-title"
       className="space-y-3 rounded-lg border border-primary/40 bg-primary/5 p-4 text-sm">
-      <h2 id="plugin-administration-title" className="font-semibold">Plugin installation is locked</h2>
+      <h2 id="plugin-administration-title" className="font-semibold">Plugin Installation Locked</h2>
       <p>Plugin changes require admin access.</p>
       <form onSubmit={onUnlock} className="space-y-2">
-        <label htmlFor="plugin-admin-token" className="block font-medium">Plugin admin token</label>
+        <label htmlFor="plugin-admin-token" className="block font-medium">Plugin Admin Token</label>
         <div className="flex flex-wrap items-center gap-2">
           <PasswordInput label="Admin Token" id="plugin-admin-token" autoComplete="off" required minLength={32}
             value={value} onChange={event => onChange(event.target.value)}
@@ -27,11 +27,11 @@ export function PluginAdminLock({ value, onChange, onUnlock, checking, rejected 
             className="min-h-10 min-w-0 flex-1 rounded border border-border bg-surface px-3" />
           <button type="submit" disabled={checking}
             className="min-h-10 rounded-md border border-primary bg-primary px-3 py-2 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
-            {checking ? 'Checking token' : 'Unlock plugin changes'}
+            {checking ? 'Checking Token' : 'Unlock Changes'}
           </button>
         </div>
-        <p id="plugin-admin-token-hint" className="text-xs text-content-muted">Use the plugin admin token. Reloading clears it.</p>
-        {rejected && <p role="alert" className="text-amber-500">This token was not accepted. Check that it matches LDS_PLUGIN_ADMIN_TOKEN on the computer running LDS.</p>}
+        <p id="plugin-admin-token-hint" className="text-xs text-content-muted">Reloading clears the token.</p>
+        {rejected && <p role="alert" className="text-amber-500">Invalid token. Check LDS_PLUGIN_ADMIN_TOKEN on the host.</p>}
       </form>
     </section>
   )
@@ -160,7 +160,7 @@ export default function PluginsPage() {
   }
 
   const remove = async (plugin) => {
-    if (!window.confirm(`Remove ${plugin.name} after restarting? Its data will be kept and reused when you reinstall it.`)) return
+    if (!window.confirm(`Remove ${plugin.name} on restart? LDS keeps its data.`)) return
     setBusy(true)
     try {
       await del(`/api/plugins/${encodeURIComponent(plugin.id)}`, adminOptions)
@@ -184,7 +184,7 @@ export default function PluginsPage() {
         <SectionHeader eyebrow="Workspace" title="Plugins" />
         <p className="flex flex-wrap items-center gap-2 text-xs text-content-muted">
           <Puzzle aria-hidden="true" className="h-3.5 w-3.5" />
-          Your data stays with LDS when a plugin is updated or removed.
+          Updates and removal keep plugin data.
         </p>
       </div>
 
@@ -205,7 +205,7 @@ export default function PluginsPage() {
             <div role="status" aria-live="polite" className="flex min-w-0 flex-1 basis-64 items-start gap-2">
               <RefreshCw aria-hidden="true" className={'mt-0.5 h-4 w-4 shrink-0' + (applying ? ' animate-spin' : '')} />
               <div>
-                <p className="font-medium">{applying ? 'Restarting LDS' : 'Changes ready to apply'}</p>
+                <p className="font-medium">{applying ? 'Restarting LDS' : 'Changes Pending'}</p>
                 <p className="mt-1 text-content-muted">{applying ? 'Waiting for LDS to restart.' : 'Restart LDS to apply changes.'}</p>
               </div>
             </div>
@@ -222,11 +222,11 @@ export default function PluginsPage() {
 
       {data?.transactions?.length > 0 && (
         <details className="rounded-lg border border-border p-3 text-sm" open={data.transactions[0].phase === 'rolled_back'}>
-          <summary className="min-h-10 cursor-pointer py-2 font-medium">Installation history</summary>
+          <summary className="min-h-10 cursor-pointer py-2 font-medium">Installation History</summary>
           <ul className="divide-y divide-border">{data.transactions.map(item => <li key={item.id} className="py-3">
             <p className="font-medium">{item.plugins.map(plugin => `${plugin.id}${plugin.version ? ` ${plugin.version}` : ''}`).join(', ')}</p>
-            <p className="text-content-muted">{item.phase === 'committed' ? 'Applied successfully.' : item.phase === 'rolled_back'
-              ? 'Installation did not complete. Your previous plugins and data were restored.' : 'Waiting for the installation to finish.'}</p>
+            <p className="text-content-muted">{item.phase === 'committed' ? 'Applied' : item.phase === 'rolled_back'
+              ? 'Installation failed. LDS restored your plugins and data.' : 'Waiting for the installation to finish.'}</p>
             {item.reason && <p className="mt-1 text-content-muted">{item.reason}</p>}
           </li>)}</ul>
         </details>

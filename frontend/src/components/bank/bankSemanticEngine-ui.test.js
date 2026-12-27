@@ -17,7 +17,7 @@ const gate = fs.readFileSync(new URL('./passDeviceGate.js', import.meta.url), 'u
 
 test('the accessible Bank selector persists only the requested engine with PATCH', () => {
   assert.match(panel, /<fieldset/)
-  assert.match(panel, /<legend[^>]*>[\s\S]*Semantic engine/)
+  assert.match(panel, /<legend[^>]*>[\s\S]*Semantic Engine/)
   assert.match(panel, /type="radio"/)
   assert.match(panel, /name="bank-semantic-engine"/)
   assert.match(ws, /patchJson\(`\/api\/bank\/\$\{bankId\}\/semantic-engine`,\s*semanticEnginePatchBody\(engine\)\)/)
@@ -126,7 +126,7 @@ test('every semantic action gates on semanticReady, while Medium stays CLIP/Scor
   const medium = panel.slice(panel.indexOf("onPassOpen('medium')"),
     panel.indexOf("onPassOpen('framing')"))
   assert.match(medium, /!caps\.bank_scoring/)
-  assert.match(medium, /CLIP embeddings Score/)
+  assert.match(medium, /CLIP embeddings from Score/)
 })
 
 test('semantic index is whole-Bank and always posts an explicit rescan boolean', () => {
@@ -158,7 +158,7 @@ test('pass copy names the selected engine instead of always claiming Score reuse
     /style_threshold/)
   assert.match(siglip.notHere.join(' '), /never reuses.*CLIP style clusters|CLIP style clusters.*never reuses/i)
   assert.match(clip.settings.map((setting) => setting.note || '').join(' '),
-    /CLIP-only comparison-blocking optimisation/)
+    /CLIP skips comparisons across style clusters/)
   assert.match(bankPass('semantic_index', { semanticEngine: 'siglip2' }).label,
     /SigLIP 2/)
 })

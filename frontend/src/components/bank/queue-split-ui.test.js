@@ -18,7 +18,7 @@ test('the launch dialog exposes an onQueue action alongside Run now', () => {
   assert.match(dialog, /attemptModalSubmit\(\(\) => onLaunch\(config\(\)\)/);
   assert.match(dialog, /const queue = \(\) => onQueue\(config\(\)\)/);
   // The button only renders when an onQueue handler is provided.
-  assert.match(dialog, /\{onQueue &&[\s\S]*?Add to queue/);
+  assert.match(dialog, /\{onQueue &&[\s\S]*?onClick=\{queue\}[^>]*>\s*Queue\s*<\/button>/);
 });
 
 // --- Banks page: cross-bank queue wiring ------------------------------------
@@ -136,7 +136,7 @@ test('queue-all posts the queue route, never one pipeline per bank', () => {
   assert.match(page, /queueAllCandidates\(banks, queue, archiveFilter\)/);
   assert.match(page, /postJson\('\/api\/bank-queue\/all', \{ \.\.\.config, archived \}\)/);
   assert.match(page, /Queue \(\{queueAllCount\}\)/);
-  assert.match(page, /Banks run one at a time per machine; another machine runs its own queue alongside this one/);
+  assert.match(page, /One bank per machine at a time\. Other machines run independently\./);
   assert.doesNotMatch(page, /<span[^>]*>\s*One at a time on this machine/);
 });
 

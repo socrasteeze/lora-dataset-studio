@@ -594,7 +594,7 @@ export default function BankReviewLightbox({
               <button type="button" onClick={restoreOriginal} disabled={controlsBusy || !!restoreBlock}
                 aria-keyshortcuts="R" title={restoreBlock || 'Restore original (R)'}
                 className={`${EDIT_BUTTON} ${EDIT_TONE} px-3`}>
-                ↩ Restore original{shortcut('R')}
+                ↩ Restore Original{shortcut('R')}
               </button>
               {restoreBlock && <span className="self-center text-xs text-amber-200">{restoreBlock}</span>}
             </div>
@@ -617,7 +617,7 @@ export default function BankReviewLightbox({
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={trimCurrent} disabled={controlsBusy || !img}
               title="Trim flat borders"
-              className={`${EDIT_BUTTON} ${EDIT_TONE}`}>Trim borders</button>
+              className={`${EDIT_BUTTON} ${EDIT_TONE}`}>Trim Borders</button>
             <button type="button" onClick={() => confirm((box) => cropCurrent(box, true, true))}
               disabled={controlsBusy || !hasSelection}
               className={`${EDIT_BUTTON} ${EDIT_TONE}`}>Dup &amp; Crop</button>

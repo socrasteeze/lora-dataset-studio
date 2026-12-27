@@ -94,7 +94,7 @@ export default function VideoClipTrimTools({
   return (
     <details open={defaultOpen || undefined} className="rounded-md border border-white/15 bg-white/5">
       <summary className="cursor-pointer px-2.5 py-1.5 text-xs font-semibold text-white/80">
-        ✂ Trim &amp; split this shot
+        ✂ Trim &amp; Split
       </summary>
       <div className="space-y-2 border-t border-white/10 p-2.5">
         {['start', 'end'].map((edge) => (
@@ -134,7 +134,7 @@ export default function VideoClipTrimTools({
             )}
             <button type="button" onClick={saveBounds} disabled={!dirty || saving}
               className="rounded bg-indigo-600 px-2.5 py-1 text-2xs font-semibold text-gray-950 hover:bg-indigo-500 disabled:opacity-30">
-              Save bounds
+              Save Bounds
             </button>
           </div>
         </div>
@@ -143,14 +143,14 @@ export default function VideoClipTrimTools({
           <button type="button" onClick={doSplit} disabled={!split.at || saving}
             title={split.why || `Split at ${split.at}s`}
             className="rounded border border-amber-400/50 bg-amber-500/10 px-2.5 py-1 text-2xs font-semibold text-amber-200 hover:bg-amber-500/20 disabled:opacity-30">
-            ✂ Split here
+            ✂ Split Here
           </button>
           <button type="button" onClick={doCreate} disabled={!newShot || saving}
             title={newShot
               ? `Add a shot from ${newShot.start_s}s to ${newShot.end_s}s`
               : 'There is no room for a shot at this point of the file.'}
             className="rounded border border-white/20 px-2.5 py-1 text-2xs font-semibold text-white hover:bg-white/10 disabled:opacity-30">
-            ＋ New shot from here
+            ＋ Start Shot Here
           </button>
         </div>
         {split.why && (

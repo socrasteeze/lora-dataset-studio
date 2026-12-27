@@ -21,9 +21,9 @@ export default function PluginSettingsPage() {
   }, [pluginId, attempt])
   if (result?.pluginId !== pluginId) return <p role="status">Loading plugin settings</p>
   const loadProblem = window.lds?.loadProblems?.find(item => item.plugin === pluginId)
-  const reason = result.error || (result.stale && 'LDS has restarted. Reload this page to use its current plugins.')
+  const reason = result.error || (result.stale && 'LDS restarted. Reload to use the current plugins.')
     || pluginSettingsAvailability(result.plugin)
-    || (loadProblem && 'This plugin’s interface did not load. Reload the page, or repair the plugin from Plugins.')
+    || (loadProblem && 'Plugin interface unavailable. Reload or repair the plugin.')
   if (reason) return <div className="space-y-3" data-plugin-settings-unavailable={pluginId}>
     <Link to="/plugins?tab=installed" className="inline-flex min-h-10 items-center text-sm text-primary hover:underline">← Plugins</Link>
     <h1 className="text-xl font-semibold">{result.plugin?.name || 'Plugin Settings'}</h1>

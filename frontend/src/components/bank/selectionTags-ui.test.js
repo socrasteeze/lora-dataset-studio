@@ -65,7 +65,7 @@ test('an empty row SAYS why instead of rendering an empty box', () => {
   // The shared shortfall note supplies the missing-caption explanation once.
   assert.match(ws, /!\(tagRow\.uncaptioned > 0 && tagRow\.counted === 0\)/);
   assert.match(ws, /selectionTagsNotes\(tagRow, tagRow\.unread\)/);
-  assert.match(ws, /No caption here has a word worth filtering on/);
+  assert.match(ws, /No caption keywords/);
 });
 
 test('the shortfalls are all disclosed, none folded into the denominator', () => {

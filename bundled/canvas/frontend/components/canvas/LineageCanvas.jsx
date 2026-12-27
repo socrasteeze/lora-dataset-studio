@@ -156,13 +156,9 @@ const REFETCH_MIN_MS = 6000;
    device that most needs this list is the one with no wheel and no hover. */
 const BOARD_GESTURES = (
   <>
-    Drag a run to move it (on touch, hold it first) · drag the background to pan ·
-    wheel or pinch to zoom · click a run for all its images, notes and settings ·
-    click a checkpoint for its actions · tick a checkpoint’s <span aria-hidden>✓</span> to
-    generate from it · <span className="font-semibold">⇧ Shift-click</span> two runs to
-    compare - pin an image from its gallery to put it ON the board ·{' '}
-    <span className="font-semibold">drop one pinned image onto another</span> to fuse them
-    side by side, drag one off the group to take it back out
+    Hold to drag on touchscreens. Zoom with the wheel or pinch. Select <span aria-hidden>✓</span> to
+    generate from it · <span className="font-semibold">⇧ Shift-click</span> two runs to compare.{' '}
+    <span className="font-semibold">Drop one pinned image onto another</span> to group them.
   </>
 );
 
@@ -2218,7 +2214,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
             + 'every pinned image back beside its run'
           : 'Nothing has been moved yet'}
         className="flex h-10 items-center gap-1 rounded-md border border-border bg-app/60 px-2 sm:px-3 text-content-muted text-2xs font-semibold hover:text-content disabled:opacity-40 lg:h-9">
-        <span aria-hidden>✦</span> Tidy up
+        <span aria-hidden>✦</span> Tidy Up
       </button>
       <HelpBadge topic="canvas-arrange" />
       {/* 💾 Keep this arrangement, and put a kept one back. Next to ✦ Tidy
@@ -2249,7 +2245,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
            one exception, or the press would shut it and this click would
            toggle it straight back open — leaving no way to close it here. */
         data-canvas-ext-lora-toggle
-        title="Add an external LoRA to the board"
+        title="Add External LoRA"
         className={'flex h-10 items-center gap-1 rounded-md border px-2 sm:px-3 text-2xs font-semibold lg:h-9 '
           + (extPickerOpen
             ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-100 '
@@ -2268,7 +2264,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
       {onOpenUndeploy && (
         <button type="button" onClick={onOpenUndeploy}
           data-testid="canvas-undeploy-more"
-          title="List every LoRA this app deployed into ComfyUI and remove the ones you tick. Your training saves are kept · each one can be deployed again."
+          title="Keeps training checkpoints."
           className="flex h-10 items-center gap-1 rounded-md border border-border bg-app/60 px-2 sm:px-3 text-content-muted text-2xs font-semibold hover:text-content lg:hidden">
           <span aria-hidden>⏏</span> Undeploy
         </button>
@@ -2321,11 +2317,10 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
       onClick={() => setGesturesOpen((v) => !v)}
       aria-expanded={gesturesOpen}
       aria-label="How the board is driven"
-      title="How the board is driven · mouse, trackpad and touch"
       className={'flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-border px-2 '
         + 'text-2xs font-semibold sm:px-3 lg:h-9 '
         + (gesturesOpen ? 'bg-indigo-500/15 text-content' : 'bg-app/60 text-content-muted hover:text-content')}>
-      <span aria-hidden>ⓘ</span> How this board works
+      <span aria-hidden>ⓘ</span> Board Controls
     </button>
   );
 
@@ -2391,7 +2386,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
         onPointerCancel={endPointer}>
         {empty ? (
           <div className="flex h-full items-center justify-center px-6 text-center text-content-subtle text-xs">
-            No dataset selected · pick one in the filter above to put its runs on the board.
+            No dataset selected.
           </div>
         ) : (
           <div style={{ position: 'absolute', left: 0, top: 0,
@@ -2723,7 +2718,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
           <button type="button" onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
             data-testid="canvas-more-toggle"
-            title="Tidy up, Layouts, PNG, external LoRAs, the colour key and what every gesture on this board does"
+            title="Board Tools"
             aria-label="More board tools"
             className={'ml-auto flex h-10 items-center gap-1 rounded-md border px-2 sm:px-3 text-2xs font-semibold lg:h-9 '
               + (moreOpen
@@ -2737,7 +2732,7 @@ export default function LineageCanvas({ entries, positions, imageNodes, allImage
           {selectedForDiff.length > 0 && (
             <button type="button" onClick={() => setSelectedForDiff([])}
               className="rounded-md border border-amber-400/50 bg-amber-500/10 px-2 py-1 text-amber-100 text-2xs">
-              Clear compare ({selectedForDiff.length})
+              Clear Compare ({selectedForDiff.length})
             </button>
           )}
         </div>

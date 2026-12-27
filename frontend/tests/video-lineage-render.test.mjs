@@ -96,7 +96,7 @@ test('the popover offers only local checkpoint verbs, one download per file', ()
     '/api/video-dataset/9/train/checkpoint?filename=a_000000100_high_noise.safetensors',
     '/api/video-dataset/9/train/checkpoint?filename=a_000000100_low_noise.safetensors',
   ])
-  assert.ok(markup.includes('Play samples (2)'))
+  assert.ok(markup.includes('Play Samples (2)'))
   assert.ok(!markup.includes('Continue from here') && markup.includes('newest save'))
   assert.ok(markup.includes('Deploy → h3/lds'))
   assert.ok(!markup.includes('Details') && markup.includes('Delete the training saves'))

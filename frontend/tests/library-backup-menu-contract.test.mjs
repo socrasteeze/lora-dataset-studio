@@ -20,8 +20,8 @@ test('the library backup menu is a header popover on an opaque surface', () => {
 
 test('"Include trained LoRAs" is an option INSIDE the menu, not a loose toolbar checkbox', () => {
   const panel = menuPanel()
-  assert.match(panel, /Back up everything/)
-  assert.match(panel, /Include trained LoRAs/)
+  assert.match(panel, /Back Up All/)
+  assert.match(panel, /Include Trained LoRAs/)
   assert.match(panel, /type="checkbox"/)
   // The library header must not carry the backup controls itself any more:
   // no loose checkbox, no second restore file input.
@@ -31,7 +31,7 @@ test('"Include trained LoRAs" is an option INSIDE the menu, not a loose toolbar 
 
 test('Import backup moved into the same menu, and New dataset stayed out of it', () => {
   const panel = menuPanel()
-  assert.match(panel, /Import backup/)
+  assert.match(panel, /Import Backup/)
   assert.doesNotMatch(panel, /New dataset/)
   const code = list.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1')
   assert.match(code, /New dataset/)

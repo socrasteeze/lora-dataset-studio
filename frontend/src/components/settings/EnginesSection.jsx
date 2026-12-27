@@ -94,17 +94,17 @@ function LoraPresetCard({ preset, index, presets, save, loraScan,
         <button type="button" className={TEXT_BTN}
           onClick={() => save([...presets,
             { ...preset, name: freeName(presets, `${(preset?.name || 'Preset').trim() || 'Preset'} (copy)`), loras: rows.map((r) => ({ ...r })) }])}
-          title="Duplicate this preset">
+        >
           Duplicate
         </button>
         <button type="button" className={`${TEXT_BTN} hover:bg-red-500/15 hover:text-red-300`}
           onClick={() => save(presets.filter((_, j) => j !== index))}
-          title="Delete this preset">
-          Delete
+        >
+          Delete Preset
         </button>
       </div>
       {rows.length === 0 && (
-        <p className="text-xs text-content-muted">Empty preset · add a LoRA below.</p>
+        <p className="text-xs text-content-muted">Empty preset</p>
       )}
       {rows.map((row, i) => {
         const strength = Number.isFinite(Number(row?.strength)) ? Number(row.strength) : defaultStrength
@@ -141,7 +141,7 @@ function LoraPresetCard({ preset, index, presets, save, loraScan,
             <button type="button" onClick={() => moveRow(i, 1)} disabled={i === rows.length - 1}
               aria-label={`Move LoRA ${i + 1} down in preset ${index + 1}`} title="Chain later" className={SMALL_BTN}>↓</button>
             <button type="button" onClick={() => patchPreset({ loras: rows.filter((_, j) => j !== i) })}
-              aria-label={`Remove LoRA ${i + 1} from preset ${index + 1}`} title="Remove this LoRA"
+              aria-label={`Remove LoRA ${i + 1} from preset ${index + 1}`}
               className={`${SMALL_BTN} hover:bg-red-500/15 hover:text-red-300`}>✕</button>
             {/* w-full inside the WRAPPING flex row = its own line under the
                 controls, without re-nesting (and re-indenting) the whole row. */}
@@ -161,7 +161,7 @@ function LoraPresetCard({ preset, index, presets, save, loraScan,
         >
           ＋ Add LoRA
         </button>
-        <span className="text-xs text-content-muted">{rows.length}/{MAX_GENERATION_LORAS} in the chain</span>
+        <span className="text-xs text-content-muted">{rows.length}/{MAX_GENERATION_LORAS}</span>
       </div>
     </div>
   )
@@ -189,7 +189,7 @@ function DefaultPresetField({ id, engineLabel, presets, value, onChange }) {
   return (
     <div className="border-t border-border pt-3">
       <label htmlFor={id} className="block text-xs font-medium text-content">
-        Preset selected by default
+        Default Preset
       </label>
       <select
         id={id}
@@ -201,14 +201,11 @@ function DefaultPresetField({ id, engineLabel, presets, value, onChange }) {
         {names.map((n) => <option key={n} value={n}>{n}</option>)}
       </select>
       <p className="mt-1 text-2xs text-content-subtle">
-        Which preset the {engineLabel} tuning panel starts on when you open a dataset.
-        “None” is the shipped default and keeps today’s behaviour exactly. You can still
-        pick another preset · or None · for a single run without changing this setting.
+        You can override this preset for one {engineLabel} run.
       </p>
       {stale && (
         <p role="alert" className="mt-1 text-2xs text-amber-400">
-          “{current}” is no longer one of your presets, so runs start on None. Pick a
-          preset above to set a new default.
+          “{current}” is missing. Runs start without a preset.
         </p>
       )}
     </div>
@@ -225,11 +222,11 @@ function KleinLorasCard({ config, setField }) {
   return (
     <Card
       id="klein-generation-lora-presets"
-      title="Klein generation LoRA presets (optional)"
-      help={`Named combinations of your own LoRA files, chained after the consistency LoRA on the local Klein engine · inside a preset the order is the chain order (max ${MAX_GENERATION_LORAS} LoRAs each). Pick each row from the LoRAs found under ComfyUI's models/loras (Klein-compatible ones are listed first; you can still type a path for a file not on disk yet) · any LoRA, any purpose. Per run, pick a preset in the workspace's Klein tuning panel · it opens on the default preset chosen below ("None" until you choose one), and picking something else there applies to that run only. Presets and LoRA autocomplete by @waltm (Discord).`}
+      title="Klein LoRA Presets"
+      help={`Up to ${MAX_GENERATION_LORAS} LoRAs run in order after the consistency LoRA.`}
     >
       {presets.length === 0 && (
-        <p className="text-sm text-content-muted">No presets yet · create your first combination below.</p>
+        <p className="text-sm text-content-muted">No presets</p>
       )}
       {presets.map((preset, i) => (
         <LoraPresetCard key={i} preset={preset} index={i} presets={presets} save={save}
@@ -243,7 +240,7 @@ function KleinLorasCard({ config, setField }) {
           type="button" className={TEXT_BTN}
           onClick={() => save([...presets, { name: freeName(presets, 'My preset'), loras: [] }])}
         >
-          ＋ New preset
+          ＋ New Preset
         </button>
         <span className="text-xs text-content-muted">{presets.length} presets</span>
       </div>
@@ -260,17 +257,17 @@ function KleinLorasCard({ config, setField }) {
    `slot` matches caps.comfyui.klein_overrides.
    Ported from socrasteeze's branch (GitHub #20). */
 const KLEIN_MODEL_SLOTS = [
-  { key: 'klein-model-unet', cfg: 'unet', slot: 'unet', pick: 'klein_unet', label: 'Diffusion model (UNET)',
-    hint: 'Full path from anywhere, or relative to a diffusion-model folder · e.g. klein/flux-2-klein-9b-fp8.safetensors under models/unet (a bare filename for a file sitting at a folder root). A filename without "fp8" loads at full precision instead of being quantized.' },
-  { key: 'klein-model-text_encoder', cfg: 'text_encoder', slot: 'text_encoder', pick: 'klein_text_encoder', label: 'Text encoder',
-    hint: 'Full path, or relative to models/text_encoders · e.g. qwen_3_8b_fp8mixed.safetensors.' },
+  { key: 'klein-model-unet', cfg: 'unet', slot: 'unet', pick: 'klein_unet', label: 'Diffusion Model (UNET)',
+    hint: 'Use a full or relative model path. Without "fp8", files load at full precision.' },
+  { key: 'klein-model-text_encoder', cfg: 'text_encoder', slot: 'text_encoder', pick: 'klein_text_encoder', label: 'Text Encoder',
+    hint: 'Use a full path or a path relative to models/text_encoders.' },
   { key: 'klein-model-vae', cfg: 'vae', slot: 'vae', pick: 'klein_vae', label: 'VAE',
-    hint: 'Full path, or relative to models/vae · e.g. flux2-vae.safetensors.' },
+    hint: 'Use a full path or a path relative to models/vae.' },
   { key: 'klein-model-consistency_lora', cfg: 'consistency_lora', slot: 'consistency_lora', pick: 'klein_consistency_lora',
     label: 'Consistency LoRA',
     placeholder: 'Empty = no consistency LoRA',
-    missText: 'Not found · at the shipped name the LoRA is simply skipped (Setup can download it); a name you chose yourself stops the engine instead',
-    hint: 'Full path, or relative to models/loras · the structure-anchoring LoRA chained onto the Klein edit graph. Unlike the three above, this one has a shipped default and clearing it disables the LoRA rather than turning on auto-detection.' },
+    missText: 'A missing custom LoRA stops the engine. A missing default LoRA is skipped.',
+    hint: 'Use a full path or a path relative to models/loras. Clear to disable.' },
   { key: 'klein-model-enhancement_lora', cfg: 'enhancement_lora', slot: 'enhancement_lora', pick: 'klein_enhancement_lora',
     label: 'Enhancement LoRA', placeholder: 'klein/realistic.safetensors' },
 ]
@@ -289,9 +286,9 @@ function overrideBadge(st, missText) {
   if (st.found) return { cls: 'text-emerald-400', text: 'Found' }
   if (st.status === 'outside_roots') {
     return { cls: 'text-amber-400',
-             text: "Outside ComfyUI's model folders · move it under models/, or add its folder to extra_model_paths.yaml" }
+             text: "Move the file to models/ or add its folder to extra_model_paths.yaml." }
   }
-  return { cls: 'text-amber-400', text: missText || 'Not found · the engine will refuse to run until you fix or clear this' }
+  return { cls: 'text-amber-400', text: missText || 'File missing. Correct or clear the path to run.' }
 }
 
 /* ONE pinnable slot. Its own component because each row needs its OWN scan of a
@@ -328,8 +325,8 @@ function KleinModelFilesCard({ config, setField, caps }) {
   return (
     <Card
       id="klein-model-files"
-      title="Klein model files (optional)"
-      help="Pin the exact files the Klein graph loads instead of relying on auto-detection (the canonical download names, then a narrow token scan). Each field takes a full absolute path OR a ComfyUI-relative loader name. A path under one of ComfyUI's model folders (extra_model_paths.yaml roots included) is converted automatically to what the loader needs; a path ComfyUI reaches through a link (a models folder pointing elsewhere, or one family folder sent to another drive) is recognised where it sits. A path outside every model folder is reported as such, with the folder to register · nothing is copied or moved on your behalf. Each field lists the files actually found in that ComfyUI folder · you can still type a name or a full path for a file that is not there yet. Leave a field empty to keep auto-detection for that slot. A pinned file that cannot be resolved STOPS the engine and says which one: it used to fall back to auto-detection, which meant the graph loaded a different file from the one shown here and nobody found out until the images came back wrong. Clearing the field is how you go back to auto-detection. Contributed by socrasteeze (GitHub)."
+      title="Klein Model Files"
+      help="A missing custom file stops generation."
     >
       {KLEIN_MODEL_SLOTS.map((s) => (
         <KleinModelSlotRow key={s.key} spec={s} config={config} setField={setField}
@@ -364,12 +361,11 @@ function KleinGenerationCard({ config, setField, configDefaults }) {
   return (
     <Card
       id="klein-generation"
-      title="Klein generation quality"
-      help="How many sampler steps the local Klein engine spends on each generated variation, and how much of the enhancement LoRA it mixes in. 5 steps is the value the app used before this was exposed, so leaving it alone keeps today's result. More steps render more cleanly but take proportionally longer · 10 steps is roughly twice the wait per image. It will not fix a wrong prompt: anatomy problems (extra limbs, tails) come from the identity prompt, not from the step count. Raised by ashish.sinha (Discord)."
+      title="Klein Generation Quality"
     >
       <div className="sm:max-w-xs">
         <label htmlFor="klein-generation-steps" className="block text-xs font-medium text-content">
-          Generation steps
+          Generation Steps
         </label>
         <input
           id="klein-generation-steps"
@@ -383,16 +379,14 @@ function KleinGenerationCard({ config, setField, configDefaults }) {
           className={INPUT_CLASS}
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          {shipped} = the shipped value. More steps = slower, usually cleaner; 1-{KLEIN_GENERATION_STEPS_MAX}.
-          Applies to variations, regenerations and the small-image rescue · not to
-          the optional Improve &amp; upscale plug-in, which owns its own Steps.
+          Range 1-{KLEIN_GENERATION_STEPS_MAX}. Default {shipped}. More steps do not fix a wrong prompt.
         </p>
-        <ResetToDefault label="Generation steps" section="klein" field="generation_steps"
+        <ResetToDefault label="Generation Steps" section="klein" field="generation_steps"
           config={config} configDefaults={configDefaults} setField={setField} />
       </div>
       <div className="mt-4 sm:max-w-xs">
         <label htmlFor="klein-edit-lora" className="block text-xs font-medium text-content">
-          Enhancement LoRA on edits
+          Edit Enhancement LoRA
         </label>
         <input
           id="klein-edit-lora"
@@ -406,13 +400,9 @@ function KleinGenerationCard({ config, setField, configDefaults }) {
           className={INPUT_CLASS}
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          0 = off. The workflow carries a detail LoRA (klein/realistic.safetensors) at
-          0.8, and until now nothing turned it down on an edit · it pulled results
-          away from the instruction you typed. Raise it to add its detail on purpose.
-          Applies to reference edits, variations, regenerations and the small-image
-          rescue. The optional Improve &amp; upscale plug-in has a separate enhancement strength.
+          Set to 0 to disable enhancement.
         </p>
-        <ResetToDefault label="Enhancement LoRA on edits"
+        <ResetToDefault label="Edit Enhancement LoRA"
           section="klein" field="edit_base_lora_strength"
           config={config} configDefaults={configDefaults} setField={setField} />
       </div>
@@ -459,12 +449,12 @@ function KreaCard({ config, setField, configDefaults, caps }) {
   return (
     <Card
       id="krea-engine"
-      title="Krea 2 Edit (local)"
-      help="The second local engine. It re-stages your reference photo · new angle, framing, light, background · while keeping the face and the body, from that ONE photo and with no character LoRA, which is what makes it useful before a LoRA exists. It needs the comfyui-krea2edit custom-node pack plus four model files; the engine card in the workspace names whatever is still missing. Krea Fit v1.2 honors the selected shot card's framing and aspect ratio instead of copying the source photo's shape."
+      title="Krea 2 Edit"
+      help="Requires comfyui-krea2edit and four model files."
     >
       <div className="sm:max-w-md">
         <label htmlFor="krea-grounding" className="block text-xs font-medium text-content">
-          Reference grounding ({grounding} px)
+          Reference Grounding ({grounding} px)
         </label>
         <input
           id="krea-grounding"
@@ -477,21 +467,14 @@ function KreaCard({ config, setField, configDefaults, caps }) {
           className="mt-1 w-full accent-violet-500"
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          The resolution your reference is shown to the model&rsquo;s vision encoder at · the
-          consistency ↔ prompt dial. At the low end it follows the shot description (more
-          variety in pose, outfit and scene, looser likeness). <b>Higher</b> = it resembles
-          the reference more, but can copy the pose and outfit you asked it to change.
-          512 px is the dataset-restaging balance: it keeps the prompt and selected shot card
-          in charge while preserving identity. Raise it deliberately when reference likeness
-          matters more. Also adjustable, with this exact value, from the workspace&rsquo;s
-          Krea 2 Edit tuning panel.
+          Higher values can copy the reference pose and outfit.
         </p>
-        <ResetToDefault label="Reference grounding" section="krea" field="grounding_px" {...reset} />
+        <ResetToDefault label="Reference Grounding" section="krea" field="grounding_px" {...reset} />
       </div>
 
       <div className="mt-3 sm:max-w-md">
         <label htmlFor="krea-steps" className="block text-xs font-medium text-content">
-          Sampler steps
+          Sampler Steps
         </label>
         <input
           id="krea-steps"
@@ -505,10 +488,9 @@ function KreaCard({ config, setField, configDefaults, caps }) {
           className={INPUT_CLASS}
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          {stepsDescription(steps)}. {dflt('steps')} is the value the model&rsquo;s own
-          reference workflow uses. More is slower and rarely better on this pipeline.
+          {stepsDescription(steps)}. Default {dflt('steps')}.
         </p>
-        <ResetToDefault label="Sampler steps" section="krea" field="steps" {...reset} />
+        <ResetToDefault label="Sampler Steps" section="krea" field="steps" {...reset} />
       </div>
 
       {/* The two calibration dials that used to have NO input on this page: they
@@ -517,7 +499,7 @@ function KreaCard({ config, setField, configDefaults, caps }) {
           value — a slider here and a slider there cannot disagree. */}
       <div className="mt-3 sm:max-w-md">
         <label htmlFor="krea-ref-boost" className="block text-xs font-medium text-content">
-          Reference pull ({refBoost})
+          Reference Pull ({refBoost})
         </label>
         <input
           id="krea-ref-boost"
@@ -531,19 +513,15 @@ function KreaCard({ config, setField, configDefaults, caps }) {
           className="mt-1 w-full accent-violet-500"
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          {refBoostDescription(refBoost)}. How hard the source latent is pushed back into the
-          model at every denoising step · the lever for &ldquo;the subject does not look enough
-          like my reference&rdquo;. High values also recopy the composition, pose and outfit the
-          shot card asked it to change. Also on the workspace&rsquo;s Krea 2 Edit tuning panel,
-          where you judge the result.
+          {refBoostDescription(refBoost)}. High values can copy the entire composition.
         </p>
-        <ResetToDefault label="Reference pull" section="krea" field="ref_boost"
+        <ResetToDefault label="Reference Pull" section="krea" field="ref_boost"
           value={refBoost} {...reset} />
       </div>
 
       <div className="mt-3 sm:max-w-md">
         <label htmlFor="krea-identity-lora-strength" className="block text-xs font-medium text-content">
-          Identity LoRA strength ({identityStrength})
+          Identity LoRA Strength ({identityStrength})
         </label>
         <input
           id="krea-identity-lora-strength"
@@ -557,36 +535,29 @@ function KreaCard({ config, setField, configDefaults, caps }) {
           className="mt-1 w-full accent-violet-500"
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          {identityStrengthDescription(identityStrength)}. The weight of the Krea 2
-          identity-edit LoRA itself · the piece that carries the face across. Below 1 loosens
-          the likeness, 0 disables the face transfer, above 1 is past what the file was
-          trained for and can posterize. Also on the workspace&rsquo;s Krea 2 Edit tuning panel.
+          {identityStrengthDescription(identityStrength)}. Zero disables face transfer. Values above 1 can cause color banding.
         </p>
-        <ResetToDefault label="Identity LoRA strength" section="krea"
+        <ResetToDefault label="Identity LoRA Strength" section="krea"
           field="identity_lora_strength" value={identityStrength} {...reset} />
       </div>
 
       <div className="mt-3 sm:max-w-md">
         <label htmlFor="krea-base-model" className="block text-xs font-medium text-content">
-          Base model file (optional)
+          Base Model
         </label>
         <ModelFilePicker
           id="krea-base-model"
           ariaLabel="Krea base model file"
           value={krea.base_model ?? ''}
           onChange={(v) => setField('krea', 'base_model', v)}
-          placeholder="auto · finds a Krea 2 Turbo/Raw build"
+          placeholder="Auto (Turbo/Raw)"
           {...baseScan}
         />
         <p className={`mt-1 font-mono text-2xs ${KREA_BASE_NOTE_CLASS[baseNote.tone]}`}>
           {baseNote.text}
         </p>
         <p className="mt-1 text-2xs text-content-subtle">
-          Leave blank unless you own several Krea builds. Blank = the app picks a Krea 2
-          Turbo then Raw model from your ComfyUI. The list is what the app would actually
-          elect from: non-Krea-2 checkpoints that merely carry &ldquo;krea&rdquo; in their name are
-          skipped there too, because the identity LoRA renders pure noise on them. Pick a
-          file that is not on disk and Krea refuses to run rather than loading another one.
+          A missing file stops Krea. Leave blank to try Turbo first, then Raw.
         </p>
         {/* The default here is the EMPTY string, and resetting writes exactly
             that: blank means "resolve it yourself", and a reset must give that
@@ -597,20 +568,18 @@ function KreaCard({ config, setField, configDefaults, caps }) {
 
       <div className="mt-3 sm:max-w-md">
         <label htmlFor="krea-identity-lora" className="block text-xs font-medium text-content">
-          Identity edit LoRA (optional)
+          Identity Edit LoRA
         </label>
         <ModelFilePicker
           id="krea-identity-lora"
           ariaLabel="Krea identity edit LoRA"
           value={krea.identity_lora ?? ''}
           onChange={(v) => setField('krea', 'identity_lora', v)}
-          placeholder="blank = find krea2_identity_edit automatically"
+          placeholder="Auto (krea2_identity_edit)"
           {...identityScan}
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          Blank = the app searches your LoRA folders for a krea2_identity_edit file, so a
-          renamed download still works. Name one here and that is the LoRA it loads · if it
-          is not on disk, Krea refuses to run instead of substituting another face transfer.
+          A missing custom LoRA stops Krea.
         </p>
         <ResetToDefault label="Identity edit LoRA" section="krea" field="identity_lora" {...reset} />
       </div>
@@ -638,10 +607,10 @@ const KREA_HIRES_STEPS_MAX = 50
 /** What the configured scale costs and buys, in the units people think in. A x2
  *  LATENT is x4 the pixels, which is the number that decides whether it fits. */
 function hiresScaleNote(scale, width = 1024, height = 1024) {
-  if (!(scale > 1)) return 'Off · the graph is built exactly as it is today, with a single pass.'
+  if (!(scale > 1)) return 'Off'
   const w = Math.round(width * scale), h = Math.round(height * scale)
-  return `A ${width}x${height} first pass is re-sampled at ${w}x${h} `
-    + `(${(scale * scale).toFixed(2)}x the pixels, so roughly that much again in time and VRAM).`
+  return `${width}×${height} → ${w}×${h} `
+    + `(${(scale * scale).toFixed(2)}× pixels, more time and VRAM)`
 }
 
 function KreaHiresCard({ config, setField, configDefaults }) {
@@ -660,12 +629,11 @@ function KreaHiresCard({ config, setField, configDefaults }) {
   return (
     <Card
       id="krea-hires"
-      title="Krea hi-res fix (local)"
-      help="A second sampling pass at a higher latent resolution, on the Krea generation graph · the Test Studio grid and the LoRA Canvas. Krea composes at the resolution it samples: asked for the final size in one pass it loses framing and starts duplicating subjects, kept small it caps the detail no upscaler can invent afterwards. Sampling small and re-sampling an upscaled latent lets the model DRAW that detail instead. Core ComfyUI nodes only · nothing to install. Off by default."
+      title="Krea Hi-Res Fix"
     >
       <div className="sm:max-w-md">
         <label htmlFor="krea-hires-scale" className="block text-xs font-medium text-content">
-          Second pass ({on ? `${scale}x the latent` : 'off'})
+          Second Pass ({on ? `${scale}×` : 'off'})
         </label>
         <input
           id="krea-hires-scale"
@@ -678,10 +646,9 @@ function KreaHiresCard({ config, setField, configDefaults }) {
           className="mt-1 w-full accent-violet-500"
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          {hiresScaleNote(scale)} {on ? '' : 'Slide right to turn it on. '}
-          1.5x is the value the reference workflow this was ported from uses.
+          {hiresScaleNote(scale)}
         </p>
-        <ResetToDefault label="Second pass" section="krea_hires" field="scale" {...reset} />
+        <ResetToDefault label="Second Pass" section="krea_hires" field="scale" {...reset} />
       </div>
 
       {/* The two dials below only mean anything once the pass exists. Shown
@@ -689,7 +656,7 @@ function KreaHiresCard({ config, setField, configDefaults }) {
           how people miss that it was there to be set. */}
       <div className={`mt-3 sm:max-w-md ${on ? '' : 'opacity-50'}`}>
         <label htmlFor="krea-hires-denoise" className="block text-xs font-medium text-content">
-          How much it may rewrite ({denoise})
+          Denoise Strength ({denoise})
         </label>
         <input
           id="krea-hires-denoise"
@@ -703,17 +670,14 @@ function KreaHiresCard({ config, setField, configDefaults }) {
           className="mt-1 w-full accent-violet-500"
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          The dial of the whole feature. Near 1 the second pass ignores the first and
-          renders a <b>different</b> picture at the larger size; too low and it costs a
-          full extra pass to change nothing. {dflt('denoise')} keeps the composition and
-          rewrites the texture.
+          Values near 1 can change the composition. Default {dflt('denoise')}.
         </p>
-        <ResetToDefault label="How much it may rewrite" section="krea_hires" field="denoise" {...reset} />
+        <ResetToDefault label="Denoise Strength" section="krea_hires" field="denoise" {...reset} />
       </div>
 
       <div className={`mt-3 sm:max-w-md ${on ? '' : 'opacity-50'}`}>
         <label htmlFor="krea-hires-steps" className="block text-xs font-medium text-content">
-          Second-pass steps (0 = same as the first)
+          Second-Pass Steps
         </label>
         <input
           id="krea-hires-steps"
@@ -728,8 +692,7 @@ function KreaHiresCard({ config, setField, configDefaults }) {
           className={INPUT_CLASS}
         />
         <p className="mt-1 text-2xs text-content-subtle">
-          0 inherits the first pass&rsquo;s count, which is the sane default: at a denoise
-          below 1 the pass only walks part of the schedule anyway.
+          Zero uses the first pass step count.
         </p>
         <ResetToDefault label="Second-pass steps" section="krea_hires" field="steps" {...reset} />
       </div>
@@ -751,11 +714,11 @@ function KreaLorasCard({ config, setField }) {
   return (
     <Card
       id="krea-generation-lora-presets"
-      title="Krea 2 Edit generation LoRA presets (optional)"
-      help={`Named combinations of your own LoRA files, chained after the identity-edit LoRA when Krea 2 Edit generates dataset images · inside a preset the order is the chain order (max ${MAX_GENERATION_LORAS} LoRAs each). Pick each row from the LoRAs found under ComfyUI's models/loras; Krea-compatible ones are listed first, and a LoRA of another architecture is badged because ComfyUI would load it as a silent no-op here. Strength goes to 6, or to 20 for utility LoRAs whose filename says filter-bypass · those have no effect below ~10. Per run, pick a preset in the workspace's Krea 2 Edit tuning panel · it opens on the default preset chosen below ("None" until you choose one), and picking something else there applies to that run only. Only the model side is patched, so a LoRA's text-encoder weights are ignored. Preset mechanism by @waltm (Discord).`}
+      title="Krea LoRA Presets"
+      help={`Up to ${MAX_GENERATION_LORAS} LoRAs run in order after the identity LoRA. Krea ignores text encoder weights.`}
     >
       {presets.length === 0 && (
-        <p className="text-sm text-content-muted">No presets yet · create your first combination below.</p>
+        <p className="text-sm text-content-muted">No presets</p>
       )}
       {presets.map((preset, i) => (
         <LoraPresetCard key={i} preset={preset} index={i} presets={presets} save={save}
@@ -769,7 +732,7 @@ function KreaLorasCard({ config, setField }) {
           type="button" className={TEXT_BTN}
           onClick={() => save([...presets, { name: freeName(presets, 'My preset'), loras: [] }])}
         >
-          ＋ New preset
+          ＋ New Preset
         </button>
         <span className="text-xs text-content-muted">{presets.length} presets</span>
       </div>
@@ -822,18 +785,13 @@ function IdentityPromptsCard({ config, setField, promptDefaults, promptDefaultsB
   return (
     <Card
       id="identity-prompts"
-      title="Identity, Klein & Krea 2 prompts (advanced)"
-      help="The hidden prompts that lock a subject's identity across generated variations, now editable. Pick the subject type first: each type (Human, Animal, Creature, Object, Other, Anime) has its OWN set, and a text you write for one never applies to another. Each box already holds the prompt in use: edit it to override, Reset to go back. Reproducibility note: as long as a box still matches the built-in text, nothing is stored and generation stays byte-identical to before · you also keep receiving improvements to that prompt. Feature request by @bbsorry (雨田壹); per-subject scoping reported by ashish.sinha."
+      title="Advanced Prompts"
+      help="Custom prompts stop receiving default updates."
     >
       {/* flex-wrap: five chips fit one row on a laptop and wrap to two or three
           on a phone — never a row that overflows the card. */}
       <div>
         <span className="block text-sm font-medium text-content">Subject Type</span>
-        <p className="mt-1 mb-2 text-xs text-content-muted">
-          Which datasets these three prompts apply to. Each subject type keeps its own texts ·
-          editing the Animal ones leaves your Human datasets untouched. A dot marks a type you
-          have already customised.
-        </p>
         <div role="group" aria-label="Subject type to edit" className="flex flex-wrap gap-1.5">
           {PROMPT_SUBJECT_TYPES.map((st) => {
             const on = st === subject
@@ -876,12 +834,8 @@ function IdentityPromptsCard({ config, setField, promptDefaults, promptDefaultsB
           of these boxes is to change a part and see the whole move. */}
       <div id="prompt-part-render-tail" className="border-t border-border pt-4">
         <h4 className="text-sm font-medium text-content">
-          Klein &amp; Krea · the rest of the prompt ({SUBJECT_TYPE_LABELS[subject]})
+          Prompt Endings ({SUBJECT_TYPE_LABELS[subject]})
         </h4>
-        <p className="mt-1 mb-3 text-xs text-content-muted">
-          These follow the subject type selected above, like the identity locks: the tail asks
-          an Anime dataset for a drawing and every other type for a photograph.
-        </p>
         {SUBJECT_PROMPT_PART_FIELDS.map((f) => (
           <PromptOverrideField
             key={`${subject}-${f.key}`}
@@ -900,13 +854,8 @@ function IdentityPromptsCard({ config, setField, promptDefaults, promptDefaultsB
 
       <div id="prompt-part-framing" className="border-t border-border pt-4">
         <h4 className="text-sm font-medium text-content">
-          Shot detail per framing ({SUBJECT_TYPE_LABELS[subject]})
+          Framing Details ({SUBJECT_TYPE_LABELS[subject]})
         </h4>
-        <p className="mt-1 mb-1 text-xs text-content-muted">
-          Klein and Krea under-fill a short tag prompt and invent the rest, so each shot carries
-          a concrete description of what the framing should look like. This is where the lens
-          talk (&ldquo;85mm portrait lens look&rdquo;) lives.
-        </p>
         {/* Four boxes: two columns on a laptop, stacked on a phone. */}
         <div className="grid gap-3 sm:grid-cols-2">
           {FRAMING_PROMPT_PART_FIELDS.map((f) => (
@@ -925,12 +874,7 @@ function IdentityPromptsCard({ config, setField, promptDefaults, promptDefaultsB
       </div>
 
       <div id="prompt-part-global" className="border-t border-border pt-4">
-        <h4 className="text-sm font-medium text-content">Applied to every subject type</h4>
-        <p className="mt-1 mb-1 text-xs text-content-muted">
-          These four are <strong>not</strong> per subject type: the two directives are only ever
-          injected into human shots, and the skin hold is one sentence about not inventing
-          detail. Editing them here changes them everywhere.
-        </p>
+        <h4 className="text-sm font-medium text-content">Global Prompts</h4>
         {GLOBAL_PROMPT_PART_FIELDS.map((f) => (
           <PromptOverrideField
             key={f.key}
@@ -981,7 +925,7 @@ export default function EnginesSection(props) {
       <SettingsGroupsToc sectionId="engines" groups={ENGINES_GROUPS} />
 
       <SettingsGroup {...groupProps(group1)}>
-      <Card title="Engines" help="Which engines appear in the generate panel, and which one is preselected. An engine a plugin brings is listed while that plugin is on.">
+      <Card title="Engines">
         <div>
           <label htmlFor="engine-default" className="block text-sm font-medium text-content">Default Engine</label>
           <select
@@ -997,7 +941,7 @@ export default function EnginesSection(props) {
         </div>
 
         <fieldset id="engines-enabled" className="scroll-mt-24">
-          <legend className="mb-1 block text-sm font-medium text-content">Enabled local engines</legend>
+          <legend className="mb-1 block text-sm font-medium text-content">Enabled Local Engines</legend>
           <div className="flex flex-col gap-2">
             {engineOptions.filter(o => coreEngineIds.has(o.id)).map((o) => (
               <label key={o.id} htmlFor={`engine-enabled-${o.id}`} className="flex items-center gap-2 text-sm text-content">

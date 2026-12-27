@@ -95,7 +95,7 @@ export default function CanvasRunTracker({ run, targets, onStop, onResume, onOpe
           {pinLabel && (
             <button type="button" onClick={onPinAll} disabled={pinBusy}
               data-testid="canvas-pin-all"
-              title="Put every image this run produced on the board, each under the checkpoint that made it"
+              title="Pin All Images"
               className="shrink-0 rounded-md border border-emerald-400/60 bg-emerald-500/20 px-2 py-0.5 font-semibold text-emerald-50 hover:bg-emerald-500/35 disabled:opacity-50">
               {pinBusy ? '📌 Pinning' : pinLabel}
             </button>
@@ -103,7 +103,7 @@ export default function CanvasRunTracker({ run, targets, onStop, onResume, onOpe
           {onUndoPinAll && (
             <button type="button" onClick={onUndoPinAll}
               data-testid="canvas-pin-all-undo"
-              title="Take those images back off the board"
+              title="Unpin All Images"
               className="shrink-0 rounded-md border border-border bg-app/60 px-2 py-0.5 text-content-muted hover:text-content">
               ↩ Undo
             </button>

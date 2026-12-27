@@ -372,7 +372,7 @@ test('the merge disclosure is controlled, so a remount cannot close it', () => {
   // (the core's `training.tool` slot), and every swap of that portal's host
   // unmounts it — which is how rotating a phone closed the tool on top of
   // emptying it. The panel reads the persisted value back on every mount.
-  const summary = panel.indexOf('Merge a LoRA into a base checkpoint');
+  const summary = panel.indexOf('Merge LoRA');
   assert.notEqual(summary, -1, 'the merge disclosure is gone');
   const block = panel.slice(panel.lastIndexOf('<details', summary), summary);
   assert.match(block, /open=\{mergeOpen\}/);

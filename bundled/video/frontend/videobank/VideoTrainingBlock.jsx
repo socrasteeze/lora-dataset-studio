@@ -142,7 +142,7 @@ export default function VideoTrainingBlock({ ds, onSaveCount, refreshKey = 0 }) 
         <div className="flex flex-wrap items-center gap-1.5">
           <button type="button" onClick={stop}
             className="min-h-10 lg:min-h-0 rounded border border-rose-500/60 bg-rose-500/10 px-2 py-1 text-2xs font-semibold text-rose-100 hover:bg-rose-500/20">
-            ⏹ Stop training
+            ⏹ Stop Training
           </button>
           <HelpBadge topic="video-train-local" />
         </div>
@@ -193,7 +193,7 @@ export default function VideoTrainingBlock({ ds, onSaveCount, refreshKey = 0 }) 
 
       {!active && !ds.clips && (
         <p className="rounded border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-2xs text-amber-100">
-          This set has no clips yet · promote some shots into it first.
+          Promote shots before training.
         </p>
       )}
 
@@ -209,8 +209,7 @@ export default function VideoTrainingBlock({ ds, onSaveCount, refreshKey = 0 }) 
 
       {!active && !PROVEN_TARGETS.has(ds.target_profile) && (
         <p className="text-2xs text-content-subtle">
-          {ds.target_label} is wired from ai-toolkit’s own settings but has not
-          been trained end to end yet.
+          {ds.target_label} has no verified training run.
         </p>
       )}
       {/* On the card, not only in the toast after launching: a warning that

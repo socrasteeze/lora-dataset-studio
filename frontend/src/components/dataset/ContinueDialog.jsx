@@ -218,7 +218,7 @@ export default function ContinueDialog({
       <div ref={cardRef}
         className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-indigo-400/40 bg-app p-4 flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <span className="text-indigo-300 font-semibold"><span aria-hidden>▶</span> Continue training</span>
+          <span className="text-indigo-300 font-semibold"><span aria-hidden>▶</span> Continue Training</span>
           <HelpBadge topic="continue-training" />
           {context && <span className="text-content-subtle text-xs truncate">{context}</span>}
           <button type="button" onClick={dismiss} disabled={busy}
@@ -265,27 +265,23 @@ export default function ContinueDialog({
         {/* Resume FROM which checkpoint. */}
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-content text-xs w-28 shrink-0">Resume from</span>
+            <span className="text-content text-xs w-28 shrink-0">Resume From</span>
             <select value={String(fromStep)} onChange={(e) => setFromStep(Number(e.target.value))}
               aria-label="Checkpoint to resume from"
               className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4">
-              {steps.length === 0 && <option value="0">no checkpoint</option>}
+              {steps.length === 0 && <option value="0">No Checkpoint</option>}
               {steps.slice().reverse().map((s) => (
                 <option key={s} value={String(s)}>{stepLabel(s)}</option>
               ))}
             </select>
           </div>
-          <span className="text-content-subtle text-2xs leading-relaxed">
-            <b className="text-content-muted font-medium">Why:</b> a later epoch can be over-cooked · resume from the
-            one that held up best (the 🏆 <b>best</b> tag, when scored).
-          </span>
         </div>
 
         {/* HOW state is restored. A verified exact bundle is the local default;
             every legacy/corrupt/cloud case visibly falls back to weights-only
             with the concrete reason, never by implication. */}
         <div className="flex flex-col gap-1">
-          <span className="text-content text-xs">Resume mode</span>
+          <span className="text-content text-xs">Resume Mode</span>
           <div role="radiogroup" aria-label="Training state to restore"
             className="lds-section flex flex-col gap-1.5 py-2.5">
             <label className={'flex items-start gap-2 text-xs '
@@ -295,14 +291,14 @@ export default function ContinueDialog({
                 disabled={!fullStateAvailable}
                 onChange={() => setResumeMode('full_state')} />
               <span>
-                <b>Full state</b> · weights, optimizer, scheduler, RNG and next batch
+                <b>Full State</b> · weights, optimizer, scheduler, RNG and next batch
               </span>
             </label>
             <label className="flex items-start gap-2 text-content text-xs">
               <input type="radio" name="resume-mode" value="weights_only"
                 checked={resumeMode === 'weights_only'}
                 onChange={() => setResumeMode('weights_only')} />
-              <span><b>Weights only</b> · starts fresh optimizer/scheduler state</span>
+              <span><b>Weights Only</b> · resets optimizer and scheduler</span>
             </label>
             {fullStateReason && (
               <span className="text-amber-300/90 text-2xs leading-relaxed">
@@ -315,7 +311,7 @@ export default function ContinueDialog({
         {/* How many more steps. */}
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-content text-xs w-28 shrink-0">Extra steps</span>
+            <span className="text-content text-xs w-28 shrink-0">Extra Steps</span>
             <input type="number" min="100" step="100" value={extra}
               onChange={(e) => setExtra(e.target.value)}
               aria-label="Additional steps to train"
@@ -327,11 +323,9 @@ export default function ContinueDialog({
           {isEarlier && (
             <span className="text-amber-300/90 text-2xs leading-relaxed">
               {lane === 'cloud'
-                ? `Restarts from step ${fromStep} on a fresh pod: this checkpoint is uploaded and`
-                  + ' trained further · every save you have here stays exactly where it is.'
-                : `Restarts from step ${fromStep}: the run’s later checkpoints are set aside (kept`
-                  + (where === 'cloud' ? ' in this run’s staging' : ' on disk')
-                  + ', recoverable), and the continuation writes its own saves.'}
+                ? `Upload step ${fromStep} to a new pod. Existing saves stay here.`
+                : `Resume at step ${fromStep}. Later checkpoints remain recoverable`
+                  + (where === 'cloud' ? ' in this run’s staging' : ' on disk') + '.'}
             </span>
           )}
         </div>
@@ -340,48 +334,45 @@ export default function ContinueDialog({
         <div className="flex flex-col gap-1">
           <button type="button" onClick={() => setShowSettings((v) => !v)}
             className="self-start text-indigo-300 hover:text-indigo-200 text-xs font-medium">
-            {showSettings ? '▾' : '▸'} Adjust settings (optional)
+            {showSettings ? '▾' : '▸'} Adjust Settings
           </button>
           {showSettings && (
             <div className="lds-section flex flex-col gap-2.5 py-2.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-content text-xs w-28 shrink-0">Save checkpoint</span>
+                <span className="text-content text-xs w-28 shrink-0">Save Checkpoint</span>
                 <select value={String(trajectoryLocked ? inheritedSave : saveEvery)}
                   onChange={(e) => setSaveEvery(Number(e.target.value))}
                   disabled={trajectoryLocked}
                   aria-label="Checkpoint frequency"
                   title={trajectoryLocked
-                    ? 'Full state preserves the checkpoint save cadence'
+                    ? 'Full state locks the save interval.'
                     : undefined}
                   className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4 disabled:opacity-40">
                   {SAVE_CHOICES.map((n) => <option key={n} value={String(n)}>every {n} steps</option>)}
                 </select>
-                <span className="text-content-subtle text-2xs">how often a checkpoint is written</span>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-content text-xs w-28 shrink-0">Preview every</span>
+                <span className="text-content text-xs w-28 shrink-0">Preview Every</span>
                 <select value={String(trajectoryLocked ? inheritedSampleEvery : sampleEvery)}
                   onChange={(e) => setSampleEvery(Number(e.target.value))}
                   disabled={trajectoryLocked}
                   aria-label="Preview sample frequency"
                   title={trajectoryLocked
-                    ? 'Full state preserves the checkpoint preview cadence'
+                    ? 'Full state locks the preview interval.'
                     : undefined}
                   className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4 disabled:opacity-40">
                   {SAMPLE_EVERY_CHOICES.map((n) => <option key={n} value={String(n)}>every {n} steps</option>)}
                 </select>
-                <span className="text-content-subtle text-2xs">preview images cadence</span>
               </div>
               <label className="flex flex-col gap-1">
-                <span className="text-content text-xs">Preview prompts</span>
+                <span className="text-content text-xs">Preview Prompts</span>
                 <textarea value={prompts} onChange={(e) => setPrompts(e.target.value)} rows={3}
                   placeholder={inheritedPrompts || 'one prompt per line · blank keeps the run’s prompts'}
                   aria-label="Preview sample prompts, one per line"
                   className="px-2 py-1.5 rounded-lg border border-border bg-surface text-content text-base font-mono leading-relaxed resize-y placeholder:text-content-subtle" />
-                <span className="text-content-subtle text-2xs">test images only · never affects the weights</span>
               </label>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-content text-xs w-28 shrink-0">Preview quality</span>
+                <span className="text-content text-xs w-28 shrink-0">Preview Quality</span>
                 <label className="flex items-center gap-1.5">
                   <input type="number" min="1" max="60" step="1" value={sampleSteps}
                     onChange={(e) => setSampleSteps(e.target.value)}
@@ -398,36 +389,30 @@ export default function ContinueDialog({
                     className="w-16 px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4" />
                   <span className="text-content-muted text-2xs">CFG</span>
                 </label>
-                <span className="text-content-subtle text-2xs">preview rendering only · allowed even on full state</span>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-content text-xs w-28 shrink-0">Timestep weighting</span>
+                <span className="text-content text-xs w-28 shrink-0">Timestep Weighting</span>
                 <select value={timestep} onChange={(e) => setTimestep(e.target.value)}
                   disabled={trajectoryLocked}
                   aria-label="Timestep weighting for the continuation"
                   title={trajectoryLocked
-                    ? 'Full state preserves the checkpoint training trajectory'
+                    ? 'Full state locks timestep weighting.'
                     : undefined}
                   className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4 disabled:opacity-40">
-                  <option value="">keep current</option>
+                  <option value="">Keep Current</option>
                   {TIMESTEP_CHOICES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
-                <span className="text-content-subtle text-2xs">advanced · SDXL ignores it</span>
+                <span className="text-content-subtle text-2xs">SDXL ignores this setting.</span>
               </div>
-              <span className="text-content-subtle text-2xs leading-relaxed">
-                <b className="text-content-muted font-medium">Why timestep:</b> a known two-phase recipe trains balanced
-                first, then continues with a different noise-level emphasis to polish fine texture · changing it here is
-                a deliberate recipe change for the extra steps, applied via this dataset&apos;s settings.
-              </span>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-content text-xs w-28 shrink-0">Learning rate</span>
+                <span className="text-content text-xs w-28 shrink-0">Learning Rate</span>
                 <select value={String(lrFactor)} onChange={(e) => setLrFactor(Number(e.target.value))}
                   disabled={isAdaptiveLR || trajectoryLocked}
                   aria-label="Learning rate for the continuation"
                   title={trajectoryLocked
-                    ? 'Full state preserves the checkpoint training trajectory'
+                    ? 'Full state locks the learning rate.'
                     : (isAdaptiveLR
-                      ? 'Prodigy adapts the learning rate itself (lr=1) · there is no base rate to scale'
+                      ? 'Prodigy sets the learning rate automatically.'
                       : undefined)}
                   className="px-2 py-1 rounded-lg border border-border bg-surface text-content text-base/4 disabled:opacity-40">
                   {LR_FACTOR_CHOICES.map((c) => <option key={c.value} value={String(c.value)}>{c.label}</option>)}
@@ -438,22 +423,18 @@ export default function ContinueDialog({
                     : (lrFactor === 1 ? `keeps ${fmtLR(currentLR)}` : `→ ${fmtLR(currentLR * lrFactor)}`)}
                 </span>
               </div>
-              <span className="text-content-subtle text-2xs leading-relaxed">
-                <b className="text-content-muted font-medium">Why LR:</b> resume the epoch that held up best and finish
-                gentler · a smaller rate polishes texture without moving the identity, the LR pendant of the low-noise
-                timestep recipe. The values are factors of this run&apos;s current rate.
-              </span>
+              <span className="text-content-subtle text-2xs leading-relaxed">Values multiply the current learning rate.</span>
               {/* This was already the contract; it is now also what the backend
                   enforces. Naming the actual rank makes it checkable at a glance
                   — the Estelle run continued a rank-64 LoRA while the dataset had
                   been edited to rank 32, and nothing on screen said which won. */}
               <span className="text-content-subtle text-2xs leading-relaxed">
                 {trajectoryLocked
-                  ? 'Full state keeps the learning rate, timestep trajectory and save/preview cadence exact; only preview prompts can change. '
-                  : 'Weights-only resume may also change timestep weighting and learning rate. '}
-                Rank, base, optimizer and the like are locked to the checkpoint being continued
+                  ? 'Full state locks the learning rate, timestep weighting and save and preview intervals. '
+                  : 'Weights only allows changes to timestep weighting and learning rate. '}
+                The checkpoint fixes the rank, base and optimizer
                 {settings?.rank
-                  ? <> (rank {settings.rank}{settings.alpha ? ` · alpha ${settings.alpha}` : ''}, inherited from it)</>
+                  ? <> (rank {settings.rank}{settings.alpha ? ` · alpha ${settings.alpha}` : ''})</>
                   : null}.
               </span>
             </div>
@@ -483,7 +464,7 @@ export default function ContinueDialog({
               {error}
             </span>
             <span className="block text-content-subtle text-2xs mt-1">
-              Your choices are kept · adjust and try again.
+              Changes retained. Adjust and retry.
             </span>
           </div>
         )}

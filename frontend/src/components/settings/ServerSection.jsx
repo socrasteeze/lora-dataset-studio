@@ -121,7 +121,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
   const reachUrls = tokenReady ? (bindManaged ? [
     lan && access.origin && {
       key: 'current',
-      label: 'Current browser address',
+      label: 'Browser Address',
       url: `${access.origin}/${tokenQS}`,
     },
   ] : [
@@ -172,8 +172,8 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
   return (
     <Card title="Server"
       help={bindManaged
-        ? 'The launcher manages the host and port; change that mapping and restart the service.'
-        : 'Where the app listens. Host/port and LAN access need a restart to take effect · edit below, then use “Restart to apply”.'}>
+        ? 'Restart the service after changing the launcher mapping.'
+        : 'Restart to apply port or LAN changes.'}>
       {bindManaged && (
         <div id="server-bind-managed-note" role="note"
           className="rounded-lg border border-sky-400/30 bg-sky-500/10 px-3 py-2.5 text-sm text-content">
@@ -181,7 +181,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
           <p className="mt-1 text-xs text-content-muted">
             Set <code className="text-content">LDS_HOST_PORT</code> in the host checkout&apos;s{' '}
             <code className="text-content">.env</code> (for example <code className="text-content">5050</code>),
-            then use the same Compose files as at launch to recreate the Studio service with:
+            then recreate Studio with the original Compose files.
           </p>
           <code className="mt-2 block overflow-x-auto whitespace-nowrap rounded bg-app/70 px-2 py-1.5 text-xs text-content">
             up -d --force-recreate studio
@@ -210,14 +210,14 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
       <div className="lds-section flex items-start justify-between gap-4 py-2.5">
         <div>
           <p className="text-sm font-medium text-content">
-            {bindManaged ? 'Current browser address uses a network host' : 'Available on the local network'}
+            {bindManaged ? 'Network Address' : 'LAN Access'}
           </p>
           <p className="mt-0.5 text-xs text-content-muted">
             {bindManaged
               ? (lan
-                ? 'On because this browser is using a non-loopback address. Network rules still determine which other devices can reach it.'
-                : 'Off because this browser is using a loopback address. Open the app through the host’s LAN address to get a shareable link and QR code.')
-              : `Off (default): only this computer can open the app. On: any device on your Wi-Fi/LAN can reach it · e.g. from your phone · using the ${localTokenRequired ? 'token link' : 'plain URL'} below.`}
+                ? 'Network rules control access.'
+                : 'Use the LAN address to get a shareable link and QR code.')
+              : `LAN access lets other devices open the app via the ${localTokenRequired ? 'token link' : 'plain URL'}.`}
           </p>
         </div>
         <button id="server-lan" type="button" role="switch" aria-checked={lan}
@@ -225,7 +225,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
           disabled={bindManaged}
           aria-describedby={bindManaged ? 'server-bind-managed-note' : undefined}
           onClick={() => setField('server', 'host', lan ? '127.0.0.1' : '0.0.0.0')}
-          aria-label={bindManaged ? 'Current browser address uses a network host' : 'Available on the local network'}
+          aria-label={bindManaged ? 'Network Address' : 'LAN Access'}
           className={`relative h-6 w-11 shrink-0 scroll-mt-24 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${lan ? 'bg-emerald-500' : 'bg-surface border border-border-strong'}`}>
           <span aria-hidden
             className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform ${lan ? 'translate-x-5' : 'translate-x-0'}`} />
@@ -234,16 +234,11 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
 
       <div className="lds-section flex items-start justify-between gap-4 py-2.5">
         <div>
-          <p className="text-sm font-medium text-content">Open a browser tab on launch</p>
-          <p className="mt-0.5 text-xs text-content-muted">
-            On (default): a tab opens automatically once the server is up. Off: nothing
-            opens · useful if you keep a tab pinned, since every restart otherwise adds
-            another one (no browser lets an app reuse an already-open tab).
-          </p>
+          <p className="text-sm font-medium text-content">Browser at Startup</p>
         </div>
         <button id="server-auto-open-browser" type="button" role="switch" aria-checked={autoOpenBrowser}
           onClick={() => setField('server', 'auto_open_browser', !autoOpenBrowser)}
-          aria-label="Open a browser tab on launch"
+          aria-label="Browser at Startup"
           className={`relative h-6 w-11 shrink-0 scroll-mt-24 rounded-full transition-colors ${autoOpenBrowser ? 'bg-emerald-500' : 'bg-surface border border-border-strong'}`}>
           <span aria-hidden
             className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform ${autoOpenBrowser ? 'translate-x-5' : 'translate-x-0'}`} />
@@ -256,26 +251,24 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
               opt-in extra layer, off by default (see backend server.require_token). */}
           <div className="lds-section flex items-start justify-between gap-4 py-2.5">
             <div>
-              <p className="text-sm font-medium text-content">Require an access token</p>
+              <p className="text-sm font-medium text-content">Require Access Token</p>
               <p className="mt-0.5 text-xs text-content-muted">
                 {localTokenRequired
-                  ? 'On: every browser and device, this computer included, must open the URL WITH the token once (a session cookie takes over after).'
+                  ? 'Every browser needs the token once, including local browsers.'
                   : bindManaged
                     ? (requireToken
-                      ? 'On: devices that can reach this service must open a tokenized URL once (a session cookie takes over after).'
-                      : 'Off: any device that can reach this service can open it with no password. Network rules determine whether it is exposed.')
+                      ? 'Each browser needs the token once.'
+                      : 'Anyone who can reach this service can open it without a password.')
                     : (requireToken
-                      ? 'On: remote devices must open the URL WITH the token once (a session cookie takes over after). Extra safety on a shared or untrusted network.'
-                      : 'Off (default): anyone on your Wi-Fi/LAN can open the app with no password. Fine for a home network; turn on if the network is shared or untrusted.')}
+                      ? 'Remote browsers need the token once.'
+                      : 'Anyone on your LAN can open the app without a password.')}
               </p>
               {tokenLocked && (
                 <p className="text-content-subtle text-sm mt-1">
                   {localTokenRequired ? (
-                    <>Forced on: <code>LDS_REQUIRE_LOCAL_TOKEN=1</code> protects this computer too,
-                      so the token gate can’t be turned off here.</>
+                    <><code>LDS_REQUIRE_LOCAL_TOKEN=1</code> requires a token here too.</>
                   ) : (
-                    <>Forced on: this app is reachable from the internet
-                      (<code>LDS_PUBLIC=1</code>), so the token gate can’t be turned off.</>
+                    <>Public access (<code>LDS_PUBLIC=1</code>) requires a token.</>
                   )}
                 </p>
               )}
@@ -284,7 +277,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
               data-focus-gate="server-token"
               disabled={tokenLocked}
               onClick={() => { if (!tokenLocked) setField('server', 'require_token', !requireToken) }}
-              aria-label="Require an access token"
+              aria-label="Require Access Token"
               className={`relative h-6 w-11 shrink-0 scroll-mt-24 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${requireToken || localTokenRequired ? 'bg-emerald-500' : 'bg-surface border border-border-strong'}`}>
               <span aria-hidden
                 className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform ${requireToken || localTokenRequired ? 'translate-x-5' : 'translate-x-0'}`} />
@@ -294,33 +287,30 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
           {tokenGate && (
             <div>
               <div className="flex items-center justify-between">
-                <label htmlFor="server-token" className="block text-sm font-medium text-content">Access token</label>
+                <label htmlFor="server-token" className="block text-sm font-medium text-content">Access Token</label>
                 {!tokenPinned && (
                   <button type="button" onClick={regenerateToken}
                     className="text-xs font-medium text-sky-300 underline hover:text-sky-200">
-                    Generate new token
+                    Generate Token
                   </button>
                 )}
               </div>
               <p className="mb-1 text-xs text-content-muted">
                 {localTokenRequired ? (
                   <>
-                    Every browser and device, this computer included, presents this once · a signed
-                    session cookie takes over from there.{' '}
                     {tokenPinned
-                      ? <>It comes from <code>LDS_ACCESS_TOKEN</code> in this server’s environment: change it there, then stop and start LDS.</>
-                      : 'A new token applies as soon as you save; other sessions then need the new link.'}
+                      ? <>Change <code>LDS_ACCESS_TOKEN</code> on the server and restart LDS.</>
+                      : 'After saving, other sessions need the new link.'}
                   </>
                 ) : (
                   <>
-                    Remote devices present this once (baked into the link below) · a signed session
-                    cookie takes over from there. Requests from this computer never need it.
+                    Local requests do not need a token.
                   </>
                 )}
               </p>
               <div className="flex gap-2">
                 <input id="server-token" type="text" readOnly
-                  value={fieldToken || '(created automatically on the next restart · or click “Generate new token”)'}
+                  value={fieldToken || 'Generated on restart'}
                   className={`${INPUT_CLASS} font-mono`} />
                 {fieldToken && (
                   <button type="button" onClick={copyToken}
@@ -336,7 +326,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
             /* Open it on your phone: scannable QR + copyable URLs, detected from
                the machine's real addresses — no more guessing which IP/port. */
             <div className="rounded-lg border border-border bg-surface-raised px-3 py-3">
-              <p className="text-sm font-medium text-content">Open it on your phone</p>
+              <p className="text-sm font-medium text-content">Mobile Access</p>
               {reachUrls.length > 0 ? (
                 <div className="mt-2 flex items-start gap-4">
                   {qrUrl && (
@@ -347,8 +337,8 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
                   <div className="min-w-0 flex-1 space-y-2">
                     <p className="text-xs text-content-muted">
                       {bindManaged
-                        ? 'Open the same address below from another device that can reach this host.'
-                        : 'Point your phone camera at the code · or open a link below. The LAN link needs the phone on the same Wi-Fi; the Tailscale link works from anywhere.'}
+                        ? 'Use this address on a device that can reach the host.'
+                        : 'LAN requires the same Wi-Fi. Tailscale works remotely.'}
                     </p>
                     {reachUrls.map((u) => (
                       <div key={u.key} className="flex items-center gap-2">
@@ -366,8 +356,7 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
                 </div>
               ) : tokenGate && !token ? (
                 <p className="mt-1 text-xs text-content-subtle">
-                  Turn the token on, then <span className="text-content">Generate new token</span> (or
-                  Save &amp; restart) · the scannable link appears once a token exists.
+                  Enable tokens and select <span className="text-content">Generate Token</span> to get a QR code.
                 </p>
               ) : (
                 <p className="mt-1 break-all text-xs text-content-subtle">
@@ -404,10 +393,10 @@ export default function ServerSection({ config, savedConfig, setField, runtime, 
           ) : dirty ? (
             <button type="button" onClick={restart} disabled={restarting}
               className="ml-auto shrink-0 rounded-md bg-gradient-primary px-3 py-1 text-xs font-semibold text-gray-950 disabled:opacity-50">
-              {restarting ? '↻ Restarting' : 'Save & restart to apply'}
+              {restarting ? '↻ Restarting' : 'Save & Restart'}
             </button>
           ) : (
-            <span className="ml-auto text-emerald-400"><span aria-hidden>✓</span> Running config matches saved config</span>
+            <span className="ml-auto text-emerald-400"><span aria-hidden>✓</span> Settings Applied</span>
           )}
         </div>
       )}

@@ -45,7 +45,7 @@ export default function CompositionBar({ composition, upscaled, bodyFidelity = f
           ⚠ Missing: {missing.map((m) => `${m.n} ${LABEL[m.k].toLowerCase()}`).join(' · ')}
         </p>
       ) : (
-        <p className="m-0 text-green-300/80 text-2xs">✓ Target composition reached · ready to caption/export</p>
+        <p className="m-0 text-green-300/80 text-2xs">✓ Composition Target Met</p>
       )}
       {upscaleHeavy.length > 0 && (
         <p className="m-0 text-amber-300/90 text-2xs">

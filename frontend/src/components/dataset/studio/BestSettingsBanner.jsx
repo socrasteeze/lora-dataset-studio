@@ -6,7 +6,7 @@ export default function BestSettingsBanner({ best, onClear, fmt }) {
     <div className="flex items-center gap-2 flex-wrap rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2">
       <span aria-hidden>★</span>
       <span className="text-content text-sm">
-        Best setting: <code className="text-amber-200">{best.lora_filename.split('\\').pop()}</code>
+        Best Setting <code className="text-amber-200">{best.lora_filename.split('\\').pop()}</code>
         {' '}@ <strong>{fmt(best.strength)}</strong>
       </span>
       <button type="button"

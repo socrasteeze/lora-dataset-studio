@@ -67,11 +67,11 @@ export default function SetupStart({ onTools, onRecheck, scanned = false, detect
   const productRows = journey?.plugin ? productReadiness(journey.plugin, caps, { withTargets: true }) : []
   const bootChanged = !!(current?.data?.boot_id && window.lds?.bootId && current.data.boot_id !== window.lds.bootId)
   const interfaceProblem = window.lds?.loadProblems?.some(item => item.plugin === journey?.plugin)
-    ? 'This plugin’s interface did not load. Reload LDS; if it still fails, repair the plugin from Plugins.' : ''
+    ? 'Plugin interface unavailable. Reload LDS or repair the plugin.' : ''
   const plan = deriveJourney(journey, { caps, runtime: runtimeReadiness, installed,
     catalog: current?.catalog, productRows, interfaceProblem })
   const checking = needsChecks && (!scanned || detecting || !current || (!known && !scanProblem))
-  const checkProblem = needsChecks && (scanProblem || current?.error || (bootChanged && 'LDS has restarted. Reload this page to continue with its current plugins.'))
+  const checkProblem = needsChecks && (scanProblem || current?.error || (bootChanged && 'LDS restarted. Reload to continue.'))
   const ready = plan?.ready && !checking && !checkProblem
   const stage = !journey ? 0 : ready ? 2 : 1
 
@@ -105,17 +105,14 @@ export default function SetupStart({ onTools, onRecheck, scanned = false, detect
         <Dna aria-hidden="true" className="h-8 w-8 text-primary" />
         <HelpBadge topic="setup-first-steps" />
       </div>
-      {journey && journey.goal !== 'dataset' && <ol aria-label="Getting started" className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-y border-border py-4">
+      {journey && journey.goal !== 'dataset' && <ol aria-label="Getting Started" className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-y border-border py-4">
         {['Your goal', 'Preparation', 'First try'].map((label, index) => <li key={label}
           aria-current={stage === index ? 'step' : undefined}
           className={'flex items-center gap-2 text-xs ' + (stage === index ? 'font-semibold text-primary' : 'text-content-muted')}>
           <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current">{index + 1}</span>{label}
         </li>)}
       </ol>}
-      <h1 className="mt-6 text-2xl font-bold text-content">{journey ? plan.title : 'What would you like to do with LDS?'}</h1>
-      <p className="mt-2 text-sm text-content-muted">{journey
-        ? 'Follow the next action below. Only the tools needed for your choice count toward this plan.'
-        : 'Your dataset workspace is ready. Open LDS now, or choose a tool to prepare only what you need.'}</p>
+      <h1 className="mt-6 text-2xl font-bold text-content">{journey ? plan.title : 'Choose Goal'}</h1>
     </header>
 
     {!journey ? <>
@@ -127,13 +124,11 @@ export default function SetupStart({ onTools, onRecheck, scanned = false, detect
             className={'flex min-h-28 min-w-0 items-start gap-3 rounded-xl border p-4 text-left hover:border-primary focus-visible:outline-primary ' +
               (selected === goal.id ? 'border-primary bg-primary/10' : 'border-border bg-surface')}>
             <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-content">{goal.title}</span>
-              <span className="mt-1 block text-xs leading-relaxed text-content-muted">{goal.description}</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-content">{goal.title}</span></span>
             {selected === goal.id && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
           </button>
         })}
       </div>
-      <p className="text-xs text-content-muted">You can add other tools later. Downloads and any purchases are reviewed before they start.</p>
       <div className="flex flex-wrap items-center justify-end gap-3">
         {selected !== 'dataset' && <button type="button" onClick={() => follow('/datasets', true, 'dataset')} disabled={busy}
           className="mr-auto min-h-10 text-sm text-content-muted underline">Open LDS</button>}
@@ -145,19 +140,19 @@ export default function SetupStart({ onTools, onRecheck, scanned = false, detect
       </div>
     </> : <>
       {checking && <p role="status" className="flex items-center gap-2 rounded-lg border border-border p-4 text-sm text-content-muted">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking the tools for your plan
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking tools
       </p>}
       {checkProblem && <div role="alert" className="space-y-3 rounded-lg border border-amber-500/40 p-4 text-sm text-content">
         <p>{checkProblem}</p>
         <button type="button" onClick={bootChanged ? () => window.location.reload() : recheck} disabled={detecting} className={SECONDARY}>
-          {bootChanged ? 'Reload LDS' : 'Retry checks'}
+          {bootChanged ? 'Reload LDS' : 'Retry Checks'}
         </button>
       </div>}
       {!checking && !checkProblem && <>
         {plan.choosePlugin || plan.chooseEngine || plan.chooseCapability ? <SetupJourneyChoices plan={plan} journey={journey}
           products={products} catalog={current?.catalog} engines={engineCatalog()} rows={productRows}
           onChoose={choose} onBrowse={() => follow('/plugins?tab=discover')} /> : <>
-          <ol className="divide-y divide-border" aria-label="Your preparation steps" data-setup-plan>
+          <ol className="divide-y divide-border" aria-label="Setup Steps" data-setup-plan>
             {plan.rows.map(item => {
               const currentStep = plan.next?.id === item.id
               const Icon = item.ready ? Check : currentStep ? ArrowRight : Circle
@@ -168,25 +163,22 @@ export default function SetupStart({ onTools, onRecheck, scanned = false, detect
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium text-content">{item.title}<span className="sr-only">{item.ready ? ' · Ready' : currentStep ? ' · Next action' : ' · Later'}</span></span>
-                  <span className="mt-1 block text-xs leading-relaxed text-content-muted">{item.description}</span>
+                  <span className="block text-sm font-medium text-content">{item.title}<span className="sr-only">{item.ready ? ' · Ready' : currentStep ? ' · Next Action' : ' · Later'}</span></span>
                 </span>
               </li>
             })}
           </ol>
-          {plan.next?.action && <section className="lds-section space-y-3 py-5" aria-label="Your next action" aria-live="polite">
-            <p className="text-xs font-semibold uppercase tracking-wide text-primary">Your next action</p>
+          {plan.next?.action && <section className="lds-section space-y-3 py-5" aria-label="Next Action" aria-live="polite">
             <h2 className="text-xl font-semibold text-content">{plan.next.title}</h2>
             <p className="text-sm text-content-muted">{plan.next.description}</p>
             <button type="button" disabled={busy} className={PRIMARY}
               onClick={() => plan.next.action.kind === 'reload' ? window.location.reload() : follow(plan.next.action.to)}>
               {busy ? 'Opening' : plan.next.action.label}
             </button>
-            <p className="text-xs text-content-muted">When you finish, use “Back to my setup plan”. The plan checks what is ready; opening an installer does not complete a step.</p>
           </section>}
-          {(ready || plan.manual) && plan.first && <section className="lds-section space-y-3 py-4" aria-label="Your first try">
+          {(ready || plan.manual) && plan.first && <section className="lds-section space-y-3 py-4" aria-label="First Try">
             <p className={'text-xs font-medium ' + (ready ? 'text-emerald-400' : 'text-content-muted')}>
-              {ready ? 'Ready for your first try' : 'First try · follow the plugin’s checks'}
+              {ready ? 'Ready' : 'Follow Plugin Checks'}
             </p>
             <h2 className="text-xl font-semibold text-content">{plan.first.title}</h2>
             <p className="text-sm text-content-muted">{plan.first.description}</p>
@@ -201,15 +193,14 @@ export default function SetupStart({ onTools, onRecheck, scanned = false, detect
         {journey.goal === 'plugins' && journey.plugin && <button type="button" className={SECONDARY}
           onClick={() => choose({ goal: 'plugins' })}>Choose Plugin</button>}
         {journey.goal === 'images' && journey.engine && <button type="button" className={SECONDARY}
-          onClick={() => choose({ goal: 'images' })}>Change engine</button>}
+          onClick={() => choose({ goal: 'images' })}>Change Engine</button>}
         {selectedPlugin && journey.capability && <button type="button" className={SECONDARY}
-          onClick={() => choose({ goal: 'plugins', plugin: journey.plugin })}>Change function</button>}
+          onClick={() => choose({ goal: 'plugins', plugin: journey.plugin })}>Change Function</button>}
         {needsChecks && <button type="button" onClick={recheck} disabled={checking || detecting} className={SECONDARY}>Check Again</button>}
       </div>
-      <p className="text-xs text-content-muted">Your chosen goal stays in this browser after a restart. Return through Setup or “Back to my setup plan”.</p>
     </>}
     {error && <p role="alert" className="break-words text-sm text-rose-300">{error}</p>}
-    {storageWarning && <p role="status" className="text-sm text-amber-300">This browser could not save the plan. Keep this tab’s setup URL to return to it after a restart.</p>}
+    {storageWarning && <p role="status" className="text-sm text-amber-300">Plan not saved. Keep this URL to resume after restarting.</p>}
     <div className="border-t border-border pt-4">
       <button type="button" onClick={onTools} className="min-h-10 text-sm text-content-muted underline">All Tools</button>
     </div>

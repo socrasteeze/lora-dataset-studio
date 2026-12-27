@@ -9,7 +9,7 @@ export function FolderGroupRecovery({ entries, busy, onRevoke }) {
   return (
     <section aria-label="Folder Groups" className="space-y-2 rounded-md border border-sky-400/40 bg-sky-500/10 p-3 text-xs">
       <h3 className="font-semibold text-content">Folder Groups</h3>
-      <p className="text-content-muted">These folders were marked as one person. Undo a group to include its images in face clustering again. Images and Keep/Reject stay unchanged.</p>
+      <p className="text-content-muted">Ungrouping restores face clustering and keeps decisions.</p>
       <ul className="space-y-2">
         {entries.map((entry) => (
           <li key={entry.subfolder} className="flex min-w-0 items-center gap-2">
@@ -78,14 +78,13 @@ export default function SubfolderPersonPanel({
               suggestionTone(suggestion) === 'ok'
                 ? 'border-emerald-400/50 text-emerald-200'
                 : 'border-border text-content'}`}>
-            👤 Single person here
+            👤 Single Person
           </button>
           {offered
             ? <span className={offeredTone}>{offered}</span>
             : (
               <span>
-                Already one person’s folder? Say so · the 👤 Group by person pass
-                then skips it instead of paying an embedding per image to find out.
+                Group by Person skips marked folders.
               </span>
             )}
         </div>
@@ -97,7 +96,7 @@ export default function SubfolderPersonPanel({
   return (
     <div className="space-y-1.5 rounded-md border border-sky-400/40 bg-sky-500/10 px-2.5 py-2 text-xs">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="font-semibold text-sky-200">👤 Single person here</span>
+        <span className="font-semibold text-sky-200">👤 Single Person</span>
         <span className="text-content-subtle">{assertionSummary(entry)}</span>
       </div>
       {verdict && <p className={toneClass}>{verdict}</p>}
@@ -106,12 +105,12 @@ export default function SubfolderPersonPanel({
         <button type="button" onClick={onCheck} disabled={busy}
           title={checkCostNote(entry)}
           className="rounded border border-border px-2 py-0.5 font-semibold text-content hover:bg-white/10 disabled:opacity-50 min-h-10 lg:min-h-0">
-          🔍 {sample ? 'Check the sample again' : `Check a sample (${SAMPLE_SIZE} images)`}
+          🔍 {sample ? 'Recheck Sample' : `Check a sample (${SAMPLE_SIZE} images)`}
         </button>
         <button type="button" onClick={onRevoke} disabled={busy}
           title={revokeNote(subfolder)}
           className="rounded border border-border px-2 py-0.5 text-content-subtle hover:bg-white/10 disabled:opacity-50 min-h-10 lg:min-h-0">
-          ↩ Not one person after all
+          ↩ Undo Group
         </button>
       </div>
     </div>

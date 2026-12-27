@@ -46,7 +46,7 @@ test('the strip draws a handful, and its button names the whole history', () => 
     `the strip drew ${drawn.length} cards — it is meant to be a handful`)
   assert.deepEqual(drawn, [...drawn].sort((a, b) => a - b),
     'the strip keeps the API order: most recent first')
-  assert.ok(html.includes('Browse all'), 'no way into the browser')
+  assert.ok(html.includes('Browse All'), 'no way into the browser')
   assert.match(html, />20</, 'the button must name the real total, not what it drew')
 })
 

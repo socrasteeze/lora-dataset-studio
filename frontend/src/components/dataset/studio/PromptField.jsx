@@ -28,7 +28,7 @@ export default function PromptField({ value, placeholder, onChange, onReset, isC
   };
   const applyCaption = (text) => {
     if (value && value.trim()
-      && !window.confirm('Replace the current test prompt with a random caption drawn from your locked source?')) return;
+      && !window.confirm('Replace the test prompt with a random caption from the locked source?')) return;
     onChange(text);
   };
   return (
@@ -38,10 +38,10 @@ export default function PromptField({ value, placeholder, onChange, onReset, isC
           <span className="text-content-muted text-xs font-medium">Test Prompt</span>
           {onInjectTrigger && (
             <label className="flex items-center gap-1 text-content-subtle text-2xs cursor-pointer"
-              title="Prefix the dataset's trigger word to this prompt when generating. Uncheck to send the prompt exactly as written · useful when a render keeps typing the trigger back (speech bubbles, signs) or for pure style/scene tests.">
+              title="Adds the dataset trigger to the prompt.">
               <input type="checkbox" checked={injectTrigger}
                 onChange={(e) => onInjectTrigger(e.target.checked)} />
-              Trigger word
+              Trigger Word
             </label>
           )}
         </div>
@@ -49,7 +49,6 @@ export default function PromptField({ value, placeholder, onChange, onReset, isC
           <DatasetCaptionControl onCaption={applyCaption} />
           <EnhancePromptButton prompt={value} onResult={onChange} />
           <button type="button" onClick={() => setDescribeOpen(true)}
-            title="Describe an image into a test prompt (vision model)"
             className="px-2 py-0.5 rounded border border-border bg-surface text-content-subtle text-2xs hover:text-content">
             <Search aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Describe
           </button>
@@ -65,9 +64,9 @@ export default function PromptField({ value, placeholder, onChange, onReset, isC
         <p className="m-0 flex flex-wrap items-center gap-1.5 text-2xs text-content-subtle"
           data-testid="civitai-batch-count">
           <span className="rounded bg-purple-500/20 px-1.5 py-0.5 font-semibold text-purple-200 tabular-nums">
-            🌐 {civitaiPicks.length} Civitai prompt{civitaiPicks.length === 1 ? '' : 's'} in the batch
+            🌐 {civitaiPicks.length} Civitai Prompt{civitaiPicks.length === 1 ? '' : 's'} in the batch
           </span>
-          <span>· one pass each on the next run</span>
+          <span>· one pass each</span>
           {onClearCivitaiPicks && (
             <button type="button" onClick={onClearCivitaiPicks}
               className="inline-flex min-h-10 items-center px-1 underline decoration-dotted hover:text-content lg:min-h-0 lg:px-0">
@@ -87,7 +86,7 @@ export default function PromptField({ value, placeholder, onChange, onReset, isC
       {isCustom && (
         <button type="button" onClick={onReset}
           className="self-start px-2 py-0.5 rounded bg-surface text-content-subtle text-2xs hover:text-content"
-          title="Revert to the default identity prompt">
+         >
           ↺ default
         </button>
       )}

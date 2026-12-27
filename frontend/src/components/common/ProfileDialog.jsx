@@ -208,7 +208,7 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
       <section tabIndex={moving ? undefined : 0} className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl border border-border bg-surface-overlay p-4 shadow-2xl sm:p-5">
         <h2 className="text-base font-bold text-content">{moving ? 'Move to Profile' : 'Profiles'}</h2>
         <p className="mt-2 text-sm text-content-muted">
-          {moving ? 'Metadata, edits, groups and caches move together. Source images stay in place.'
+          {moving ? 'Metadata and caches move. Source images stay in place.'
             : 'Studio stops running work before it opens the selected profile.'}
         </p>
         <p className="mt-2 break-words text-xs text-content-subtle">Current: {current?.name || 'Loading'}</p>
@@ -219,12 +219,11 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
           <select id="profile-destination" value={selected} disabled={!!busy || targetLocked}
             onChange={(event) => { setSelected(event.target.value); setError(''); setDestination('') }}
             className="mt-1 min-h-10 w-full min-w-0 rounded-md border border-border bg-surface-raised px-3 text-base/5 text-content">
-            <option value="">{choices.length ? 'Choose a profile' : 'Create a profile below'}</option>
+            <option value="">{choices.length ? 'Choose Profile' : 'Create Profile Below'}</option>
             {choices.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
           </select>
         </> : <>
           <h3 className="mt-4 text-sm font-medium text-content">Switch Profile</h3>
-          {catalog && !choices.length && <p className="mt-1 text-xs text-content-subtle">Create a profile below.</p>}
           <div className="mt-1 space-y-1">
             {choices.map((profile) => (
               <Button key={profile.id} disabled={!!busy} className="min-h-10 w-full min-w-0 !justify-between"
@@ -246,7 +245,7 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
           </div>
         </form>
         {moving && <p className="mt-3 text-xs text-content-subtle">
-          The Bank leaves this profile after verification. Existing promotions stay recorded as history. A recovery copy of the working cache is retained.
+          The Bank leaves this profile after verification. Promotion history and a recovery copy remain.
         </p>}
         {bulk && <ul aria-label="Bank Move Results" className="mt-3 max-h-48 space-y-2 overflow-y-auto text-sm">
           {moveBanks.map((row) => {
@@ -260,11 +259,11 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
           })}
         </ul>}
         {targetLocked && <p className="mt-2 text-xs text-content-subtle">Retry skips confirmed moves and keeps this destination.</p>}
-        {networkUnknown && <p role="alert" className="mt-2 text-sm text-amber-200">The last move result is unknown. Retry verifies that Bank before continuing.</p>}
+        {networkUnknown && <p role="alert" className="mt-2 text-sm text-amber-200">Move status unknown. Retry verifies the Bank first.</p>}
         {error && <p role="alert" className="mt-3 rounded-md border border-rose-500/50 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</p>}
         {destination && !busy && <a href={destination} className="mt-2 inline-flex min-h-10 items-center text-sm text-content underline">Open Profile</a>}
         {busy && <p role="status" aria-live="polite" className="mt-3 text-sm text-content-muted">
-          {busy === 'moving' ? <>{progress && `${progress.processed} / ${progress.total} banks processed. `}Copying and verifying metadata and caches. Keep this dialog open.</>
+          {busy === 'moving' ? <>{progress && `${progress.processed} / ${progress.total} banks processed. `}Keep this dialog open during verification.</>
             : busy === 'switching' ? 'Restarting the selected profile.' : 'Creating the profile.'}
         </p>}
         <div className="mt-4 flex gap-2">

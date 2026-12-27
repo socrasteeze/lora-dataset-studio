@@ -46,12 +46,12 @@ export default function StudioModelDownloads({ readiness, onRefresh }) {
             buttonLabel={`${item.repair ? 'Repair' : 'Download'} ${item.label}`}
             onDone={refresh} />
           {item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer"
-            className="inline-block text-xs text-content-muted underline">Model details and license</a>}
+            className="inline-block text-xs text-content-muted underline">Details &amp; License</a>}
         </div>
       ))}
       <button type="button" onClick={refresh} disabled={checking}
         className="min-h-10 rounded-md border border-border px-2.5 py-1.5 text-xs text-content disabled:opacity-50">
-        {checking ? 'Checking model files' : 'Check installed files again'}
+        {checking ? 'Checking Model Files' : 'Recheck Files'}
       </button>
       {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
     </section>}

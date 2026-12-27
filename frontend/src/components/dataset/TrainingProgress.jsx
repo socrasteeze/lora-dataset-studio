@@ -124,7 +124,7 @@ export default function TrainingProgress({ datasetId, base, trainType, variant,
   // exactly the kind of silent failure worth surfacing.
   const masksWarn = prog?.masks_skipped ? (
     <p className="m-0 rounded-md border border-amber-400/40 bg-amber-500/10 px-2 py-1 text-amber-200 text-2xs">
-      ⚠ Training <b>UNMASKED</b> · masks were requested but couldn&apos;t be generated (rembg missing or the mask pass failed), so the background isn&apos;t down-weighted for this run. Install the ML extras from the Setup tab, then re-run to train masked.
+      ⚠ Training <b>UNMASKED</b> · Mask generation failed. Install ML extras in Setup and retry.
     </p>
   ) : null;
 
@@ -146,7 +146,7 @@ export default function TrainingProgress({ datasetId, base, trainType, variant,
           </p>
         ) : (!cloud || prog?.active !== false) ? (
           <p className="m-0 text-content-subtle text-2xs">
-            Starting up (the log appears once ai-toolkit begins writing)
+            Starting
           </p>
         ) : null}
       </div>
@@ -180,7 +180,7 @@ export default function TrainingProgress({ datasetId, base, trainType, variant,
       {samples.length > 0 && (
         <div className="flex flex-col gap-1">
           <span className="text-content-muted text-2xs uppercase">
-            Samples (auto-generated during the run · newest first)
+            Latest Samples
           </span>
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             {samples.map((s) => {

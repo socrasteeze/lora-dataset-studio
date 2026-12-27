@@ -211,7 +211,7 @@ export default function BankFilterRail({
         </span>
         {filterSummary.count > 0 && (
           <Button size="sm" noShrink className={FILTER_HOVER} onClick={clearAllFilters}
-            title="Clear every filter and show the whole bank again. The grid ORDER is a separate, remembered preference and is left alone.">
+            title="Keeps the sort order.">
             ✕ Clear All
           </Button>
         )}
@@ -283,11 +283,11 @@ export default function BankFilterRail({
       <div className="relative">
         <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-content-subtle" />
         <Input type="search" size="md" value={searchText} onChange={(e) => setSearchText(e.target.value)}
-          placeholder="Search captions and file names (e.g. red dress)"
+          placeholder="Search captions and filenames"
           aria-label="Search the bank by caption or file name"
           className="w-full !pl-8 !pr-8 !text-base" />
         {searchText && (
-          <button type="button" onClick={() => setSearchText('')} aria-label="Clear search"
+          <button type="button" onClick={() => setSearchText('')} aria-label="Clear Search"
             className={`${controlHeight('sm')} absolute right-1 top-1/2 -translate-y-1/2 px-2 text-content-subtle hover:text-content`}>✕</button>
         )}
       </div>
@@ -303,7 +303,7 @@ export default function BankFilterRail({
         <Input type="search" size="md" value={excludeText} onChange={(e) => setExcludeText(e.target.value)}
           placeholder="Exclude words (e.g. logo, watermark)"
           aria-label="Hide images whose caption or file name contains these words"
-          title="Hides every image whose caption or file name contains one of these words (comma-separated). Matches anywhere in the text, so 'car' also hides 'scarf'. Images with no caption are never hidden."
+          title="Comma-separated substrings. Skips images without captions."
           className="w-full !pl-8 !pr-8 !text-base" />
         {excludeText && (
           <button type="button" onClick={() => setExcludeText('')} aria-label="Clear the exclude filter"
@@ -434,15 +434,15 @@ export default function BankFilterRail({
                 own criterion): a chip with no number read as "not a filter". */}
             <Chip active={selectedQualityFlags.includes('clean')}
               onClick={() => toggleFacet('flag', 'clean')}
-              title="Scanned and carrying none of the quality flags">
+              title="Scanned · no flags">
               Clean {payload?.counts ? (flags.clean ?? 0) : null}
             </Chip>
           </FilterGroup>
           {(flags.bars ?? 0) > 0 && (
             <Button size="sm" className="w-full" onClick={trimBorders}
               disabled={!!live}
-              title="Cut the flat borders off the Borders images. Undo with Revert.">
-              Trim borders ({flags.bars})
+              title="Undo with Revert.">
+              Trim Borders ({flags.bars})
             </Button>
           )}
           {/* Coverage, stated where the zeros are. Measured on a real bank:
@@ -452,15 +452,14 @@ export default function BankFilterRail({
           {(payload?.counts?.unscanned_scannable ?? 0) > 0 && (
             <p className="m-0 pl-1 text-2xs leading-snug text-amber-300/90">
               Only {(payload.counts.scanned ?? 0).toLocaleString()} of{' '}
-              {(payload.counts.total ?? 0).toLocaleString()} images are scanned ·
-              these flags only see that part.{' '}
+              {(payload.counts.total ?? 0).toLocaleString()} images scanned. Flags cover only these images.{' '}
               {/* Sits mid-sentence, so it inherits the prose's 11 px and was
                   15 px tall — a target you aim at with a fingertip and miss.
                   inline-flex keeps it in the text flow while giving min-height
                   something to apply to (a plain inline box ignores it). */}
               <button type="button" onClick={() => setPassOpen('scan')}
                 className={`${controlHeight('sm')} inline-flex items-center underline underline-offset-2 hover:text-amber-200`}>
-                <Search aria-hidden="true" className="mr-1 inline h-3 w-3 align-[-1px]" />Scan the rest
+                <Search aria-hidden="true" className="mr-1 inline h-3 w-3 align-[-1px]" />Scan Remaining
               </button>
             </p>
           )}
@@ -468,13 +467,13 @@ export default function BankFilterRail({
 
         <FilterGroup label="Groups">
           <Chip active={groupFlag === 'dups'} onClick={() => toggleFacet('flag', 'dups')}
-            title="Exact / resized duplicate groups (perceptual hash) with their resolution panel">
+            title="Exact or resized copies">
             Duplicates {payload?.counts ? (payload?.dup?.unresolved ?? 0) : null}
           </Chip>
           {((payload?.semantic_dup?.groups ?? 0) > 0 || groupFlag === 'semantic_dups') && (
             <Chip active={groupFlag === 'semantic_dups'}
               onClick={() => toggleFacet('flag', 'semantic_dups')}
-              title="Find the same shot with a different crop or compression">
+              title="Includes crops and recompressed copies.">
               Same Shot {payload?.semantic_dup?.unresolved ?? 0}
             </Chip>
           )}
@@ -494,7 +493,7 @@ export default function BankFilterRail({
             <GroupLabel>Tags</GroupLabel>
             <div role="group" aria-label="Match tags" className="flex items-center gap-1">
               {[
-                ['any', 'Any', 'Each menu matches images with any of its ticked tags. Different menus must each match.'],
+                ['any', 'Any', 'Match any tag within each menu and all active menus.'],
                 ['all', 'All', 'Images must have every ticked tag.'],
               ].map(([id, text, hint]) => {
                 const active = (wd14Match === 'all') === (id === 'all')
@@ -558,8 +557,7 @@ export default function BankFilterRail({
                 <FilterGroup label="Framing">
                   {shownFramings.map((b) => (
                     <Chip key={b.id} active={filter.framing.includes(b.id)}
-                      onClick={() => toggleFacet('framing', b.id)}
-                      title="Filter the grid to this shot type (from the Framing pass)">
+                      onClick={() => toggleFacet('framing', b.id)}>
                       {b.label} {framingCounts[b.id] ?? 0}
                     </Chip>
                   ))}
@@ -606,8 +604,7 @@ export default function BankFilterRail({
                 <FilterGroup label="Resolution">
                   {shownResBuckets.map((b) => (
                     <Chip key={b.id} active={filter.resBucket.includes(b.id)}
-                      onClick={() => toggleFacet('resBucket', b.id)}
-                      title="Filter the grid to this resolution tier (megapixels = width×height)">
+                      onClick={() => toggleFacet('resBucket', b.id)}>
                       {b.label} {resBuckets[b.id] ?? 0}
                     </Chip>
                   ))}
@@ -645,7 +642,7 @@ export default function BankFilterRail({
           className={`${controlHeight('md')} group flex w-full items-center gap-1.5 rounded-md px-2 text-left text-sm text-content-muted ${FILTER_HOVER}`}>
           {/* No subtitle: in the rail it wrapped the row to three lines beside
               one-line neighbours. What it opens is said in the tooltip. */}
-          <span className="font-medium" title="What the chips above count as blurry, small, duplicate">
+          <span className="font-medium" title="Quality Thresholds">
             Filter Thresholds
           </span>
           <span aria-hidden className="ml-auto text-content-subtle group-hover:text-indigo-200 group-focus-visible:text-indigo-200">{thresholdsOpen ? '▲' : '▼'}</span>

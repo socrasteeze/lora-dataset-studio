@@ -27,22 +27,21 @@ export default function RunSelector({
       </button>
       {unvotedCount > 0 && (
         <button type="button" onClick={onStartVote}
-          title="Quickly vote on all unrated images (swipe or 👍/👎)"
           className="px-2.5 py-1 rounded-lg bg-gradient-primary text-gray-950 text-2xs font-semibold">
           🗳 Vote ({unvotedCount})
         </button>
       )}
       {greenCount > 0 && (
         <button type="button" onClick={onStartReVote}
-          title="2nd pass: re-vote ONLY the 👍 to narrow down (👎 = remove, 👍 = reconfirm, skip = unchanged)"
+          title="Review likes only. Skip keeps the vote."
           className="px-2.5 py-1 rounded-lg border border-green-400/60 bg-green-500/15 text-green-200 text-2xs font-semibold">
           ♻ Re-vote ({greenCount})
         </button>
       )}
       <button type="button" onClick={onExport} disabled={!canExport}
-        title={canExport ? 'Compose this run into one shareable image (checkpoints × strengths)' : 'No finished image to export yet'}
+        title={canExport ? 'Export the checkpoint and strength grid.' : 'No finished image to export yet'}
         className="px-2.5 py-1 rounded-lg border border-border bg-surface text-content-muted text-2xs font-semibold hover:text-content disabled:opacity-40 disabled:cursor-not-allowed">
-        🖼 Export grid
+        🖼 Export Grid
       </button>
       {runs.length > 1 && (
         <select value={activeRunKey || ''} onChange={(e) => onSelect(e.target.value)}
@@ -57,7 +56,7 @@ export default function RunSelector({
               <option key={r.key} value={r.key}>
                 {/* promptLabel shows the run's prompt or N prompts for a batch.
                     Naming only one of five would imply a single-prompt run. */}
-                {i === 0 ? '● Current run' : `Run #${runs.length - i}`} · {r.modelLabel || '?'} · 👍{r.likes} 👎{r.dislikes}{pct !== null ? ` · ${pct}% 👍` : ''} · “{(r.promptLabel || r.prompt || '').slice(0, 22)}”
+                {i === 0 ? '● Current Run' : `Run #${runs.length - i}`} · {r.modelLabel || '?'} · 👍{r.likes} 👎{r.dislikes}{pct !== null ? ` · ${pct}% 👍` : ''} · “{(r.promptLabel || r.prompt || '').slice(0, 22)}”
               </option>
             );
           })}

@@ -71,14 +71,14 @@ export default function DatasetToBankDialog({ datasetName, keptCount, onClose, o
         </div>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-content">Name of the new bank</span>
+          <span className="text-sm font-medium text-content">New Bank Name</span>
           <input ref={nameRef} value={name} onChange={(event) => setName(event.target.value)}
             disabled={busy} maxLength={120} placeholder="Candidates" autoComplete="off"
             className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-base/5 text-content outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/25 disabled:opacity-40" />
         </label>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium text-content">Analysis for the copied bank</legend>
+          <legend className="text-sm font-medium text-content">Bank Analysis</legend>
           <p className="m-0 text-xs leading-relaxed text-content-muted">
             Both choices keep Dataset-owned metadata: captions, curation, framing, watermark and provenance.
           </p>
@@ -90,7 +90,7 @@ export default function DatasetToBankDialog({ datasetName, keptCount, onClose, o
                 disabled={busy} onChange={() => setPreserveAnalysis(true)}
                 className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-500" />
               <span>
-                <span className="block text-sm font-semibold text-content">Reuse compatible final-file analysis</span>
+                <span className="block text-sm font-semibold text-content">Reuse Compatible Analysis</span>
                 <span className="mt-0.5 block text-xs leading-relaxed text-content-muted">
                   Reuse Face and Score AI results only for unchanged copies.
                 </span>
@@ -105,7 +105,7 @@ export default function DatasetToBankDialog({ datasetName, keptCount, onClose, o
                 disabled={busy} onChange={() => setPreserveAnalysis(false)}
                 className="mt-0.5 h-4 w-4 shrink-0 accent-amber-500" />
               <span>
-                <span className="block text-sm font-semibold text-content">Start fresh analysis</span>
+                <span className="block text-sm font-semibold text-content">Run New Analysis</span>
                 <span className="mt-0.5 block text-xs leading-relaxed text-content-muted">
                   Run analysis from the Bank.
                 </span>
@@ -130,7 +130,7 @@ export default function DatasetToBankDialog({ datasetName, keptCount, onClose, o
           </button>
           <button type="submit" disabled={!canStart}
             className={btnClass({ variant: 'primary', size: 'lg' })}>
-            {busy ? 'Starting' : 'Create bank'}
+            {busy ? 'Starting' : 'Create Bank'}
           </button>
         </div>
       </form>

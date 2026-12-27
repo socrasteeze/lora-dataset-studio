@@ -212,7 +212,6 @@ function ShareGpuOffer({ action, busy, onShare }) {
   if (!confirming) {
     return (
       <button type="button" onClick={() => setConfirming(true)} disabled={busy}
-        title="Generate next to the other model instead of waiting for it"
         className={`mt-1.5 bg-app/60 text-content hover:bg-app ${button}`}>
         {action.label}
       </button>
@@ -225,11 +224,11 @@ function ShareGpuOffer({ action, busy, onShare }) {
         <button type="button" disabled={busy}
           onClick={() => { setConfirming(false); onShare?.() }}
           className={`bg-amber-400/20 text-content hover:bg-amber-400/30 ${button}`}>
-          Share the GPU
+          Share GPU
         </button>
         <button type="button" disabled={busy} onClick={() => setConfirming(false)}
           className={`bg-app/60 text-content-subtle hover:bg-app ${button}`}>
-          Keep waiting
+          Keep Waiting
         </button>
       </div>
     </div>
@@ -270,7 +269,7 @@ function QueueRow({ job, busy, onPromote, onCancel }) {
           <button type="button" onClick={() => onCancel?.(job)}
             disabled={busy || !job.cancellable}
             title={job.cancellable
-              ? 'Cancel this job · its tile is left marked failed, and Retry re-queues it'
+              ? 'Cancel marks the job as failed. Retry queues it again.'
               : note || 'This job cannot be cancelled from here'}
             aria-label={job.cancellable ? `Cancel ${jobLabel(job)}` : note || 'Cannot be cancelled here'}
             className="grid min-h-7 min-w-7 place-items-center rounded bg-app/60 text-2xs text-content disabled:cursor-not-allowed disabled:opacity-40">

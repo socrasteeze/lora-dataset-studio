@@ -22,18 +22,17 @@ import LocalLlmModelSelect from './LocalLlmModelSelect'
    config.json, where it would come back out of /api/settings in clear. Most local
    setups never need it, which is why it sits at the bottom of the card. */
 const LMSTUDIO_SECRET = {
-  key: 'LMSTUDIO_API_KEY', label: 'LM Studio API key (optional)', testTarget: null,
-  help: 'Only if you turned on authentication in LM Studio. Left empty · the usual '
-    + 'case for a local server · no Authorization header is sent at all.',
+  key: 'LMSTUDIO_API_KEY', label: 'LM Studio Key', testTarget: null,
+  help: 'Required only for authentication.',
 }
 
 const HF_SECRET = {
-  key: 'HF_TOKEN', label: 'Hugging Face token', testTarget: null,
+  key: 'HF_TOKEN', label: 'Hugging Face Token', testTarget: null,
   help: (
     <>
-      Needed for gated training bases (Krea 2, FLUX.1, FLUX.2 Klein) and to read your private custom-base cloud repos · accept each model license, then create a token with the{' '}
+      Gated models require license acceptance and a{' '}
       <strong className="font-semibold text-content">read</strong>
-      {' role. Local Klein generation (9B KV) downloads without a token.'}
+      {' token.'}
     </>
   ),
   guide: (
@@ -43,7 +42,7 @@ const HF_SECRET = {
       rel="noreferrer"
       className="mb-2 inline-block max-w-full text-xs font-medium text-sky-300 underline underline-offset-2 hover:text-sky-200"
     >
-      Create a read token on Hugging Face ↗
+      Create Read Token ↗
     </a>
   ),
 }
@@ -101,8 +100,7 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
   if (!active) {
     return (
       <p className="text-xs text-content-muted">
-        <span aria-hidden="true">○</span> Not the provider in use · press Test to check it
-        without switching.
+        <span aria-hidden="true">○</span> Inactive
       </p>
     )
   }
@@ -120,7 +118,7 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
         <p className="text-xs text-content-muted">{l.detail}</p>
         <button type="button" onClick={loadModel} disabled={starting}
           className="inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-gray-950 disabled:opacity-50">
-          {starting ? 'Loading' : '⏬ Load the vision model'}
+          {starting ? 'Loading' : '⏬ Load Vision Model'}
         </button>
       </div>
     )
@@ -131,7 +129,7 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
     // is a scary sentence about nothing — say what is actually true instead.
     return (
       <p className="text-xs text-content-muted">
-        <span aria-hidden="true">○</span> Selected · save to check it, or press Test now.
+        <span aria-hidden="true">○</span> Save or select Test to check the connection.
       </p>
     )
   }
@@ -140,11 +138,6 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
       <div className="space-y-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3">
         <p className="text-sm text-content">
           <span aria-hidden="true">●</span> Installed but its server is not running.
-        </p>
-        <p className="text-xs text-content-muted">
-          Restarting the server leaves a model you already had loaded alone. If LM
-          Studio was fully closed it comes back empty · load a model in its
-          Developer tab afterwards.
         </p>
         <button
           type="button"
@@ -159,9 +152,8 @@ function LmStudioStatus({ caps, active, refreshCaps, toast }) {
   }
   return (
     <p className="text-xs text-content-muted">
-      <span aria-hidden="true">✗</span> Not answering at {l.url || 'the configured URL'} · open
-      LM Studio, go to <span className="font-medium text-content">Developer</span> and press
-      Start Server.
+      <span aria-hidden="true">✗</span> Not answering at {l.url || 'the configured URL'}. Open
+      <span className="font-medium text-content">Developer</span> in LM Studio and select Start Server.
     </p>
   )
 }
@@ -273,15 +265,9 @@ function ComfyFolderOverrides({ config, setField }) {
   return (
     <details className="rounded-lg border border-border p-3" open={hasAnyOverride(comfy) || anyDetected}>
       <summary className="cursor-pointer text-sm font-medium text-content-muted">
-        Advanced: ComfyUI folder overrides
+        Folder Overrides
       </summary>
       <div className="settings-fields mt-3 space-y-4">
-        <p className="text-xs text-content-muted">
-          Leave these empty unless ComfyUI was started with its own folders (
-          <code>--output-directory</code>, <code>--input-directory</code>,{' '}
-          <code>--models-directory</code>). Each field shows the folder the app uses
-          while it is empty.
-        </p>
         <ComfyFolderRow {...rowProps} fieldKey="output_dir" id="comfyui-output-dir" />
         <ComfyFolderRow {...rowProps} fieldKey="input_dir" id="comfyui-input-dir" />
         <ComfyFolderRow {...rowProps} fieldKey="models_dir" id="comfyui-models-dir" />
@@ -321,7 +307,7 @@ function ComfyFolderRow({ comfy, setField, state, fieldKey, id }) {
             onClick={() => setField('comfyui', fieldKey, suggestion)}
             className="shrink-0 rounded-md border border-sky-400/40 px-2 py-1 text-xs font-medium text-sky-300 hover:bg-sky-400/10"
           >
-            Use this
+            Use Folder
           </button>
         </div>
       )}
@@ -351,7 +337,6 @@ export default function LocalToolsSection(props) {
       <SettingsGroup {...groupProps(comfyGroup)}>
       <Card
         title="ComfyUI"
-        help="Local (Klein) generation and the Test Studio. The API URL is where a running ComfyUI answers; the install directory is scanned for checkpoints and LoRAs."
       >
         <div className="flex items-end gap-3">
           <div className="flex-1">
@@ -377,23 +362,21 @@ export default function LocalToolsSection(props) {
           <span>
             <span className="font-medium">Ignore ComfyUI</span>
             <span className="block text-xs text-content-muted">
-              Stop contacting ComfyUI. Local generation is unavailable until you turn
-              this off. The URL stays saved.
+              Disables local generation. Keeps the saved URL.
             </span>
           </span>
         </label>
         <TextField
           id="comfyui-base-dir"
-          label="ComfyUI install directory"
+          label="ComfyUI Folder"
           value={config.comfyui.base_dir}
           onChange={(v) => setField('comfyui', 'base_dir', v)}
           placeholder="C:\ComfyUI"
-          help="Used to derive the output/input/models/loras folders unless overridden below."
         />
         <ComfyFolderOverrides config={config} setField={setField} />
         <div>
           <label htmlFor="comfyui-object-info-timeout" className="block text-sm font-medium text-content">
-            ComfyUI response timeout
+            ComfyUI Response Timeout
           </label>
           <select
             id="comfyui-object-info-timeout"
@@ -405,18 +388,9 @@ export default function LocalToolsSection(props) {
             <option value="30">30 seconds</option>
             <option value="45">45 seconds · recommended</option>
             <option value="90">90 seconds</option>
-            <option value="180">3 minutes · very large install</option>
+            <option value="180">3 Minutes</option>
           </select>
-          <p className="mt-1 text-xs text-content-muted">
-            How long ComfyUI may take to list its nodes and model files. That list
-            grows with every custom-node pack and every weight you install, so a
-            heavily-loaded ComfyUI can need 15 seconds or more · and when the app gave
-            up too early it wrongly reported ComfyUI as not running. Raise this if you
-            see “ComfyUI is answering too slowly”. A ComfyUI that is genuinely stopped
-            is detected in a couple of seconds either way, so a high value here costs
-            you nothing. Reported and measured by j_o_e_l. (Discord).
-          </p>
-          <ResetToDefault label="ComfyUI response timeout" section="comfyui" field="object_info_timeout_s"
+          <ResetToDefault label="ComfyUI Response Timeout" section="comfyui" field="object_info_timeout_s"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
         <div>
@@ -425,35 +399,32 @@ export default function LocalToolsSection(props) {
             value={config.comfyui.local_queue_limit ?? comfyDefault('local_queue_limit')}
             onChange={(e) => setField('comfyui', 'local_queue_limit', Number(e.target.value))}
             className={INPUT_CLASS} />
-          <p className="mt-1 text-xs text-content-muted">Maximum unfinished images per dataset for local generation. Queue a long run and let ComfyUI render it one image at a time. Batches using API engines keep their separate limit.</p>
-          <ResetToDefault label="Local generation queue limit" section="comfyui" field="local_queue_limit"
+          <p className="mt-1 text-xs text-content-muted">Limits unfinished images per dataset.</p>
+          <ResetToDefault label="Queue Limit" section="comfyui" field="local_queue_limit"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
         <div>
-          <label htmlFor="comfyui-generation-timeout" className="block text-sm font-medium text-content">Time Limit</label>
+          <label htmlFor="comfyui-generation-timeout" className="block text-sm font-medium text-content">Time Limit (min)</label>
           <input id="comfyui-generation-timeout" type="number" min="0" max="1440" step="1"
             value={config.comfyui.generation_timeout_minutes ?? comfyDefault('generation_timeout_minutes')}
             onChange={(e) => setField('comfyui', 'generation_timeout_minutes', Number(e.target.value))}
             className={INPUT_CLASS} />
-          <p className="mt-1 text-xs text-content-muted">How long LDS waits for each submitted ComfyUI job. Increase it for slow renders, or use 0 for no time limit. Stop and checks for an unreachable worker remain active. Applies to jobs started after saving.</p>
-          <ResetToDefault label="Generation time limit" section="comfyui" field="generation_timeout_minutes"
+          <p className="mt-1 text-xs text-content-muted">Zero disables the limit for new jobs.</p>
+          <ResetToDefault label="Time Limit" section="comfyui" field="generation_timeout_minutes"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
         <SecretField field={HF_SECRET} {...props} />
-        <div className="rounded-lg border border-sky-400/25 bg-sky-400/5 p-3">
-        </div>
       </Card>
 
       </SettingsGroup>
 
       <SettingsGroup {...groupProps(ollamaGroup)}>
       <Card
-        title="Which local LLM"
-        help="Captioning, framing, head-crop and the prompt helpers all run on one local model server. This is which one."
+        title="Local LLM"
       >
         <div>
           <label htmlFor="local-llm-provider" className="block text-sm font-medium text-content">
-            Local LLM provider
+            Provider
           </label>
           <select
             id="local-llm-provider"
@@ -461,15 +432,9 @@ export default function LocalToolsSection(props) {
             onChange={(e) => setField('local_llm', 'provider', e.target.value)}
             className={INPUT_CLASS}
           >
-            <option value="ollama">Ollama · the default</option>
+            <option value="ollama">Ollama (Default)</option>
             <option value="lmstudio">LM Studio</option>
           </select>
-          <p className="mt-1 text-xs text-content-muted">
-            Both cards below stay editable whichever you pick, so you can set the other one up
-            and press Test before switching to it. Only the selected provider is used · and only
-            it is checked when the app refreshes its status. Each model list below reads its
-            own server, so you can prepare either provider before switching.
-          </p>
         </div>
       </Card>
       <Card
@@ -478,9 +443,8 @@ export default function LocalToolsSection(props) {
         // cards staying editable is deliberate (configure and Test the other
         // provider before switching), so both titles now say which one is live,
         // instead of only LM Studio's.
-        title={provider === 'ollama' ? 'Ollama · in use'
-          : 'Ollama · not in use (Test still works)'}
-        help="Lightweight local vision backend · captioning, framing auto-classify and head-crop."
+        title={provider === 'ollama' ? 'Ollama · Active'
+          : 'Ollama · Inactive'}
       >
         <OllamaStatus caps={caps} refreshCaps={refreshCaps} toast={toast} />
         <div className="flex items-end gap-3">
@@ -494,7 +458,7 @@ export default function LocalToolsSection(props) {
             />
             <LocalLlmModelSelect
               id="ollama-vision-model"
-              label="Ollama vision model"
+              label="Ollama Vision Model"
               provider="ollama"
               url={config.ollama.url || ollamaDefault('url')}
               refreshKey={caps?.ollama?.reachable}
@@ -508,7 +472,7 @@ export default function LocalToolsSection(props) {
         </div>
         <div>
           <label htmlFor="ollama-vision-concurrency" className="block text-sm font-medium text-content">
-            Images analysed at once
+            Concurrent Images
           </label>
           <select
             id="ollama-vision-concurrency"
@@ -523,16 +487,14 @@ export default function LocalToolsSection(props) {
             <option value="8">8</option>
           </select>
           <p className="mt-1 text-xs text-content-muted">
-            Bank vision passes and Dataset Framing keep this many requests in flight.
-            Ollama can limit Qwen3-VL to one model slot. More requests can increase
-            queueing and Stop time.
+            More requests can delay stopping.
           </p>
-          <ResetToDefault label="Images analysed at once" section="ollama" field="vision_concurrency"
+          <ResetToDefault label="Concurrent Images" section="ollama" field="vision_concurrency"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
         <div>
           <label htmlFor="ollama-vision-keep-warm" className="block text-sm font-medium text-content">
-            Keep the vision model warm
+            Model Idle Time
           </label>
           <select
             id="ollama-vision-keep-warm"
@@ -540,30 +502,23 @@ export default function LocalToolsSection(props) {
             onChange={(e) => setField('ollama', 'vision_keep_warm_seconds', Number(e.target.value))}
             className={INPUT_CLASS}
           >
-            <option value="0">Off · unload after every single image</option>
+            <option value="0">Off</option>
             <option value="60">1 minute</option>
             <option value="120">2 minutes · recommended</option>
             <option value="300">5 minutes</option>
             <option value="600">10 minutes</option>
           </select>
           <p className="mt-1 text-xs text-content-muted">
-            Loading the vision model takes about 13 seconds; describing an image once
-            it's loaded takes half a second. One-off jobs · the automatic head crop on a
-            reference photo, Describe in Test Studio · used to unload it straight away,
-            so doing several in a row paid that load every time. The app now keeps it
-            loaded for this long, but only while nothing else needs the graphics card,
-            and hands the memory straight back the moment a generation or a training run
-            starts. Set it to Off if your card is tight on memory.
+            Generation and training release the GPU memory immediately.
           </p>
-          <ResetToDefault label="Keep the vision model warm" section="ollama" field="vision_keep_warm_seconds"
+          <ResetToDefault label="Model Idle Time" section="ollama" field="vision_keep_warm_seconds"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
       </Card>
 
       <Card
-        title={provider === 'lmstudio' ? 'LM Studio · in use'
-          : 'LM Studio · not in use (Test still works)'}
-        help="A local model server with a graphical app. Choose a detected model, or keep automatic selection."
+        title={provider === 'lmstudio' ? 'LM Studio · Active'
+          : 'LM Studio · Inactive'}
       >
         <LmStudioStatus caps={caps} active={provider === 'lmstudio'}
           refreshCaps={refreshCaps} toast={toast} />
@@ -575,11 +530,11 @@ export default function LocalToolsSection(props) {
               value={(config.lmstudio || {}).url || ''}
               onChange={(v) => setField('lmstudio', 'url', v)}
               placeholder="http://127.0.0.1:1234"
-              help="The server root. LM Studio's Developer tab shows it with /v1 on the end · either form is accepted."
+              help="The URL can include /v1."
             />
             <LocalLlmModelSelect
               id="lmstudio-vision-model"
-              label="LM Studio model"
+              label="LM Studio Model"
               provider="lmstudio"
               url={(config.lmstudio || {}).url || lmstudioDefault('url')}
               refreshKey={caps?.lmstudio?.reachable}
@@ -606,7 +561,7 @@ export default function LocalToolsSection(props) {
         </div>
         <div>
           <label htmlFor="lmstudio-vision-concurrency" className="block text-sm font-medium text-content">
-            Images analysed at once
+            Concurrent Images
           </label>
           <select
             id="lmstudio-vision-concurrency"
@@ -621,16 +576,14 @@ export default function LocalToolsSection(props) {
             <option value="8">8</option>
           </select>
           <p className="mt-1 text-xs text-content-muted">
-            Bank vision passes and Dataset Framing keep this many requests in flight.
-            LM Studio controls how many requests its model executes at once.
-            More queued requests can increase Stop time.
+            More requests can delay stopping.
           </p>
-          <ResetToDefault label="Images analysed at once" section="lmstudio" field="vision_concurrency"
+          <ResetToDefault label="Concurrent Images" section="lmstudio" field="vision_concurrency"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
         <div>
           <label htmlFor="lmstudio-vision-keep-warm" className="block text-sm font-medium text-content">
-            Keep the vision model warm
+            Model Idle Time
           </label>
           <select
             id="lmstudio-vision-keep-warm"
@@ -639,20 +592,16 @@ export default function LocalToolsSection(props) {
             onChange={(e) => setField('lmstudio', 'vision_keep_warm_seconds', Number(e.target.value))}
             className={INPUT_CLASS}
           >
-            <option value="0">Off · unload after every single image</option>
+            <option value="0">Off</option>
             <option value="60">1 minute</option>
             <option value="120">2 minutes · recommended</option>
             <option value="300">5 minutes</option>
             <option value="600">10 minutes</option>
           </select>
           <p className="mt-1 text-xs text-content-muted">
-            Honoured differently from Ollama&rsquo;s, and worth knowing: Ollama takes a
-            per-request keep-alive, while LM Studio has no expiry of its own and holds a
-            loaded model until something unloads it. So this is how long the app waits
-            before actively unloading · and unlike Ollama, that unload really does hand
-            the memory back. A model you loaded yourself is never unloaded by this.
+            Models you load manually stay in memory.
           </p>
-          <ResetToDefault label="Keep the vision model warm" section="lmstudio" field="vision_keep_warm_seconds"
+          <ResetToDefault label="Model Idle Time" section="lmstudio" field="vision_keep_warm_seconds"
             config={config} configDefaults={configDefaults} setField={setField} />
         </div>
         <SecretField field={LMSTUDIO_SECRET} {...props} />
@@ -662,13 +611,13 @@ export default function LocalToolsSection(props) {
       <SettingsGroup {...groupProps(aitkGroup)}>
       <Card
         title="ai-toolkit"
-        help="The training engine. Point at the folder containing run.py · its venv/ or .venv/ is detected automatically."
+        help="Select the folder that contains run.py."
       >
         <div className="flex items-end gap-3">
           <div className="flex-1">
             <TextField
               id="aitoolkit-dir"
-              label="ai-toolkit directory"
+              label="ai-toolkit Folder"
               value={config.aitoolkit.dir}
               onChange={(v) => setField('aitoolkit', 'dir', v)}
               placeholder="C:\ai-toolkit"
@@ -680,16 +629,16 @@ export default function LocalToolsSection(props) {
         </div>
         <TextField
           id="aitoolkit-python"
-          label="Python interpreter (optional)"
+          label="Python Interpreter (Optional)"
           value={config.aitoolkit.python}
           onChange={(v) => setField('aitoolkit', 'python', v)}
-          placeholder="Auto · only needed when ai-toolkit has no venv/.venv (conda, uv, system Python)"
-          help="Full path to the python executable ai-toolkit should run with, e.g. C:\miniconda3\envs\aitk\python.exe."
+          placeholder="Auto (venv or .venv)"
+          help="Without a virtual environment, enter the full path to Python."
         />
 
         <details className="rounded-lg border border-border p-3">
           <summary className="cursor-pointer text-sm font-medium text-content-muted">
-            Advanced: ai-toolkit overrides
+            ai-toolkit Overrides
           </summary>
           <div className="mt-3 space-y-4">
             {runtime?.profile?.training?.datasets && (
@@ -699,7 +648,7 @@ export default function LocalToolsSection(props) {
             )}
             <TextField
               id="aitoolkit-datasets-dir"
-              label="Datasets directory override"
+              label="Datasets Folder"
               value={runtime?.profile?.training?.datasets || config.aitoolkit.datasets_dir}
               onChange={(v) => setField('aitoolkit', 'datasets_dir', v)}
               readOnly={!!runtime?.profile?.training?.datasets}
@@ -707,7 +656,7 @@ export default function LocalToolsSection(props) {
             />
             <TextField
               id="aitoolkit-output-dir"
-              label="Output directory override"
+              label="Output Folder"
               value={runtime?.profile?.training?.output || config.aitoolkit.output_dir}
               onChange={(v) => setField('aitoolkit', 'output_dir', v)}
               readOnly={!!runtime?.profile?.training?.output}
@@ -715,7 +664,7 @@ export default function LocalToolsSection(props) {
             />
             <TextField
               id="aitoolkit-hf-home"
-              label="Hugging Face cache override"
+              label="Hugging Face Cache"
               value={config.aitoolkit.hf_home}
               onChange={(v) => setField('aitoolkit', 'hf_home', v)}
               placeholder="Defaults to <ai-toolkit>/hf-cache/huggingface"

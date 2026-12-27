@@ -32,7 +32,7 @@ test('select all still takes the whole filtered list, not the page', () => {
 
 test('the page-crossing reach of select all is stated, not implied', () => {
   const titles = source.match(
-    /title="Select all matching images across pages"/g);
+    /title="Includes all matching pages\."/g);
   assert.equal(titles?.length, 2);
 });
 

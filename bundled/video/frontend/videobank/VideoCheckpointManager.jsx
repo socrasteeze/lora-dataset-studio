@@ -68,7 +68,7 @@ export function VideoCheckpointList({
                   className="flex flex-col gap-1 rounded border border-border bg-surface-raised px-2 py-1.5">
                   <div className="flex flex-wrap items-center gap-1.5 text-2xs">
                     <span className="font-medium text-content">{a.label}</span>
-                    {stepUsesBest(s, payload?.best_settings_loras) && <span className="text-amber-200" title="Used by the dataset’s best settings">★ Best settings</span>}
+                    {stepUsesBest(s, payload?.best_settings_loras) && <span className="text-amber-200" title="Used by Best Settings">★ Best settings</span>}
                     {a.deployed && (
                       <span className="rounded bg-emerald-500/15 px-1 py-px text-2xs font-semibold uppercase text-emerald-200">
                         Deployed
@@ -94,7 +94,7 @@ export function VideoCheckpointList({
                     <span className={MUTED}><span aria-hidden>▶</span> {a.continue.reason}</span>
                     {a.deployed ? (a.undeploy?.ok ? (
                       <button type="button" disabled={rowBusy} onClick={() => onUndeploy?.(g, s)}
-                        title="Remove this LoRA from ComfyUI's loras folder. Reversible: the training save is kept, so you can deploy it again"
+                        title="Keeps the training checkpoint."
                         className={ROW + ' border-emerald-500/40 bg-emerald-600/5 text-emerald-200/90 hover:bg-emerald-600/20'}>
                         <span aria-hidden>⏏</span> {busy === `${a.key}:undeploy` ? 'Undeploying' : 'Undeploy'}
                       </button>
@@ -248,11 +248,11 @@ export default function VideoCheckpointManager({ ds, refreshKey = 0, onSavesChan
       <details open className="lds-section py-2"
         data-probe-reading>
         <summary className="cursor-pointer text-xs font-semibold text-content">
-          ◉ Run graph{hasGraph ? ` · ${graphSummary(tree)}` : ''}
+          ◉ Run Graph{hasGraph ? ` · ${graphSummary(tree)}` : ''}
         </summary>
         <p className="m-0 mt-1 mb-1.5 text-2xs text-content-muted">{hasGraph ? PREVIEWS_NOTE : EMPTY_GRAPH_NOTE}</p>
         {!hasGraph && previews.length > 0 && <button type="button" onClick={() => renderedPreviews()}
-          className="min-h-10 rounded border border-border px-3 py-1 text-xs text-content lg:min-h-0">Rendered previews ({previews.length})</button>}
+          className="min-h-10 rounded border border-border px-3 py-1 text-xs text-content lg:min-h-0">Rendered Previews ({previews.length})</button>}
         {hasGraph && (
           <VideoLineageGraph datasetId={ds.id} tree={tree} busy={busy}
             ctx={{ cloudAvailable, canDeploy: payload?.can_deploy !== false,

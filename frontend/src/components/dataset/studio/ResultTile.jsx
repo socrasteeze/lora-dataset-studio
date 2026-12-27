@@ -43,7 +43,7 @@ export default function ResultTile({ cell, row, strength, variant, datasetId, on
           user knows WHY instead of relaunching blind (P0-b). */}
       {cell.status === 'failed' && (
         <div
-          title={cell.error || 'Generation failed · see the 🪵 Server log in Settings for details.'}
+          title={cell.error || 'Generation failed. Check the server log in Settings.'}
           className="w-20 h-28 overflow-hidden rounded-md border border-red-500/50 bg-red-500/10 flex flex-col items-center justify-center gap-0.5 text-red-300 text-2xs cursor-help px-1 text-center">
           <span aria-hidden className="text-sm">⚠</span>
           <span>failed</span>

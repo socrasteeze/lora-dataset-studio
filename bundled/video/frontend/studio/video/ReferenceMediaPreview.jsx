@@ -52,7 +52,7 @@ function ReferenceLightbox({ kind, src, label, description, startTime, onClose }
                 onLoadedMetadata={(event) => { if (startTime > 0) event.currentTarget.currentTime = Math.min(startTime, event.currentTarget.duration || startTime); }}
                 onError={() => setFailed(true)} className="h-full w-full object-contain" />}
         </div>
-        {originalSize && <p className="shrink-0 text-xs text-content-muted">Original size · scroll to inspect the image.</p>}
+        {originalSize && <p className="shrink-0 text-xs text-content-muted">Original Size</p>}
       </div>
     </div>, document.body,
   );

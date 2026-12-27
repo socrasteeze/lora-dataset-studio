@@ -79,22 +79,22 @@ test('capabilities still loading does not flash "not installed"', () => {
 
 test('the label states how many images the pass will actually score', () => {
   // A mystery pass on an unknown set is what "Analyze faces" used to be.
-  assert.equal(faceAnalysisLabel({ total: 42, unscored: 42 }), 'Analyze faces (42)');
-  assert.equal(faceAnalysisLabel({ total: 42, unscored: 7 }), 'Analyze faces (42 · 7 new)');
-  assert.equal(faceAnalysisLabel({ total: 42, unscored: 0 }), 'Analyze faces (42)');
+  assert.equal(faceAnalysisLabel({ total: 42, unscored: 42 }), 'Analyze Faces (42)');
+  assert.equal(faceAnalysisLabel({ total: 42, unscored: 7 }), 'Analyze Faces (42 · 7 new)');
+  assert.equal(faceAnalysisLabel({ total: 42, unscored: 0 }), 'Analyze Faces (42)');
   // An older payload has no scope: fall back to the bare label rather than
   // inventing a count.
-  assert.equal(faceAnalysisLabel(null), 'Analyze faces');
-  assert.equal(faceAnalysisLabel(undefined), 'Analyze faces');
-  assert.equal(faceAnalysisLabel({ total: 0, unscored: 0 }), 'Analyze faces');
-  assert.equal(faceAnalysisLabel({ total: 'x' }), 'Analyze faces');
+  assert.equal(faceAnalysisLabel(null), 'Analyze Faces');
+  assert.equal(faceAnalysisLabel(undefined), 'Analyze Faces');
+  assert.equal(faceAnalysisLabel({ total: 0, unscored: 0 }), 'Analyze Faces');
+  assert.equal(faceAnalysisLabel({ total: 'x' }), 'Analyze Faces');
 });
 
 test('the tooltip says the triage pile is in scope', () => {
   // The scope change is the whole point: generated variations sit at 'pending',
   // and until now the pass never touched them.
   const s = faceAnalysisState({ blockedReason: null, hasRef: true });
-  assert.match(s.title, /✓\/✕/, 'the undecided pile must be named, not implied');
+  assert.match(s.title, /kept and undecided images/, 'the undecided pile must be named, not implied');
 });
 
 test('auto-triage is withheld when scoring is blocked', () => {
@@ -136,7 +136,7 @@ test('a dataset that was never analysed names the pass to run', () => {
   const rows = [img({ face_state: null, face_score: null })];
   const r = autoTriageEmptyReason(rows, rows);
   assert.equal(r.kind, 'never_scored');
-  assert.match(r.message, /Analyze faces/);
+  assert.match(r.message, /Analyze Faces/);
 });
 
 test('a set the pass could not score at all says THAT, not "run the pass"', () => {

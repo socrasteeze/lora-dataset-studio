@@ -35,7 +35,7 @@ export function ModeChip({ node }) {
   return (
     <span title="This run trained the whole model, not a LoRA adapter"
       className="rounded bg-sky-500/20 px-1 py-px font-semibold text-sky-200">
-      full model
+      Full Model
     </span>
   );
 }
@@ -55,7 +55,7 @@ export function SavesChip({ node }) {
   if (node.checkpoint_ready === false) {
     return (
       <span className="inline-flex items-center rounded-full border border-border px-1.5 py-0.5 text-content-subtle text-2xs font-medium"
-        title="This run's checkpoint is no longer on disk (set aside by a later resume, or deleted)">
+        title="Checkpoint no longer on disk.">
         gone
       </span>
     );

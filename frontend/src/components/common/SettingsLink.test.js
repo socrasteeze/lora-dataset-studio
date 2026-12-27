@@ -53,7 +53,7 @@ test('the improve action opens the shared controls', () => {
 
 test('the note offers an inline editor and output size', () => {
   const note = read('../../../../bundled/image_upscale/frontend/panels/KleinImproveNote.jsx');
-  assert.match(note, /Edit prompt/);
+  assert.match(note, /Edit Prompt/);
   assert.match(note, /Output MP/);
   assert.doesNotMatch(note, /<SettingsLink\b/);
 });

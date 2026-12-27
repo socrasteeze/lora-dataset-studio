@@ -147,7 +147,7 @@ export default function CameraStudio() {
       {selected && <section aria-label="Camera results" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-gray-200">Camera Views {selected.views.length > 0 && `(${selected.views.length})`}</h2>
-          {pending > 0 && <p role="status" title="Manage views in the system queue" className={`${TAG_CLASS} whitespace-nowrap`}>{pending} in Progress</p>}
+          {pending > 0 && <p role="status" title="Manage Queue" className={`${TAG_CLASS} whitespace-nowrap`}>{pending} in Progress</p>}
         </div>
         {pollError && <p role="alert" className="text-sm text-amber-200">{pollError}</p>}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

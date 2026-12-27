@@ -91,7 +91,7 @@ export default function ReferenceLibraryPicker({ kind, limit, heldKeys = [], dis
           <input type="search" aria-label="Search library" placeholder="Search names" value={query} onChange={(e) => setQuery(e.target.value)} className={INPUT} />
         </label>
       </fieldset>
-      {feed.error && <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-red-400">{feed.error}<button type="button" className={BUTTON} onClick={feed.retry}>Retry library</button></div>}
+      {feed.error && <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-red-400">{feed.error}<button type="button" className={BUTTON} onClick={feed.retry}>Retry Library</button></div>}
       <div className="grid max-h-72 min-w-0 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3" aria-label="Library items" aria-busy={feed.loading}>
         {feed.items.map((item) => {
           const key = libraryItemKey(item);
@@ -105,8 +105,8 @@ export default function ReferenceLibraryPicker({ kind, limit, heldKeys = [], dis
           </button>;
         })}
       </div>
-      {feed.loading ? <p role="status" className="text-xs text-content-muted">Loading library</p> : !feed.items.length && !feed.error && <p className="text-xs text-content-muted">No {labels[kind]} found in this library. Try another source or search.</p>}
-      {feed.hasMore && <button type="button" className={BUTTON} disabled={feed.loading || locked} onClick={feed.more}>Load more</button>}
+      {feed.loading ? <p role="status" className="text-xs text-content-muted">Loading library</p> : !feed.items.length && !feed.error && <p className="text-xs text-content-muted">No {labels[kind]} found.</p>}
+      {feed.hasMore && <button type="button" className={BUTTON} disabled={feed.loading || locked} onClick={feed.more}>Load More</button>}
       {selected.length > 0 && <fieldset disabled={locked} className="min-w-0 space-y-2">
         <legend className="mb-2 text-xs font-semibold text-content">Selected · {selected.length}{Number.isFinite(limit) ? `/${limit}` : ''}</legend>
         {selected.map((selection) => {
@@ -119,7 +119,7 @@ export default function ReferenceLibraryPicker({ kind, limit, heldKeys = [], dis
               <label className="flex flex-col gap-1 text-xs text-content-muted">Frame to use
                 <select aria-label={`Frame from ${item.label}`} value={selection.frame} onChange={(e) => patch(key, { frame: e.target.value })} className={INPUT}><option value="first">First frame</option><option value="last">Last frame</option></select>
               </label>
-              <p className="text-2xs text-content-subtle">The thumbnail is the clip poster. The chosen frame is extracted when you add it.</p>
+              <p className="text-2xs text-content-subtle">The frame is extracted when added.</p>
             </>}
             {kind !== 'image' && <>
               <p className="text-xs text-content-muted">{Number(item.duration) > 0 ? `Clip length: ${Number(item.duration).toFixed(2)} s. ` : ''}{kind === 'audio' ? 'Extract sound from this interval.' : 'Use the video in this interval.'} Times start at the beginning of this clip.</p>
@@ -133,7 +133,7 @@ export default function ReferenceLibraryPicker({ kind, limit, heldKeys = [], dis
           </article>;
         })}
       </fieldset>}
-      {selected.length > 0 && <button type="button" className="min-h-10 w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-gray-950 disabled:opacity-40 lg:min-h-0" disabled={locked || selected.length > limit || invalid} onClick={add}>{adding ? 'Preparing selection' : `Add selected (${selected.length})`}</button>}
+      {selected.length > 0 && <button type="button" className="min-h-10 w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-gray-950 disabled:opacity-40 lg:min-h-0" disabled={locked || selected.length > limit || invalid} onClick={add}>{adding ? 'Preparing Selection' : `Add selected (${selected.length})`}</button>}
       <p role="status" aria-live="polite" className="min-w-0 text-xs text-content-muted">{notice || (selected.length ? '' : Number.isFinite(limit) ? `Select up to ${limit} ${labels[kind]} to add.` : `Select ${labels[kind]} to add.`)}</p>
     </section>
   );

@@ -34,7 +34,7 @@ export default function TrainingMergeTool({ family }) {
       className="lds-section py-2">
       <summary onClick={toggleMerge}
         className="min-h-10 lg:min-h-0 cursor-pointer text-content text-xs font-semibold">
-        <Dna aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Merge a LoRA into a base checkpoint
+        <Dna aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Merge LoRA
       </summary>
       <div className="mt-1.5">
         <LoraMergeTool framed={false} family={family} />

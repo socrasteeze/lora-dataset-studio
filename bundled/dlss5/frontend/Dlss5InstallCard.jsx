@@ -91,20 +91,19 @@ export default function Dlss5InstallCard({ caps, onDone }) {
     <section className="lds-section py-4">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <h3 className="text-base font-semibold text-content">
-          2. Prepare the DLSS bridge and model
+          2. DLSS Setup
           <HelpBadge topic="setup-dlss5-install" className="ml-2" />
         </h3>
         {st.ready && <span className="text-xs font-semibold text-emerald-400">ready</span>}
       </div>
       <p className="mt-1 text-sm text-content-muted">
-        NVIDIA&apos;s DLSS 5 model re-renders a finished clip&apos;s materials and lighting.
-        Windows and an NVIDIA GPU only; the two bridge DLLs are installed here, the model file is yours to place.
+        Requires Windows and an NVIDIA GPU. Install the model manually.
       </p>
 
       <ul className="mt-3 flex flex-col gap-1">
         <Row ok={st.os_ok}>Windows {st.os_ok ? '' : '· the model is a Direct3D 12 library and runs nowhere else (no Linux, no container)'}</Row>
         <Row ok={st.driver_ngx}>NVIDIA display driver {st.driver_ngx ? '' : '· its NGX runtime was not found on this machine'}</Row>
-        <Row ok={st.worker}>DLSS Python engine and video encoder{st.worker ? '' : ' · prepare the engine above'}</Row>
+        <Row ok={st.worker}>Python &amp; Encoder{st.worker ? '' : ' · prepare the engine above'}</Row>
         <Row ok={st.bridge}>Neural rendering bridge v{st.bridge_version} (MIT, from {st.bridge_url?.replace('https://', '')})</Row>
         <Row ok={st.model}>
           Your <code className="rounded bg-surface-raised px-1 font-mono text-xs">{st.model_file}</code>
@@ -116,7 +115,7 @@ export default function Dlss5InstallCard({ caps, onDone }) {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" onClick={start} disabled={phase === 'running'}
             className="min-h-10 rounded-md border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-semibold text-content hover:bg-surface disabled:opacity-50 lg:min-h-0">
-            {phase === 'running' ? 'Downloading' : 'Install the bridge (≈ 0.2 MB)'}
+            {phase === 'running' ? 'Downloading' : 'Install Bridge (≈ 0.2 MB)'}
           </button>
         </div>
       )}
@@ -130,13 +129,11 @@ export default function Dlss5InstallCard({ caps, onDone }) {
             <code className="max-w-full break-all font-mono text-xs text-content">{st.runtime_dir}</code>
             <button type="button" onClick={copyPath} aria-label="Copy the folder path"
               className="min-h-10 rounded border border-border px-2 py-0.5 text-xs text-content-muted hover:text-content lg:min-h-0">
-              {copied ? 'Copied' : 'Copy path'}
+              {copied ? 'Copied' : 'Copy Path'}
             </button>
           </div>
           <p className="mt-2 text-xs text-content-subtle">
-            This app does not download the model and offers no link to it: it is NVIDIA&apos;s, shipped for the RTX 50 series.
-            A real one is about 165 MB · a file of the same name under 1 MB is a forwarder from a game mod, not the model.
-            The model decides on which GPU it runs; a refusal is shown, in its own words, on the first clip you render.
+            The model is about 165 MB. Files under 1 MB are forwarders.
           </p>
         </div>
       )}

@@ -106,30 +106,30 @@ export default function ExportGridModal({ open, onClose, datasetId, family, run,
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface-overlay p-4 flex flex-col gap-3 shadow-xl">
         <div className="flex items-center justify-between">
           <h2 className="text-content text-sm font-semibold flex items-center gap-1.5">
-            <span aria-hidden>🖼</span> Export grid
+            <span aria-hidden>🖼</span> Export Grid
           </h2>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Close"
             className="w-8 h-8 rounded-lg border border-border bg-app text-content-muted hover:text-content disabled:opacity-40">×</button>
         </div>
         <p className="text-content-subtle text-2xs leading-snug">
           {canvasMode
-            ? `Composes these ${imageIds.length} Canvas images into one grid, in their current order.`
-            : 'Composes this run into one labelled image (checkpoints × strengths) · ready to post.'}
+            ? `${imageIds.length} Canvas images in the current order.`
+            : 'One grid of checkpoints and strengths.'}
         </p>
 
         {/* Format block */}
         {!canvasMode && <label className="flex flex-col gap-1">
-          <span className="text-content-muted text-2xs uppercase">Format block</span>
+          <span className="text-content-muted text-2xs uppercase">Format Block</span>
           <select value={aspect} onChange={(e) => setAspect(e.target.value)}
             className="rounded-lg border border-border bg-app px-2 py-1.5 text-base/4 text-content">
-            <option value="all">All formats (stacked)</option>
+            <option value="all">All Formats (Stacked)</option>
             {(aspects || []).map((a) => <option key={a} value={a}>{a}</option>)}
           </select>
         </label>}
 
         {/* Tile size */}
         <div className="flex flex-col gap-1">
-          <span className="text-content-muted text-2xs uppercase">Tile size</span>
+          <span className="text-content-muted text-2xs uppercase">Tile Size</span>
           <div className="flex gap-2">
             {[512, 768].map((sz) => (
               <button key={sz} type="button" onClick={() => setCellSize(sz)}
@@ -144,7 +144,7 @@ export default function ExportGridModal({ open, onClose, datasetId, family, run,
 
         {/* File format */}
         <div className="flex flex-col gap-1">
-          <span className="text-content-muted text-2xs uppercase">File format</span>
+          <span className="text-content-muted text-2xs uppercase">File Format</span>
           <div className="flex gap-2">
             {[['jpeg', 'JPEG (small)'], ['png', 'PNG (large)']].map(([v, lbl]) => (
               <button key={v} type="button" onClick={() => setFileFormat(v)}
@@ -161,14 +161,14 @@ export default function ExportGridModal({ open, onClose, datasetId, family, run,
         {!canvasMode && <label className="flex items-start gap-2 cursor-pointer">
           <input type="checkbox" checked={includePrompt}
             onChange={(e) => setIncludePrompt(e.target.checked)} className="mt-0.5" />
-          <span className="text-xs text-content">Include the prompt
+          <span className="text-xs text-content">Include Prompt
             <span className="block text-content-subtle text-2xs">Off by default · prompts can be personal or NSFW.</span>
           </span>
         </label>}
         <label className="flex items-center gap-2 cursor-pointer">
           <input type="checkbox" checked={footer}
             onChange={(e) => setFooter(e.target.checked)} />
-          <span className="text-xs text-content">“Made with LoRA Dataset Studio” footer</span>
+          <span className="text-xs text-content">Include Studio Credit</span>
         </label>
 
         {willDownscale && (

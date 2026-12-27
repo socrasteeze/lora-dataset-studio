@@ -18,14 +18,13 @@ export default function QwenPreparation({ caps = {}, onDone }) {
     finally { setChecking(false) }
   }
   return <Card id="qwen-dataset-preparation" title="Prepare Qwen-Image 2.1"
-    help="Connect your ComfyUI installation, prepare the three model files, then re-check. Compatible files already present are reused.">
+    help="Connect ComfyUI and prepare three files. Existing files are reused.">
     <p className={`text-sm ${ready ? 'text-emerald-300' : 'text-content-muted'}`} role="status">
       {ready ? 'Ready · ComfyUI reports the required nodes and model files.' : qwenUnavailableReason(caps)}
       <HelpBadge topic="qwen-dataset-prepare" className="ml-1" />
     </p>
     <p className="text-xs text-content-subtle">
-      The default INT8 model, encoder and VAE total about 17.3 GB. Generations run on your GPU.
-      The model weights use the{' '}
+      INT8, encoder and VAE total about 17.3 GB.{' '}
       <a href="https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE" target="_blank" rel="noreferrer"
         className="text-primary underline">Qwen Research licence (non-commercial)</a>.
     </p>
@@ -40,12 +39,12 @@ export default function QwenPreparation({ caps = {}, onDone }) {
       </div>)}
     </div>
     {status?.missing_nodes?.length > 0 && <p className="text-xs text-amber-300">
-      Update ComfyUI using its normal updater, then restart it when idle. Missing nodes:{' '}
+      Update and restart ComfyUI when idle. Missing nodes:{' '}
       <span className="break-words">{status.missing_nodes.join(', ')}</span>.
     </p>}
     <button type="button" onClick={recheck} disabled={checking}
       className="min-h-10 self-start rounded-md border border-border px-3 py-2 text-sm text-content disabled:opacity-50">
-      {checking ? 'Checking' : 'Re-check preparation'}
+      {checking ? 'Checking' : 'Check Setup'}
     </button>
   </Card>
 }

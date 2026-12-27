@@ -175,7 +175,7 @@ test('a target computed at runtime still resolves — the setup verdict case', (
 test('improve opens its inline prompt editor and keeps the Settings controls registered', () => {
   const note = read('../bundled/image_upscale/frontend/panels/KleinImproveNote.jsx')
   assert.doesNotMatch(note, /<SettingsLink\b/)
-  assert.match(note, /Edit prompt/)
+  assert.match(note, /Edit Prompt/)
   assert.match(note, /<PromptOverrideField\b/)
   const engines = read('../bundled/image_upscale/frontend/panels/KleinImproveSettings.jsx')
   assert.match(engines, /id="klein-improve-strength"[^>]*>\s*[\s\S]{0,200}?Upscale Strength/)

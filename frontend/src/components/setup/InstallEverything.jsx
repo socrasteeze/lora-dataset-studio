@@ -64,7 +64,7 @@ export function InstallItem({ item, onDone }) {
       )}
       {available ? (
         <InstallRunner action={action}
-          buttonLabel={(state === 'broken' || state === 'broken_optional') ? '↻ Download again'
+          buttonLabel={(state === 'broken' || state === 'broken_optional') ? '↻ Download Again'
             : (present || state === 'restart') ? '↻ Reinstall' : 'Install'}
           onDone={onDone} />
       ) : (
@@ -166,16 +166,15 @@ export default function InstallEverything({ plan, caps, onDone }) {
     <div className="space-y-4">
       {/* Path 1 — the one-click shortcut. */}
       <details className="rounded-xl border border-border p-5">
-        <summary className="cursor-pointer min-h-10 text-sm font-semibold text-content">Install shared tools as a group</summary>
+        <summary className="cursor-pointer min-h-10 text-sm font-semibold text-content">Install Shared Tools</summary>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-content">
-              Install the listed tools
+              Missing Tools
               <HelpBadge topic="page-setup" className="ml-2" />
             </h2>
             <p className="mt-1 text-sm text-content-muted">
-              This optional group includes only the missing tools listed below.
-              ML helpers use managed environments. Models are downloaded only into your configured ComfyUI.
+              Models download to the configured ComfyUI folder.
             </p>
           </div>
           {phase === 'running' && (
@@ -187,8 +186,7 @@ export default function InstallEverything({ plan, caps, onDone }) {
 
         {nothingToInstall ? (
           <p className="mt-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-content">
-            No missing tools can currently be installed as a group. You can still install
-            or repair individual tools below.
+            No tools are available for group installation.
           </p>
         ) : (
           <>
@@ -226,13 +224,13 @@ export default function InstallEverything({ plan, caps, onDone }) {
             {phase === 'done' ? (
               <p className="mt-4 text-sm font-medium text-content">
                 {rows.every((a) => (statuses[a] || {}).state === 'success')
-                  ? '✓ The listed tools are ready.'
-                  : 'Some installs need another look · retry them, or use the list below.'}
+                  ? '✓ Tools ready'
+                  : 'Some installs failed. Retry or install them individually.'}
               </p>
             ) : (
               <button type="button" onClick={start} disabled={phase === 'running'}
                 className="mt-4 rounded-lg bg-gradient-primary px-5 py-2 text-sm font-semibold text-gray-950 disabled:opacity-50">
-                {phase === 'running' ? 'Installing' : `Install listed tools (${(plan || []).length})`}
+                {phase === 'running' ? 'Installing' : `Install Tools (${(plan || []).length})`}
               </button>
             )}
             {(phase === 'done' && !rows.every((a) => (statuses[a] || {}).state === 'success')) && (
@@ -252,11 +250,6 @@ export default function InstallEverything({ plan, caps, onDone }) {
       {/* Path 3 — the one-by-one menu, always visible (install/repair a single component). */}
       <section className="lds-section py-4">
         <h3 className="text-base font-semibold text-content">Individual Tools</h3>
-        <p className="mt-1 text-sm text-content-muted">
-          Prefer to pick and choose? Install any component on its own here. Already installed?
-          Use <span className="font-medium text-content">↻ Reinstall</span> to repair or update it ·
-          handy when a dedicated environment breaks.
-        </p>
         <div className="mt-3 space-y-3">
           {catalog.map((c) => <InstallItem key={c.action} item={c} onDone={onDone} />)}
         </div>

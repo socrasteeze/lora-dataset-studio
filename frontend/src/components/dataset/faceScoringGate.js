@@ -7,8 +7,7 @@
 // same rule then drives the button, the batch endpoint and the two other scoring
 // lanes, and a second reason added server-side is honoured here for free.
 
-const SCORE_TITLE = "Scores each image's facial resemblance vs the reference · kept images AND "
-  + 'the ones still waiting for a ✓/✕ (deletes nothing)';
+const SCORE_TITLE = "Score facial resemblance for kept and undecided images.";
 const NO_REF_TITLE = 'Set a reference photo first';
 // insightface + onnxruntime + antelopev2 are an OPTIONAL extra, absent from
 // plenty of installs. Without them the pass can only fail after the click, with
@@ -47,12 +46,12 @@ export function faceAnalysisState({ blockedReason, hasRef, busy,
  *  than inventing a count. */
 export function faceAnalysisLabel(scope) {
   const total = Number(scope?.total);
-  if (!Number.isFinite(total) || total <= 0) return 'Analyze faces';
+  if (!Number.isFinite(total) || total <= 0) return 'Analyze Faces';
   const unscored = Number(scope?.unscored);
   if (Number.isFinite(unscored) && unscored > 0 && unscored < total) {
-    return `Analyze faces (${total} · ${unscored} new)`;
+    return `Analyze Faces (${total} · ${unscored} new)`;
   }
-  return `Analyze faces (${total})`;
+  return `Analyze Faces (${total})`;
 }
 
 /** Can 🎯 Auto-triage act on the stored face scores?
@@ -102,7 +101,7 @@ export function autoTriageEmptyReason(visible, all = null) {
   const rows = pool.filter((i) => i && i.filename);
   if (!rows.length || !rows.some((i) => i.face_state != null)) {
     return { kind: 'never_scored', count: 0,
-             message: 'No face scores. Run Analyze faces.' };
+             message: 'No face scores. Run Analyze Faces.' };
   }
   if (!rows.some(triageScorable)) {
     // The case the Discord report was really about: a set of wide shots came

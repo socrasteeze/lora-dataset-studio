@@ -10,7 +10,7 @@
  * absent preserves the ellipsis.
  */
 
-export default function StudioActionBar({ shortcuts = [], canRun, running, onRun, runLabel = '🚀 Run the test', note = null, runningLabel = null }) {
+export default function StudioActionBar({ shortcuts = [], canRun, running, onRun, runLabel = '🚀 Run Test', note = null, runningLabel = null }) {
   const jump = (id) => {
     try { window.dispatchEvent(new CustomEvent('studio:reveal', { detail: id })); } catch { /* ignore */ }
     // Let the section open through setState before scrolling to it.

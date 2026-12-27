@@ -108,8 +108,8 @@ test('every trigger word is shown before it is injected, and so are the missing 
 })
 
 test('the honest line about what blending two identities does is on screen', () => {
-  assert.match(BLEND, /hybrid person/)
-  assert.match(BLEND, /identity \+ style, or identity \+ concept/)
+  assert.match(BLEND, /Two identity LoRAs create one blended person/)
+  assert.match(BLEND, /For one identity, pair it with a style or concept/)
 })
 
 test('the toggle has a help topic and the wave has a What\'s-new entry', () => {

@@ -44,7 +44,7 @@ export default function DenseModelTools({ entry, busy = false, actions = null })
         {canMerge && (
           <button type="button" onClick={() => toggle('merge')}
             disabled={busy}
-            title="Fold a LoRA into this model's weights and write a new full model"
+            title="Writes a new model."
             className={BUTTON}>
             {open === 'merge' ? 'Hide' : '🧬 Merge a LoRA in'}
           </button>

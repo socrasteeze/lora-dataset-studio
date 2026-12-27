@@ -108,7 +108,7 @@ function ActionsHost({ sheet, open, panelId, label, closeRef, onDone, children }
       className="absolute inset-x-0 bottom-0 z-30 flex max-h-[70vh] flex-col
         rounded-t-2xl border-t border-white/15 bg-neutral-950 shadow-2xl">
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-2">
-        <h2 className="min-w-0 truncate text-sm font-semibold text-white">Image actions</h2>
+        <h2 className="min-w-0 truncate text-sm font-semibold text-white">Image Actions</h2>
         <button type="button" ref={closeRef} onClick={onDone}
           title="Close the actions panel (Esc)" aria-label="Close the actions panel"
           className="min-h-10 lg:min-h-9 shrink-0 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20">
@@ -654,9 +654,9 @@ export default function DatasetLightbox({
   const viewportActions = (<>
     {canNavigate && (
       <>
-        <NavArrow side="left" glyph="⟨" label="Previous image"
+        <NavArrow side="left" glyph="⟨" label="Previous Image"
           target={nav.prev} reason={nav.prevReason} onNavigate={onNavigate} />
-        <NavArrow side="right" glyph="⟩" label="Next image"
+        <NavArrow side="right" glyph="⟩" label="Next Image"
           target={nav.next} reason={nav.nextReason} onNavigate={onNavigate} />
       </>
     )}
@@ -762,7 +762,7 @@ export default function DatasetLightbox({
               images the grid SHOWS, so it moves when a filter does. */}
           {canNavigate && (
             <span className="rounded bg-white/10 px-1.5 py-0.5 text-2xs tabular-nums text-white/80"
-              title={`Image ${nav.position} of the images the current filters show · ← → to move`}>
+              title={`Image ${nav.position} · ← →`}>
               {nav.position}
             </span>
           )}
@@ -773,7 +773,7 @@ export default function DatasetLightbox({
               the Bank's review chips. */}
           {VERDICT_CHIP[img.status] && (
             <span className={`rounded px-1.5 py-0.5 text-2xs font-semibold ${VERDICT_CHIP[img.status].cls}`}
-              title="The status this image carries in the dataset · only kept images are captioned, exported and trained on.">
+              title="Only kept images enter captioning, export and training.">
               {VERDICT_CHIP[img.status].text}
             </span>
           )}
@@ -867,7 +867,7 @@ export default function DatasetLightbox({
         {onSwapFace && img.filename && (
           <button type="button" disabled={pixelEditRefused || deciding} onClick={() => onSwapFace(img)}
             className="min-h-10 whitespace-nowrap rounded-lg bg-white/10 px-3 text-xs font-semibold text-white disabled:opacity-45">
-            {img.face_swapped ? '↩ Undo' : 'Face swap'}
+            {img.face_swapped ? '↩ Undo' : 'Face Swap'}
           </button>
         )}
         {onMirror && (
@@ -927,7 +927,7 @@ export default function DatasetLightbox({
           <details data-testid="dataset-made-with"
             className="w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
             <summary className="cursor-pointer text-xs font-semibold text-white/80">
-              <span aria-hidden>⚙</span> Made with
+              <span aria-hidden>⚙</span> Made With
             </summary>
             <dl className="m-0 mt-1.5 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5">
               {madeWithRows.map((r) => (

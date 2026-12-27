@@ -259,7 +259,7 @@ export default function BankImportPanel({ datasetId, onImported, disabled = fals
       <button type="button" onClick={() => setOpen(true)} disabled={disabled}
         className="flex min-h-[42px] w-full items-center gap-2 whitespace-nowrap rounded-lg border border-border px-3 py-2 text-left text-sm font-semibold text-content hover:bg-surface-raised disabled:opacity-50 lg:min-h-0">
         <Archive aria-hidden="true" className="h-4 w-4 shrink-0" />
-        Import from Bank or Dataset
+        Import from Library
       </button>
     );
   }
@@ -276,7 +276,7 @@ export default function BankImportPanel({ datasetId, onImported, disabled = fals
       className="lds-section scroll-mt-20 flex flex-col gap-2 py-2">
       <div className="flex items-center gap-2">
         <Archive aria-hidden="true" className="h-4 w-4" />
-        <span className="text-sm font-medium text-content">Import from a bank or a dataset</span>
+        <span className="text-sm font-medium text-content">Bank or Dataset</span>
         <button type="button" onClick={() => setOpen(false)}
           className="ml-auto text-content-subtle text-2xs hover:text-content">
           close
@@ -284,7 +284,7 @@ export default function BankImportPanel({ datasetId, onImported, disabled = fals
       </div>
 
       {loadingSources ? (
-        <p className="text-content-subtle text-xs">Loading sources</p>
+        <p className="text-content-subtle text-xs">Loading Sources</p>
       ) : noSource ? (
         <p className="text-content-subtle text-xs">
           No import sources.{' '}
@@ -301,7 +301,7 @@ export default function BankImportPanel({ datasetId, onImported, disabled = fals
             <select id="ds-bank-import-select" value={chosen} disabled={busy}
               onChange={(e) => pickSource(e.target.value)}
               className={`${fieldClass()} mt-1 w-full min-w-0`}>
-              <option value="">Choose a bank or a dataset</option>
+              <option value="">Bank or Dataset</option>
               {bankRows.length > 0 && (
                 <optgroup label="Banks">
                   {bankRows.map((r) => (
@@ -330,7 +330,7 @@ export default function BankImportPanel({ datasetId, onImported, disabled = fals
                   {' '}
                   <button type="button" onClick={() => openBank(currentBank.id)}
                     className="underline hover:text-content">
-                    Open this bank →
+                    Open Bank →
                   </button>
                 </>
               )}
@@ -365,7 +365,7 @@ export default function BankImportPanel({ datasetId, onImported, disabled = fals
               </div>
 
               {items == null ? (
-                <p className="text-content-subtle text-xs">Loading images</p>
+                <p className="text-content-subtle text-xs">Loading Images</p>
               ) : items.length === 0 ? (
                 <p className="text-content-subtle text-xs">
                   {showAll
@@ -400,7 +400,7 @@ export default function BankImportPanel({ datasetId, onImported, disabled = fals
               {sourceKind === 'bank' && items && items.length < itemsTotal && (
                 <button type="button" onClick={loadMore} disabled={loadingMore}
                   className="self-start text-content-subtle text-2xs underline hover:text-content disabled:opacity-40">
-                  {loadingMore ? 'Loading' : `Show more (${items.length} of ${itemsTotal})`}
+                  {loadingMore ? 'Loading' : `Show More (${items.length} of ${itemsTotal})`}
                 </button>
               )}
             </>

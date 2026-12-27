@@ -222,7 +222,7 @@ test('describeCheckpointDelete names the target of the moment and what survives'
       deployed_filename: 'sdxl/lora_nova_000001000_rl7.safetensors' });
   assert.equal(deployed.kind, 'deployed');
   assert.match(deployed.message, /REMOVE FROM COMFYUI/);
-  assert.match(deployed.message, /training save in the run folder is KEPT/);
+  assert.match(deployed.message, /training save in the run folder is kept/);
   assert.match(deployed.message, /frees no space/);
   assert.match(deployed.message, /trash/i);
   assert.doesNotMatch(deployed.message, /DELETE THE TRAINING SAVE/);

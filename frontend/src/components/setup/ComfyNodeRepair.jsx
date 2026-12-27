@@ -56,7 +56,7 @@ export default function ComfyNodeRepair({ nodes = [], nodePacks = [], onRefresh 
       if (controller.signal.aborted) return;
       const url = safeComfyLink(data.config?.comfyui?.api_url);
       if (url) setComfyUrl(url);
-      else setAddressError('Set a valid HTTP or HTTPS ComfyUI address without embedded credentials in Settings.');
+      else setAddressError('Enter an HTTP or HTTPS URL without credentials in Settings.');
     }).catch((e) => {
       if (!controller.signal.aborted) setAddressError(e.message || 'Could not read the configured ComfyUI address.');
     });
@@ -91,11 +91,11 @@ export default function ComfyNodeRepair({ nodes = [], nodePacks = [], onRefresh 
   };
 
   return (
-    <section aria-label="ComfyUI node repair"
+    <section aria-label="ComfyUI Node Repair"
       className="min-w-0 space-y-3 rounded-lg border border-amber-400/40 bg-amber-400/5 p-3 text-xs text-content-muted">
       <div className="space-y-1">
         <p className="font-semibold text-content">
-          {resolved ? 'Required ComfyUI nodes are available' : 'Missing ComfyUI nodes'}
+          {resolved ? 'ComfyUI Nodes Ready' : 'Missing ComfyUI Nodes'}
           <HelpBadge topic="studio_models" />
         </p>
         <ul className="space-y-1">
@@ -104,16 +104,16 @@ export default function ComfyNodeRepair({ nodes = [], nodePacks = [], onRefresh 
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={buttonClass} aria-expanded={expanded} aria-controls={helpId}
-          onClick={() => setExpanded((value) => !value)}>Fix missing ComfyUI nodes</button>
+          onClick={() => setExpanded((value) => !value)}>Repair ComfyUI Nodes</button>
         <button type="button" className={buttonClass} disabled={checking} onClick={recheck}>
-          {checking ? 'Checking ComfyUI' : 'Check nodes again'}
+          {checking ? 'Checking ComfyUI' : 'Check Nodes'}
         </button>
       </div>
       <div aria-live="polite" className="space-y-1">
-        {resolved && <p>All listed nodes were detected. Return to the test setup to continue.</p>}
+        {resolved && <p>Return to test setup.</p>}
         {currentResult?.missing.length > 0 && (
           <p className="break-words">Still missing: <span className="break-all">{currentResult.missing.join(', ')}</span>.
-            Follow the steps below, restart ComfyUI, then check again.</p>
+            Restart ComfyUI after installation and check again.</p>
         )}
       </div>
       {error && <p role="alert" className="break-words text-red-400">{error}</p>}
@@ -122,7 +122,7 @@ export default function ComfyNodeRepair({ nodes = [], nodePacks = [], onRefresh 
           {comfyUrl && <a href={comfyUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>Open ComfyUI</a>}
           {addressError && <p role="alert" className="break-words text-red-400">
             {addressError}{' '}
-            <SettingsLink section="local-tools" focus="comfyui-api-url" tone="warning">Check ComfyUI address</SettingsLink>
+            <SettingsLink section="local-tools" focus="comfyui-api-url" tone="warning">Check ComfyUI Address</SettingsLink>
           </p>}
           <p>Let running and queued jobs finish before closing ComfyUI.</p>
           {installGroups.map((pack) => (
@@ -131,7 +131,7 @@ export default function ComfyNodeRepair({ nodes = [], nodePacks = [], onRefresh 
               {pack.install_action === 'moss_nodes' ? (
                 <>
                   <InstallRunner action="moss_nodes" buttonLabel="Install MOSS-Image Loaders" onDone={onRefresh} />
-                  <p>Finish queued jobs before you restart ComfyUI. Then select “Check nodes again”.
+                  <p>Restart ComfyUI after jobs finish.
                     {' MOSS requires ComfyUI with Qwen3.5 support.'}</p>
                 </>
               ) : safeComfyLink(pack.url) ? (
@@ -147,10 +147,9 @@ export default function ComfyNodeRepair({ nodes = [], nodePacks = [], onRefresh 
           ))}
           {hasCore && (
             <>
-              <p>Update ComfyUI for newer built-in nodes. If an unlisted custom package supplies a missing node,
-                check its installation and ComfyUI’s startup log. Choose your installation method below.</p>
+              <p>Update ComfyUI for built-in nodes. For custom nodes, check the startup log.</p>
               <label className="block space-y-1">
-                <span className="text-content">Installation method</span>
+                <span className="text-content">Installation Method</span>
                 <select value={method} onChange={(e) => setMethod(e.target.value)}
                   className="text-base/[inherit] min-h-10 w-full min-w-0 rounded-md border border-border bg-surface px-2 text-content">
                   <option value="portable">Portable Windows</option>
@@ -158,42 +157,34 @@ export default function ComfyNodeRepair({ nodes = [], nodePacks = [], onRefresh 
                   <option value="manual">Manual or server</option>
                 </select>
               </label>
-              <p>If you have edited ComfyUI or added local commits, back up and preserve those changes first.
-                A separate updated installation can keep your current setup intact.</p>
+              <p>Back up local edits and commits before updating.</p>
               {method === 'portable' && (
                 <ol className="list-decimal space-y-1 pl-5">
                   <li>Close ComfyUI after its jobs finish.</li>
                   <li>Open the <code>update</code> folder beside your portable launcher.</li>
-                  <li>Run <code className="break-all">update_comfyui.bat</code> to get the latest development version.
-                    The stable script can lag behind new nodes. Use the ordinary updater first; the Python-dependencies
-                    updater is for environment repairs.</li>
-                  <li>When it finishes successfully, relaunch ComfyUI with your usual launcher, then check nodes again.</li>
+                  <li>Run <code className="break-all">update_comfyui.bat</code> for the development version.</li>
+                  <li>After a successful update, restart ComfyUI and check the nodes.</li>
                 </ol>
               )}
               {method === 'desktop' && (
-                <p>Open Desktop’s <b>Manage → Update</b> controls. If the Stable channel still lacks these nodes,
-                  choose <b>Latest on GitHub</b> where available. Older Desktop versions use
-                  <b> Help → Check for Updates</b>. Follow the official guide below, restart, then check again.</p>
+                <p>Use <b>Manage → Update</b> or <b>Help → Check for Updates</b>. If Stable lacks nodes, try <b>Latest on GitHub</b>.</p>
               )}
               {method === 'manual' && (
                 <div className="space-y-2">
-                  <p>On the ComfyUI host, stop its service after jobs finish. Open its installation folder
-                    and activate its own Python environment. Check changes first:</p>
+                  <p>After jobs finish, stop ComfyUI. Activate its Python environment in the install folder.</p>
                   <pre className="whitespace-pre-wrap break-all rounded bg-surface p-2 text-content">git status --short</pre>
-                  <p>Continue only with a clean checkout and no local commits to preserve. Run each command
-                    separately; stop if either fails:</p>
+                  <p>Use a clean checkout with no local commits. Run commands separately and stop on error.</p>
                   <pre className="whitespace-pre-wrap break-all rounded bg-surface p-2 text-content">{'git pull --ff-only\npython -m pip install -r requirements.txt'}</pre>
-                  <p>Restart using your usual launcher or service, then check nodes again.
-                    For a managed server, ask its owner to perform this update.</p>
+                  <p>Restart ComfyUI and check the nodes. Ask the owner to update managed servers.</p>
                 </div>
               )}
               <div className="flex flex-col items-start gap-2">
-                <a href={UPDATE_GUIDE} target="_blank" rel="noopener noreferrer" className={linkClass}>Official ComfyUI update guide</a>
-                <a href={PORTABLE_RELEASES} target="_blank" rel="noopener noreferrer" className={linkClass}>Download the latest portable release</a>
-                <a href={MODEL_PATHS} target="_blank" rel="noopener noreferrer" className={linkClass}>Share existing models with a separate installation</a>
+                <a href={UPDATE_GUIDE} target="_blank" rel="noopener noreferrer" className={linkClass}>ComfyUI Update Guide</a>
+                <a href={PORTABLE_RELEASES} target="_blank" rel="noopener noreferrer" className={linkClass}>Download Portable Release</a>
+                <a href={MODEL_PATHS} target="_blank" rel="noopener noreferrer" className={linkClass}>Share Models</a>
               </div>
               <p>For a separate installation, select its folder and API address in LDS Settings before checking again.</p>
-              <SettingsLink section="local-tools" focus="comfyui-base-dir">Select ComfyUI folder</SettingsLink>
+              <SettingsLink section="local-tools" focus="comfyui-base-dir">Select ComfyUI Folder</SettingsLink>
             </>
           )}
         </div>

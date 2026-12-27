@@ -501,7 +501,7 @@ export default function SettingsPage({ plugin = null, groups = [] }) {
       </p>}
       {plugin ? <div ref={panelRef} className="min-w-0 w-full space-y-4" data-plugin-settings={plugin.id}>
         <Link to="/plugins?tab=installed" className="inline-flex min-h-10 items-center text-sm text-primary hover:underline">← Plugins</Link>
-        <SectionHeader eyebrow="Plugin settings" title={plugin.name || plugin.id} />
+        <SectionHeader eyebrow="Plugin Settings" title={plugin.name || plugin.id} />
         <PluginSettingsGroups pluginId={plugin.id} groups={groups} {...sectionProps} />
       </div> : <>
       <div className="lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-6">
@@ -525,8 +525,8 @@ export default function SettingsPage({ plugin = null, groups = [] }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onSearchKeyDown}
-              placeholder="Find a setting"
-              aria-label="Find a setting"
+              placeholder="Find Setting"
+              aria-label="Find Setting"
               className="mb-2 min-h-10 w-full rounded-md border border-border bg-surface px-3 py-1.5 text-base text-content placeholder:text-content-subtle focus:border-primary focus:outline-none lg:min-h-0 lg:leading-4"
             />
             {q ? (
@@ -575,14 +575,14 @@ export default function SettingsPage({ plugin = null, groups = [] }) {
         <div role="status"
           className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-3 rounded-full border border-border bg-surface-overlay px-4 py-2 shadow-lg">
           <span aria-hidden className="text-amber-400">●</span>
-          <span className="text-sm text-content">Unsaved changes</span>
+          <span className="text-sm text-content">Unsaved Changes</span>
           <button type="button" onClick={discard}
             className="rounded-full border border-border-strong px-3 py-1 text-xs font-medium text-content hover:bg-surface-raised">
             Discard
           </button>
           <button type="button" onClick={handleSave} disabled={saving}
             className="rounded-full bg-gradient-primary px-4 py-1 text-xs font-semibold text-gray-950 disabled:opacity-50">
-            {saving ? 'Saving' : 'Save changes'}
+            {saving ? 'Saving' : 'Save Changes'}
           </button>
         </div>
       )}

@@ -32,7 +32,7 @@ test('the server field shows the shared profile port', () => {
   assert.match(html, /id="server-port"[^>]*readonly=""[^>]*value="5050"/i);
   assert.match(html, /Every profile uses this port/);
   assert.doesNotMatch(html, /server-bind-managed-note/);
-  assert.match(html, /Available on the local network/);
+  assert.match(html, /LAN Access/);
 });
 
 test('the in-app profile popup provides creation and a controlled switch', () => {

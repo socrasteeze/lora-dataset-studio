@@ -94,7 +94,7 @@ export default function VideoPreviewDialog({ datasetId, tree, selected, onSelect
     data-probe-layer data-probe-chrome="video-preview-dialog" role="dialog" aria-modal="true" aria-label="Checkpoint previews">
     <div ref={ref} className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-border bg-surface-overlay">
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border p-3">
-        <h2 className="text-sm font-semibold text-content">Checkpoint previews</h2>
+        <h2 className="text-sm font-semibold text-content">Checkpoint Previews</h2>
         <HelpBadge topic="video-checkpoint-previews" />
         <button type="button" onClick={onClose} disabled={busy} aria-label="Close previews"
           className={`${controlHeight('sm')} ml-auto rounded border border-border px-3 text-xs text-content disabled:opacity-50`}>Close</button>
@@ -113,7 +113,7 @@ export default function VideoPreviewDialog({ datasetId, tree, selected, onSelect
             <div className="flex min-w-0 flex-col gap-4">
               <section className="rounded-lg border border-border p-3">
                 <h3 className="text-sm font-semibold text-content">1. Checkpoints · {selected.length} selected</h3>
-                <p className="my-2 text-xs text-content-muted">One clip per save, with the same prompt, seed and frames. Required LoRAs are copied into ComfyUI before rendering.</p>
+                <p className="my-2 text-xs text-content-muted">Previews share a prompt, seed and frames. Required LoRAs copy to ComfyUI.</p>
                 <div className="flex max-h-60 flex-col gap-1 overflow-y-auto">
                   {choices.map((c) => <label key={c.key} className={`flex min-h-10 items-start gap-2 rounded border border-border p-2 text-xs ${c.eligible ? 'cursor-pointer text-content' : 'text-content-subtle'}`}>
                     <input type="checkbox" checked={selected.includes(c.key)}
@@ -122,11 +122,11 @@ export default function VideoPreviewDialog({ datasetId, tree, selected, onSelect
                     <span>{c.label}{!c.eligible && <span className="mt-1 block text-2xs">{c.reason}</span>}</span>
                   </label>)}
                 </div>
-                {!!selected.length && <button type="button" onClick={() => onSelection([])} className="mt-2 min-h-10 rounded border border-border px-2 text-xs text-content lg:min-h-0">Clear selection</button>}
+                {!!selected.length && <button type="button" onClick={() => onSelection([])} className="mt-2 min-h-10 rounded border border-border px-2 text-xs text-content lg:min-h-0">Clear Selection</button>}
               </section>
               <section className="min-w-0 rounded-lg border border-border p-3">
                 <h3 className="mb-2 text-sm font-semibold text-content">2. Shared motion</h3>
-                <textarea aria-label="Shared motion prompt" maxLength={4000} rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Describe the scene and motion to compare"
+                <textarea aria-label="Shared motion prompt" maxLength={4000} rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Scene and motion"
                   className="w-full resize-y rounded border border-border bg-app p-2 text-sm text-content" />
                 <label className="mt-2 flex flex-wrap items-center gap-2 text-xs text-content">LoRA strength
                   <input type="number" min={0} max={2} step={0.05} value={strength} onChange={(e) => setStrength(e.target.value)} className="min-h-10 w-24 rounded border border-border bg-app px-2 lg:min-h-0" />
@@ -134,7 +134,7 @@ export default function VideoPreviewDialog({ datasetId, tree, selected, onSelect
               </section>
               <section className="min-w-0 rounded-lg border border-border p-3">
                 <h3 className="mb-2 text-sm font-semibold text-content">3. Shared frames</h3>
-                <p className="mb-2 text-xs text-content-muted">For image-to-video, pick one start frame for every checkpoint. A new pick replaces it.</p>
+                <p className="mb-2 text-xs text-content-muted">One start frame applies to all checkpoints.</p>
                 <VideoSourcePicker mode={mode} onMode={setMode} aspect={aspect} onAspect={setAspect} allowReferences={false} singleFrame
                   frames={source ? [source] : []} onAdd={(items) => { items.slice(0, -1).forEach(releasePreview); setSource(items.at(-1) || null) }}
                   onRemove={() => setSource(null)} onClear={() => setSource(null)}

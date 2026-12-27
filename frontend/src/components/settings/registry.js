@@ -6,7 +6,7 @@ export const SETTINGS_SECTIONS = [
   { id: 'overview', title: 'Overview', icon: BarChart3, eyebrow: 'status',
     description: 'What is configured and what to do next.',
     keywords: ['status', 'summary', 'capabilities', 'ready'] },
-  { id: 'engines', title: 'Image engines', icon: Palette, eyebrow: 'generation',
+  { id: 'engines', title: 'Image Engines', icon: Palette, eyebrow: 'generation',
     // Divergence 1: upstream's cloud-provider keywords stay out, and so does the
     // "API keys" half of its description — there are no keys to hold here. Its
     // SeedVR2 block is kept: that upscaler is a local ComfyUI node pack, not a lane.
@@ -21,10 +21,10 @@ export const SETTINGS_SECTIONS = [
   { id: 'scraping', title: 'Shared Service Access', icon: Search, eyebrow: 'services',
     description: 'Credentials for model downloads you start in Setup. Online browsing is disabled.',
     keywords: ['civitai', 'api key', 'nsfw', 'source', 'import'] },
-  { id: 'local-tools', title: 'Local tools', icon: Monitor, eyebrow: 'integrations',
+  { id: 'local-tools', title: 'Local Tools', icon: Monitor, eyebrow: 'integrations',
     description: 'ComfyUI, Ollama and ai-toolkit · where they run and where they live.',
     keywords: ['comfyui', 'ollama', 'ai-toolkit', 'vision model', 'path', 'url', 'hugging face', 'hf token', 'directory', 'install'] },
-  { id: 'captioning', title: 'Captioning & quality', icon: PenLine, eyebrow: 'pipeline',
+  { id: 'captioning', title: 'Captioning & Quality', icon: PenLine, eyebrow: 'pipeline',
     description: 'How captions are written and how face similarity is judged.',
     keywords: ['caption', 'joycaption', 'backend', 'face score', 'threshold', 'green', 'orange', 'similarity',
       'import', 'resolution', 'downscale', 'normalize', '1024', 'webp', 'lossless', 'original size'] },
@@ -36,7 +36,7 @@ export const SETTINGS_SECTIONS = [
     description: 'Where everything lives on disk, and how much space it takes.',
     keywords: ['storage', 'disk', 'space', 'full', 'drive', 'path', 'folder', 'location',
       'move', 'relocate', 'data', 'dataset root', 'trash', 'archive', 'free space', 'gb'] },
-  { id: 'server', title: 'Server & access', icon: Globe, eyebrow: 'network',
+  { id: 'server', title: 'Server & Access', icon: Globe, eyebrow: 'network',
     description: 'Port, LAN access and the access token.',
     keywords: ['port', 'host', 'lan', 'network', 'token', 'remote', 'phone', 'bind'] },
   { id: 'devices', title: 'Devices', icon: Network, eyebrow: 'cluster',

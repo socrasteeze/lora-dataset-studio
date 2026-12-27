@@ -33,7 +33,7 @@ export default function ResultsGrid({ gridRows, gridCols, variantsInData, showPr
            * prompt and is unhelpful as an accessible table name.
            */}
           <caption className="sr-only">
-            Test grid{variant.prompt ? ` for prompt “${promptLabel(variant.prompt)}”` : ''}:
+            Test Grid{variant.prompt ? ` for prompt “${promptLabel(variant.prompt)}”` : ''}:
             rows = checkpoint, columns = strength
           </caption>
           <thead>

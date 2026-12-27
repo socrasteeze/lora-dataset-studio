@@ -17,7 +17,7 @@ test('missing engine offers the owned install action without manual pip instruct
   const html = render({ ready: false, source: 'managed', environment: env, reason: 'Install the CPU engine' });
   assert.match(html, /Install CPU engine/);
   assert.match(html, /data-action="plugin_environment:model_tools"/);
-  assert.match(html, /Check again/);
+  assert.match(html, /Check Again/);
   assert.match(html, /No GPU or other plugin is required/);
   assert.doesNotMatch(html, /pip install|Score|ai-toolkit/);
   assert.match(html, /<details open=""/);
@@ -28,7 +28,7 @@ test('CPU readiness is explicit and a repair stays available', () => {
   assert.match(html, /PyTorch test-cpu/);
   assert.match(html, /CPU checked/);
   assert.match(html, /Repair CPU engine/);
-  assert.match(html, /Repair and installation logs/);
+  assert.match(html, /Repair &amp; Installation Logs/);
   assert.doesNotMatch(html, /<details open/);
 });
 

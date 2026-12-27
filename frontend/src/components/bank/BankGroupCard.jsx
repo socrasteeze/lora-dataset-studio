@@ -46,14 +46,14 @@ export default function BankGroupCard({
 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => onQueue?.(row)}
-          title="Queue every bank in this group · one entry each, and only ever one of them running at a time"
+          title="Runs one bank at a time."
           className={`${btnShape({ size: 'sm' })} border border-indigo-400/50 font-semibold text-indigo-200 hover:bg-indigo-500/10`}>
-          ⏳ Queue the group
+          ⏳ Queue Group
         </button>
         <button type="button" onClick={() => onPromote?.(row)} disabled={!countsReady || row.keep === 0}
-          title="Promote every kept image in this group into one dataset"
+          title="Copies kept images into one dataset."
           className={`${btnShape({ size: 'sm' })} border border-border font-semibold text-content-muted hover:text-content hover:bg-surface-raised`}>
-          ⬆ Promote the group
+          ⬆ Promote Group
         </button>
         <button type="button" onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
@@ -75,7 +75,7 @@ export default function BankGroupCard({
                   </span>}
                   <button type="button" onClick={() => onRename?.(m)}
                     aria-label={`Rename bank ${m.name}`}
-                    title="Rename · renaming it away from this name leaves the group"
+                    title="Renaming removes this bank from the group."
                     className="ml-auto px-1 text-content-subtle hover:text-content">✏️</button>
                   <button type="button" onClick={() => onRelocate?.(m)}
                     aria-label={`Move the folder of bank ${m.name}`}

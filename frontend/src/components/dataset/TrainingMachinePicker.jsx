@@ -74,9 +74,9 @@ export default function TrainingMachinePicker({ value, onChange, onConfigured,
         disabled={disabled || offered.length === 0}
         onChange={(e) => onChange?.(e.target.value)}
         aria-label="Machine to train on"
-        title="Remote training starts a fresh run. Logs, samples and checkpoints sync back here."
+        title="Starts a new run. Logs, samples and checkpoints sync here."
         className={`${fieldClass({ size: 'md' })} max-w-[14rem]`}>
-        <option value={LOCAL_MACHINE}>This machine</option>
+        <option value={LOCAL_MACHINE}>This Machine</option>
         {offered.map((m) => {
           const opt = machineOption(m);
           return <option key={opt.id} value={opt.id} disabled={opt.disabled}>{opt.label}</option>;

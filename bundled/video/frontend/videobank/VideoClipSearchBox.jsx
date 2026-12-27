@@ -76,7 +76,7 @@ export default function VideoClipSearchBox({
   return (
     <section className="lds-section py-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-semibold text-content">🔎 Find scenes</h2>
+        <h2 className="text-sm font-semibold text-content">🔎 Find Scenes</h2>
         <HelpBadge topic="video-bank-search" />
         <span className="text-xs text-content-subtle">
           {Number(counts?.embedded) || 0} of {Number(counts?.clips) || 0} shots searchable
@@ -91,7 +91,7 @@ export default function VideoClipSearchBox({
           {status?.available !== false && (Number(counts?.clips) || 0) > 0 && (
             <button type="button" onClick={onRunPass} disabled={busy}
               className="min-h-10 lg:min-h-0 rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-gray-950 disabled:opacity-40">
-              🔎 Find scenes
+              🔎 Find Scenes
             </button>
           )}
         </div>
@@ -154,7 +154,7 @@ export default function VideoClipSearchBox({
           <button type="button" onClick={() => setShowLimits((v) => !v)}
             aria-expanded={showLimits}
             className="min-h-10 lg:min-h-0 text-left text-xs text-content-subtle underline decoration-dotted">
-            {showLimits ? 'Hide what it cannot do' : 'What it cannot do'}
+            {showLimits ? 'Hide Limits' : 'Show Limits'}
           </button>
           {showLimits && (
             <div className="lds-section space-y-1 py-2">

@@ -204,7 +204,7 @@ export default function VideoClipLightbox({
                 }
               }}
               className="rounded-md bg-gradient-primary px-2.5 py-1 text-xs font-semibold text-gray-950 disabled:opacity-40">
-              {savingCaption ? 'Saving' : 'Save caption'}
+              {savingCaption ? 'Saving' : 'Save Caption'}
             </button>
             <span className="text-2xs text-white/50">
               {captionStateNote({ ...clip, caption })}
@@ -218,7 +218,7 @@ export default function VideoClipLightbox({
           playheadS={playheadS} onChanged={onRetouched} />
 
         <p className="text-center text-2xs text-white/50">
-          ← → to move · K to keep · R to reject · Esc to close
+          ← → Move · K Keep · R Reject · Esc Close
           {/* Never rendered on a correct build; it is a tripwire for a future
               grid that reintroduces inline players. */}
           {budget ? ` · ${budget}` : ''}

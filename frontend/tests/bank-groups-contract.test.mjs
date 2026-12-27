@@ -93,8 +93,8 @@ test('overlapping members are told they double-count', () => {
 })
 
 test('the group promote states there is no selection and no double import', () => {
-  assert.match(promote, /Every kept image across the \{row\.members\.length\} banks/)
-  assert.match(promote, /imported once/)
+  assert.match(promote, /\{row\.keep\} kept across \{row\.members\.length\} banks/)
+  assert.match(promote, /copies each image once/)
   // A refusal keeps the dialog open with the choice intact — the usual one is
   // "a pass is running on one of these banks", which is fixed and retried.
   assert.match(promote, /setError\(e\?\.message/)

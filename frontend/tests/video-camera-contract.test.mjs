@@ -104,7 +104,7 @@ test('the cut hint carries the scale and says it is not the handheld label', () 
   const row = thresholdFields().find((f) => f.key === 'camera_shake_max')
   assert.match(row.hint, /0\.10/)
   assert.match(row.hint, /1\.16/)
-  assert.match(row.hint, /not the same threshold/i)
+  assert.match(row.hint, /handheld label uses a separate threshold/i)
   assert.match(row.hint, /no default/i)
 })
 

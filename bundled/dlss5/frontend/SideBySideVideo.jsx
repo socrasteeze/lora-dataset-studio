@@ -115,7 +115,7 @@ export default function SideBySideVideo({ originalSrc, renderSrc, title, exportH
       </figcaption>
       {failed[side.key] ? (
         <p className="rounded-md border border-border bg-surface-raised px-3 py-6 text-center text-xs text-content-muted">
-          This side could not be loaded · the file may have been restored or removed.
+          Clip unavailable. Check the file.
         </p>
       ) : (
         <div ref={(el) => { panes.current[isLeader ? 0 : 1] = el }} onScroll={followScroll(isLeader ? 0 : 1)}
@@ -140,13 +140,13 @@ export default function SideBySideVideo({ originalSrc, renderSrc, title, exportH
           <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-content">⇔ {title || 'Original vs neural render'}</h2>
           {exportHref && (
             <button type="button" onClick={exportFile} disabled={exporting}
-              title="Save the two clips as one video, side by side · labelled, in step, ready to send"
+              title="Export Side-by-Side Video"
               className={`${controlHeight('sm')} rounded-md border border-border px-2 py-0 text-xs text-content-muted hover:text-content disabled:opacity-60`}>
               {exporting ? 'Building' : '⬇ Export'}
             </button>
           )}
           <button type="button" onClick={() => setOneToOne((z) => !z)} aria-pressed={oneToOne}
-            title="Show the pixels at their real size · the detail the render adds is invisible once the frame is shrunk to fit"
+            title="Actual Size"
             className={`${controlHeight('sm')} rounded-md border px-2 py-0 text-xs ${oneToOne ? 'border-border-strong bg-surface-raised text-content' : 'border-border text-content-muted hover:text-content'}`}>
             1:1
           </button>
@@ -160,7 +160,7 @@ export default function SideBySideVideo({ originalSrc, renderSrc, title, exportH
           </button>
         </div>
         <p className="text-2xs text-content-subtle">
-          The left player leads: play, pause and seek there and the right one follows in step (the right one is muted).
+          The left player controls both clips. The right player is muted.
           {oneToOne ? ' At 1:1, scrolling one pane scrolls the other.' : ' Press 1:1 to see the pixels at their real size.'}
           {exportHref ? ' ⬇ Export saves both as one labelled video.' : ''}
         </p>

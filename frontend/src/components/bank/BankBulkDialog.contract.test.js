@@ -19,9 +19,9 @@ test('bulk delete names selected banks and states both storage outcomes', () => 
   assert.match(remove, /Delete \{pending\.length\} Bank\(s\)\?/)
   assert.match(remove, /bank\.source_path/)
   assert.match(edit, /bank\.source_path/)
-  assert.match(remove, /External source files stay/)
-  assert.match(remove, /App-managed imported copies go to Trash/)
-  assert.match(remove, /Trash does not restore that data/)
+  assert.match(remove, /External files stay/)
+  assert.match(remove, /Imported copies go to Trash/)
+  assert.match(remove, /Deletion permanently removes decisions, records and caches/)
   assert.match(remove, /'Delete Banks'/)
 })
 

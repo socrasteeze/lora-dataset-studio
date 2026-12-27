@@ -143,7 +143,7 @@ export default function SetupHealthNotice() {
               say so the warning would come back on every single page load. */}
           <button type="button" onClick={dismiss}
             className="text-xs text-content-subtle underline hover:text-content">
-            That was on purpose
+            Dismiss Warning
           </button>
         </div>
       </div>

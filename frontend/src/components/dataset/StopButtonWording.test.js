@@ -57,7 +57,7 @@ test('stopping an hours-long training asks for confirmation, and says what survi
   const block = stopTrainingBlock(panel);
   assert.match(block, /window\.confirm\(/);
   assert.match(block, /Stop the training run for/);
-  assert.match(block, /Checkpoints already saved remain available/);
+  assert.match(block, /Saved checkpoints stay\. ComfyUI regains GPU access\./);
 });
 
 test('the success toast reports the stop, not just the freed GPU', () => {

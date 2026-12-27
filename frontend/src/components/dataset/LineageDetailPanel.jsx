@@ -163,7 +163,7 @@ export default function LineageDetailPanel({ node, onClose, onNodeChanged, onNod
 
       {checkpoints.length > 0 && (
         <section className="mt-4">
-          <div className="text-2xs font-semibold uppercase tracking-wide text-content-subtle">Checkpoint notes</div>
+          <div className="text-2xs font-semibold uppercase tracking-wide text-content-subtle">Checkpoint Notes</div>
           <ul className="mt-1 flex flex-col gap-1.5">
             {checkpoints.map((c) => (
               <li key={c.step} className="flex items-center gap-2">
@@ -187,7 +187,7 @@ export default function LineageDetailPanel({ node, onClose, onNodeChanged, onNod
         <section className="mt-auto pt-4">
           <button type="button" onClick={deleteRun} disabled={deleting}
             className="w-full rounded-md border border-rose-500/40 bg-rose-600/10 px-2 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-600/20 disabled:opacity-50">
-            {deleting ? 'Removing' : 'Remove this run'}
+            {deleting ? 'Removing' : 'Remove Run'}
           </button>
           <p className="mt-1 text-2xs leading-snug text-content-subtle">
             No checkpoints left on disk. No LoRA file is deleted.

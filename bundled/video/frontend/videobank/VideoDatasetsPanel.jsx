@@ -82,7 +82,7 @@ export default function VideoDatasetsPanel() {
             className={`text-2xs transition-transform ${folded ? '' : 'rotate-90'}`}>
             ▶
           </span>
-          <Clapperboard aria-hidden="true" className="h-4 w-4" /> Video training sets
+          <Clapperboard aria-hidden="true" className="h-4 w-4" /> Video Training Sets
           <span className="font-normal normal-case tracking-normal">({datasets.length})</span>
         </button>
         <HelpBadge topic="video-datasets" />
@@ -116,7 +116,7 @@ export default function VideoDatasetsPanel() {
                 say which set is not launchable yet, not to fix it. */}
             {d.requires_references && d.references === 0 && (
               <p className="rounded border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-2xs text-amber-100">
-                📎 No identity reference attached · the launch is refused without one.
+                📎 Training requires an identity reference.
               </p>
             )}
             {!d.training_verified && (
@@ -202,7 +202,7 @@ function StillsFromDatasetButton({ onCreated }) {
     return (
       <button type="button" onClick={openForm}
         className="rounded border border-border bg-surface-raised px-2 py-0.5 text-2xs text-content-muted hover:bg-surface">
-        🖼 Stills set from an image dataset
+        🖼 Use Image Dataset
       </button>
     )
   }

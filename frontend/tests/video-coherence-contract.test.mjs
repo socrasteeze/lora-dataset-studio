@@ -57,7 +57,7 @@ test('the hint states how reliable it is, in numbers, before anyone sets it', ()
   // A ranking, not a verdict — and the figures that make that concrete.
   assert.match(hint, /0\.80/)
   assert.match(hint, /third/i)
-  assert.match(hint, /one honest shot in seven/i)
+  assert.match(hint, /one clean shot in seven/i)
 })
 
 test('the hint warns that a long shot scores lower with no cut in it', () => {
@@ -72,7 +72,7 @@ test('the hint warns that a long shot scores lower with no cut in it', () => {
 test('the hint says what an unmeasured shot does, like every other cut here', () => {
   const { hint } = field()
   assert.match(hint, /never flagged/i)
-  assert.match(hint, /Find scenes/)
+  assert.match(hint, /Find Scenes/)
 })
 
 test('the panel offers no stillness cut on this number', () => {

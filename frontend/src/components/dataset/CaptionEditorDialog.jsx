@@ -22,9 +22,8 @@ function authorshipNote(draft, saved, origin) {
   const text = (draft || '');
   if (!text.trim()) return null;
   if (text !== (saved || '')) {
-    return { text: 'Unsaved edit · saving records this caption as written by you.',
-             title: 'A caption you save is stamped as yours, and a forced 🔄 Re-caption '
-               + 'then skips it.' };
+    return { text: 'Unsaved edit. Saving marks this caption as yours.',
+             title: 'Re-caption skips saved edits.' };
   }
   const info = captionOriginInfo(origin);
   return { text: info.short, title: info.title };
@@ -145,16 +144,16 @@ export default function CaptionEditorDialog({
               {onPickAnotherImage ? (
                 <button type="button" onClick={leaveForAnotherImage} disabled={busy}
                   title={dirty
-                    ? 'You have an unsaved caption on this image · save it or clear the edit first'
-                    : 'Pick another image to bench captions on'}
+                    ? 'Save or clear the caption first.'
+                    : undefined}
                   className="m-0 inline-flex min-h-10 items-center text-2xs font-semibold uppercase tracking-[0.18em] text-content-subtle hover:text-content disabled:opacity-40 lg:min-h-0">
-                  ‹ Another image
+                  ‹ Another Image
                 </button>
               ) : (
-                <p className="m-0 text-2xs font-semibold uppercase tracking-[0.18em] text-content-subtle">Dataset image</p>
+                <p className="m-0 text-2xs font-semibold uppercase tracking-[0.18em] text-content-subtle">Dataset Image</p>
               )}
               <h2 id="caption-editor-title" className="m-0 mt-0.5 text-xl font-semibold text-content">
-                {mode === 'lab' ? 'Caption Lab' : 'Edit caption'}
+                {mode === 'lab' ? 'Caption Lab' : 'Edit Caption'}
               </h2>
             </div>
             {labAvailable && (
@@ -182,7 +181,7 @@ export default function CaptionEditorDialog({
               <img src={imageUrl} alt={imageLabel || 'Dataset image'}
                 className="h-full w-full object-contain" />
             ) : (
-              <span className="text-sm text-content-subtle">Image unavailable</span>
+              <span className="text-sm text-content-subtle">Image Unavailable</span>
             )}
           </div>
 
@@ -194,7 +193,7 @@ export default function CaptionEditorDialog({
           ) : (
           <div ref={panelRef} className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
-              <label htmlFor="expanded-caption" className="text-sm font-semibold text-content">Caption text</label>
+              <label htmlFor="expanded-caption" className="text-sm font-semibold text-content">Caption Text</label>
               <span className="font-mono text-2xs text-content-subtle" aria-live="polite">
                 {captionCharacterLabel(draft)}
               </span>
@@ -207,9 +206,7 @@ export default function CaptionEditorDialog({
             )}
             {isLikelyTruncatedCaption(initialCaption) && (
               <p className="m-0 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-2xs leading-relaxed text-amber-200">
-                This caption is exactly 800 characters and ends mid-sentence · an earlier
-                version of the app capped captions there. The cut-off text can’t be recovered;
-                re-caption this image to regenerate the full description.
+                This caption may be cut off at 800 characters. Re-caption to replace it.
               </p>
             )}
             <textarea id="expanded-caption" ref={textareaRef} value={draft}
@@ -233,15 +230,13 @@ export default function CaptionEditorDialog({
                 <button type="button" onClick={() => setShortOpen((open) => !open)}
                   aria-expanded={shortOpen}
                   className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold text-content-muted hover:text-content">
-                  <span>{shortOpen ? '▾' : '▸'} Short caption <span className="font-normal text-content-subtle">· dual-caption training</span></span>
+                  <span>{shortOpen ? '▾' : '▸'} Short Caption</span>
                   <span className="font-mono text-2xs text-content-subtle">{captionCharacterLabel(shortDraft)}</span>
                 </button>
                 {shortOpen && (
                   <div className="flex flex-col gap-1.5 px-3 pb-3">
                     <p className="m-0 text-2xs leading-relaxed text-content-subtle">
-                      A brief alternative, trained alongside the long caption. Same rules apply
-                      (no trigger, keep the identity/concept/aesthetic out). Leave empty to reuse
-                      the long caption; (re-)captioning regenerates it automatically.
+                      Omit the trigger and learned traits. Leave blank to reuse the long caption. Re-captioning replaces this text.
                     </p>
                     {/* Its OWN author: the short caption has its own writers on both
                         sides (this box types it, the dual-caption pass derives it),
@@ -277,7 +272,7 @@ export default function CaptionEditorDialog({
                 it scrolls in its own box rather than pushing Save off screen. */}
             {recovery.conflict && (
               <div role="alert" className="shrink-0 rounded-lg border border-amber-400/40 p-3 text-sm text-content">
-                <p>The saved caption changed since this draft. Restore the draft to review it, or discard it to keep the saved caption.</p>
+                <p>The saved caption changed. Restore the draft to review it or discard it to keep the saved caption.</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <button type="button" onClick={recovery.restore} className="min-h-11 min-w-0 rounded border border-border px-2">Restore Draft</button>
                   <button type="button" onClick={recovery.discard} className="min-h-11 min-w-0 rounded border border-border px-2">Discard Draft</button>
@@ -285,7 +280,7 @@ export default function CaptionEditorDialog({
               </div>
             )}
             {recovery.unavailable ? (
-              <p role="status" className="text-xs text-amber-300">Draft recovery is unavailable in this browser. Save before leaving.</p>
+              <p role="status" className="text-xs text-amber-300">Draft recovery unavailable. Save before leaving.</p>
             ) : recovery.recovered && (
               <p role="status" className="text-xs text-content-muted">Local draft restored. Save to apply it.</p>
             )}
@@ -316,7 +311,7 @@ export default function CaptionEditorDialog({
             )}
 
             <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-2xs text-content-subtle">Esc to close · Ctrl/⌘ + Enter to save</span>
+              <span className="text-2xs text-content-subtle">Esc closes · Ctrl/⌘ + Enter saves</span>
               <div className="grid w-full grid-cols-2 gap-2 sm:w-64 sm:shrink-0">
                 <button type="button" onClick={dismiss} disabled={busy}
                   className="min-h-11 min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-content-muted hover:text-content disabled:opacity-40">

@@ -255,7 +255,7 @@ export default function CameraAnglePicker({ onShoot, onClose,
         <footer className="space-y-2 border-t border-border px-3 py-2">
           <p className={`whitespace-nowrap text-xs ${long ? 'text-amber-300' : 'text-content-muted'}`}>
             {refusal ? 'Pick a camera position' : costSentence(poses.length, steps)}
-            {long && !refusal && <span className="ml-2" title="Cancel views in the system queue">Long Run</span>}
+            {long && !refusal && <span className="ml-2" title="Cancel Queued Views">Long Run</span>}
           </p>
           <div className={`grid gap-2 ${inline ? 'grid-cols-1' : 'grid-cols-2'}`}>
             {!inline && <button type="button" onClick={onClose} className={`${compactButton} ${secondaryButton}`}>

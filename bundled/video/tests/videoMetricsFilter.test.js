@@ -196,7 +196,7 @@ test('the look hint carries the published reference, not a default', () => {
   const { hint } = thresholdFields().find((f) => f.key === 'aesthetic_floor');
   assert.match(hint, /LAION/);
   assert.match(hint, /4\.75/);
-  assert.match(hint, /Find scenes/);
+  assert.match(hint, /Find Scenes/);
 });
 
 test('the look chip counts shots and offers itself only when some are flagged', () => {

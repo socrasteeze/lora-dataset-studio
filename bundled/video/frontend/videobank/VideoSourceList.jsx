@@ -45,7 +45,7 @@ export default function VideoSourceList({
   if (!sources?.length) {
     return (
       <p className="text-sm text-content-muted">
-        No video file found in this folder yet · press ↻ Rescan folder after adding some.
+        No videos. Add files and select ↻ Rescan Folder.
       </p>
     )
   }
@@ -82,33 +82,33 @@ export default function VideoSourceList({
                 the container said nothing — a blank beats a fabricated 0. */}
             {sourceEncoding(s) && (
               <p className="text-2xs text-content-subtle"
-                title="How hard this file was compressed. Bits per pixel per frame is the comparable one: under ~0.05 is visibly damaged, over ~0.15 is comfortable. Shown only · the 🩻 Defects pass measures the damage this predicts.">
+                title="Compression below 0.05 bits per pixel per frame may show damage.">
                 {sourceEncoding(s)}
               </p>
             )}
             <div className="flex flex-wrap gap-1">
               {onCut && firstShotBounds(s) && (
                 <button type="button" onClick={() => onCut(s, firstShotBounds(s))}
-                  title="Add a 5 s shot at the start of this file, then trim or split it in the player"
+                  title="Adds a five-second shot at the start."
                   className={ACTION}>
-                  ✂ Cut a shot by hand
+                  ✂ Cut Manually
                 </button>
               )}
               {onSingleShot && s.probe_state === 'ok'
                 && s.detect_state !== 'single' && (
                 <button type="button" onClick={() => onSingleShot(s)}
-                  title="This file is one continuous take: replace its shots with a single full-length one"
+                  title="Replaces all shots with one full-length take."
                   className={ACTION}>
-                  ▣ Single shot
+                  ▣ Single Shot
                 </button>
               )}
               {onRecut && canRecut(s) && (
                 <button type="button" onClick={() => onRecut(s)}
                   title={s.detect_state === 'single'
                     ? 'Find the shots in this file again · undoes “single shot” for it'
-                    : 'Cut this file again at its own threshold, from what the detector already measured'}
+                    : 'Uses this file’s threshold and cached measurements.'}
                   className={ACTION}>
-                  ↻ Re-detect this file
+                  ↻ Redetect Shots
                 </button>
               )}
             </div>

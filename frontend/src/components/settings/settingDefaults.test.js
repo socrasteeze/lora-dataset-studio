@@ -240,9 +240,9 @@ test('every reset carries a label, for the accessible name', () => {
 // --- accessibility ---------------------------------------------------------
 
 test('the accessible name names the field AND the value it would write', () => {
-  assert.equal(resetAriaLabel('Steps', 4), 'Reset to default: Steps, 4');
+  assert.equal(resetAriaLabel('Steps', 4), 'Reset to Default: Steps, 4');
   assert.equal(resetAriaLabel('Nano Banana (Gemini) model', ''),
-    'Reset to default: Nano Banana (Gemini) model, blank');
+    'Reset to Default: Nano Banana (Gemini) model, blank');
   // It STARTS with the visible text verbatim (WCAG 2.5.3 label-in-name: a voice
   // user says what they can read), then disambiguates among a dozen identical
   // buttons on one page.

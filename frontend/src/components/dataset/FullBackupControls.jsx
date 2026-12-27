@@ -59,7 +59,7 @@ function BackupOverlay({ job, onDownload, onOpenFolder, onDismiss }) {
   const error = job.state === 'error';
   const summary = done ? summarizeBackupResult(job.result) : null;
   return (
-    <Overlay label="Back up everything">
+    <Overlay label="Back Up All">
       <h2 className="text-base font-semibold text-content">
         {done ? <CheckCircle2 aria-hidden="true" className="mr-1.5 inline h-4 w-4 align-[-2px] text-emerald-400" />
           : error ? <AlertTriangle aria-hidden="true" className="mr-1.5 inline h-4 w-4 align-[-2px] text-amber-400" />
@@ -81,7 +81,7 @@ function BackupOverlay({ job, onDownload, onOpenFolder, onDismiss }) {
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
             <button type="button" onClick={onOpenFolder}
               className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-semibold text-content hover:bg-surface-raised">
-              <FolderOpen aria-hidden="true" className="mr-1 inline h-4 w-4 align-[-2px]" />Open folder
+              <FolderOpen aria-hidden="true" className="mr-1 inline h-4 w-4 align-[-2px]" />Open Folder
             </button>
             <button type="button" onClick={() => onDownload(job.result?.name)}
               className="rounded-lg bg-gradient-primary px-3.5 py-1.5 text-sm font-semibold text-gray-950">
@@ -115,7 +115,7 @@ function RestoreOverlay({ job, onDismiss }) {
   const error = job.state === 'error';
   const report = done ? summarizeRestoreReport(job.result) : null;
   return (
-    <Overlay label="Restore everything">
+    <Overlay label="Restore All">
       <h2 className="text-base font-semibold text-content">
         {done ? <CheckCircle2 aria-hidden="true" className="mr-1.5 inline h-4 w-4 align-[-2px] text-emerald-400" />
           : error ? <AlertTriangle aria-hidden="true" className="mr-1.5 inline h-4 w-4 align-[-2px] text-amber-400" />
@@ -163,7 +163,6 @@ export default function FullBackupControls({ backup, onRestore }) {
        */}
       <details ref={menuRef} className="min-w-0 lg:relative">
         <summary
-          title="Back up the whole library, or import a backup archive"
           className={`${btnClass({ size: 'md' })} w-full cursor-pointer select-none !px-1 !text-xs sm:!px-3 sm:!text-sm`}>
           {running
             ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
@@ -178,29 +177,29 @@ export default function FullBackupControls({ backup, onRestore }) {
             <>
               <button type="button" disabled={running}
                 onClick={() => { closeMenu(); backup.start(includeLoras); }}
-                title="Archive every dataset, its training history + your settings (API keys excluded) into one file"
+                title="Includes all datasets, training history and settings except API keys."
                 className={MENU_ITEM}>
-                <span className="whitespace-nowrap inline-flex items-center gap-1.5"><Save aria-hidden="true" className="h-4 w-4" /> Back up everything</span>
+                <span className="whitespace-nowrap inline-flex items-center gap-1.5"><Save aria-hidden="true" className="h-4 w-4" /> Back Up All</span>
                 <span className="ml-auto shrink-0 text-content-subtle text-2xs">
                   {running ? 'running' : 'datasets · settings'}
                 </span>
               </button>
               {/* Option OF the action above — kept adjacent to it on purpose. */}
               <label className={`${MENU_ITEM} cursor-pointer text-content-muted`}
-                title="Also bundle the trained LoRA files (larger backup). Training history is always included regardless.">
+                title="LoRA files increase backup size. History is always included.">
                 <input type="checkbox" checked={includeLoras} disabled={running}
                   onChange={(e) => setIncludeLoras(e.target.checked)}
                   className="accent-primary" />
-                Include trained LoRAs
+                Include Trained LoRAs
               </label>
             </>
           )}
           {onRestore && (
             <button type="button"
               onClick={() => { closeMenu(); restoreRef.current?.click(); }}
-              title="Import a portable dataset backup · a new dataset will be created"
+              title="Creates a new dataset."
               className={MENU_ITEM}>
-              <span className="whitespace-nowrap inline-flex items-center gap-1.5"><Package aria-hidden="true" className="h-4 w-4" /> Import backup</span>
+              <span className="whitespace-nowrap inline-flex items-center gap-1.5"><Package aria-hidden="true" className="h-4 w-4" /> Import Backup</span>
               <span className="ml-auto shrink-0 text-content-subtle text-2xs">.zip archive</span>
             </button>
           )}

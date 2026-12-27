@@ -12,7 +12,7 @@ export default function ModelComparison({ items }) {
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
         className="flex items-center gap-2 text-left text-content-muted text-2xs uppercase">
         <span aria-hidden>{open ? '▾' : '▸'}</span>
-        Base model comparison ({items.length})
+        Base Model Comparison ({items.length})
       </button>
       {open && (
         <table className="w-full text-2xs">

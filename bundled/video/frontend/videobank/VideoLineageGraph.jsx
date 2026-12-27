@@ -82,11 +82,11 @@ export function VideoCheckpointPopover({
       <div className="flex flex-col gap-1">
         {onGenerate && (pill.render_capability?.ok ? <button type="button" disabled={rowBusy}
           onClick={() => { onGenerate(node, pill); onClose?.() }}
-          className={ROW_CLS + ' border-primary/40 bg-primary/20 text-content'}>Generate preview</button>
+          className={ROW_CLS + ' border-primary/40 bg-primary/20 text-content'}>Generate Preview</button>
           : <span className={MUTED_CLS}>{pill.render_capability?.reason || 'Rendering availability unknown.'}</span>)}
         {pill.generated_preview && onRenderedPreviews && <button type="button"
           onClick={() => { onRenderedPreviews(node, pill); onClose?.() }}
-          className={ROW_CLS + ' border-sky-400/40 bg-sky-500/15 text-sky-100'}>Rendered previews</button>}
+          className={ROW_CLS + ' border-sky-400/40 bg-sky-500/15 text-sky-100'}>Rendered Previews</button>}
         {a.files.map((f) => (
           <a key={f.filename} href={f.url} download title={f.filename} onClick={onClose}
             aria-label={`Download ${f.filename}`}
@@ -97,9 +97,8 @@ export function VideoCheckpointPopover({
         ))}
         {preview?.url && (
           <button type="button" onClick={() => { onPlaySample?.(node, pill); onClose?.() }}
-            title="Play the sample ai-toolkit rendered at this step"
             className={ROW_CLS + ' border-sky-400/40 bg-sky-500/15 text-sky-100 hover:bg-sky-500/25'}>
-            <span aria-hidden>🎬</span> Play sample{preview.count > 1 ? `s (${preview.count})` : ''}
+            <span aria-hidden>🎬</span> Play Sample{preview.count > 1 ? `s (${preview.count})` : ''}
           </button>
         )}
         <span className={MUTED_CLS}><span aria-hidden>▶</span> {a.continue.reason}</span>
@@ -226,18 +225,17 @@ export default function VideoLineageGraph({
     <>
       <div className="mb-1.5 flex flex-wrap items-center gap-2 text-2xs text-content-subtle" data-probe-reading data-probe-chrome="video-preview-toolbar">
         {onGenerate && <button type="button" onClick={() => onGenerate()}
-          className={`${controlHeight('sm')} rounded-md border border-primary/50 bg-primary/15 px-3 py-0 text-xs font-semibold text-content`}>Generate previews{selected.length ? ` (${selected.length})` : ''}</button>}
+          className={`${controlHeight('sm')} rounded-md border border-primary/50 bg-primary/15 px-3 py-0 text-xs font-semibold text-content`}>Generate Previews{selected.length ? ` (${selected.length})` : ''}</button>}
         {onRenderedPreviews && <button type="button" onClick={() => onRenderedPreviews()}
-          className={`${controlHeight('sm')} rounded-md border border-border px-2 py-0 text-xs text-content`}>Rendered previews ({renderedCount})</button>}
+          className={`${controlHeight('sm')} rounded-md border border-border px-2 py-0 text-xs text-content`}>Rendered Previews ({renderedCount})</button>}
         <button type="button" onClick={toggleBigPreviews} aria-pressed={bigPreviews}
           title={bigPreviews ? 'Back to compact pills' : 'Enlarge the sample stills to compare steps at a glance'}
           className={`${controlHeight('sm')} rounded-md border px-2 py-0 text-xs font-semibold transition-colors `
             + (bigPreviews
               ? 'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 '
               : 'border-border bg-app/60 text-content-muted hover:text-content ')}>
-          🔍 Big previews
+          🔍 Big Previews
         </button>
-        <span>Click a save for its actions · a still to open its previews</span>
       </div>
       <div ref={scrollRef} className="lds-lgraph-scroll relative overflow-auto rounded-xl"
         style={{ maxHeight: MAX_H }} data-probe-panel="video-lineage-graph"

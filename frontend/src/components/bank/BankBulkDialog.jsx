@@ -197,7 +197,7 @@ export default function BankBulkDialog({ banks, onClose, onResults }) {
 
           {networkUnknown && (
             <p role="alert" className="rounded-md border border-amber-400/50 bg-amber-500/10 p-3 text-sm text-amber-200">
-              The connection failed after submission. The result is unknown. Retry sends the exact same names and grouping values.
+              Connection lost. Result unknown. Retry uses the same names and groups.
             </p>
           )}
           {outcomes.some((row) => !row.ok) && (

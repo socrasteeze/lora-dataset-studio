@@ -17,7 +17,7 @@ export default function CopyCommand({ command }) {
       </code>
       <button type="button" onClick={copy}
         className="shrink-0 rounded-md border border-border-strong px-2 py-1 text-2xs text-content hover:bg-surface-raised">
-        {copied ? 'Copied' : failed ? 'Copy failed' : 'Copy'}
+        {copied ? 'Copied' : failed ? 'Copy Failed' : 'Copy'}
       </button>
     </div>
   )

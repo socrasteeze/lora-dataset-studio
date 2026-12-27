@@ -46,7 +46,7 @@ test('each newly supported family presents its own missing models and installer'
     assert.ok(html.includes(`aria-label="${label} Diffusion model"`));
   }
   assert.equal((html.match(/>Install Diffusion model</g) || []).length, 4);
-  assert.equal((html.match(/Model files needed/g) || []).length, 4);
+  assert.equal((html.match(/Missing Files/g) || []).length, 4);
   assert.ok(html.includes('Model files alone do not confirm readiness.'));
 });
 
@@ -54,9 +54,9 @@ test('a missing custom pin shows how to repair its selection instead of offering
   const html = renderLoaded([{ ...family('anima', 'Anima'), install_actions: [],
     pin_warnings: [{ slot: 'diffusion_model', message: 'Choose another file or clear this selection.' }],
   }], { studio_models: { anima: { diffusion_model: 'custom/anima.safetensors' } } });
-  assert.match(html, /Check file selection/);
+  assert.match(html, /Check Files/);
   assert.match(html, /Choose another file or clear this selection/);
-  assert.match(html, /Use automatic detection/);
+  assert.match(html, /Use Auto/);
   assert.match(html, /value="custom\/anima\.safetensors"/);
   assert.doesNotMatch(html, />Install Diffusion model</);
 });
@@ -72,7 +72,7 @@ test('Z-Image shows the files its resolvers found and installs the missing ones,
       slot('vae', 'VAE', 'ae.safetensors')],
   }], { studio_models: { zimage: { vae: 'ignored.safetensors' } } });
   assert.doesNotMatch(html, /aria-label="Z-Image /);
-  assert.doesNotMatch(html, /Use automatic detection/);
+  assert.doesNotMatch(html, /Use Auto/);
   assert.match(html, /Not found · z_image_turbo_bf16\.safetensors/);
   assert.match(html, /Found: ae\.safetensors/);
   assert.equal((html.match(/>Install Turbo diffusion model</g) || []).length, 1);
@@ -84,6 +84,6 @@ test('an invalid configuration displays its error even when the resolver has no 
     install_actions: [], config_error: 'Select a model inside your configured model folders.',
   }]);
   assert.match(html, /Select a model inside your configured model folders/);
-  assert.match(html, /Check file selection/);
+  assert.match(html, /Check Files/);
   assert.doesNotMatch(html, />Install Diffusion model</);
 });

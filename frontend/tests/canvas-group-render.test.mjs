@@ -64,7 +64,7 @@ test('a group RENDERS while a picture is being dragged out of it', () => {
   const html = render(CanvasImageGroup, props({ dropHint: 'leaving' }))
   assert.match(html, /data-testid="canvas-group-drop-hint"/,
     'the drag-out hint is the whole point of this state')
-  assert.match(html, /Drag it off the group to take it out/)
+  assert.match(html, /Drag out to remove/)
 })
 
 test('and the hint is SIZED, not merely present', () => {
@@ -107,7 +107,7 @@ test('the bar the drag-out hint was extracted from renders on its own', () => {
   const html = render(CanvasGroupBar, { group, datasetId: 7, boardScale: 0.4 })
   assert.match(html, /data-canvas-group-bar=""/)
   assert.match(html, /2 images/)
-  assert.match(html, /Export grid/)
+  assert.match(html, /Export Grid/)
 })
 
 test('the crashing state renders at every zoom the board reaches', () => {

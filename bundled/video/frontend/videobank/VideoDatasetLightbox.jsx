@@ -91,8 +91,7 @@ export default function VideoDatasetLightbox({
                   browser cannot decode what the encode produced. That is worth
                   knowing before a training run, so it does not read as "the
                   clip is broken". */}
-              Your browser can’t play this file. The clip itself is what the trainer
-              will read · check the encode target if this keeps happening.
+              Playback failed. Check the encoding.
             </p>
           ) : still ? (
             /* A stills set holds IMAGES. Wrapping one in a <video> renders a dead
@@ -139,13 +138,12 @@ export default function VideoDatasetLightbox({
             </button>
             {compareSrc && !still && hasContributions('video.neural-compare', 'dataset') && (
               <button type="button" onClick={() => setComparing(true)}
-                title="Play the kept original next to this neural render, in step"
                 className="min-h-10 rounded-md border border-white/20 px-2 py-1 text-white hover:bg-white/10 lg:min-h-0">
-                ⇔ Compare with original
+                ⇔ Compare Original
               </button>
             )}
             <button type="button" onClick={() => onRemove(clip)}
-              title="Remove this clip from the dataset · the bank keeps the shot"
+              title="The bank keeps the shot."
               className="min-h-10 rounded-md border border-white/20 px-2 py-1 text-white hover:border-rose-400/60 hover:text-rose-300 lg:min-h-0">
               🗑 Remove
             </button>
@@ -160,7 +158,7 @@ export default function VideoDatasetLightbox({
             onChange={(e) => onCaptionChange(e.target.value)}
             onFocus={() => { typing.current = true }}
             onBlur={() => { typing.current = false; onSave() }}
-            placeholder="Describe what happens in the clip · camera, subject, motion."
+            placeholder="Camera, subject and motion"
             className="w-full rounded border border-white/20 bg-black/60 px-2 py-1 text-sm text-white" />
           <span className="text-2xs text-white/50">
             {saving ? 'Saving' : 'Saved when you click away. Esc closes; ← → step through the set.'}

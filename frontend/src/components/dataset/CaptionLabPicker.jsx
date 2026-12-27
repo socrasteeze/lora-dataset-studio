@@ -79,7 +79,7 @@ export default function CaptionLabPicker({ images, thumbUrl, onPick, onClose,
 
         <div className="flex flex-col gap-2 border-b border-border px-4 py-3 sm:px-5">
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-content-subtle">Choose an image</span>
+            <span className="text-xs text-content-subtle">Choose Image</span>
             <input type="search" ref={searchRef} value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Filter by caption or filename"

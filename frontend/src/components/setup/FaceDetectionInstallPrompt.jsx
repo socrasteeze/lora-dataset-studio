@@ -58,7 +58,7 @@ export default function FaceDetectionInstallPrompt({ why, compact = false, onIns
           <a href="#/settings/local-tools"
             className="self-start rounded-md border border-border bg-surface px-2.5 py-1
               font-semibold text-content hover:bg-surface-raised">
-            Open Settings ▸ Local tools
+            Local Tools
           </a>
         )}
     </div>

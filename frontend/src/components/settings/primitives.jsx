@@ -93,7 +93,7 @@ export function TestButton({ target, onResult, beforeTest }) {
 export function Card({ title, help, children, id }) {
   return (
     <section id={id} className="lds-section scroll-mt-24 py-4">
-      <h2 className="text-base font-semibold text-content" title={typeof help === 'string' ? help : undefined}>{title}</h2>
+      <h2 className="text-base font-semibold text-content">{title}</h2>
       {help && <p className="mt-1 text-sm text-content-muted">{help}</p>}
       <div className="settings-fields mt-3 space-y-3">{children}</div>
     </section>
@@ -106,7 +106,7 @@ export function Card({ title, help, children, id }) {
 export function TextField({ id, label, value, onChange, placeholder, help, warn, children, readOnly = false }) {
   return (
     <div>
-      <label htmlFor={id} title={typeof help === 'string' ? help : undefined} className="block text-sm font-medium text-content">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-content">{label}</label>
       {help && <p className="mb-1 text-xs text-content-muted">{help}</p>}
       <input
         id={id}
@@ -144,7 +144,7 @@ export function SecretField({
     <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
       <div className="w-full sm:w-auto sm:flex-1">
         <div className="flex items-center justify-between">
-          <label htmlFor={f.key} title={typeof f.help === 'string' ? f.help : undefined}
+          <label htmlFor={f.key}
             className="block text-sm font-medium text-content">{f.label}</label>
           <StatusBadge ok={!!secretsPresence[f.key]} />
         </div>
@@ -158,7 +158,7 @@ export function SecretField({
           autoComplete="off"
           value={secretInputs[f.key] ?? ''}
           onChange={(e) => setSecretInputs((prev) => ({ ...prev, [f.key]: e.target.value }))}
-          placeholder={secretsPresence[f.key] ? 'Already set · enter a new value to replace it' : 'Not set'}
+          placeholder={secretsPresence[f.key] ? 'Enter a replacement' : 'Not set'}
           className={`${INPUT_CLASS} min-w-0`}
         />
         <button type="button" aria-label={`${visible ? 'Hide' : 'Show'} ${f.label}`}
@@ -177,8 +177,8 @@ export function SecretField({
       {secretsPresence[f.key] && (
         <button
           type="button"
+          aria-label={`Remove ${f.label}`}
           onClick={() => handleDeleteSecret(f.key, f.label)}
-          title={`Remove the saved ${f.label}`}
           className={`${btnShape({ noShrink: true })} border border-rose-500/40 font-medium text-rose-300 hover:bg-rose-500/10`}
         >
           Remove

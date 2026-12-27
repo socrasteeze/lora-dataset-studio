@@ -204,7 +204,7 @@ export default function PassDialog({
 
             {passId === 'framing' && <AutoCropOptions enabled={autoCrop} onEnabledChange={setAutoCrop}
               confidence={cropConfidence} onConfidenceChange={setCropConfidence} disabled={busy}
-              note="Saves crops, including already-classified images." />}
+              note="Saves crops for previously classified images too." />}
 
             {/* Per-pass options that belong to THIS RUN — the caption engine,
                 model, register and length live here now, not spread under the
@@ -237,7 +237,7 @@ export default function PassDialog({
               </span>
               <ImprovePathLinks files={missingFiles} />
               <span className="mt-1 block text-2xs text-content-subtle">
-                Your choices are kept. Adjust and retry.
+                Choices retained. Try again.
               </span>
             </div>
           )}

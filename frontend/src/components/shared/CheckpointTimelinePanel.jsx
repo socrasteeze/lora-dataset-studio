@@ -70,7 +70,7 @@ function preloadSameOriginImage(rawUrl, job) {
     try {
       url = new URL(rawUrl, window.location.href);
       if (url.origin !== window.location.origin) {
-        throw new Error('A timeline frame is not served by this app, so the browser cannot export it safely.');
+        throw new Error('Export requires locally served frames.');
       }
     } catch (error) {
       reject(error instanceof Error ? error : new Error('A timeline frame has an invalid URL.'));
@@ -345,7 +345,7 @@ export default function CheckpointTimelinePanel({ recordId, onClose }) {
   }, [mimeType]);
   const exportDisabledReason = exportSupport
     ? null
-    : 'WebM export is unavailable because this browser does not support canvas video recording.';
+    : 'This browser cannot record WebM from a canvas.';
 
   const exportWebM = useCallback(async () => {
     if (!exportSupport || exportState.busy || gifBusy || !selectedSeries || !frames.length) return;
@@ -541,10 +541,10 @@ export default function CheckpointTimelinePanel({ recordId, onClose }) {
         <header className="flex shrink-0 items-start gap-3 border-b border-border px-3 py-3 sm:px-4">
           <div className="min-w-0 flex-1">
             <h2 id="checkpoint-timeline-title" className="m-0 text-base font-semibold text-content">
-              <span aria-hidden>🎞</span> Checkpoint timeline · run #{recordId}
+              <span aria-hidden>🎞</span> Checkpoint Timeline · #{recordId}
             </h2>
             <p className="m-0 mt-1 text-2xs text-content-muted">
-              Visual crossfade only · LoRA weights are never interpolated.
+              Visual only. LoRA weights stay unchanged.
             </p>
           </div>
           <button type="button" onClick={close} aria-label="Close timeline"
@@ -566,7 +566,7 @@ export default function CheckpointTimelinePanel({ recordId, onClose }) {
                 {state.error}
               </p>
               <p className="m-0 mt-2 text-xs text-content-subtle">
-                The run is unchanged. Check the connection, then try loading its timeline again.
+                Check the connection and retry. The run is unchanged.
               </p>
               <button type="button" onClick={() => setRequestVersion((value) => value + 1)}
                 className="mt-3 rounded-md border border-border px-3 py-2 text-sm text-content hover:border-indigo-400/60">
@@ -579,8 +579,7 @@ export default function CheckpointTimelinePanel({ recordId, onClose }) {
             <div className="mx-auto flex min-h-64 max-w-lg flex-col items-center justify-center text-center">
               <p className="m-0 text-sm font-semibold text-content">No timeline frames yet.</p>
               <p className="m-0 mt-2 text-xs text-content-muted">
-                Generate previews from at least 2 checkpoints in the same launch with the same prompt,
-                seed, and settings.
+                Preview two or more checkpoints together with matching prompts, seeds and settings.
               </p>
             </div>
           )}
@@ -614,15 +613,13 @@ export default function CheckpointTimelinePanel({ recordId, onClose }) {
 
               {selectedSeries.truncated && (
                 <p role="status" className="m-0 mb-3 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-2xs text-amber-100">
-                  Showing {frames.length} of {selectedSeries.frame_count} frames. The server capped this series;
-                  the player and exports use only the frames listed here.
+                  Showing {frames.length} of {selectedSeries.frame_count} frames. Playback and export use only these frames.
                 </p>
               )}
 
               {frames.length === 0 ? (
                 <div className="flex min-h-64 items-center justify-center rounded-xl border border-border bg-app/40 px-4 text-center text-sm text-content-muted">
-                  This preview series has no available frames. Choose another series, or generate previews
-                  from at least 2 checkpoints in the same launch with the same prompt, seed, and settings.
+                  No frames available. Select another series.
                 </div>
               ) : (
                 <>
@@ -641,7 +638,7 @@ export default function CheckpointTimelinePanel({ recordId, onClose }) {
                     )}
                     {currentBroken && (
                       <p role="alert" className="relative z-10 rounded-lg border border-amber-400/40 bg-black/80 px-3 py-2 text-sm text-amber-100">
-                        This frame could not be loaded. Use the controls to continue to another checkpoint.
+                        Frame unavailable. Select another checkpoint.
                       </p>
                     )}
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-8 text-white">
@@ -692,7 +689,7 @@ export default function CheckpointTimelinePanel({ recordId, onClose }) {
                       onClick={() => { setPlayMode((mode) => mode === TIMELINE_PLAYBACK_MODES.LOOP
                         ? TIMELINE_PLAYBACK_MODES.PING_PONG : TIMELINE_PLAYBACK_MODES.LOOP); setPlayDirection(1); }}
                       aria-label={`Playback mode: ${playMode === TIMELINE_PLAYBACK_MODES.LOOP ? 'loop' : 'ping-pong'}`}
-                      title="Toggle loop or ping-pong playback"
+                      title="Loop or Ping-Pong"
                       className={`${btnClass({ size: 'sm' })} hover:border-indigo-400/60`}>
                       {playMode === TIMELINE_PLAYBACK_MODES.LOOP ? '↻ Loop' : '↔ Ping-pong'}
                     </button>

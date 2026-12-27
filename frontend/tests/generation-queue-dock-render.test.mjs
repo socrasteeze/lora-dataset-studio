@@ -86,7 +86,7 @@ test('“run next” is refused with its own reason, not the cancel one', () => 
 
 test('cancelling names what it will leave behind, not just "cancel"', () => {
   const html = render({ jobs: [job()], queued: 1 })
-  assert.match(html, /Retry re-queues it/)
+  assert.match(html, /Retry queues it again/)
 })
 
 test('a queue held by a training run says so, collapsed and expanded', () => {

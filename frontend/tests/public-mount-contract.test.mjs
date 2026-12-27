@@ -54,7 +54,7 @@ test('an OFF engine is excluded from execution while its stored preference survi
 
 test('first setup renders the core choice without an install prerequisite', () => {
   const html = mount(SetupStart, {}, '/setup')
-  assert.match(html, /Your dataset workspace is ready/)
+  assert.match(html, /aria-pressed="true"[^>]*>[\s\S]*?Prepare Dataset/)
   assert.match(html, /Open LDS/)
   assert.doesNotMatch(html, /Install everything|Image generation.*Step 1 of 5|Python 3\.14/)
 })
@@ -76,7 +76,7 @@ test('a failed core completion does not mark setup as completed', async () => {
 
 test('missing historical workspaces explain the plugin state and link to the library', () => {
   const html = mount(UnavailablePluginPage)
-  assert.match(html, /This plugin is inactive/)
+  assert.match(html, /Plugin inactive/)
   assert.match(html, /\/plugins\?tab=installed/)
   assert.match(html, /Open Datasets/)
 })
@@ -155,9 +155,9 @@ test('preparation render offers explicit selections and disabled prerequisites w
     { action: 'model', label: 'Model weights', available: true, present: false },
     { action: 'nodes', label: 'Node pack', available: false, hint: 'Choose a ComfyUI folder first' },
   ] })
-  assert.match(html, /Prepare selection \(1\)/)
+  assert.match(html, /Prepare Selection \(1\)/)
   assert.match(html, /Choose a ComfyUI folder first/)
-  assert.match(html, /checks the whole selection/)
+  assert.match(html, /checks all selected components before installation/)
 })
 
 test('public shared import and stop guards survive removal of the scraper module', () => {

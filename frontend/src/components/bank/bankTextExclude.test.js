@@ -116,7 +116,7 @@ test('three strengths, ordered, with the calibrated default in the middle', () =
   // Strong is honest about what it costs — that trade is the whole reason the
   // default is not simply the strongest setting available.
   const strong = PUSH_DOWN_STRENGTHS[2];
-  assert.match(strong.hint, /loosens/);
+  assert.match(strong.hint, /May reduce relevance/);
 });
 
 // --- wiring contract on the JSX ----------------------------------------------
@@ -140,7 +140,7 @@ test('the panel calls it "Push down", never "Exclude"', () => {
 test('the suggestion is offered, never applied on its own', () => {
   assert.match(ws, /suggestPushDown\(textQuery\)/);
   // It lives behind a button the user has to press.
-  assert.match(ws, /Push “\{suggestPushDown\(textQuery\)\}” down instead\?/);
+  assert.match(ws, /Rank “\{suggestPushDown\(textQuery\)\}” Down/);
 });
 
 test('the wording comes from the tested helpers, not re-typed in JSX', () => {

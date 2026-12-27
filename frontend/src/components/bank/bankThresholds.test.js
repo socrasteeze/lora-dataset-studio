@@ -271,7 +271,7 @@ test('threshold actions divide the row between visible buttons and keep notices 
   assert.match(field, /className=\{SMALL_BTN\}/);
   assert.match(field, /<\/button>\s*\{children\}\s*<\/div>\s*\{why && <p id=\{reasonId\}/);
   assert.match(field, /<p id=\{outcomeId\} role="status"/);
-  assert.match(footer, /onClick=\{save\}.*Discard changes\s*<\/button>\s*\)\}\s*<\/div>/s);
+  assert.match(footer, /onClick=\{save\}.*Discard Changes\s*<\/button>\s*\)\}\s*<\/div>/s);
   assert.match(footer, /aria-live="polite" className="block /);
 });
 

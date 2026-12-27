@@ -85,7 +85,7 @@ test('the run panel shows the notes and the training settings', () => {
   // Notes come from the PAYLOAD, so a run whose saves left the disk keeps them.
   assert.match(panel, /checkpointNotes\(d, node\)/);
   // A run that never recorded its settings says so instead of showing nothing.
-  assert.match(panel, /did not record its settings/);
+  assert.match(panel, /No settings recorded/);
 });
 
 test('the honest "not traced back" footnote is still rendered', () => {

@@ -44,8 +44,8 @@ export default function LocalLlmModelSelect({ id, label, provider, url, value, o
           disabled={loading} aria-busy={loading} aria-describedby={hintId}
           className={`${INPUT_CLASS} min-w-0 flex-1`}>
           <option value="" disabled={provider !== 'lmstudio'}>
-            {provider === 'lmstudio' ? 'Automatic · let LDS choose'
-              : loading ? 'Loading models' : 'Select an installed model'}
+            {provider === 'lmstudio' ? 'Auto'
+              : loading ? 'Loading models' : 'Select Model'}
           </option>
           {missing && <option value={current}>{current}{phase === 'ready' ? ' · not detected' : ''}</option>}
           {models.map(model => <option key={model} value={model}>{model}</option>)}
@@ -57,17 +57,16 @@ export default function LocalLlmModelSelect({ id, label, provider, url, value, o
         </button>
       </div>
       <div id={hintId} className="mt-1 space-y-1 text-xs text-content-muted" aria-live="polite">
-        <p>Models detected at the URL above. Choose a model that supports images for vision tasks. Save to apply your selection.</p>
+        <p>Vision tasks require an image model.</p>
         {phase === 'error' && <p className="text-amber-300">
           {state.error || `${server} is not answering. Check the URL and start its server, then refresh.`}
           {provider === 'lmstudio' && ' If authentication is enabled, save its API key first.'}
-          {' Your selection is kept.'}
         </p>}
         {phase === 'ready' && models.length === 0 && <p>
           No models detected. {provider === 'ollama' ? 'Pull a model in Ollama or from Setup' : 'Download a model in LM Studio or below'}, then refresh.
         </p>}
         {phase === 'ready' && missing && <p className="text-amber-300">
-          The selected model is not in this server’s list. It is kept until you choose another.
+          The selected model is unavailable on this server.
         </p>}
       </div>
     </div>

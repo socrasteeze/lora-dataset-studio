@@ -30,21 +30,20 @@ export default function VideoContinuationNotice({ state, mode, isReference = fal
             ? 'each render lands joined behind its own clip · one video per start frame, that clip then the new motion.'
             : 'the render lands joined behind it · one video, that clip then the new motion.'}
           {isReference
-            ? ' It runs with the references that clip was made with, starting on its last frame · the first frame guide below.'
+            ? ' Reuses references and starts at the last frame.'
             : ' Remove the frame from the strip to launch a plain clip instead.'}
         </p>
       )}
       {ignored.map(({ id, mode: home }) => (
         <p key={id} className="mt-1.5 flex flex-wrap items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1.5 text-2xs text-amber-200">
-          ⏭ Clip #{id} is armed to be continued, and {MODE_NAMES[mode] || mode} does not start from it:
-          this Generate renders a NEW clip.
+          ⏭ Clip #{id} is armed to be continued, and {MODE_NAMES[mode] || mode} starts a new clip.
           <button type="button" onClick={() => onMode?.(home)}
             className="min-h-10 rounded-md border border-amber-400/40 px-2 py-1 font-semibold hover:bg-amber-500/20 lg:min-h-0">
-            Continue it in {MODE_NAMES[home] || home}
+            Continue in {MODE_NAMES[home] || home}
           </button>
           <button type="button" onClick={() => onDrop?.(id)}
             className="min-h-10 rounded-md border border-amber-400/40 px-2 py-1 hover:bg-amber-500/20 lg:min-h-0">
-            Drop the continuation
+            Cancel Continuation
           </button>
         </p>
       ))}

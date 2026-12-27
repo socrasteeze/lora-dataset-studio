@@ -168,14 +168,14 @@ export default function BankEditPanel({
             disabled={!picked || picked.disabled}
             title={picked?.disabled ? picked.reason : (picked?.title || 'Upscale & improve')}
             className={`${btnClass({ variant: 'primary' })} w-full`}>
-            ✨ Upscale &amp; improve
+            ✨ Upscale &amp; Improve
           </button>
           {/* ↩ Only when there is something to take back. A revert button on a
               bank that has never been edited is a button that can only say "0". */}
           {counts.total > 0 && (
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={undo} disabled={live || busy}
-                title="Undo one crop or upscale per image, preserving earlier edits. History is available for edits made after this update."
+                title="Reverts the last crop or upscale per image when history is available."
                 className={btnClass({ size: 'sm' })}>
                 ↩ Undo Edit{selectedIds.length > 0 && ` (${selectedIds.length})`}
               </button>

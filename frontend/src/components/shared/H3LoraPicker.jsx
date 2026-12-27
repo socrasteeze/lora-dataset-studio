@@ -224,7 +224,7 @@ export default function H3LoraPicker({ value, onChange, strength, onStrength, ap
               candidate. */}
           {parts.length > 0 && (
             <details className="mt-1 rounded-lg border border-border">
-              <summary title="Turbo, camera and ref2v adapters are added by engine options. They are not trained LoRAs."
+              <summary title="Engine adapters are excluded."
                 className="cursor-pointer px-2.5 py-1.5 text-xs text-content-subtle min-h-10 lg:min-h-0 flex items-center">
                 Engine Parts ({parts.length})
               </summary>
@@ -273,7 +273,7 @@ export default function H3LoraPicker({ value, onChange, strength, onStrength, ap
                   }} />
               </label>
               <p className="text-2xs leading-snug text-content-subtle">
-                Imports copy to ComfyUI’s h3 folder. If a different file has the same name, rename the import first.
+                Imports copy to ComfyUI’s h3 folder. Rename conflicting files first.
               </p>
             </div>
           </details>
@@ -283,8 +283,7 @@ export default function H3LoraPicker({ value, onChange, strength, onStrength, ap
               empty panel. */}
           {!loading && !groups.length && !deployed.length && (
             <p className="text-xs text-content-subtle">
-              No H3 LoRA yet · import a trained checkpoint, or drop a
-              .safetensors file into ComfyUI’s models/loras/h3 folder.
+              Import a checkpoint or add a .safetensors file to ComfyUI’s models/loras/h3 folder.
             </p>
           )}
         </div>
@@ -304,12 +303,6 @@ export default function H3LoraPicker({ value, onChange, strength, onStrength, ap
           <SliderLock locked={strengthLock.locked} onToggle={strengthLock.toggle}
             label="LoRA strength" />
         </label>
-      )}
-      {value && (
-        <p className="text-2xs text-content-subtle">
-          1.3 is where identity came through on the runs measured here; past 2 a
-          rank-16 LoRA destroys the shot before it expresses anything.
-        </p>
       )}
     </section>
   );

@@ -119,13 +119,11 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
               aria-label={`${categoryCopy.frequencyItem} to filter the grid by`}
               className={`${TOOL_FIELD} ${onInclude ? 'col-span-2' : 'sm:col-span-2'}`} />
             <button type="button" onClick={() => submitFilter(onExclude)} disabled={!onExclude || !filterInput.trim()}
-              title="Hide images with this tag."
               className={`${TOOL_BUTTON} ${onInclude ? '' : 'sm:col-span-2'} hover:bg-rose-500/15 hover:border-rose-400/50`}>
               ⊘ Exclude
             </button>
             {onInclude && (
               <button type="button" onClick={() => submitFilter(onInclude)} disabled={!filterInput.trim()}
-                title="Show images with this tag."
                 className={`${TOOL_BUTTON} hover:bg-indigo-500/15 hover:border-indigo-400/50`}>
                 ◉ Only With
               </button>
@@ -156,8 +154,8 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
                           aria-pressed={isExcluded}
                           aria-label={isExcluded ? `Stop hiding images tagged ${tag}` : `Hide images tagged ${tag}`}
                           title={isExcluded
-                            ? `Hiding images tagged "${tag}". Click to show them`
-                            : `Hide images already tagged "${tag}" from the grid`}
+                            ? `Show images tagged "${tag}"`
+                            : `Hide images tagged "${tag}"`}
                           className={`min-w-10 shrink-0 border-l px-1.5 text-xs lg:min-w-0 ${
                             isExcluded ? 'bg-rose-500/25 border-rose-400/50 text-rose-200'
                               : 'bg-app/40 border-border text-content-subtle hover:text-rose-200 hover:bg-rose-500/15'}`}>
@@ -191,7 +189,6 @@ export default function CaptionToolsBar({ images, kind = 'character', mode = 'bo
                 </button>
                 {onOpenFolder && (
                   <button type="button" onClick={onOpenFolder}
-                    title="Open the dataset folder in the file explorer"
                     aria-label="Open the dataset folder"
                     className={TOOL_BUTTON}>
                     <FolderOpen aria-hidden="true" className="h-3.5 w-3.5" />Open Folder

@@ -12,7 +12,7 @@ export default function PinokioUpdateInstructions() {
   return (
     <div className="w-full space-y-2 rounded-md border border-sky-400/30 bg-sky-500/10 px-3 py-2 text-content">
       <p className="text-sm">
-        This install is launched by Pinokio, which starts and stops the app. Update it from there:
+        Update through Pinokio.
       </p>
       <ol className="space-y-1" aria-label="Pinokio update steps">
         {PINOKIO_UPDATE_STEPS.map((step, index) => (
@@ -23,11 +23,10 @@ export default function PinokioUpdateInstructions() {
         ))}
       </ol>
       <p className="text-xs text-content-muted">
-        Pinokio&rsquo;s Update runs the same fast-forward pull as this app, then reinstalls changed
-        requirements; your datasets, config and Image Bank stay in place.{' '}
+        Updates keep datasets, settings and the Image Bank.{' '}
         <a href={PINOKIO_UPDATE_GUIDE_URL} target="_blank" rel="noreferrer"
           className="font-medium text-sky-300 underline hover:text-sky-200">
-          Pinokio install guide ↗
+          Pinokio Install Guide ↗
         </a>
       </p>
     </div>

@@ -72,7 +72,7 @@ export default function StudioRunSetup({
   };
   const applyCaption = (text) => {
     if (prompt && prompt.trim()
-      && !window.confirm('Replace the current prompt with a random caption drawn from your locked source?')) return;
+      && !window.confirm('Replace the prompt with a random caption from the locked source?')) return;
     onPrompt(text);
   };
   const loadRecent = useCallback(() => {
@@ -119,10 +119,10 @@ export default function StudioRunSetup({
             </label>
             {onInjectTrigger && (
               <label className="flex items-center gap-1 text-content-subtle text-2xs cursor-pointer"
-                title="Prefix each LoRA's trigger word to this prompt when generating. Uncheck to send the prompt exactly as written · useful when a render keeps typing the trigger back (speech bubbles, signs) or for pure style/scene tests.">
+                title="Adds each LoRA trigger to the prompt.">
                 <input type="checkbox" checked={injectTrigger}
                   onChange={(e) => onInjectTrigger(e.target.checked)} />
-                Trigger word
+                Trigger Word
               </label>
             )}
           </div>
@@ -130,7 +130,6 @@ export default function StudioRunSetup({
             <DatasetCaptionControl onCaption={applyCaption} />
             <EnhancePromptButton prompt={prompt} onResult={onPrompt} />
           <button type="button" onClick={() => setDescribeOpen(true)}
-            title="Describe an image into a test prompt (vision model)"
             className="px-2 py-0.5 rounded border border-border bg-surface text-content-subtle text-2xs hover:text-content">
             🔎 Describe
           </button>
@@ -148,7 +147,7 @@ export default function StudioRunSetup({
       {Array.isArray(civitaiPicks) && civitaiPicks.length > 0 && (
         <p className="m-0 flex flex-wrap items-center gap-1.5 text-content-subtle text-2xs">
           <span className="rounded bg-purple-500/20 px-1.5 py-0.5 font-semibold text-purple-200 tabular-nums">
-            🌐 {civitaiPicks.length} Civitai prompt{civitaiPicks.length === 1 ? '' : 's'} in the batch
+            🌐 {civitaiPicks.length} Civitai Prompt{civitaiPicks.length === 1 ? '' : 's'} in the batch
           </span>
           {onClearCivitaiPicks && (
             <button type="button" onClick={onClearCivitaiPicks}
@@ -215,7 +214,7 @@ export default function StudioRunSetup({
         <button type="button" onClick={launchGuarded} disabled={!canLaunch}
           aria-label="Run the test"
           className="min-h-10 lg:min-h-0 ml-auto px-4 py-1.5 rounded-lg bg-gradient-primary text-gray-950 text-sm font-semibold disabled:opacity-40">
-          {launching ? '' : (batchLaunchText('🚀 Run the test', picked) ?? '🚀 Run the test')}
+          {launching ? '' : (batchLaunchText('🚀 Run Test', picked) ?? '🚀 Run Test')}
         </button>
       </div>
       {cost.heavy && (

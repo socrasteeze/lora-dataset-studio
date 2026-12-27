@@ -122,7 +122,7 @@ export default function VideoReferencesPanel({ value, limits, disabled, onInsert
           done.push({ ...r.reference, key: pick.key || r.reference.name });
         } catch (e) { errors.push(`${pick.label || kind}: ${e?.message || 'Could not prepare this reference.'}`); }
       }
-      if (!current()) { if (mounted.current) setNotice('The inputs changed while preparing. Choose the references again for this setup.'); return []; }
+      if (!current()) { if (mounted.current) setNotice('Inputs changed. Select references again.'); return []; }
       if (done.length) latest.current.setReferences((list) => [...list, ...done]);
       if (errors.length) setNotice(errors.join(' '));
       return done.map((r) => r.key);
@@ -193,7 +193,7 @@ export default function VideoReferencesPanel({ value, limits, disabled, onInsert
         <HelpBadge topic={identitiesOnly ? 'video-first-frame-refmods' : 'video-studio-references'} />
         <span className="text-xs text-content-subtle">{identitiesOnly ? 'Identity images · start and end frames are optional.' : 'One clip combining all your reference images, videos and audio.'}</span>
       </div>
-      <p className="text-xs text-content-muted">{identitiesOnly ? 'Images added here are automatically encoded as identity RefMods. Give each a role and name its tag in the motion. No start or end frame is required: the prompt describes the scene. Add a start or end frame only to fix its composition. Remove all references to generate without RefMods.' : 'Keep a person, outfit or object from pictures, borrow motion from a video, or use an audio reference. Give each a role, then name its tag in the motion.'}</p>
+      <p className="text-xs text-content-muted">{identitiesOnly ? 'Images become identity RefMods. Use their tags in the motion prompt.' : 'Assign roles and use reference tags in the motion prompt.'}</p>
       <div className={`grid gap-2 ${identitiesOnly ? 'grid-cols-1' : 'grid-cols-3'}`}>
         {MEDIA.filter(row => !identitiesOnly || row.kind === 'image').map(({ kind, label, accept, Icon }) => {
           const count = refs.filter((r) => r.kind === kind).length;
@@ -215,7 +215,7 @@ export default function VideoReferencesPanel({ value, limits, disabled, onInsert
         })}
       </div>
       {!guideTarget && libraryPicker}
-      {!identitiesOnly && <p className="text-2xs text-content-subtle">Videos: 2-15 s, prepared at 24 fps. Audio: 0.2-15 s. Video sound is off until you include it below. H3 uses video frames from the beginning of each reference, up to the generated clip length.</p>}
+      {!identitiesOnly && <p className="text-2xs text-content-subtle">Video 2-15 s at 24 fps, audio 0.2-15 s. Video sound starts off. H3 reads up to the output length.</p>}
       <div role="status" aria-live="polite" className="text-xs text-content-muted">{busy ? 'Preparing references' : notice}</div>
       <div className="min-w-0 space-y-2">
         {rows.map((r) => {
@@ -229,7 +229,7 @@ export default function VideoReferencesPanel({ value, limits, disabled, onInsert
               </div>
               <fieldset disabled={busy || disabled} className="flex min-w-0 flex-1 flex-col gap-2 disabled:opacity-60">
                 <div className="flex flex-wrap items-center gap-1">
-                  {[r.tag, r.audioTag].filter(Boolean).map((tag) => <button key={tag} type="button" className={`${BUTTON} font-mono text-primary`} onClick={() => onInsertTag(tag)} title="Insert this tag in the motion">{tag}</button>)}
+                  {[r.tag, r.audioTag].filter(Boolean).map((tag) => <button key={tag} type="button" className={`${BUTTON} font-mono text-primary`} onClick={() => onInsertTag(tag)} title="Insert Motion Tag">{tag}</button>)}
                   {r.duration > 0 && <span className="text-2xs text-content-subtle">{Number(r.duration).toFixed(1)} s</span>}
                   <span className="ml-auto flex gap-1">
                     <button type="button" className={BUTTON} disabled={at === 0} aria-label={`Move ${r.tag} earlier`} onClick={() => value.setReferences((list) => moveReference(list, r.name, -1))}><ArrowUp className="h-3.5 w-3.5" /></button>
@@ -247,11 +247,11 @@ export default function VideoReferencesPanel({ value, limits, disabled, onInsert
                     <label className="flex min-h-10 flex-1 cursor-pointer items-center gap-2 text-xs text-content-muted lg:min-h-0">
                       <input type="checkbox" aria-label={`Use ${r.tag} format for output`} checked={r.use_format === true}
                         onChange={(e) => { const checked = e.target.checked; value.setReferences((list) => selectReferenceFormat(list, r.name, checked)); }} />
-                      <span>Use this video’s format for output{referenceFormatSize(r) && <span className="ml-1 text-content-subtle">· {referenceFormatSize(r)}</span>}</span>
+                      <span>Match Video Format{referenceFormatSize(r) && <span className="ml-1 text-content-subtle">· {referenceFormatSize(r)}</span>}</span>
                     </label>
                     <HelpBadge topic="video-reference-format" />
                   </div>
-                  {r.use_format === true && <p className="text-2xs text-content-subtle">Keeps this video’s proportions. Resolution still follows Render.</p>}
+                  {r.use_format === true && <p className="text-2xs text-content-subtle">Resolution follows Render.</p>}
                   <ReferenceCut key={r.name} reference={r} clipSeconds={clipSeconds} disabled={busy || disabled} onCut={(start, duration) => cut(r, start, duration)} />
                 </>}
               </fieldset>
@@ -259,14 +259,13 @@ export default function VideoReferencesPanel({ value, limits, disabled, onInsert
           );
         })}
       </div>
-      <p className="text-2xs text-content-subtle">Tags follow the order within each media type. Moving a reference updates its tags in your prompt; removing one marks its old mentions for you to edit.</p>
+      <p className="text-2xs text-content-subtle">Moving references updates tags. After removal, edit old tags manually.</p>
       {/* Open when a guide is actually set: ⏭ Continue arms the first frame
           guide, and a picture that decides the render must not sit behind a
           closed summary (2026-09-07). Toggling it stays the reader's. */}
       {!identitiesOnly && <details open={!!(value.firstFrame || value.endFrame)} className="rounded-lg border border-border p-2">
-        <summary className="min-h-10 cursor-pointer text-xs font-semibold text-content lg:min-h-0">First and last frame guides · optional
+        <summary className="min-h-10 cursor-pointer text-xs font-semibold text-content lg:min-h-0">Frame Guides
           {value.firstFrame?.continues ? ` · ⏭ continuing clip #${value.firstFrame.continues}` : ''}</summary>
-        <p className="my-2 text-xs text-content-muted">These pictures anchor the beginning or ending in time. They are separate from the identity references above.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {['firstFrame', 'endFrame'].map((which) => <div key={which} className="flex min-w-0 flex-col gap-2 rounded-md border border-border p-2">
             <label className="text-xs text-content-muted">{which === 'firstFrame' ? 'First frame guide' : 'Last frame guide'}

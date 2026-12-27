@@ -17,17 +17,17 @@ const BAND_TEXT = {
   redundant: {
     label: 'Very alike',
     tone: 'warn',
-    hint: 'a set this repetitive teaches one look',
+    hint: 'Repetition limits variety.',
   },
   leaning: {
     label: 'Leaning alike',
     tone: 'info',
-    hint: 'workable, but more variety would generalise better',
+    hint: 'More variety may improve results.',
   },
   varied: {
     label: 'Varied',
     tone: 'ok',
-    hint: 'the images cover a good range',
+    hint: 'Good variety',
   },
 }
 

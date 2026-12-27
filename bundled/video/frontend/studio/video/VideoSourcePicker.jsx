@@ -316,7 +316,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
               className={`rounded-md px-2 py-1 text-xs min-h-10 lg:min-h-0 ${
                 mode === id ? 'bg-primary text-white' : 'text-content-muted hover:text-content'}`}>
               {id === 't2v' && <Type aria-hidden="true" className="mr-1 inline h-3 w-3" />}
-              {id === 't2v' && identityReferences ? 'No start frame' : label}
+              {id === 't2v' && identityReferences ? 'No Start Frame' : label}
             </button>
           ))}
         </div>}
@@ -333,8 +333,8 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
             </button>
           ))}
           <p className="w-full text-2xs text-content-subtle">
-            {identityReferences ? 'The model composes the shot from the prompt and identity references. A last frame is optional.'
-              : 'No start frame: the model composes the shot from the prompt alone · pick a last frame below and the clip resolves onto that picture.'}
+            {identityReferences ? 'Uses the prompt and identity references. Last frame optional.'
+              : 'Uses the prompt only. Last frame optional.'}
           </p>
         </div>
       ) : (
@@ -358,9 +358,9 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
           </div>
           <p className="w-full text-2xs text-content-subtle">
             {target === 'end'
-              ? 'The picture the clip ENDS on · H3 renders from the first frame to it. One per launch; a pick replaces it.'
-              : singleFrame ? 'One start frame shared by all selected checkpoints. A new pick replaces it.'
-                : 'The picture the clip starts from. Pick several and each queues its own clip.'}
+              ? 'One last frame per launch. A new selection replaces it.'
+              : singleFrame ? 'All checkpoints share one start frame.'
+                : 'Each start frame queues a clip.'}
           </p>
         </>
       ))}
@@ -388,7 +388,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
               here shows itself at once and changes nothing about the clip. */}
           {gridShown && (
             <label className="ml-auto flex items-center gap-1.5 text-2xs text-content-muted"
-              title="Preview size · enlarge the tiles to judge a frame before you pick it">
+              title="Preview Size">
               <ZoomIn aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               <span className="shrink-0">Preview size</span>
               <input type="range" min={TILE_MIN} max={TILE_MAX} step={TILE_STEP} value={tile}
@@ -412,9 +412,9 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
             <Upload aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span className="flex-1">
               {busy ? 'Preparing' : (effTarget === 'end'
-                ? 'Drop an image here, or choose one from this machine · one last frame per launch'
+                ? 'Drop or select one last frame.'
                 : singleFrame ? 'Drop an image here, or choose one shared start frame'
-                  : 'Drop images here, or choose them from this machine · several at once queue one clip each')}
+                  : 'Drop or select images. One clip per image.')}
             </span>
             <span className="shrink-0 rounded-md border border-border px-2 py-1">
               {busy ? '' : 'Browse'}
@@ -463,8 +463,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
           <div className="flex flex-col gap-1.5">
             {gallery.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-3 py-4 text-xs text-content-muted">
-                Nothing generated yet · images made in the Studio or on a
-                checkpoint show up here, newest first.
+                No generated images.
               </p>
             ) : (
               <VideoPickerGrid count={gallery.length} tile={tile} label="Gallery images"
@@ -493,7 +492,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
                 Without this the newest 60 read as the whole Gallery. */}
             <div className="flex flex-wrap items-center gap-2">
               <p className="min-w-0 flex-1 text-2xs text-content-subtle">
-                Animates the picture at full size, not its thumbnail.
+                Full resolution.
                 {gallery.length > 0 && (
                   <span className="ml-1">
                     {more?.more ? `Newest ${gallery.length}.` : `All ${gallery.length}.`}
@@ -503,7 +502,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
               {more?.more && (
                 <button type="button" onClick={showMore} disabled={paging}
                   className="shrink-0 rounded-lg border border-border px-2 py-1 text-2xs text-content-muted hover:border-primary hover:text-content disabled:opacity-50 min-h-10 lg:min-h-0">
-                  {paging ? 'Loading' : 'Show older'}
+                  {paging ? 'Loading' : 'Show Older'}
                 </button>
               )}
             </div>
@@ -519,7 +518,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
             </select>
             {datasetId && !clipsLoading && clips.length === 0 && (
               <p className="rounded-lg border border-dashed border-border px-3 py-4 text-xs text-content-muted">
-                No clip in that training set · or it could not be read.
+                Training clips unavailable.
               </p>
             )}
             {/* A GRID, like the Bank and Gallery tabs — not a flex column: capped
@@ -558,8 +557,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
               </div>
             )}
             <p className="text-2xs text-content-subtle">
-              Uses the clip’s first frame, at full size · the same material the
-              LoRA trained on.
+              Uses the first frame.
             </p>
           </div>
         )}
@@ -568,8 +566,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
           <div className="flex flex-col gap-1.5">
             {finished.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-3 py-4 text-xs text-content-muted">
-                No finished clip yet · every clip this Studio renders offers its
-                last frame here.
+                No finished clips.
               </p>
             ) : (
               <div className="grid gap-1 overflow-y-auto" style={gridStyle}>
@@ -598,9 +595,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
               </div>
             )}
             <p className="text-2xs text-content-subtle">
-              A finished clip’s last frame, at full size · the first frame of the
-              next shot, or the last frame of this one. To join the next clip
-              behind it instead, use ⏭ Continue on the clip’s card.
+              Uses the last frame. To extend the clip, use ⏭ Continue.
               {(history || []).filter((c) => c && c.status === 'done').length > LAST_FRAME_TILES
                 && ` Newest ${LAST_FRAME_TILES} clips.`}
             </p>
@@ -620,7 +615,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
                 {onOpen ? (
                   <button type="button" onClick={() => onOpen(f, i)}
                     aria-label={`Open start frame ${i + 1}`}
-                    title="Open at full size · the same actions as the Gallery"
+                    title="Full Size"
                     className="block rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
                     <Poster src={f.preview} className="h-14 w-14 rounded-md object-cover"
                       fallback={(
@@ -657,7 +652,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
             {frames.length > 1 && (
               <button type="button" onClick={() => { frames.forEach(releasePreview); onClear(); }} disabled={busy}
                 className="shrink-0 rounded-lg border border-border px-2 py-1 text-2xs text-content-muted hover:border-primary hover:text-content disabled:opacity-50 min-h-10 lg:min-h-0">
-                Clear all
+                Clear All
               </button>
             )}
           </div>
@@ -670,7 +665,7 @@ export default function VideoSourcePicker({ mode, onMode, frames = [], onAdd, on
             <div className="relative shrink-0" title={endFrame.image}>
               {onOpenEnd ? (
                 <button type="button" onClick={() => onOpenEnd(endFrame)} aria-label="Open the last frame"
-                  title="Open at full size · the same actions as the Gallery"
+                  title="Full Size"
                   className="block rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
                   <Poster src={endFrame.preview} className="h-14 w-14 rounded-md object-cover"
                     fallback={(

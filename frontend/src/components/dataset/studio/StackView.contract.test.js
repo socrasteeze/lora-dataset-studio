@@ -32,12 +32,12 @@ test('every LoRA of the stack shows its weight and its trigger word', () => {
   assert.match(panel, /\{m\.trigger\}/);
   // Runs launched before the stack view never recorded the stacked triggers: say so
   // instead of rendering an empty chip that reads as "no trigger".
-  assert.match(panel, /trigger not recorded/);
+  assert.match(panel, /Trigger Unknown/);
 });
 
 test('the ★ best setting of a stack is its weights, and hides when it cannot be built', () => {
   assert.match(panel, /const payload = bestStackPayload\(members\)/);
-  assert.match(panel, /★ Save these weights as the best setting/);
+  assert.match(panel, /★ Save Best Weights/);
   assert.match(panel, /payload \? \(/, 'no button when the composition is incomplete');
   assert.match(studio, /\/api\/dataset\/\$\{dsId\}\/lora-test\/best/);
 });

@@ -41,7 +41,7 @@ test('the note tells the three states apart', () => {
   assert.equal(machineNote({ configured: false, machines: [] }), '',
     'no address set is not a problem to report — the feature is simply off');
   assert.match(machineNote({ configured: true, machines: [] }), /did not answer/);
-  assert.match(machineNote({ configured: true, machines: [LOCAL] }), /no other machines/);
+  assert.match(machineNote({ configured: true, machines: [LOCAL] }), /No other machines/);
   assert.equal(machineNote({ configured: true, machines: [LOCAL, PEER] }), '');
 });
 

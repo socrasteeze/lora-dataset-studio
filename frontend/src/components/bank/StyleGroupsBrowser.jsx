@@ -80,7 +80,7 @@ export default function StyleGroupsBrowser({ bankId, activeStyle, onScore, onReg
         className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-border bg-surface-overlay shadow-2xl outline-none">
         <header className="flex flex-wrap items-center gap-2 border-b border-border p-3">
           <h2 id="style-groups-title" className="mr-auto text-base font-semibold text-content">
-            Style groups{groups ? ` (${groups.length})` : ''}
+            Style Groups{groups ? ` (${groups.length})` : ''}
           </h2>
           <IconButton type="button" className="min-h-11 lg:min-h-0" size="md" onClick={onClose} label="Close style groups">
             ✕

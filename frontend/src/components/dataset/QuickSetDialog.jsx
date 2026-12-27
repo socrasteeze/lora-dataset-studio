@@ -118,7 +118,7 @@ export default function QuickSetDialog({ onClose, onOpen, suggestedTrigger = '' 
             </label>
             {engine === 'qwen21' && !turbo && (
               <p className="text-sm text-content-muted">
-                Off uses 25 steps and CFG 4. The simple scheduler on that path is untested.
+                Off uses 25 steps and CFG 4 with an untested simple scheduler.
               </p>
             )}
             <label className="block text-sm font-medium text-content" htmlFor="quick-set-count">Count</label>

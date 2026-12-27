@@ -218,7 +218,7 @@ test('References is in the rail only for a target that trains on control images'
     ds: { ...DS, requires_references: true, target_label: 'MiniMax H3 (ref2va)' },
   })
   assert.ok(ref2va.includes('vds-references-attach'))
-  assert.match(ref2va, /the launch is refused without them/)
+  assert.match(ref2va, /required for training/)
 })
 
 test('the two things that save a wasted week are on the workspace, not only the card', () => {
@@ -304,7 +304,7 @@ test('the caption tools are there for a set with NO caption at all', () => {
   const html = renderWorkspace({ ds: { ...DS, items: silent }, items: silent })
   assert.ok(html.includes('id="vds-captions-tools"'),
     'Caption tools must exist on an entirely uncaptioned set')
-  assert.match(html, /Add as prefix/)
+  assert.match(html, /Add as Prefix/)
   // and it is gone when there is genuinely nothing to work on.
   const empty = renderWorkspace({ ds: { ...DS, items: [] }, items: [] })
   assert.ok(!empty.includes('id="vds-captions-tools"'))

@@ -233,13 +233,13 @@ export function nextStep(counts, capability, blockedBy) {
   }
   if (n(c.probed) < n(c.sources)) {
     if (blockedBy?.(capability, 'pipeline')) {
-      return step('probe', 'Start with Scan files, then open Files → Cut a shot by hand. You can trim or split it in the player.')
+      return step('probe', 'Run Scan Files, then select Files → Cut Manually.')
     }
     return step('pipeline', 'Start with ▶ Run everything · it scans your files, finds the shots and makes the thumbnails in one go.')
   }
   if (!n(c.clips)) {
     if (blockedBy?.(capability, 'detect')) {
-      return { pass: null, text: 'Your files are scanned. Open Files → Cut a shot by hand, then trim or split it in the player. No shot detector is needed.' }
+      return { pass: null, text: 'Select Files → Cut Manually. No shot detector needed.' }
     }
     return step('detect', 'Your files are scanned. Find the shots next.')
   }
@@ -349,7 +349,7 @@ export function sourceState(source) {
     // re-cut and the detection pass both walk past it — and someone wondering
     // why it never changes has to be able to see the reason on the card.
     return { tone: 'info', label: 'Single shot',
-             title: 'You marked this file as one continuous take. Bulk passes leave it alone; ↻ Re-detect this file is the way back.' }
+             title: 'Bulk passes skip single takes. Use ↻ Redetect Shots to undo.' }
   }
   if (s.detect_state === 'ok') {
     const clips = n(s.clips)

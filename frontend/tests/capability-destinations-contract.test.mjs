@@ -150,7 +150,7 @@ test('the accessible label says the state AND where the row leads', () => {
   assert.match(capabilityDestination(ready).announce, /^Klein \(local\) · ready, /)
 })
 
-test('both screens keep each capability description', () => {
+test('capability descriptions stay in metadata and both screens keep status notes', () => {
   for (const [name, caps] of RIGS) {
     for (const row of deriveCapabilitySummary(caps)) {
       assert.ok(typeof row.what === 'string' && row.what.trim().length >= 20,
@@ -158,8 +158,10 @@ test('both screens keep each capability description', () => {
       assert.ok(row.what.length <= 100, `${name}: "${row.label}" — the what-line is a paragraph`)
     }
   }
-  assert.match(read('src/components/settings/OverviewSection.jsx'), /title=\{s\.what\}/)
-  assert.match(read('src/pages/SetupPage.jsx'), /\{s\.what && <span/)
+  assert.doesNotMatch(read('src/components/settings/OverviewSection.jsx'), /s\.what/)
+  assert.match(read('src/components/settings/OverviewSection.jsx'), /\{s\.note && <span/)
+  assert.doesNotMatch(read('src/pages/SetupPage.jsx'), /\bs\.what/)
+  assert.match(read('src/pages/SetupPage.jsx'), /s\.pending && s\.note/)
 })
 
 test('the Overview grid actually uses the destinations (no dead tiles)', () => {

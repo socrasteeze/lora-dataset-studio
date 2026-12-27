@@ -96,8 +96,8 @@ export function GraphCard({ node, lit, annotated, compareRole, onSelect }) {
           </span>
         )}
         {node.origin_unknown && (
-          <span className="italic" title="This run resumed from an earlier checkpoint, but its source run predates lineage tracking">
-            origin not recorded
+          <span className="italic" title="Source run unknown.">
+            Origin Unknown
           </span>
         )}
       </div>

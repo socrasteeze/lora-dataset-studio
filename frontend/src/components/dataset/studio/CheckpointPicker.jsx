@@ -29,7 +29,7 @@ export default function CheckpointPicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-1">
-        <span className="text-content-muted text-2xs uppercase">Checkpoints to test</span>
+        <span className="text-content-muted text-2xs uppercase">Test Checkpoints</span>
         <div className="flex flex-wrap gap-2">
           {checkpoints.map((c) => (
             <label key={c.filename} className="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-border bg-surface cursor-pointer text-xs text-content">
@@ -47,16 +47,13 @@ export default function CheckpointPicker({
         onToggle={(e) => setTheirsOpen(e.currentTarget.open)}
       >
         <summary className="flex cursor-pointer select-none items-center gap-1.5 text-2xs font-medium text-cyan-200">
-          Compare with other LoRAs
+          Compare Other LoRAs
           {guests.length > 0 && (
             <span className="font-normal text-cyan-100/80">({guests.length})</span>
           )}
           <HelpBadge topic="studio-guest-checkpoints" />
         </summary>
         <div className="mt-1.5 flex flex-col gap-1.5">
-          <span className="text-content-subtle text-2xs">
-            Compare a LoRA you did not train here · same prompt and seed, its own row.
-          </span>
           {guests.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {guests.map((g) => (

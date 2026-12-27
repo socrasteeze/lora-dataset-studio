@@ -93,7 +93,7 @@ export default function BankBulkDeleteDialog({ banks, onClose, onResults }) {
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
           <h2 id="bank-bulk-delete-title" className="text-xl font-semibold text-content">Delete {pending.length} Bank(s)?</h2>
           <p className="rounded-md border border-rose-500/50 bg-rose-500/10 p-3 text-sm text-rose-100">
-            This removes triage records, decisions, and caches. Trash does not restore that data. External source files stay. App-managed imported copies go to Trash.
+            Deletion permanently removes decisions, records and caches. Imported copies go to Trash. External files stay.
           </p>
           <ul className="space-y-2 text-sm text-content-muted">
             {pending.map((bank) => (
@@ -103,7 +103,7 @@ export default function BankBulkDeleteDialog({ banks, onClose, onResults }) {
               </li>
             ))}
           </ul>
-          {networkUnknown && <p role="alert" className="text-sm text-amber-200">The result is unknown. Retry sends the exact same bank identities.</p>}
+          {networkUnknown && <p role="alert" className="text-sm text-amber-200">Result unknown. Retry uses the same banks.</p>}
           {outcomes.some((row) => !row.ok) && (
             <ul className="space-y-1 text-xs" aria-label="Bulk delete results">
               {outcomes.map((row) => <li key={`${row.id}:${row.instance_id}`} className={row.ok ? 'text-emerald-300' : 'text-rose-300'}>

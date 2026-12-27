@@ -27,7 +27,7 @@ function ClipPlayer({ clip }) {
       onError={() => setFailed(true)} onLoadedMetadata={() => setFailed(false)}
       className="w-full rounded-lg border border-border bg-black" />
     {failed && <p role="status" className="mt-1 text-xs text-amber-200">The video file could not be played.
-      <button type="button" className="ml-2 min-h-10 underline" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Retry playback</button>
+      <button type="button" className="ml-2 min-h-10 underline" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Retry Playback</button>
     </p>}
   </>;
 }
@@ -45,7 +45,7 @@ export default function VideoClipHistory({
   if (!clips.length) {
     return (
       <p className="rounded-xl border border-dashed border-border bg-surface px-3 py-6 text-center text-sm text-content-subtle">
-        No clip yet. Pick a LoRA, describe the motion, and generate one.
+        No clips yet.
       </p>
     );
   }
@@ -82,7 +82,7 @@ export default function VideoClipHistory({
               )}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              {discardedClipIds.includes(clip.id) && <p className="text-xs text-amber-300">Discarded attempt · excluded from battle</p>}
+              {discardedClipIds.includes(clip.id) && <p className="text-xs text-amber-300">Discarded · excluded from battle</p>}
               <p className="line-clamp-2 break-words text-sm text-content">{clip.prompt}</p>
               {/* Where a render came from, as a link that scrolls to it: the
                   source is older than its render by construction, and a pair
@@ -144,7 +144,6 @@ export default function VideoClipHistory({
                   <ThumbsDown aria-hidden="true" className="h-3.5 w-3.5" />
                 </button>
                 <button type="button" onClick={() => onReuse(clip)}
-                  title="Load these settings back into the panel"
                   className={`${ACTION} border-border text-content-muted hover:text-content`}>
                   <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />Reuse
                 </button>
@@ -154,22 +153,22 @@ export default function VideoClipHistory({
                 {clip.status === 'done' && onContinue && (
                   <button type="button" onClick={() => onContinue(clip)} disabled={continueBusy === clip.id || continueDisabled}
                     title={continuesAsReference(clip)
-                      ? 'Continue from the last frame with your selected references, or restore the saved references if none are selected'
-                      : 'Use the last frame as the next start frame · the result is this clip followed by the new one'}
+                      ? 'Uses selected references or restores saved ones.'
+                      : 'Appends a clip starting at the last frame.'}
                     className={`${ACTION} border-border text-content-muted hover:text-content`}>
                     <SkipForward aria-hidden="true" className="h-3.5 w-3.5" />Continue
                   </button>
                 )}
                 {onRedo && clip.id === redoClipId && ['done', 'failed', 'cancelled'].includes(clip.status) && (
                   <button type="button" onClick={() => onRedo(clip)} disabled={redoDisabled}
-                    title="Discard this attempt and restore its turn for another render; keep the clip until you delete it"
+                    title="Restores the turn and keeps the clip."
                     className={`${ACTION} border-border text-content-muted hover:text-content disabled:opacity-40`}>
-                    <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />Redo this turn
+                    <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />Redo Turn
                   </button>
                 )}
                 {canAutoContinue(clip) && onAuto && (
                   <label className={`${ACTION} border-border text-content-muted has-[:checked]:border-primary has-[:checked]:text-content`}
-                    title="Automatically continue from this clip using the direction and limit above">
+                    title="Uses the current direction and limit.">
                     <input type="checkbox" checked={!!autoSession?.enabled && autoSession.root_clip_id === clip.id}
                       aria-label={`Auto continue from clip #${clip.id}`}
                       disabled={autoDisabled || (autoRunning && autoSession?.root_clip_id !== clip.id)
@@ -187,7 +186,7 @@ export default function VideoClipHistory({
                 {clip.status === 'done' && !clip.vfi_of && onVfi && (
                   <button type="button" onClick={() => onVfi(clip)}
                     disabled={vfiBusy === clip.id}
-                    title="Smooth this clip · pick the rate (×2, ×3 or ×4 of its own), as a new clip"
+                    title="Saves a new clip at 2×, 3× or 4× the frame rate."
                     className={`${ACTION} border-border text-content-muted hover:text-content disabled:opacity-40`}>
                     <Waves aria-hidden="true" className="h-3.5 w-3.5" />
                     {vfiBusy === clip.id ? '' : 'Smooth'}
@@ -200,7 +199,7 @@ export default function VideoClipHistory({
                 {clip.status === 'done' && onNeuralRender && (
                   <button type="button" onClick={() => onNeuralRender(clip)}
                     disabled={nrBusy === clip.id}
-                    title="Re-render this clip with DLSS 5 Neural Rendering, as a new clip"
+                    title="DLSS 5 Neural Rendering saves a new clip."
                     className={`${ACTION} border-border text-content-muted hover:text-content disabled:opacity-40`}>
                     <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
                     {nrBusy === clip.id ? '' : 'Neural'}
@@ -230,7 +229,7 @@ export default function VideoClipHistory({
       {hasMore && onLoadMore && (
         <button type="button" onClick={onLoadMore} disabled={loadingMore}
           className="min-h-10 w-full rounded-lg border border-border bg-surface px-3 py-1 text-xs text-content-muted hover:text-content disabled:opacity-50 lg:min-h-0">
-          {loadingMore ? 'Loading' : 'Load older clips'}
+          {loadingMore ? 'Loading' : 'Load Older Clips'}
         </button>
       )}
     </section>

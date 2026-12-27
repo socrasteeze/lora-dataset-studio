@@ -189,7 +189,7 @@ export function RecoveryBannerBody({ model, busy = false, starting = false,
           {model.datasetId != null && (
             <button type="button" onClick={onOpenDataset}
               className="text-left text-xs text-content-subtle underline hover:text-content">
-              Open {model.datasetName ? `“${model.datasetName}”` : 'that dataset'}
+              Open {model.datasetName ? `“${model.datasetName}”` : 'Dataset'}
             </button>
           )}
         </div>

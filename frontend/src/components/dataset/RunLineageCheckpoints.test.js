@@ -100,7 +100,7 @@ test('the canvas disambiguates the touch gesture with a long press', () => {
 
 test('✦ Tidy up exists and is wired to the page, not to a local reset', () => {
   const page = fs.readFileSync(new URL("../../../../bundled/canvas/frontend/pages/CanvasPage.jsx", import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  assert.match(canvas, /Tidy up/);
+  assert.match(canvas, /Tidy Up/);
   // Through `handleTidyUp` since the frame stopped resizing itself: the button
   // arms a re-fit and then delegates, unchanged, to the page's handler. What is
   // pinned is that the page still owns the RESET — the local wrapper adds a
@@ -314,7 +314,7 @@ test('a preview opens LARGE in a lightbox — shared, so the canvas is not a dea
 
 test('a persisted 🔍 Big-previews mode enlarges the generated tiles', () => {
   // Toggle + persistence in the graph, geometry threaded to the layout.
-  assert.match(graph, /🔍 Big previews/);
+  assert.match(graph, /🔍 Large Previews/);
   assert.match(graph, /localStorage\.getItem\('lds\.graphBigPreviews'\)/);
   assert.match(graph, /setItem\('lds\.graphBigPreviews'/);
   assert.match(graph, /buildLineageGraph\(shownTree, \{ bigPreviews \}\)/);

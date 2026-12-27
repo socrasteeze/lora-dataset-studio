@@ -75,7 +75,7 @@ export function SavedPromptsPanel({
         className="w-full max-w-4xl max-h-[88vh] rounded-2xl border border-border bg-surface-overlay p-4 flex flex-col gap-3 shadow-xl">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-content text-sm font-semibold flex items-center gap-1.5">
-            <span aria-hidden>📚</span> Saved prompts
+            <span aria-hidden>📚</span> Saved Prompts
             <span className="text-content-subtle font-normal tabular-nums">({total})</span>
             <HelpBadge topic="studio-saved-prompts" />
           </h2>
@@ -135,7 +135,7 @@ export function SavedPromptsPanel({
                     {p.count > 0
                       ? <span className="tabular-nums">{p.count} test image{p.count > 1 ? 's' : ''}</span>
                       : <span className="rounded border border-border bg-app/60 px-1.5 py-px">never run</span>}
-                    {p.liked && <span title="The thumbnail is an image you liked">👍 liked</span>}
+                    {p.liked && <span>👍 liked</span>}
                     {sel && <span className="text-purple-300">in the prompt field</span>}
                   </div>
                   {/*
@@ -163,7 +163,6 @@ export function SavedPromptsPanel({
                       </button>
                     )}
                     <button type="button" onClick={() => copyPrompt(p.prompt)}
-                      title="Copy this prompt"
                       className={`${btnShape({ size: 'sm' })} border border-border bg-app text-content-muted hover:text-content`}>
                       📋 Copy
                     </button>
@@ -173,16 +172,15 @@ export function SavedPromptsPanel({
                           const n = p.count ? ` and its ${p.count} test image(s)` : '';
                           if (window.confirm(`Delete this saved prompt${n}?`)) onDelete(p.prompt);
                         }}
-                        title="Delete this saved prompt (and its test images)"
+                        title="Also deletes test images."
                         aria-label="Delete this saved prompt"
                         className={`${btnShape({ size: 'sm' })} border border-border bg-app text-red-300/70 hover:text-red-300 hover:bg-red-500/15`}>
                         🗑 Delete
                       </button>
                     )}
                     <button type="button" onClick={() => use(p.prompt)}
-                      title="Load this prompt into the prompt field"
                       className={`ml-auto ${btnShape({ size: 'sm' })} bg-gradient-primary font-semibold text-gray-950`}>
-                      ⤵ Use prompt
+                      ⤵ Use Prompt
                     </button>
                   </div>
                 </div>
@@ -193,7 +191,7 @@ export function SavedPromptsPanel({
           {shown.length === 0 && (
             <p className="m-0 rounded-lg border border-border bg-surface px-3 py-6 text-center text-content-subtle text-xs">
               {total === 0
-                ? 'No saved prompts yet · the prompts you launch a test with are kept here.'
+                ? 'No saved prompts yet.'
                 : `No saved prompt contains every word of “${query.trim()}”.`}
             </p>
           )}

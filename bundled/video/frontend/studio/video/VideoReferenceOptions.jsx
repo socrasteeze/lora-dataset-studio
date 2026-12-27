@@ -2,15 +2,15 @@ import { HelpBadge } from '@lds/plugin-sdk';
 import { referenceBaseMissing } from './videoPerformance.js';
 
 export const REFERENCE_BASES = [
-  { id: 'official', label: 'MiniMax H3 Reference · INT8', hint: 'Original reference model, about 21 GB.' },
-  { id: 'light', label: 'MiniMax H3 Reference · W4A8', hint: 'About 12.5 GB on disk. Lower weight memory; compare identity and detail on your references.' },
-  { id: 'eros', label: '10Eros Reference · INT8', hint: 'A third-party finetune, about 22.5 GB. Its appearance may change an identity test.' },
+  { id: 'official', label: 'MiniMax H3 Reference · INT8', hint: 'About 21 GB' },
+  { id: 'light', label: 'MiniMax H3 Reference · W4A8', hint: 'About 12.5 GB. Uses less memory.' },
+  { id: 'eros', label: '10Eros Reference · INT8', hint: 'About 22.5 GB. Identity may change.' },
 ];
 const REF_ACCEL = [
   { id: 'ref4', label: 'LightX2V Reference · 4 steps', steps: 4 },
   { id: 'ref8', label: 'LightX2V Reference · 8 steps', steps: 8 },
   { id: 'vdn', label: 'VDN-H3 hybrid attention · 8 steps', steps: 8,
-    hint: 'OpenVDN hybrid attention via ComfyUI-VDN-H3. Sparse is off; compare reference fidelity and motion. One GPU per video.' },
+    hint: 'Requires ComfyUI-VDN-H3. One GPU per video. Sparse is off.' },
 ];
 
 export default function VideoReferenceOptions({ options, value, onChange, onRefresh, performance }) {
@@ -35,23 +35,23 @@ export default function VideoReferenceOptions({ options, value, onChange, onRefr
           {accels.map((a) => <option key={a.id} value={a.id}>{a.label}{!remote && a.available === false ? ' · needs Setup' : ''}</option>)}
         </select>
       </label>
-      <p className="text-2xs text-content-subtle">{accel?.hint || (value.accel ? 'A distillation made for reference conditioning. Compare its speed and fidelity with the dense model.' : 'Use the undistilled reference base for comparison.')}</p>
+      <p className="text-2xs text-content-subtle">{accel?.hint || (value.accel ? 'Distilled for references.' : 'Use the undistilled reference base for comparison.')}</p>
       {value.accel === 'vdn' && <p className="text-2xs text-content-subtle">Use the VDN stage from Setup and the <a href="https://github.com/Saganaki22/ComfyUI-VDN-H3" target="_blank" rel="noopener noreferrer" className="underline">ComfyUI-VDN-H3 pack by Saganaki22</a>. Its Turbo adapter replaces LightX acceleration.</p>}
       <label className="flex flex-col gap-1 text-xs text-content-muted">Reference image detail
         <select value={value.imageSize} onChange={(e) => onChange({ imageSize: e.target.value })} className={select}>
           <option value="match">Match output size</option>
-          <option value="max">More reference detail · higher memory use</option>
+          <option value="max">More Detail</option>
         </select>
       </label>
-      <p className="text-2xs text-content-subtle">More detail keeps references up to a 2048 px short edge. Every reference adds work at every sampling step.</p>
-      {remote && <p className="text-xs text-content-muted">Prepare the rented GPU above to install this model and acceleration there.</p>}
+      <p className="text-2xs text-content-subtle">Up to 2048 px on the short edge. Each reference increases memory use.</p>
+      {remote && <p className="text-xs text-content-muted">Prepare the rented GPU first.</p>}
       {!remote && (referenceBaseMissing(base, value, performance) || accel?.available === false) && (
         <div role="status" className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-2 text-xs text-amber-200">
-          The selected reference profile needs files or nodes. Open Plugins → Video lane → Settings → Preparation to install them, then refresh this panel.
+          Install missing files or nodes in Video settings, then refresh.
           {!!options?.missing_nodes?.length && <p className="mt-1 break-words">{options.missing_nodes.map((n) => typeof n === 'string' ? n : n.label || n.class_type || n.name).filter(Boolean).join(', ')}</p>}
         </div>
       )}
-      {onRefresh && <button type="button" onClick={onRefresh} className="min-h-10 rounded-md border border-border px-2 py-1 text-xs text-content-muted hover:text-content lg:min-h-0">Refresh availability</button>}
+      {onRefresh && <button type="button" onClick={onRefresh} className="min-h-10 rounded-md border border-border px-2 py-1 text-xs text-content-muted hover:text-content lg:min-h-0">Refresh Availability</button>}
     </div>
   );
 }

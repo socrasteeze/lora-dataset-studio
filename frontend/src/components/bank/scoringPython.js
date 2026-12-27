@@ -176,7 +176,7 @@ export function detectionFailure(result) {
     title: 'Could not look for interpreters',
     text: 'Something went wrong while checking this machine, so the list below is '
       + 'empty because the search failed · not because there is nothing to find. '
-      + '↻ Check again often clears it.',
+      + 'Select ↻ Check Again.',
     detail: (result.detection_error || '').trim(),
   }
 }
@@ -188,17 +188,12 @@ export function dialogCopy(nvidiaPresent = true, profile = DEFAULT_PICKER) {
   if (!nvidiaPresent) {
     return {
       title: `Manage Python for ${feature}`,
-      intro: `${feature} needs ${needs}. If another `
-        + 'Python on this machine already carries them, it can run the pass · no '
-        + 'second install. Nothing is ever installed into those environments: '
-        + 'they are checked, never changed.',
+      intro: `${feature} needs ${needs}. Reuse an existing installation. External environments are never changed.`,
     }
   }
   return {
     title: `Manage Python for ${feature}`,
-    intro: 'Choose the app’s managed environment, or reuse a Python that already '
-      + `has the packages for ${feature}. Nothing is ever installed into external `
-      + 'environments: they are checked, never changed.',
+    intro: `Select Python with the ${feature} packages. External environments are never changed.`,
   }
 }
 
@@ -206,8 +201,8 @@ export function dialogCopy(nvidiaPresent = true, profile = DEFAULT_PICKER) {
  *  must not be offered "a GPU Python" — it would be a promise we cannot keep. */
 export function openerLabel(nvidiaPresent = true) {
   return nvidiaPresent
-    ? '⚡ Use a GPU Python I already have'
-    : '⚡ Use a Python I already have'
+    ? '⚡ Select GPU Python'
+    : '⚡ Select Python'
 }
 
 /** What to tell someone who just typed a path and pressed Check it. Silence is

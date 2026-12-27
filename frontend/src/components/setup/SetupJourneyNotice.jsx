@@ -16,9 +16,9 @@ export default function SetupJourneyNotice() {
       navigate('/setup?' + params, { replace: true })
     }
   }
-  return <aside aria-label="Your setup plan" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-surface px-4 py-2 text-sm" data-probe-reading="setup-journey-return">
+  return <aside aria-label="Setup Plan" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-surface px-4 py-2 text-sm" data-probe-reading="setup-journey-return">
     <Link to={journeyPath(journey)} className="inline-flex min-h-10 items-center gap-2 text-primary hover:underline">
-      <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" /> Back to my setup plan
+      <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" /> Resume Setup
     </Link>
     <span className="text-content-muted">{SETUP_GOALS.find(goal => goal.id === journey.goal)?.title}</span>
     <button type="button" onClick={closeGuide} className="min-h-10 text-xs text-content-muted underline">Close Guide</button>

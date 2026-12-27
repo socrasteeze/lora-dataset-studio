@@ -190,15 +190,15 @@ function DatasetTile({ d, onOpen, onDelete, onRename, onUpdateTrained, onExportZ
           onClick={() => onExportZip?.(d.id)}
           disabled={!canExportZip}
           title={canExportZip
-            ? 'Download the kept images and captions as a training-ready ZIP'
-            : 'Keep at least one image before exporting a training ZIP'}
+            ? 'ZIP includes kept images and captions.'
+            : 'Keep an image before export.'}
           aria-label={`Export training ZIP for ${d.name}`}
           className="rounded-md border border-border bg-app/50 px-2 py-1 text-2xs font-semibold text-content-muted transition-colors hover:border-primary/40 hover:bg-surface-raised hover:text-content disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:bg-app/50 disabled:hover:text-content-muted inline-flex items-center justify-center gap-1 lg:px-1">
           <Download aria-hidden="true" className="h-3 w-3" /> ZIP
         </button>
         <button type="button"
           onClick={() => onExportBackup?.(d.id)}
-          title="Download a portable backup with all images, captions and settings"
+          title="Includes all images, captions and settings."
           aria-label={`Export portable backup for ${d.name}`}
           className="rounded-md border border-border bg-app/50 px-2 py-1 text-2xs font-semibold text-content-muted transition-colors hover:border-primary/40 hover:bg-surface-raised hover:text-content inline-flex items-center justify-center gap-1 lg:px-1">
           <Save aria-hidden="true" className="h-3 w-3" /> Backup
@@ -215,7 +215,7 @@ function DatasetTile({ d, onOpen, onDelete, onRename, onUpdateTrained, onExportZ
         {onDelete && (
           <button type="button"
             onClick={() => {
-              if (window.confirm(`Permanently delete the dataset "${d.name}" and all its images? This cannot be undone.`)) onDelete(d.id);
+              if (window.confirm(`Delete "${d.name}" and all its images permanently? You cannot undo this.`)) onDelete(d.id);
             }}
             title="Delete this dataset" aria-label={`Delete the dataset ${d.name}`}
             className="grid h-6 w-6 place-items-center rounded-lg border border-red-500/40 bg-black/75 text-xs text-red-300 opacity-70 transition-opacity hover:bg-red-500/25 hover:opacity-100">
@@ -282,7 +282,7 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
         <PluginPanel panelKey={`datasets.create:${media}`} importer={creator.panel} onClose={onClose} />
       ) : (<>
       <p className="text-xs text-content-subtle">
-        New Datasets follow the installation destination when configured. Existing Datasets keep their location.{' '}
+        Location changes affect new datasets only.{' '}
         <a href={settingsLinkHref('storage', 'dataset-images-root')}
           target="_blank" rel="noreferrer"
           className="inline-flex min-h-10 items-center underline lg:min-h-0">
@@ -297,9 +297,9 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
        * hidden.
        */}
       <div className="flex gap-1.5">
-        {[['character', User, 'Character', 'A person/face · identity binds to the trigger'],
-          ['concept', Lightbulb, 'Concept', 'A recurring act/effect · the concept binds to the trigger'],
-          ['style', Palette, 'Style', 'An always-on aesthetic: load the LoRA and control its influence with the LoRA weight']].map(
+        {[['character', User, 'Character', 'The trigger controls identity.'],
+          ['concept', Lightbulb, 'Concept', 'The trigger controls the concept.'],
+          ['style', Palette, 'Style', 'LoRA weight controls style. No trigger required.']].map(
           ([val, KindIcon, label, hint]) => (
             <button key={val} type="button" onClick={() => setKind(val)} title={hint}
               className={`${btnShape()} flex-1 border font-semibold ${
@@ -312,7 +312,7 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <label className={`flex flex-col gap-1 text-xs text-content-muted ${style ? 'sm:col-span-2' : ''}`}>
-          {concept ? 'Concept name' : style ? 'Style name' : 'Character name'}
+          {concept ? 'Concept Name' : style ? 'Style Name' : 'Character Name'}
           <input id="new-dataset-name" autoCapitalize="characters" value={name}
             onChange={(e) => setName(e.target.value.toUpperCase())}
             placeholder={concept ? 'e.g. cim' : style ? 'e.g. ink-wash' : 'e.g. Emma'}
@@ -329,8 +329,7 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
                 everywhere. A unique token (prefix/underscore/digits) binds cleanly. */}
             {trigger.trim() && /^[a-z]{1,7}$/i.test(trigger.trim()) && (
               <span className="text-amber-300 text-2xs">
-                <AlertTriangle aria-hidden="true" className="mr-0.5 inline h-3 w-3 align-[-1px]" />“{trigger.trim()}” looks like a common word · the base model already has a meaning
-                for it.
+                <AlertTriangle aria-hidden="true" className="mr-0.5 inline h-3 w-3 align-[-1px]" />“{trigger.trim()}” may already have a meaning in the base model.
               </span>
             )}
           </label>
@@ -349,10 +348,10 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
        */}
       {!concept && !style && (
         <div className="flex flex-col gap-1 text-2xs text-content-muted">
-          <span>Fidelity <span className="text-content-subtle normal-case">: what the LoRA must reproduce (changeable later)</span></span>
+          <span>Fidelity</span>
           <div className="flex gap-1.5">
-            {[['face', Smile, 'Face', 'Identity = the face. Body shape may vary with the prompt.'],
-              ['body', PersonStanding, 'Face + body', 'Total fidelity: body shape, tattoos and marks bind to the trigger too. Prefers full-frame imports and more bust/body shots.']].map(
+            {[['face', Smile, 'Face', 'Body shape follows the prompt.'],
+              ['body', PersonStanding, 'Face + Body', 'The trigger also controls body shape and marks.']].map(
               ([val, FidIcon, label, hint]) => (
                 <button key={val} type="button" onClick={() => setFidelity(val)} title={hint}
                   className={`${btnShape()} flex-1 border font-semibold ${
@@ -371,20 +370,13 @@ function NewDatasetForm({ onCreate, onClose, onQuickSet }) {
        */}
       {concept && (
         <label className="flex flex-col gap-1 text-xs text-content-muted">
-          What is the recurring concept? <span className="text-fuchsia-300">(required · it will be omitted from every caption)</span>
+          Concept Description <span className="text-fuchsia-300">(required, omitted from captions)</span>
           <textarea value={conceptDesc} onChange={(e) => setConceptDesc(e.target.value)} rows={2}
-            placeholder="Describe the recurring act/effect itself, not the people · e.g. “a tongue licking an ice-cream cone”"
+            placeholder="e.g. a mirror selfie"
             className="bg-app/60 border border-border rounded px-2 py-1.5 text-base/5 text-content resize-y" />
         </label>
       )}
       <div className="flex items-center gap-2 flex-wrap">
-        <p className="text-content-subtle text-2xs">
-          {concept
-            ? 'The trigger word is the token you type to summon this concept. Import raw images of it, then caption and train.'
-            : style
-              ? 'Always-on Style: import varied images, then caption every kept image with content only (subject, action, setting) while leaving the aesthetic unspoken. Combine it with a character LoRA by adjusting each LoRA weight.'
-              : 'Use this trigger word in prompts.'}
-        </p>
         <button type="button"
           onClick={() => canCreate && onCreate(name.trim(), trigger.trim(), kind, conceptDesc.trim(), trainType,
             (concept || style) ? undefined : fidelity, folderCategory || categoryForKind(kind))}
@@ -417,7 +409,7 @@ function ListStatusNotice({ status, onRetry }) {
   return (
     <p role="status"
       className="rounded-xl border border-dashed border-border bg-app/30 px-4 py-5 text-center text-sm text-content-muted">
-      Loading datasets
+      Loading Datasets
     </p>
   );
 }
@@ -605,7 +597,7 @@ export default function DatasetListPanel({
                     disabled={filterActive}
                     aria-expanded={open}
                     title={filterActive
-                      ? 'Sections stay open while a search or filter is active'
+                      ? 'Filtered sections stay open.'
                       : (open ? `Collapse the ${label} section` : `Expand the ${label} section`)}
                     className="flex w-full items-center gap-2 font-mono text-2xs font-semibold uppercase tracking-[0.18em] text-content-subtle transition-colors hover:text-content disabled:cursor-default disabled:hover:text-content-subtle">
                     <span aria-hidden="true"
@@ -638,7 +630,7 @@ export default function DatasetListPanel({
             rangeEnd={paged.rangeEnd}
             onPage={setPage}
             onPageSize={setPageSize}
-            label="Datasets per page"
+            label="Datasets per Page"
           />
         </>
       )}

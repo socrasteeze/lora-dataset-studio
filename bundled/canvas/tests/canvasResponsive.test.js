@@ -94,7 +94,7 @@ test('a control is written once and PLACED, never rendered twice', () => {
   // Safari below 14 has no addEventListener on MediaQueryList, and this app is
   // opened from phones.
   assert.match(hook, /mq\.addListener\(onChange\)/);
-  // One ✦ Tidy up, one 💾 Layouts, one 📷 PNG, one 🔌 +LoRA in the whole file.
+  // One ✦ Tidy Up, one 💾 Layouts, one 📷 PNG, one 🔌 +LoRA in the whole file.
   assert.equal((canvas.match(/onClick=\{handleTidyUp\}/g) || []).length, 1);
   assert.equal((canvas.match(/<CanvasLayoutPresets/g) || []).length, 1);
   assert.equal((canvas.match(/data-testid="canvas-export-png"/g) || []).length, 1);
@@ -142,8 +142,8 @@ test('the board gestures are reachable at every width, from a single source', ()
   assert.doesNotMatch(canvas, /canvas-gestures-toggle/);
   assert.doesNotMatch(canvas, /canvas-gestures-sheet/);
   // Touch is named: a phone has no wheel and cannot shift-click.
-  assert.match(canvas, /wheel or pinch to zoom/);
-  assert.match(canvas, /on touch, hold it first/);
+  assert.match(canvas, /Zoom with the wheel or pinch/);
+  assert.match(canvas, /Hold to drag on touchscreens/);
 });
 
 /* 📏 …and it is NOT in the shelf. Measured at 400 px, printed there: the
@@ -228,15 +228,16 @@ test('⋯ says what is folded behind it', () => {
    and 36 above, and the padding still shrinks below `sm`. */
 test('the shelf’s chips carry their words, and the toolbar keeps its targets', () => {
   const presets = fs.readFileSync(new URL('../frontend/components/canvas/CanvasLayoutPresets.jsx', import.meta.url), 'utf8');
-  assert.ok(canvas.includes('<span aria-hidden>✦</span> Tidy up'));
+  assert.ok(canvas.includes('<span aria-hidden>✦</span> Tidy Up'));
   assert.ok(canvas.includes('/> + LoRA'));
   assert.ok(canvas.includes('<span aria-hidden>⏏</span> Undeploy'));
-  assert.doesNotMatch(canvas, /hidden sm:inline">Tidy up/);
+  assert.doesNotMatch(canvas, /hidden sm:inline">Tidy Up/);
   assert.doesNotMatch(presets, /hidden sm:inline">Layouts/);
   // 📷 says what it is doing while it does it, at every width now.
   assert.match(canvas, /\{exporting \? 'Exporting' : 'PNG'\}/);
   // and a title is still a sentence, not a repeat of the label.
-  assert.match(presets, /<summary title="Layouts · /);
+  assert.match(presets, /<summary title="Save or restore card and image positions\."/);
+  assert.match(presets, /<summary[^>]*>[\s\S]*?\/> Layouts\s*<\/summary>/);
   // The deploy key still shortens below `sm` — it is a KEY, not a control, and
   // its long form is two full sentences.
   assert.match(canvas, /className="sm:hidden">\{l\.short\}</);
@@ -295,8 +296,8 @@ test('the canvas page folds its header on a phone, never its help', () => {
   assert.match(page, /<header className="mb-2 hidden sm:mb-3 lg:block">/);
   // …and an sr-only title takes its place exactly where it was dropped.
   assert.match(page, /<h1 className="sr-only lg:hidden">LoRA Canvas<\/h1>/);
-  // The blurb stays hidden right up to `lg`, as it already was.
-  assert.match(page, /className="mt-1 hidden text-content-muted text-xs lg:block"/);
+  // The header ends after the title row. No blurb takes space on phones.
+  assert.match(page, /<\/h1>\s*<\/header>/);
   assert.doesNotMatch(page, /text-\[0\.75rem\] sm:block/);
   // The ? badge is not lost with the header it sat in: it moves onto the ⋯
   // shelf, exactly like ⏏ Undeploy… did. "The ? next to the title explains this
@@ -430,7 +431,7 @@ test('a run in flight is announced once on a phone, and Stop stays reachable', (
    both halves of the complaint. `60vh`, then `72vh/76vh`, left dead page under
    the board on a desktop. `clamp(floor, --canvas-content-h, ceiling)` — the
    frame sized to its CONTENT, which shipped for a single day — fixed the dead
-   strip and bought a worse problem: an elastic canvas. ✦ Tidy up compacted the
+   strip and bought a worse problem: an elastic canvas. ✦ Tidy Up compacted the
    board and the frame snapped shut around it, cutting cards off at the zoom the
    user was on; dragging a node downwards inflated the frame live under the
    hand.
@@ -459,10 +460,10 @@ test('the board frame is fixed and fills the fold, with no content term left', (
   assert.match(canvas, /pointer-events-none absolute inset-x-0 bottom-0 z-20/);
 });
 
-/* ✦ Tidy up compacts the board on purpose, and it is only reachable from a
+/* ✦ Tidy Up compacts the board on purpose, and it is only reachable from a
    board the user has ARRANGED — so the auto-fit is switched off at exactly the
    moment the framing stops matching the content. It has to re-frame itself. */
-test('✦ Tidy up re-fits the board it just compacted', () => {
+test('✦ Tidy Up re-fits the board it just compacted', () => {
   assert.match(canvas, /onClick=\{handleTidyUp\}/);
   assert.match(canvas, /refitAfterTidy\.current = true;\s*\n\s*onTidyUp\?\.\(\);/);
   // Deferred: the parent still holds the OLD positions at click time, so the

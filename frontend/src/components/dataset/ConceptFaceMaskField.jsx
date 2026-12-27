@@ -90,16 +90,16 @@ function SamplePreview({ datasetId, sample, expand }) {
         {!boxes.length && (
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="rounded-lg bg-black/75 px-2 py-1 text-2xs font-semibold text-amber-200">
-              no face found
+              No Face Found
             </span>
           </div>
         )}
       </div>
       <figcaption className="mt-1 text-2xs leading-tight text-content-subtle">
         {!boxes.length
-          ? 'Trains unmasked · nothing was detected here.'
+          ? 'Training skips masking for this image.'
           : tooLarge
-            ? `Covers ${Math.round(covered * 100)}% of the frame · left unmasked.`
+            ? `${Math.round(covered * 100)}% coverage · unmasked`
             : `${boxes.length} face${boxes.length > 1 ? 's' : ''} · ${Math.round(covered * 100)}% of the frame`}
       </figcaption>
     </figure>
@@ -181,15 +181,8 @@ export default function ConceptFaceMaskField({
             <span>Mask Faces</span>
           </label>
           <HelpBadge topic="training.mask_faces" />
-          <span className="text-content-subtle text-xs">concept datasets only</span>
+          <span className="text-content-subtle text-xs">Concept Datasets Only</span>
         </div>
-        <span className="text-content-subtle text-2xs leading-relaxed">
-          A character LoRA has to learn the face, and a style LoRA has to learn how faces
-          are rendered · weighing faces down would amputate the very thing being trained.
-          This lever only applies to a <b className="text-content-muted font-medium">concept</b> dataset,
-          where the identities in your photos are incidental. Change the dataset type in
-          Dataset settings if that is what you meant to train.
-        </span>
       </div>
     );
   }
@@ -240,7 +233,6 @@ export default function ConceptFaceMaskField({
           <span>Mask Faces</span>
         </label>
         <HelpBadge topic="training.mask_faces" />
-        <span className="text-content-muted text-xs">keep the act, drop the identities</span>
       </div>
 
       {/* The dependency is DECLARED where it is ticked, and installable from here.
@@ -249,36 +241,16 @@ export default function ConceptFaceMaskField({
           a face SCORER. Same install action underneath, named for what it does. */}
       {faceCapability === false && (
         <FaceDetectionInstallPrompt compact
-          why="Faces have to be found before they can be weighted down, and that
-            detection is an optional extra this install doesn't have yet." />
+          why="Face masking requires face detection." />
       )}
 
-      <span className="text-content-subtle text-2xs leading-relaxed">
-        <b className="text-content-muted font-medium">Why:</b> a concept LoRA also picks up the
-        faces it was trained on, and then pulls against a character LoRA over whose face to
-        render. This weighs the detected faces down in the training loss, so the concept
-        binds to the act rather than to the people in your photos. Your images are never
-        altered · nothing is blurred or painted over, only the loss is re-weighted.
-        <b className="text-content-muted font-medium"> How:</b> turn it on, then preview it on
-        your own shots. Adjust the head coverage in Settings ▸ Training if the mask sits too
-        tight or too wide.
-      </span>
 
       {/* The maintainers' answer, stated where the decision is taken. Without it we
           ship a patch people reach for INSTEAD of fixing the dataset. */}
-      <span className="text-content-subtle text-2xs leading-relaxed">
-        <b className="text-content-muted font-medium">Worth knowing:</b> the people who maintain
-        these trainers consider dataset variety to matter more than masking here. A concept shown
-        by ten different people already dilutes identity; with two, the faces are as constant as
-        the concept itself and no mask fully makes up for it. Nobody has published a measured
-        before/after of face masking on a concept LoRA · this gives you the lever, not a promise.
-      </span>
 
       {conceptConflict && (
         <span className="text-amber-300 text-2xs leading-relaxed">
-          ⚠ Your concept description mentions the face, mouth or gaze. If the face is where your
-          concept actually happens, masking it can erase the thing you are teaching. Preview it
-          before you train · you know your dataset, so this is a heads-up, not a block.
+          ⚠ Masking can hide facial details your concept needs. Preview the masks before training.
         </span>
       )}
 
@@ -290,7 +262,7 @@ export default function ConceptFaceMaskField({
           <div className="flex flex-wrap items-center gap-1.5">
             <button type="button" onClick={runPreview} disabled={running}
               className="min-h-8 rounded-lg border border-border bg-surface px-2.5 text-2xs font-semibold text-content hover:bg-surface-raised disabled:opacity-50">
-              {running ? 'Looking for faces' : previewStartLabel(resume, Boolean(preview))}
+              {running ? 'Finding Faces' : previewStartLabel(resume, Boolean(preview))}
             </button>
             {running && (
               <button type="button" onClick={stopPreview} disabled={Boolean(job && job.stopping)}
@@ -320,7 +292,7 @@ export default function ConceptFaceMaskField({
           )}
           {needsFaceDetection && !running && (
             <FaceDetectionInstallPrompt compact
-              why="The preview couldn't run: finding faces needs this optional extra."
+              why="Preview requires face detection."
               onInstalled={() => { setNeedsFaceDetection(false); runPreview(); }} />
           )}
 
@@ -333,13 +305,12 @@ export default function ConceptFaceMaskField({
                   quietly. */}
               {preview.stale && (
                 <p role="status" className="mb-1.5 rounded-md bg-amber-500/10 px-2 py-1 text-2xs leading-relaxed text-amber-300">
-                  ⚠ Your kept images changed since this preview ran, so it no longer
-                  describes what would be trained. Refresh it.
+                  ⚠ Kept images changed. Refresh the preview.
                 </p>
               )}
               {cov && cov.total === 0 && (
                 <p className="text-2xs text-content-muted">
-                  No kept images to look at yet · keep a few shots first, then preview.
+                  Keep an image to preview masks.
                 </p>
               )}
               {cov && cov.total > 0 && (
@@ -355,14 +326,14 @@ export default function ConceptFaceMaskField({
               )}
               {samples.length > 0 && (
               <label className="mt-2 flex items-center gap-2 flex-wrap text-2xs text-content-muted">
-                <span className="shrink-0">Head coverage</span>
+                <span className="shrink-0">Head Coverage</span>
                 <input type="range" min="1" max="3" step="0.1" value={expand}
                   onChange={(e) => { expandTouched.current = true; setExpand(parseFloat(e.target.value)); }}
                   aria-label="Preview head coverage"
                   className="w-32 accent-indigo-500" />
                 <span className="tabular-nums text-content">×{expand.toFixed(1)}</span>
                 <span className="text-content-subtle">
-                  preview only · save it in Settings ▸ Training
+                  Preview only. Save in Settings ▸ Training.
                 </span>
               </label>
               )}
@@ -374,9 +345,6 @@ export default function ConceptFaceMaskField({
                       <SamplePreview key={s.image_id} datasetId={datasetId} sample={s} expand={expand} />
                     ))}
                   </div>
-                  <p className="mt-1.5 text-2xs leading-tight text-content-subtle">
-                    Images where no face was found are shown first · those are the ones worth looking at.
-                  </p>
                 </>
               )}
             </div>

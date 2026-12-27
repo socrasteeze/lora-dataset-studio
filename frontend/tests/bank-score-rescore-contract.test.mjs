@@ -51,7 +51,7 @@ test('"Rescore all" is a separate intent, and it is now a line in ✨ Score\'s w
   assert.ok(spec, 'the ✨ Score spec is missing')
   assert.equal(spec.redo?.key, 'rescore')
   assert.equal(spec.redo.label, 'Recompute Scores')
-  assert.match(spec.redo.note, /Costs a full pass/)
+  assert.match(spec.redo.note, /Rescoring all images in scope costs a full pass/)
   // …and it is never pre-ticked: the workspace boots every redo flag off.
   assert.match(workspace, /const \[passRedo, setPassRedo\] = useState\(\{\}\)/)
   assert.match(workspace, /redo=\{!!passRedo\[passOpen\]\}/)
@@ -79,7 +79,7 @@ test('the plain ✨ Score button tells the user a relaunch is cheap', () => {
   // The whole point of the resume is invisible unless it is said: without this
   // sentence people stop a long pass expecting to lose everything.
   assert.match(passPanel,
-    /Already-scored images are reused, so stopping and relaunching costs only what is left/)
+    /Score reuses existing scores on restart\. It processes only the remaining images\./)
 })
 
 test('the server reads the intent from the body and nowhere else', () => {

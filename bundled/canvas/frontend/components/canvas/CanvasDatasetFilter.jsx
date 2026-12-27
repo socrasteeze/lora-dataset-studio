@@ -161,8 +161,7 @@ export default function CanvasDatasetFilter({
         )}
         {total === 0 && (
           <p className="m-0 px-2 py-1.5 text-content-subtle text-2xs">
-            No dataset has been trained yet · the canvas draws training runs, so it
-            fills up after your first run finishes.
+            No training runs yet.
           </p>
         )}
       </CanvasFilterMenu>
@@ -187,7 +186,7 @@ export default function CanvasDatasetFilter({
         <div className="mt-1.5 flex items-center gap-1.5 border-t border-border pt-1.5">
           <button type="button" onClick={onAllFamilies}
             className="h-8 rounded-md px-2 text-content-muted text-2xs hover:text-content">
-            All models
+            All Models
           </button>
           <button type="button" onClick={onNoFamilies}
             className="h-8 rounded-md px-2 text-content-muted text-2xs hover:text-content">
@@ -196,7 +195,7 @@ export default function CanvasDatasetFilter({
         </div>
         {familySel.size === 0 && (
           <p className="m-0 mt-1 text-amber-200/80 text-2xs">
-            No model selected · your dataset choices are kept, but the board is empty.
+            No model selected. Dataset choices saved.
           </p>
         )}
       </CanvasFilterMenu>

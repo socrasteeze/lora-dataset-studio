@@ -121,7 +121,7 @@ export function FaceSwapForm({ render, onSaved }) {
       <PicturePicker label="Face" value={face} onChange={setFace} compact={!!render} busy={busy} />
     </div>
     <button type="button" className={button} onClick={submit} disabled={busy || !face || !picture}>
-      {busy ? 'Swapping' : 'Face swap'}
+      {busy ? 'Swapping' : 'Face Swap'}
     </button>
     {error && <span role="alert">{error}</span>}
     {result && <>

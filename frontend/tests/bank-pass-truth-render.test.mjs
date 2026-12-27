@@ -108,7 +108,7 @@ test('compact improve keeps a zero-count scope visible while selected', () => {
 })
 
 test('enabled auto-crop shows its consequence and confidence limit in visible text', () => {
-  const note = 'Saves crops, including already-classified images.'
+  const note = 'Saves crops for previously classified images too.'
   const options = (enabled) => text(renderToStaticMarkup(createElement(AutoCropOptions, {
     enabled, confidence: 90, onConfidenceChange: () => {}, note,
   })))

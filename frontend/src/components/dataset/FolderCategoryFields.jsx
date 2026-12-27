@@ -37,7 +37,7 @@ export default function FolderCategoryFields({ name, category, onChange, onReady
         <p className="text-xs text-content-subtle">The number is assigned on creation. The folder name stays fixed.</p>
       </>}
       {!destination.loading && !destination.error && !destination.root &&
-        <p className="text-xs text-content-subtle">Uses the existing storage settings. No installation destination is configured.</p>}
+        <p className="text-xs text-content-subtle">No installation destination set.</p>}
     </div>
   )
 }

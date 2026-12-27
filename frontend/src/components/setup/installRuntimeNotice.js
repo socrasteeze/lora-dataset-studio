@@ -9,12 +9,12 @@ export function installRuntimeNotice(notice) {
     managedPython: notice.managed_python,
     effectivePython: notice.effective_python,
     warn: external || selectionFailed,
-    title: 'Managed environment installed / repaired',
+    title: 'Managed Environment Ready',
     detail: selectionFailed
-      ? 'The environment was repaired, but its Python could not be selected. Open the Python picker to choose it.'
+      ? 'Repair complete. Select the managed Python manually.'
       : external
-        ? `The selected external Python was kept unchanged.${importFailed ? ' Its import check failed.' : ''} To use the repaired environment, choose the managed Python below.`
-        : 'This pass uses the managed Python. Imports passed; calculation has not been tested.',
+        ? `The selected external Python is unchanged.${importFailed ? ' Its import check failed.' : ''} Select managed Python to switch.`
+        : 'Managed Python imports passed. Calculation not tested.',
     validation: external && !selectionFailed
       ? importFailed
         ? 'The managed Python passed its import check. No calculation was tested.'
@@ -30,13 +30,13 @@ export function installCompletion(state, notice) {
     return result
       ? { tone: result.warn ? 'info' : 'success', message: result.warn
         ? 'Managed environment repaired. The selected external Python is unchanged.'
-        : 'Managed environment installed. Imports checked; calculation not tested.' }
+        : 'Managed environment installed. Imports checked. Calculation not tested.' }
       : { tone: 'success', message: 'Installed.' }
   }
   if (state === 'error') {
     return result?.errorIsSelection
-      ? { tone: 'error', message: 'Managed environment repaired. Choose a Python: the selected external one failed its import check.' }
-      : { tone: 'error', message: 'Install failed · click to try again.' }
+      ? { tone: 'error', message: 'Managed environment repaired. External imports failed. Choose a Python.' }
+      : { tone: 'error', message: 'Install failed. Try again.' }
   }
   return null
 }

@@ -14,16 +14,16 @@ export default function FaceRankingPanel({ ranking = [], onScore, scoring, hasCe
   return (
     <div className="lds-section flex flex-col gap-2 py-2.5">
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-content font-semibold text-sm">🎯 Best epoch (face score)</span>
+        <span className="text-content font-semibold text-sm">🎯 Best Face Match</span>
         <span className="text-content-subtle text-2xs">
-          fixed-seed cells scored vs the dataset reference (InsightFace, CPU)
+          Fixed seed · InsightFace on CPU
         </span>
         <button type="button" onClick={onScore} disabled={scoring || !hasCells}
           title={hasCells
-            ? 'Score every finished cell against the reference photo, then rank the checkpoints'
+            ? 'Rank checkpoints by face similarity.'
             : 'Run a test first · there is nothing to score yet'}
           className="ml-auto px-3 py-1.5 rounded-lg bg-gradient-primary text-gray-950 text-xs font-semibold disabled:opacity-40">
-          {scoring ? 'Scoring' : '🎯 Score faces'}
+          {scoring ? 'Scoring' : '🎯 Score Faces'}
         </button>
       </div>
       {ranking.length > 0 ? (

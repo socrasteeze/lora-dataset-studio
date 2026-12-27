@@ -159,7 +159,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
     <div role="dialog" aria-modal="true" aria-label="Promote the selection"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4">
       <div className="w-full max-w-2xl max-h-full overflow-y-auto rounded-xl border border-border bg-surface-overlay p-4 sm:p-5 shadow-2xl space-y-4">
-        <h2 className="text-base font-bold text-content">Promote the selection</h2>
+        <h2 className="text-base font-bold text-content">Promote Selection</h2>
 
         <div>
           <p className="text-sm font-medium text-content">Send it to</p>
@@ -229,7 +229,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
                 placeholder="zchar_emma"
                 className={`${fieldClass()} !text-base mt-1 w-full font-mono`} />
             </div>}
-            <p className="text-xs text-content-subtle sm:col-span-2">Dataset type controls captions and import. Target model sets the default caption format. You can change the target model and fidelity later. Folder category labels the folder.</p>
+            <p className="text-xs text-content-subtle sm:col-span-2">Dataset type affects imports and captions. The model sets the caption format.</p>
           </div>
         ) : toBank ? (
           <div>
@@ -241,9 +241,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
               placeholder="Candidates"
               className={`${fieldClass()} !text-base mt-1 w-full`} />
             <p className="mt-1 text-xs text-content-subtle">
-              The copies get a folder of their own inside the app's data, so this bank and the
-              new one can be curated independently · neither ever touches the other's files, nor
-              your original folder.
+              Copies are independent. Originals stay unchanged.
             </p>
           </div>
         ) : (
@@ -263,8 +261,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
             </select>
             {datasets != null && datasets.length === 0 && (
               <p className="mt-1 text-xs text-amber-300">
-                No dataset yet · pick New dataset above to make one right here, or send
-                this selection to a new image bank instead.
+                No datasets. Choose New Dataset or a new bank.
               </p>
             )}
           </div>
@@ -272,7 +269,7 @@ export default function PromoteDialog({ bankId, bankName: sourceBankName,
 
         {!toBank && (
           <p className="text-xs text-content-subtle">
-            New Datasets follow the installation destination when configured. Existing Datasets keep their location.{' '}
+            Only new datasets use the installation destination.{' '}
             <a href={settingsLinkHref('storage', 'dataset-images-root')}
               target="_blank" rel="noreferrer"
               className="inline-flex min-h-10 items-center underline lg:min-h-0">

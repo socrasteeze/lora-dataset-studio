@@ -35,14 +35,14 @@ export const ENGINES_GROUPS = [
   // Edit engine, and the hi-res fix that belongs to the generation one.
   { id: 'krea', title: 'Krea 2 (local)', icon: SlidersVertical,
     blurb: 'The Edit engine · base model, identity LoRA and its dials · and the generation hi-res fix.' },
-  { id: 'lora-presets', title: 'Generation LoRA presets', icon: Puzzle,
+  { id: 'lora-presets', title: 'Generation LoRA Presets', icon: Puzzle,
     blurb: 'Named LoRA chains you pick per run · one list per local engine.' },
   // Id unchanged (localStorage + deep links); the label follows the card that
   // joined it — the finishing pass belongs to the improve OUTPUT, not to either
   // engine, so it has nowhere better to live.
-  { id: 'prompts', title: 'Identity prompts (advanced)', icon: PenLine,
+  { id: 'prompts', title: 'Identity Prompts (Advanced)', icon: PenLine,
     blurb: 'Identity prompts and local generation instructions per subject type.' },
-  { id: 'studio-image-models', title: 'Trained image models', icon: Box,
+  { id: 'studio-image-models', title: 'Trained Image Models', icon: Box,
     blurb: 'Prepare FLUX.1, Anima and Qwen-Image 2.1 for Test Image and Studio.' },
 ]
 
@@ -57,19 +57,19 @@ export const LOCAL_TOOLS_GROUPS = [
     blurb: 'Ollama or LM Studio · captions, descriptions, framing, prompt help.' },
   { id: 'aitoolkit', title: 'ai-toolkit', icon: Dumbbell,
     blurb: 'The local trainer · install folder and its Python.' },
-  { id: 'timeouts', title: 'Time limits', icon: SlidersHorizontal,
+  { id: 'timeouts', title: 'Time Limits', icon: SlidersHorizontal,
     blurb: 'Repair, processing and network waits for slow or busy hardware.' },
 ]
 
 /** ✍️ Captioning & quality. */
 export const CAPTIONING_GROUPS = [
-  { id: 'import', title: 'Import & image size', icon: ImageDown,
+  { id: 'import', title: 'Image Import', icon: ImageDown,
     blurb: 'What happens to a photo as it enters · stored format, resolution budgets.' },
   { id: 'captioning', title: 'Captioning', icon: PenLine,
     blurb: 'Which captioner writes the training captions, and how.' },
-  { id: 'watermarks', title: 'Watermark inpainting', icon: Eraser,
+  { id: 'watermarks', title: 'Watermark Inpainting', icon: Eraser,
     blurb: 'The clean-watermarks pass · engine and behaviour.' },
-  { id: 'quality', title: 'Quality scoring & triage', icon: BarChart3,
+  { id: 'quality', title: 'Quality & Triage', icon: BarChart3,
     blurb: 'Face similarity and the bank triage thresholds.' },
 ]
 
@@ -77,23 +77,23 @@ export const CAPTIONING_GROUPS = [
 export const TRAINING_GROUPS = [
   { id: 'defaults', title: 'Defaults', icon: SlidersHorizontal,
     blurb: 'The model family new runs start on.' },
-  { id: 'peer', title: 'Train on another machine', icon: Network,
+  { id: 'peer', title: 'Remote Training', icon: Network,
     blurb: 'Send a run to another machine on your network running its own ai-toolkit.' },
-  { id: 'masking', title: 'Concept face masking', icon: Drama,
+  { id: 'masking', title: 'Concept Face Masking', icon: Drama,
     blurb: 'Masking faces out of concept training.' },
 ]
 
 /** 💾 Storage. */
 export const STORAGE_GROUPS = [
-  { id: 'overview', title: 'What lives where', icon: Map,
+  { id: 'overview', title: 'Storage Usage', icon: Map,
     blurb: 'Every folder the app writes to, with sizes on demand.' },
-  { id: 'locations', title: 'Movable folders', icon: Package,
+  { id: 'locations', title: 'Movable Folders', icon: Package,
     blurb: 'The dataset image store and the checkpoint folder.' },
   { id: 'lora-destinations', title: 'LoRA Destinations', icon: Package,
     blurb: 'Checkpoint copies and archive folders.' },
-  { id: 'housekeeping', title: 'Cleanup & trash', icon: Trash2,
+  { id: 'housekeeping', title: 'Cleanup & Trash', icon: Trash2,
     blurb: 'The trash and the run image archive.' },
-  { id: 'models', title: 'Model files', icon: Box,
+  { id: 'models', title: 'Model Files', icon: Box,
     blurb: 'The Hugging Face cache.' },
 ]
 

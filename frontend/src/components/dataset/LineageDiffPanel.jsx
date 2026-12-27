@@ -90,7 +90,7 @@ export default function LineageDiffPanel({ a, b, onClose }) {
        a two-column table — neither side usable. Desktop is unchanged. */
     <div className="fixed right-0 top-0 z-50 flex h-full w-full flex-col overflow-y-auto border-l border-border bg-surface-overlay p-4 shadow-xl lg:w-96">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-content">Compare runs</h3>
+        <h3 className="text-sm font-semibold text-content">Compare Runs</h3>
         <button type="button" onClick={onClose}
           className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center text-content-subtle hover:text-content lg:-mr-1 lg:-mt-1 lg:h-8 lg:w-8"
           aria-label="Close">✕</button>
@@ -120,7 +120,7 @@ export default function LineageDiffPanel({ a, b, onClose }) {
 
       {/* --- the recipe --------------------------------------------------- */}
       <section className="mt-3">
-        <SectionTitle>Training recipe</SectionTitle>
+        <SectionTitle>Training Recipe</SectionTitle>
         {rows.length === 0 ? (
           <p className="mt-1 text-xs italic text-content-subtle">
             Neither run recorded its settings, so there's nothing to compare.
@@ -165,7 +165,7 @@ export default function LineageDiffPanel({ a, b, onClose }) {
       <section className="mt-4">
         <SectionTitle>Dataset</SectionTitle>
         {state === 'loading' && (
-          <p className="mt-1 text-xs italic text-content-subtle">Comparing datasets</p>
+          <p className="mt-1 text-xs italic text-content-subtle">Comparing Datasets</p>
         )}
         {state === 'error' && (
           <p className="mt-1 text-xs italic text-content-subtle">
@@ -251,7 +251,7 @@ function ImageList({ kind, items, withheld }) {
                 className="h-14 w-14 shrink-0 rounded object-cover" />
             ) : (
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded border border-dashed border-border p-1 text-center text-2xs leading-tight text-content-subtle">
-                no copy kept
+                No Copy Kept
               </div>
             )}
             <div className="min-w-0 flex-1">

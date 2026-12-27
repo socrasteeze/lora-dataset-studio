@@ -283,14 +283,14 @@ function CanvasImageNode({ node, datasetId, laneName, onGeometry,
             The node is the picture; the facts stay one click away rather than
             being crammed onto a thumbnail. */}
         <button type="button" onClick={(e) => { e.stopPropagation(); onOpen?.(node); }}
-          title="Open this image full-screen with all its settings"
+          title="View Full Size"
           aria-label={`Open ${imageLabel} full-screen`}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-black/65 text-white transition-colors text-xs leading-none hover:bg-black/70">🔍</button>
         {/* ✕ closes the node and REMEMBERS where it was. Re-pinning the same
             image from its gallery brings it back here, this size. */}
         <button type="button" onClick={(e) => { e.stopPropagation(); onClose?.(node); }}
           data-testid="canvas-image-close"
-          title="Close this image · re-opening it from its gallery puts it back here, at this size"
+          title="Close Image"
           aria-label={`Close the pinned image at ${imageLabel}`}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-black/65 text-white transition-colors text-sm leading-none hover:border-red-400/60 hover:bg-red-500/70">✕</button>
         {/* ⬇ Keep this picture. Third in the row, after the two controls a hand
@@ -303,7 +303,7 @@ function CanvasImageNode({ node, datasetId, laneName, onGeometry,
         <button type="button" disabled={dl.busy}
           onClick={(e) => { e.stopPropagation(); dl.download(node.imageId); }}
           data-testid="canvas-image-download"
-          title="Download this image · the file name keeps its dataset, run, step and seed"
+          title="Download Image"
           aria-label={`Download the image at ${imageLabel}`}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-black/65 text-white transition-colors text-xs leading-none hover:bg-black/70 disabled:opacity-50">
           {dl.busy ? '' : '⬇'}

@@ -108,7 +108,7 @@ export default function IdentityPromptModal({ onClose, subjectType = 'human' }) 
             the help dot and ✕ wrap onto two lines instead of pushing ✕ off-screen. */}
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-indigo-300 font-semibold min-w-0">
-            <span aria-hidden>✎</span> Identity instruction · multiple references
+            <span aria-hidden>✎</span> Multi-Reference Prompts
           </span>
           <span className="rounded-full border border-indigo-400/50 bg-indigo-500/15 px-2 py-0.5 text-2xs font-semibold text-indigo-200">
             {stLabel} subject
@@ -118,13 +118,7 @@ export default function IdentityPromptModal({ onClose, subjectType = 'human' }) 
             className="ml-auto text-content-subtle hover:text-content" aria-label="Close">✕</button>
         </div>
 
-        <p className="text-content-muted text-xs leading-relaxed">
-          The instruction sent ahead of every variation built from several reference photos.
-          You are editing the <strong className="text-content">{stLabel.toLowerCase()}</strong> prompts:
-          they apply to every <strong className="text-content">{stLabel.toLowerCase()}</strong> dataset
-          and to no other subject type. Each engine family reads its own text, so both are
-          here: edit the one your engine actually uses.
-        </p>
+        <p className="text-content-muted text-xs leading-relaxed">Changes apply to all <strong className="text-content">{stLabel.toLowerCase()}</strong> datasets for the selected engine family.</p>
 
         {error && <p className="text-xs text-rose-400"><span aria-hidden="true">✗</span> {error}</p>}
 
@@ -144,7 +138,7 @@ export default function IdentityPromptModal({ onClose, subjectType = 'human' }) 
             onChange={(v) => setPrompts((p) => writeIdentityPrompt(p, st, f.key, v))}
             badge={f.key === activeKey ? (
               <span className="rounded-full border border-indigo-400/50 bg-indigo-500/15 px-2 py-0.5 text-2xs font-semibold text-indigo-200">
-                used by your current engine
+                Active Engine
               </span>
             ) : null}
           />

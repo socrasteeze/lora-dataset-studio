@@ -84,11 +84,10 @@ export default function SmallImageRescueReview({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 id="small-image-rescue-title" className="m-0 text-sm font-semibold text-content">
-            ✨ Small-image rescue review
+            ✨ Small-Image Review
           </h3>
           <p className="m-0 mt-0.5 max-w-3xl text-2xs leading-relaxed text-content-subtle">
-            Klein is generative: compare identity, textures and small details. Both versions stay out
-            of training until you make one atomic choice; the original is never overwritten.
+            Training skips both versions until you choose. The original stays intact.
           </p>
         </div>
         <span className="shrink-0 rounded-full border border-indigo-400/40 bg-indigo-500/10 px-2 py-0.5 text-2xs font-semibold text-indigo-200">
@@ -117,17 +116,17 @@ export default function SmallImageRescueReview({
                 </span>
                 {resolving && (
                   <span role="status" className="ml-auto text-2xs text-content-subtle">
-                    Saving choice
+                    Saving Choice
                   </span>
                 )}
               </div>
 
               <div className="grid min-w-0 grid-cols-2 gap-2">
                 <ImagePane datasetId={datasetId} image={original} nonce={nonces[original.id] || 0}
-                  label="Original small image" tone="text-content" fallback="Original unavailable"
+                  label="Original Image" tone="text-content" fallback="Original unavailable"
                   onPreview={onPreview} />
                 <ImagePane datasetId={datasetId} image={candidate} nonce={nonces[candidate.id] || 0}
-                  label="Klein candidate" tone="text-indigo-200" fallback={detail}
+                  label="Klein Candidate" tone="text-indigo-200" fallback={detail}
                   onPreview={onPreview} />
               </div>
 
@@ -136,7 +135,7 @@ export default function SmallImageRescueReview({
                 <button type="button" disabled={controlsDisabled}
                   onClick={() => resolve(candidate.id, 'original')}
                   className="min-h-9 min-w-0 rounded-lg border border-border bg-surface-raised px-2 py-1.5 text-xs font-semibold text-content hover:bg-white/10 disabled:opacity-40">
-                  Keep original
+                  Keep Original
                 </button>
                 <button type="button" disabled={controlsDisabled || phase !== 'ready'}
                   title={phase === 'ready' ? 'Keep the Klein result and reject the original' : 'Wait for a completed Klein candidate'}
@@ -147,7 +146,7 @@ export default function SmallImageRescueReview({
                 <button type="button" disabled={controlsDisabled}
                   onClick={() => resolve(candidate.id, 'reject')}
                   className="min-h-9 min-w-0 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-40">
-                  Reject both
+                  Reject Both
                 </button>
               </div>
             </article>

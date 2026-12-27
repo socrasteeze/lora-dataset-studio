@@ -387,7 +387,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
         {ds.trigger_word && (
           <button type="button"
             onClick={() => { try { navigator.clipboard.writeText(ds.trigger_word) } catch { /* denied */ } }}
-            title="Copy the trigger word · it is prepended to every sidecar at write time"
+            title="Copy Trigger Word"
             className="flex h-10 min-h-10 items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/10 px-2 py-0 text-sm lg:h-8 lg:min-h-0">
             <span className="text-content-subtle">trigger:</span>
             <code className="font-semibold text-indigo-300">{ds.trigger_word}</code>
@@ -423,8 +423,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
           publish from it where I live" is exactly the question you have then. */}
       {!ds.training_verified && (
         <p className="rounded border border-amber-500/50 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-100">
-          ⚠ No LoRA trainer is known to exist for {ds.target_label} yet · the rail is
-          wired from ai-toolkit’s own settings but has never been proven by a run.
+          ⚠ No LoRA trainer is known to exist for {ds.target_label} . Training is unverified.
         </p>
       )}
       {ds.licence_note && (
@@ -513,7 +512,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                     could not share the line at 360 px and this toolbar doubled
                     to 88 px of fixed chrome. Measured, not reasoned. */}
                 <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter by file name, caption or source rush"
+                  placeholder="Filename, caption or source"
                   aria-label="Filter the clips"
                   className="h-10 min-h-10 min-w-32 grow basis-0 rounded-md border border-border bg-surface-raised px-3 py-0 text-sm text-content lg:h-8 lg:min-h-0" />
                 <label className="flex shrink-0 items-center text-xs text-content-subtle">
@@ -569,7 +568,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                       <span>✨ {renderedIds.length} clip{renderedIds.length === 1 ? '' : 's'} play{renderedIds.length === 1 ? 's' : ''} a neural render (originals kept).</span>
                       <button type="button" onClick={() => restoreNr([])}
                         className="min-h-10 rounded border border-border bg-surface-raised px-2 py-0.5 text-2xs text-content-muted hover:text-content lg:min-h-0">
-                        🩹 Restore all originals
+                        🩹 Restore All Originals
                       </button>
                     </>
                   )}
@@ -579,7 +578,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                 onToggle={toggle} onOpen={(clip) => setOpenId(clip.id)}
                 emptyMessage={items.length
                   ? 'No clip matches this filter.'
-                  : 'This dataset has no clip · use Add videos to import files or web videos, promote shots from a video bank, or build a stills set from an image dataset.'} />
+                  : 'No clips. Import videos or promote shots from a video bank.'} />
             </div>
             {selected.length > 0 && (
               <div id="vds-clips-bulk"
@@ -589,7 +588,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                 </span>
                 <button type="button" onClick={() => setSelected(shownIds)}
                   className="min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs text-content-muted hover:bg-surface lg:min-h-0">
-                  Select all shown ({shown.length})
+                  Select Shown ({shown.length})
                 </button>
                 <button type="button" onClick={() => setSelected([])}
                   className="min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs text-content-muted hover:bg-surface lg:min-h-0">
@@ -600,19 +599,19 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                     without the model. Never hidden: a user without an NVIDIA
                     card still reads what this button would have done. */}
                 {hasContributions('video.neural-render-dialog', 'dataset') && <button type="button" onClick={() => setNrOpen(selected)} disabled={nrRunning}
-                  title={nr?.status && !nr.status.ready ? 'Neural rendering is not set up on this machine · open the dialog to see what is missing' : 'Re-render the selected clips with DLSS 5 Neural Rendering (originals kept)'}
+                  title={nr?.status && !nr.status.ready ? 'Complete neural rendering setup first.' : 'Keeps originals.'}
                   className="min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs font-semibold text-content hover:bg-surface disabled:opacity-50 lg:min-h-0">
-                  ✨ Neural render
+                  ✨ Neural Render
                 </button>}
                 {selectedRendered.length > 0 && !nrRunning && (
                   <button type="button" onClick={() => restoreNr(selectedRendered)}
                     className="min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs text-content-muted hover:text-content lg:min-h-0">
-                    🩹 Restore original{selectedRendered.length === 1 ? '' : 's'} ({selectedRendered.length})
+                    🩹 Restore Original{selectedRendered.length === 1 ? '' : 's'} ({selectedRendered.length})
                   </button>
                 )}
                 <button type="button" onClick={() => removeClips(selected)}
                   className="ml-auto min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs font-semibold text-content hover:border-rose-500/60 hover:text-rose-300 lg:min-h-0">
-                  🗑 Remove from dataset
+                  🗑 Remove from Dataset
                 </button>
               </div>
             )}
@@ -646,7 +645,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                       onChange={(e) => setDrafts((m) => ({ ...m, [clip.id]: e.target.value }))}
                       onBlur={() => saveCaption(clip)}
                       aria-label={`Caption for ${clip.filename}`}
-                      placeholder="Describe the clip · this is written to the .txt next to it."
+                      placeholder="Clip caption"
                       className="mt-1 w-full rounded border border-border bg-surface-raised px-2 py-1 text-2xs text-content" />
                     {/* The space is RESERVED, not inserted. Blur is a discrete
                         event, so React flushes this before the browser delivers
@@ -714,9 +713,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
                   the same choice: the Studio is a page (queues, a picker across
                   every dataset's LoRAs), and it opens on its Video tab here. */}
               <p className="m-0 max-w-3xl text-xs text-content-muted">
-                Deploy a save from Checkpoints &amp; LoRAs first, then pick it in the Studio’s
-                Video tab: one clip per setting, the same prompt, so the LoRA is judged on what
-                it renders.
+                Deploy a checkpoint first.
               </p>
               <Link to="/studio?lane=video"
                 className="inline-flex w-fit min-h-10 items-center gap-1.5 rounded-md border border-primary/40 bg-primary/20 px-3 py-1.5 text-xs font-medium text-white no-underline hover:bg-primary/30 lg:min-h-0">
@@ -748,7 +745,7 @@ export default function VideoDatasetWorkspace({ ds, items, refresh, onBack }) {
         <PluginSlot slot="video.neural-render-dialog" surface="dataset" status={nr?.status} busy={nrBusy}
           width={ds.width || null}
           subject={`${nrOpen.length || counts.total} clip${(nrOpen.length || counts.total) === 1 ? '' : 's'} of this set.`}
-          consequence="Each clip is re-rendered in place and the original is kept · 🩹 Restore brings it back at any time."
+          consequence="Replaces each clip. Use 🩹 Restore to recover originals."
           onRender={(params) => startNr(nrOpen, params)}
           onClose={() => setNrOpen(null)} />
       )}
@@ -790,9 +787,7 @@ function ClipsFolderNote({ path }) {
         </button>
       </div>
       <p className="mt-1 text-content-subtle">
-        This folder IS the dataset: a flat directory of .mp4 files with homonym .txt
-        captions. Trainers scan it recursively, so anything else you leave in here is
-        trained on without a word.
+        Training includes all subfolders. Keep only .mp4 clips and matching .txt captions here.
       </p>
     </div>
   )
@@ -851,15 +846,15 @@ function CaptionTools({ id, clips, selected, busy, onApply }) {
         </label>
         <button type="button" disabled={!affix.trim() || !!busy}
           onClick={() => onApply({ kind: 'prefix', text: affix })}
-          title="Added in front of every caption · including the clips that have none"
+          title="Includes empty captions."
           className="min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs text-content hover:bg-surface disabled:opacity-40 lg:min-h-0">
-          Add as prefix
+          Add as Prefix
         </button>
         <button type="button" disabled={!affix.trim() || !!busy}
           onClick={() => onApply({ kind: 'suffix', text: affix })}
-          title="Appended to captions that already say something · never to an empty one"
+          title="Skips empty captions."
           className="min-h-10 rounded border border-border bg-surface-raised px-2 py-1 text-2xs text-content hover:bg-surface disabled:opacity-40 lg:min-h-0">
-          Add as suffix
+          Add as Suffix
         </button>
       </div>
       {busy && (
@@ -924,7 +919,7 @@ function ReferenceAttach({ ds, onChanged }) {
   return (
     <div className="lds-section flex flex-wrap items-center gap-2 py-2">
       <span className={`text-xs ${ds.references > 0 ? 'text-content-muted' : 'text-amber-300'}`}>
-        📎 References: {ds.references || 0}{ds.references > 0 ? '' : ' · required, the launch is refused without them'}
+        📎 References: {ds.references || 0}{ds.references > 0 ? '' : ' · required for training'}
       </span>
       <label className="min-h-10 cursor-pointer rounded border border-border bg-surface-raised px-2 py-1 text-2xs font-semibold text-content hover:bg-surface lg:min-h-0">
         <input type="file" multiple accept="image/*" hidden disabled={busy}

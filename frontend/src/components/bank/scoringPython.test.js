@@ -98,7 +98,7 @@ test('a machine with no NVIDIA card is never shown a word about CUDA', () => {
   assert.ok(!/CUDA/i.test(copy.title + copy.intro), 'no CUDA pitch to a card-less machine');
   assert.ok(!/GPU/.test(openerLabel(false)), 'and no promise of a "GPU Python"');
   // …but the offer itself survives: borrowing still saves a second install.
-  assert.match(copy.intro, /already carries them/);
+  assert.match(copy.intro, /Reuse an existing installation/);
 });
 
 test('a card-less machine that HAS a usable interpreter is told it can skip the install', () => {
@@ -165,7 +165,7 @@ test('a failed search says so, instead of passing for an empty machine', () => {
   const f = detectionFailure({ detection_failed: true, detection_error: 'boom', interpreters: [] });
   assert.match(f.title, /Could not look/);
   assert.match(f.text, /the search failed/);
-  assert.match(f.text, /Check again/);      // the retry is the whole point
+  assert.match(f.text, /Check Again/);      // the retry is the whole point
   assert.equal(f.detail, 'boom');
 });
 

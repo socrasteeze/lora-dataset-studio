@@ -18,12 +18,12 @@ export function InstallRuntimeNotice({ result, onChoose }) {
       <p>{result.detail}</p>
       {result.validation && <p>{result.validation}</p>}
       <dl className="space-y-1 text-content-muted">
-        <div><dt>Installed into</dt><dd className="break-all font-mono">{result.managedPython}</dd></div>
-        <div><dt>Selected at the end of this repair</dt><dd className="break-all font-mono">{result.effectivePython}</dd></div>
+        <div><dt>Install Path</dt><dd className="break-all font-mono">{result.managedPython}</dd></div>
+        <div><dt>Selected Python</dt><dd className="break-all font-mono">{result.effectivePython}</dd></div>
       </dl>
       <button type="button" onClick={onChoose}
         className="min-h-10 rounded-md border border-current px-3 py-1.5 font-medium hover:bg-surface-raised">
-        Choose Python / test calculation
+        Python &amp; Diagnostics
       </button>
     </div>
   )
@@ -79,7 +79,7 @@ export default function InstallRunner({ action, buttonLabel, onDone }) {
       if (fails.current >= MAX_POLL_FAILURES) {
         // Stop hammering a down backend; tell the user to retry.
         setState('error')
-        toast.error('Lost contact with the installer · check the server, then click to try again.')
+        toast.error('Installer disconnected. Check the server and retry.')
       } else {
         timer.current = setTimeout(poll, POLL_MS)   // transient poll error — retry
       }
@@ -143,13 +143,13 @@ export default function InstallRunner({ action, buttonLabel, onDone }) {
         {action === 'ollama_model' && running && (
           <button type="button" onClick={cancel} disabled={cancelling}
             className="rounded-md border border-border-strong px-3 py-1.5 text-xs font-medium text-content hover:bg-surface-raised disabled:opacity-50">
-            {cancelling ? 'Cancelling' : 'Cancel download'}
+            {cancelling ? 'Cancelling' : 'Cancel Download'}
           </button>
         )}
       </div>
       {state === 'queued' && (
         <p className="text-2xs text-content-muted">
-          Another install is running · this one starts automatically when it finishes.
+          Waiting for the current install.
         </p>
       )}
       {running && progress && (
@@ -176,14 +176,14 @@ export default function InstallRunner({ action, buttonLabel, onDone }) {
       {state === 'error' && !repairResult?.errorIsSelection && (
         <p className="text-xs text-rose-400">
           {returncode != null
-            ? `Install failed (exit ${returncode}). Click "${buttonLabel}" to try again · it repairs in place.`
-            : 'Could not start the install. Click to try again.'}
+            ? `Install failed (exit ${returncode}). Select "${buttonLabel}" to retry.`
+            : 'Could not start installation. Try again.'}
         </p>
       )}
       {state === 'cancelled' && (
         <p className="text-xs text-content-muted">
-          Download cancelled. The partial Ollama transfer can be resumed safely by clicking
-          “{buttonLabel}” again.
+          Download cancelled. Resume with
+          “{buttonLabel}”.
         </p>
       )}
       {pythonPicker && (
