@@ -1053,7 +1053,17 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
     } catch { return null }
   }
 
-  const act = async (fn, okMsg, { onRefusal, payloadLater } = {}) => {
+  const refreshAfterAction = async (payloadLater) => {
+    await adoptActivity()
+    if (payloadLater) {
+      refreshPayloadSoon()
+      await refreshImages()
+    } else {
+      await Promise.all([refreshPayload(), refreshImages()])
+    }
+  }
+
+  const act = async (fn, okMsg, { onRefusal, payloadLater, backgroundRefresh } = {}) => {
     try {
       const d = await fn()
       if (d?.queued) {
@@ -1062,14 +1072,9 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
           state: 'pending', position: d.position, operation: d.operation,
         } } : p))
       } else if (okMsg) toast.success(okMsg)
-      // Adopt the cheap queue/activity state before refreshing the dashboard.
-      await adoptActivity()
-      if (payloadLater) {
-        refreshPayloadSoon()
-        await refreshImages()
-      } else {
-        await Promise.all([refreshPayload(), refreshImages()])
-      }
+      if (backgroundRefresh) {
+        refreshAfterAction(payloadLater).catch(() => toast.error('Could not refresh the bank.'))
+      } else await refreshAfterAction(payloadLater)
       return d
     } catch (e) {
       // ONE bank, ONE background job: every action here can be refused because
@@ -1084,7 +1089,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
       // the sentence carries the blocker's real progress AND the bar it points
       // at actually appears — a 409 is proof the page's picture was stale.
       const kind = e?.body?.busy_kind
-      const message = e?.status === 409 && kind
+      const message = e?.status === 409 && kind && !backgroundRefresh
         ? await busyRefusalLive({ kind, fetchActivity: adoptActivity,
           fallback: payload?.activity })
         : (e?.message || 'Action failed.')
@@ -1130,7 +1135,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
         setPayload((p) => (p ? { ...p, queue_state: {
           state: 'pending', position: d.position, operation: d.operation,
         } } : p))
-        await adoptActivity()
+        void adoptActivity()
       } catch (e) {
         const kind = e?.body?.busy_kind
         const message = e?.status === 409 && kind
@@ -1214,7 +1219,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
     let error = null
     const d = await act(
       () => postJson(`/api/bank/${bankId}/${spec.endpoint}`, passBody(passId, run, extra)),
-      null, { onRefusal: (m) => { error = m } })
+      null, { backgroundRefresh: true, onRefusal: (m) => { error = m } })
     return d ? { ok: true } : { ok: false, error }
   }
 
@@ -2205,7 +2210,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
               nothing about peers, so it keeps upstream's shape and the fork's
               answer stays computed in one place — here. */}
           <BankPassesPanel
-            bankId={bankId} payload={payload} counts={counts} live={bankBusy}
+            bankId={bankId} payload={payload} counts={counts} live={bankBusy} ready={workspaceReady}
             compact={!railIsColumnNow}
             caps={caps} capsLoading={capsLoading}
             semanticState={semanticState} semanticReady={semanticReady}
@@ -2986,7 +2991,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
           the folder preflight, 🏷️ Caption carries its five options and its
           destructive twin; everything else is the shared three blocks. */}
       {passOpen && (
-        <PassDialog passId={passOpen} payload={payload} live={bankBusy}
+        <PassDialog passId={passOpen} payload={payload}
           semanticEngine={semanticState.engine}
           selectionSize={selected.size}
           detectorReady={!!caps.watermark_detect}

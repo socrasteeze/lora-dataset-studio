@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-27-bank-pass-launch',
+    date: '2026-12-27',
+    title: 'Queue a Bank pass without waiting for the grid',
+    blurb: 'Start a pass while another runs. The grid refreshes in the background.',
+  },
+  {
     id: '2026-12-27-bank-threshold-actions',
     date: '2026-12-27',
     title: 'Adjust Bank thresholds more easily on a phone',

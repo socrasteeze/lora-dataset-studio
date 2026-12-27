@@ -85,7 +85,13 @@ _POLL_SECONDS = 2.0
 def _wait_for_a_job_to_end(seen) -> None:
     """Sleep until a bank job ends after ``seen`` (bank_jobs.ended_count(),
     read BEFORE the check that made us wait), at most _POLL_SECONDS."""
+    from flask import has_app_context
+
+    from ..extensions import db
     from . import bank_jobs
+    # Only the background lane owns its session. Inline drains share the caller's.
+    if hasattr(_current, 'lane') and has_app_context():
+        db.session.remove()
     bank_jobs.wait_for_end(seen, _POLL_SECONDS)
 
 

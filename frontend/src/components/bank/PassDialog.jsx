@@ -49,7 +49,7 @@ function Block({ title, children, compact = false }) {
 }
 
 export default function PassDialog({
-  passId, payload, selectionSize = 0, live = false, detectorReady = false,
+  passId, payload, selectionSize = 0, detectorReady = false,
   semanticEngine = 'clip',
   scope = '', onScope, redo = false, onRedo,
   onClose, onLaunch, children, secondary, extraSettings, scopeRecovery,
@@ -100,6 +100,12 @@ export default function PassDialog({
     if (error && el) el.scrollTop = el.scrollHeight
   }, [error])
 
+  useEffect(() => {
+    if (!error || missingFiles?.length) return
+    const timer = setTimeout(() => setError(null), 5000)
+    return () => clearTimeout(timer)
+  }, [error, missingFiles])
+
   if (!spec) return null
 
   const effectiveSelection = useSelection && canUseSelection ? selectionSize : 0
@@ -113,7 +119,7 @@ export default function PassDialog({
   const blocked = cropActive && !validCropConfidence(cropConfidence)
     ? 'Set a minimum confidence greater than 0 and at most 100%.' : passLaunchDisabledReason({
     payload, passId, scopeId: scope, redo: effectiveRedo, selectionSize: effectiveSelection,
-    countable, live,
+    countable,
   })
   const binWarning = compact || effectiveSelection ? '' : passBinWarning(scope, {
     free: !!spec.binFree, cost: spec.binCost || '',
@@ -237,7 +243,7 @@ export default function PassDialog({
           )}
           {blocked && !error && (
             <p className="m-0 text-2xs leading-snug text-amber-300/90">
-              {compact && compactCount === 0 && !live ? 'No eligible images.' : blocked}
+              {compact && compactCount === 0 ? 'No eligible images.' : blocked}
             </p>
           )}
           {typeof secondary === 'function'

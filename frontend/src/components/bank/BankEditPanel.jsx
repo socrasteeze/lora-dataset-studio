@@ -192,7 +192,7 @@ export default function BankEditPanel({
       )}
 
       {improveOpen && (
-        <PassDialog passId="improve" compact payload={payload} live={live}
+        <PassDialog passId="improve" compact payload={payload}
           selectionSize={selectedIds.length}
           scope={scope} onScope={setScope}
           onClose={() => setImproveOpen(false)}

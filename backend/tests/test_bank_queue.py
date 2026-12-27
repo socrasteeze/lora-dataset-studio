@@ -15,6 +15,22 @@ from PIL import Image
 from app.services import bank_jobs, bank_queue
 
 
+def test_queue_worker_releases_connection_before_wait(app, monkeypatch):
+    from sqlalchemy import text
+
+    from app.extensions import db
+
+    monkeypatch.setattr(bank_queue._current, 'lane', bank_queue._LOCAL_LANE, raising=False)
+    with app.app_context():
+        db.session.execute(text('SELECT 1')).scalar()
+        assert db.session().in_transaction()
+        observed = []
+        monkeypatch.setattr(bank_jobs, 'wait_for_end',
+                            lambda *_: observed.append(db.session().in_transaction()))
+        bank_queue._wait_for_a_job_to_end(0)
+        assert observed == [False]
+
+
 def _save(path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     Image.new('RGB', (32, 32), (128, 128, 128)).save(path, 'JPEG', quality=90)

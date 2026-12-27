@@ -408,7 +408,7 @@ export default function BankWatermarkPanel({
         />
       )}
       {cleanOpen && (
-        <PassDialog passId={cleanOpen} payload={payload} live={live}
+        <PassDialog passId={cleanOpen} payload={payload}
           selectionSize={selectedIds.length}
           scope={cleanScope[cleanOpen] || ''}
           onScope={(v) => setCleanScope((s) => ({ ...s, [cleanOpen]: v }))}

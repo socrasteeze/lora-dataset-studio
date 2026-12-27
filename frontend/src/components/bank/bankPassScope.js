@@ -205,9 +205,8 @@ export function passLaunchLabel({
  *  — the second defect this surface is built against: a button that does nothing
  *  and reports "scored N image(s)" from a count read back out of the database. */
 export function passLaunchDisabledReason({
-  payload, passId, scopeId, redo = false, selectionSize = 0, countable = true, live = false,
+  payload, passId, scopeId, redo = false, selectionSize = 0, countable = true,
 } = {}) {
-  if (live) return 'A pass is already running on this bank.';
   if (selectionSize > 0) return '';
   if (!countable) return '';
   const n = passScopeCount(payload, passId, scopeId, redo);

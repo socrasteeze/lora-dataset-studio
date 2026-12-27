@@ -10,6 +10,7 @@ import os
 from flask import Blueprint, current_app, jsonify, request, send_file
 
 from ..config import LOCAL_USER
+from ..extensions import db
 from ..models import BankImage
 from ..services import bank_groups
 from ..services import bank_collections
@@ -2237,6 +2238,8 @@ def _row_or_404(bank_id, image_id):
     if not bank:
         return None, None
     row = BankImage.query.filter_by(id=image_id, bank_id=bank_id).first()
+    # Both file routes use loaded columns only. Return the connection before disk I/O.
+    db.session.remove()
     return bank, row
 
 
