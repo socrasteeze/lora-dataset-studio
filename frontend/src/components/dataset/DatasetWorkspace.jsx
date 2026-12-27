@@ -156,20 +156,18 @@ function NavBadge({ badge }) {
    whole set. It narrows the list the grid receives, so auto-triage, "select all"
    and every bulk action then operate on exactly what is on screen. Composes with
    the caption tag filter (both apply). */
-function GridStatusFilter({ value, counts, onChange, children }) {
+function GridStatusFilter({ value, counts, onChange }) {
   return (
-    <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6" role="group"
-      aria-label="Filter and sort images">
+    <div className="grid min-w-0 grid-cols-2 gap-2" role="group" aria-label="Filter by decision">
       {GRID_STATUS_FILTERS.map((f) => {
         const on = f.id === value;
         return (
           <Chip key={f.id} size="sm" pressed={on} title={f.title}
-            onClick={() => onChange(f.id)} className="tabular-nums">
+            onClick={() => onChange(f.id)} className="tabular-nums max-lg:h-11 last:col-span-full">
             {f.label} ({counts[f.id] ?? 0})
           </Chip>
         );
       })}
-      {children}
     </div>
   );
 }
@@ -191,7 +189,7 @@ function GridSortSelect({ value, images, onChange }) {
       <Select size="sm" value={value} onChange={(e) => onChange(e.target.value)}
         aria-label="Sort the grid"
         title="Unscored images go last."
-        className="w-full min-w-0">
+        className="w-full min-w-0 max-lg:h-11">
         {datasetSortOptions(images).map((o) => (
           <option key={o.id} value={o.id} disabled={o.disabled} title={o.title}>
             {o.label}
@@ -207,9 +205,11 @@ function GridSortSelect({ value, images, onChange }) {
    "showing N of M" count, and a one-click "clear all". Session-only state lives
    in the parent workspace (transient view, not persisted). */
 function GridFilterBar({
-  excludes, includes, statusLabel, coverageLabel, shown, total,
-  onRemoveExclude, onRemoveInclude, onRemoveStatus, onRemoveCoverage, onClearAll,
+  excludes, includes, statusLabel, coverageLabel, identityLabel, shown, total, tagMatchCount,
+  onRemoveExclude, onRemoveInclude, onRemoveStatus, onRemoveCoverage, onRemoveIdentity, onClearAll,
 }) {
+  const chip = 'inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border pl-2 pr-1 py-0.5 text-2xs';
+  const remove = 'grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full lg:min-h-0 lg:min-w-0 lg:h-4 lg:w-4';
   return (
     <div role="status" data-probe-chrome="filter-bar"
       className="flex items-center gap-2 flex-wrap rounded-lg border-2 border-amber-400/50 bg-amber-400/10 px-3 py-2">
@@ -219,45 +219,50 @@ function GridFilterBar({
       </span>
       <div className="flex items-center gap-1.5 flex-wrap">
         {statusLabel && (
-          <span
-            className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/15 pl-2 pr-1 py-0.5 text-2xs text-amber-100">
-            <span aria-hidden>◧</span> {statusLabel} only
+          <span className={`${chip} border-amber-400/50 bg-amber-500/15 text-amber-100`}>
+            <span aria-hidden>◧</span> <span className="truncate">{statusLabel}</span>
             <button type="button" onClick={onRemoveStatus}
               aria-label="Show images with any decision again"
-              className="min-h-10 min-w-10 lg:min-h-0 lg:min-w-0 lg:w-4 lg:h-4 grid place-items-center rounded-full hover:bg-amber-500/30"><X aria-hidden="true" className="h-3 w-3" /></button>
+              className={`${remove} hover:bg-amber-500/30`}><X aria-hidden="true" className="h-3 w-3" /></button>
           </span>
         )}
         {coverageLabel && (
-          <span
-            className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 pl-2 pr-1 py-0.5 text-2xs text-emerald-100">
-            <Search aria-hidden="true" className="h-3 w-3" /> {coverageLabel}
+          <span className={`${chip} border-emerald-400/50 bg-emerald-500/15 text-emerald-100`}>
+            <Search aria-hidden="true" className="h-3 w-3 shrink-0" /> <span className="truncate" title={coverageLabel}>{coverageLabel}</span>
             <button type="button" onClick={onRemoveCoverage}
               aria-label="Stop showing only the images from that coverage chip"
-              className="min-h-10 min-w-10 lg:min-h-0 lg:min-w-0 lg:w-4 lg:h-4 grid place-items-center rounded-full hover:bg-emerald-500/30"><X aria-hidden="true" className="h-3 w-3" /></button>
+              className={`${remove} hover:bg-emerald-500/30`}><X aria-hidden="true" className="h-3 w-3" /></button>
+          </span>
+        )}
+        {identityLabel && (
+          <span className={`${chip} border-border bg-surface-raised text-content`}>
+            <span className="truncate" title={identityLabel}>{identityLabel}</span>
+            <button type="button" onClick={onRemoveIdentity} aria-label="Remove identity filter"
+              className={`${remove} hover:bg-surface`}>
+              <X aria-hidden="true" className="h-3 w-3" />
+            </button>
           </span>
         )}
         {excludes.map((t) => (
-          <span key={`x-${t}`}
-            className="inline-flex items-center gap-1 rounded-full border border-rose-400/50 bg-rose-500/15 pl-2 pr-1 py-0.5 text-2xs text-rose-200">
-            <span aria-hidden>⊘</span> {t}
+          <span key={`x-${t}`} className={`${chip} border-rose-400/50 bg-rose-500/15 text-rose-200`}>
+            <span aria-hidden>⊘</span> <span className="truncate" title={t}>{t}</span> ({tagMatchCount(t)})
             <button type="button" onClick={() => onRemoveExclude(t)}
               aria-label={`Stop hiding images tagged ${t}`}
-              className="min-h-10 min-w-10 lg:min-h-0 lg:min-w-0 lg:w-4 lg:h-4 grid place-items-center rounded-full hover:bg-rose-500/30"><X aria-hidden="true" className="h-3 w-3" /></button>
+              className={`${remove} hover:bg-rose-500/30`}><X aria-hidden="true" className="h-3 w-3" /></button>
           </span>
         ))}
         {includes.map((t) => (
-          <span key={`i-${t}`}
-            className="inline-flex items-center gap-1 rounded-full border border-indigo-400/50 bg-indigo-500/15 pl-2 pr-1 py-0.5 text-2xs text-indigo-200">
-            <span aria-hidden>◉</span> only {t}
+          <span key={`i-${t}`} className={`${chip} border-indigo-400/50 bg-indigo-500/15 text-indigo-200`}>
+            <span aria-hidden>◉</span> <span className="truncate" title={t}>only {t}</span> ({tagMatchCount(t)})
             <button type="button" onClick={() => onRemoveInclude(t)}
               aria-label={`Stop isolating images tagged ${t}`}
-              className="min-h-10 min-w-10 lg:min-h-0 lg:min-w-0 lg:w-4 lg:h-4 grid place-items-center rounded-full hover:bg-indigo-500/30"><X aria-hidden="true" className="h-3 w-3" /></button>
+              className={`${remove} hover:bg-indigo-500/30`}><X aria-hidden="true" className="h-3 w-3" /></button>
           </span>
         ))}
       </div>
       <button type="button" onClick={onClearAll}
-        className="ml-auto shrink-0 text-content-muted underline hover:text-content text-xs">
-        Clear All
+        className="ml-auto min-h-11 shrink-0 whitespace-nowrap text-content-muted underline hover:text-content text-xs lg:min-h-0">
+        Clear Filters
       </button>
     </div>
   );
@@ -265,6 +270,7 @@ function GridFilterBar({
 
 export default function DatasetWorkspace({ ds, onBack }) {
   const [identityFilter, setIdentityFilter] = useState('');
+  const [identityName, setIdentityName] = useState('');
   const [identityIds, setIdentityIds] = useState(null);
   const [identityError, setIdentityError] = useState('');
   const [identityVersion, setIdentityVersion] = useState(0);
@@ -1338,49 +1344,22 @@ export default function DatasetWorkspace({ ds, onBack }) {
               {watermarkDetected > 0 ? ` · ${watermarkDetected} watermark(s) flagged` : ''}
             </p>
             <div id="gf-images" className="scroll-mt-20 flex flex-col gap-2">
-              <div className="grid min-w-0 grid-cols-1 items-start gap-2 lg:grid-cols-2">
-                <IdentityFilter source="dataset" scopeId={d.id} value={identityFilter}
-                  onChange={setIdentityFilter} version={identityVersion + ':' + identityRevision} />
-                <IdentityUndo key={d.instance_id} source="dataset" scopeId={d.id} version={identityVersion + ':' + identityRevision} busy={ds.busy}
-                  onChanged={() => setIdentityVersion((value) => value + 1)} />
-              </div>
-              {identityError && <div role="alert" className="text-sm text-danger">
-                <p>{identityError}</p>
-                <button type="button" className="min-h-10 rounded-md border border-border px-3 py-2 text-sm"
-                  onClick={() => setIdentityVersion((value) => value + 1)}>Retry Filter</button>
-              </div>}
-              {rescueGridImages.length > 0 && (
-                <div data-probe-chrome="grid-toolbar" className="grid min-w-0 gap-2">
-                  <GridStatusFilter value={statusFilter} counts={statusCounts}
-                    onChange={setStatusFilter}>
-                    <GridSortSelect value={gridSort} images={rescueGridImages}
-                      onChange={setGridSort} />
-                  </GridStatusFilter>
-                  <div className="flex gap-2 empty:hidden">
-                    <HelpBadge topic="action-grid-status-filter" />
-                    <HelpBadge topic="action-grid-sort" />
-                  </div>
-                </div>
-              )}
-              {filtersActive && (
-                <GridFilterBar excludes={excludeTags} includes={includeTags}
-                  statusLabel={statusFilterActive ? statusFilterLabel : ''}
-                  coverageLabel={coverageFilter ? coverageFilter.label : ''}
-                  shown={gridImages.length} total={rescueGridImages.length}
-                  onRemoveExclude={toggleExclude} onRemoveInclude={toggleInclude}
-                  onRemoveStatus={() => setStatusFilter(DEFAULT_GRID_STATUS_FILTER)}
-                  onRemoveCoverage={() => setCoverageFilter(null)}
-                  onClearAll={clearFilters} />
-              )}
-              {filtersActive && gridImages.length === 0 ? (
-                // Filtered down to nothing: say so plainly (the grid's own "no images"
-                // empty-state would read as "everything's gone", which would be a lie).
-                <p className="rounded-lg border border-border bg-surface px-3 py-2 text-content-subtle text-sm">
-                  No matches.{' '}
-                  <button type="button" onClick={clearFilters} className="underline hover:text-content">Clear Filters</button>
-                </p>
-              ) : (
                 <DatasetGrid images={gridImages} datasetId={d.id} datasetInstanceId={d.instance_id} onStatus={ds.setStatus} onCaption={ds.setCaption}
+                  active={section === 'images'} emptyMessage={filtersActive ? 'No matches.' : undefined}
+                  filterControls={<>
+                    <GridStatusFilter value={statusFilter} counts={statusCounts} onChange={setStatusFilter} />
+                    <IdentityFilter source="dataset" scopeId={d.id} value={identityFilter}
+                      onChange={(id, name) => { setIdentityFilter(id); setIdentityName(name || ''); }}
+                      version={identityVersion + ':' + identityRevision} />
+                    <HelpBadge topic="action-grid-status-filter" />
+                  </>}
+                  sortControl={<>
+                    <GridSortSelect value={gridSort} images={rescueGridImages} onChange={setGridSort} />
+                    <HelpBadge topic="action-grid-sort" />
+                  </>}
+                  identityUndo={<IdentityUndo key={d.instance_id} source="dataset" scopeId={d.id}
+                    version={identityVersion + ':' + identityRevision} busy={ds.busy}
+                    onChanged={() => setIdentityVersion((value) => value + 1)} />}
                   onCrop={setCropImg} onDelete={ds.deleteImage}
                   onMirror={ds.mirrorImage} mirroringIds={ds.mirroringIds}
                   onSwapFace={ds.swapFace} onAnalyzeFaces={ds.analyzeFaces} onScoreFace={ds.scoreFace} scoringFaceIds={ds.scoringFaceIds}
@@ -1395,13 +1374,31 @@ export default function DatasetWorkspace({ ds, onBack }) {
                   onBulkBusyChange={setGridBulkBusy}
                   onSelectionChange={onGridSelectionChange}
                   onIdentityChanged={() => setIdentityVersion((value) => value + 1)}
-                  onImproveBatch={ds.improveBatch} activity={act}
-                          subjectType={d.subject_type || 'human'}
+                  onImproveBatch={ds.improveBatch} kleinAvailable={Boolean(caps.engines?.klein)} activity={act}
+                  subjectType={d.subject_type || 'human'}
                   eligibilityImages={images}
                   nonces={ds.nonces} faceThresholds={d.face_thresholds} datasetKind={d.kind || 'character'}
                   faceScoringBlocked={d.face_scoring_blocked}
-                  dualCaptions={Boolean(d.dual_captions)} />
-              )}
+                  dualCaptions={Boolean(d.dual_captions)}>
+                  {identityError && <div role="alert" className="text-sm text-danger">
+                    <p>{identityError}</p>
+                    <button type="button" className="min-h-11 rounded-md border border-border px-3 py-2 text-sm"
+                      onClick={() => setIdentityVersion((value) => value + 1)}>Retry Filter</button>
+                  </div>}
+                  {filtersActive && (
+                    <GridFilterBar excludes={excludeTags} includes={includeTags}
+                      statusLabel={statusFilterActive ? `${statusFilterLabel} (${statusCounts[statusFilter]})` : ''}
+                      coverageLabel={coverageFilter ? `${coverageFilter.label} (${coverageFilter.ids.length})` : ''}
+                      identityLabel={identityFilter ? `${identityName || 'Identity'} (${identityPool.length})` : ''}
+                      tagMatchCount={(tag) => filterImages(rescueGridImages, { includes: [tag], mode: effCaptionMode }).length}
+                      shown={gridImages.length} total={rescueGridImages.length}
+                      onRemoveExclude={toggleExclude} onRemoveInclude={toggleInclude}
+                      onRemoveStatus={() => setStatusFilter(DEFAULT_GRID_STATUS_FILTER)}
+                      onRemoveCoverage={() => setCoverageFilter(null)}
+                      onRemoveIdentity={() => setIdentityFilter('')}
+                      onClearAll={clearFilters} />
+                  )}
+                </DatasetGrid>
             </div>
           </div>
 

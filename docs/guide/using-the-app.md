@@ -258,8 +258,8 @@ before a dataset is saved. Model file names live under `quick_set` in
 
 ## Add a tag to selected images
 
-Select images in the dataset grid, then choose **🏷️ Add tag** in the selection
-bar and type one tag. It is appended to the end of each selected caption.
+Select images in the dataset grid, then choose **More > Add Tag** and type one
+tag. The app appends it to the end of each selected caption.
 Captions that already contain the tag are left alone, and so are images that
 are not captioned yet — caption them first, then add the tag. The change counts
 as your own edit, so a later forced caption pass does not overwrite it.
@@ -5520,7 +5520,8 @@ adult catalog shots. Regenerate uses the recorded base model and LoRA stack.
 
 ## Auto-triage by score
 
-Run **Analyze faces** from Auto-triage. **Delete** and **Regenerate** use the
+Run **Tools > Analyze Faces**, then open **Tools > Auto-triage**.
+**Delete** and **Regenerate** use the
 entire dataset, including images hidden by filters. Both skip kept and
 unscored images. Delete includes the files. Regenerate retries generated
 variations only and scores each finished attempt.

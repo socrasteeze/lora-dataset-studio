@@ -85,6 +85,13 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-27-dataset-mobile-image-controls',
+    date: '2026-12-27',
+    title: 'Reach dataset image controls in fewer rows',
+    blurb: 'Find filters, view settings and tools in three menus. Select images to keep, reject or undecide them from one row, with other actions under More.',
+    to: '/datasets?section=images',
+  },
+  {
     id: '2026-12-27-dataset-klein-workflow',
     date: '2026-12-27',
     title: 'Choose the shared Klein workflow in Curation',

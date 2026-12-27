@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Target, Trash2 } from 'lucide-react';
 import DatasetGridItem from './DatasetGridItem';
+import DatasetGridMenu from './DatasetGridMenu.jsx';
 import IdentityTools from '../shared/IdentityTools.jsx';
 import TileSizeControl from '../shared/TileSizeControl';
 import useMediaQuery from '../../hooks/useMediaQuery.js';
@@ -61,7 +62,7 @@ const TILE_SIZE_TITLE = {
    the same batch endpoint as the manual multi-select, which already allows a
    direct keep<->reject switch (no backend change). */
 function AutoTriageBar({ images, allImages, datasetId, faceThresholds, onBatch, busy,
-                         applying, onApplyingChange, onAnalyzeFaces }) {
+                         applying, onApplyingChange }) {
   const autoTriageRunGateRef = useRef(null);
   if (!autoTriageRunGateRef.current) {
     autoTriageRunGateRef.current = createAutoTriageRunGate(datasetId);
@@ -113,10 +114,7 @@ function AutoTriageBar({ images, allImages, datasetId, faceThresholds, onBatch, 
     return (
       <div className="lds-section grid min-w-0 items-center gap-2 py-2 sm:grid-cols-[auto_minmax(0,1fr)]">
         <span className="inline-flex items-center gap-1.5 text-content-muted text-sm font-semibold shrink-0"><Target aria-hidden="true" className="h-4 w-4" /> Auto-triage</span>
-         {empty.kind === 'never_scored'
-          ? <button type="button" className={btnClass({ size: 'sm' })} disabled={busy}
-              onClick={onAnalyzeFaces}>Analyze Faces</button>
-          : <span role="status" className="text-xs text-content-subtle">{empty.message}</span>}
+        <span role="status" className="text-xs text-content-subtle">{empty.message}</span>
       </div>
     );
   }
@@ -268,7 +266,7 @@ function GridPager({ view, onGo, where }) {
   );
 }
 
-export default function DatasetGrid({ images, datasetId, datasetInstanceId = null, onStatus, onCaption, onCrop, onDelete,
+export default function DatasetGrid({ images = [], datasetId, datasetInstanceId = null, onStatus, onCaption, onCrop, onDelete,
                                       onMirror, onRegenerate, onScoreFace, scoringFaceIds, onAnalyzeFaces, onSwapFace, onReimprove, onView, onBatch, onAddTag, busy,
                                       /* Queue-lane gates (GitHub #44). `busy` is every pass and still guards
                                          every WRITE; these two are only what refuses a NEW queued job, and there
@@ -300,7 +298,9 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
                                       // Which image the lightbox is currently on
                                       // (null when it is closed).
                                       viewingImageId = null,
-                                      onBulkBusyChange, onIdentityChanged, onSelectionChange }) {
+                                      onBulkBusyChange, onIdentityChanged, onSelectionChange,
+                                      active = true, emptyMessage = 'No images yet.',
+                                      filterControls, sortControl, identityUndo, children }) {
   const toast = useToast();
   const { caps } = useCapabilities();
   const [selected, setSelected] = useState(() => new Set());
@@ -315,6 +315,7 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
   const bulkActionGateRef = useRef(null);
   if (!bulkActionGateRef.current) bulkActionGateRef.current = createBulkActionGate();
   const [bulkAction, setBulkAction] = useState(null);
+  const [autoTriageOpen, setAutoTriageOpen] = useState(false);
   // Track Auto-triage by dataset AND opaque run token. Navigation can leave a
   // request settling in A while B is open; only A stays locked, and a late A
   // finish cannot delete a newer token for either dataset.
@@ -375,6 +376,7 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
     setSelected(new Set());
     setLaunchingImprove(false);
     setPage(0);
+    setAutoTriageOpen(false);
   }, [datasetId]);
   // A filter, a delete or a status flip can shrink the list under the page the
   // user is standing on; land them on the last real page instead of a blank
@@ -434,14 +436,6 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
     onError: (error) => toast.error(error?.message || 'Could not save the selection.'),
   });
 
-  if (!images || !images.length) {
-    return (
-      <p id="ds-images-review" tabIndex={-1} data-workspace-focus
-        className="text-content-subtle text-xs scroll-mt-20">
-        No images yet.
-      </p>
-    );
-  }
   // Rescue winners remain editable one-by-one (caption/crop), but their paired
   // provenance makes generic bulk status/delete unsafe. Never select them here.
   const selectable = images.filter((i) => i.filename && !isSmallImageRescueRow(i));
@@ -535,15 +529,45 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
       setLaunchingImprove(false);
     }
   };
-  const batchBtn = `${btnShape({ size: 'sm' })} font-semibold`;
+  const batchBtn = `${btnShape({ size: 'sm' })} min-w-0 font-semibold max-lg:h-11 max-lg:px-1 max-lg:gap-0.5`;
+  const menuButton = `${btnClass({ size: 'sm' })} max-lg:h-11`;
+  const canAutoTriage = onBatch && autoTriageAvailable(faceScoringBlocked) && unfilteredImages.length > 0;
 
   return (
     <div id="ds-images-review" tabIndex={-1} data-workspace-focus
-      className="flex flex-col gap-2 scroll-mt-20">
-      <IdentityTools key={String(datasetId) + ':' + datasetInstanceId}
-        source="dataset" scopeId={datasetId} imageIds={[...selected]}
-        busy={bulkBusy} defaultKind={subjectType === 'anime' ? 'anime' : 'person'}
-        onChanged={onIdentityChanged} />
+      className="flex min-w-0 flex-col gap-2 scroll-mt-20">
+      {filterControls && (
+        <div data-probe-chrome="grid-toolbar" className="grid min-w-0 grid-cols-3 gap-2">
+          <DatasetGridMenu label="Filters" active={active}>{filterControls}</DatasetGridMenu>
+          <DatasetGridMenu label="View" active={active}>
+            {sortControl}
+            <TileSizeControl size={tileSize} onChange={setTileSize} titles={TILE_SIZE_TITLE}
+              className="max-lg:[&>button]:h-11" />
+          </DatasetGridMenu>
+          <DatasetGridMenu label="Tools" active={active}>{(close) => <>
+            <button type="button" disabled={bulkBusy || !autoTriageAvailable(faceScoringBlocked) || !onAnalyzeFaces}
+              title={faceScoringBlocked || undefined} className={menuButton}
+              onClick={() => { close(); onAnalyzeFaces(); }}>Analyze Faces</button>
+            {canAutoTriage && (
+              <button type="button" className={menuButton}
+                aria-expanded={autoTriageOpen} aria-controls="ds-images-auto-triage"
+                onClick={() => { close(); setAutoTriageOpen((value) => !value); }}>
+                Auto-triage
+              </button>
+            )}
+            {identityUndo}
+          </>}</DatasetGridMenu>
+        </div>
+      )}
+      {canAutoTriage && (
+        <div id="ds-images-auto-triage" hidden={!autoTriageOpen}>
+          <AutoTriageBar images={images.filter((image) => !isSmallImageRescueRow(image))}
+            allImages={unfilteredImages.filter((image) => !isSmallImageRescueRow(image))}
+            datasetId={datasetId} faceThresholds={faceThresholds} onBatch={onBatch}
+            busy={bulkBusy} applying={autoTriageApplying} onApplyingChange={setAutoTriageRun} />
+        </div>
+      )}
+      {children}
       {/* Says what the pass BLOCKS, once, in words — the per-button titles name
           which pass, and a title is not readable on a touch screen at all. */}
       {busyReason && (
@@ -552,58 +576,47 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
           <span aria-hidden="true">🔒 </span>{READS_STAY_OPEN}
         </p>
       )}
-      {onBatch && autoTriageAvailable(faceScoringBlocked) && (
-        <AutoTriageBar images={images.filter((image) => !isSmallImageRescueRow(image))}
-          allImages={unfilteredImages.filter((image) => !isSmallImageRescueRow(image))}
-          datasetId={datasetId} faceThresholds={faceThresholds} onBatch={onBatch} onAnalyzeFaces={onAnalyzeFaces}
-          busy={bulkBusy} applying={autoTriageApplying} onApplyingChange={setAutoTriageRun} />
-      )}
-      <div id="ds-images-bulk" tabIndex={-1}
-        className="grid grid-cols-2 items-center gap-2 text-xs scroll-mt-20">
-        {onBatch && (
-          selected.size === 0 ? (
-            <>
-              {/* The grid shows one page at a time, so this button has to say
-                  what it takes: EVERY image the current filters show, not the
-                  500 on screen (same rule as the Bank's "whole filter, all
-                  pages"). A selection also survives a page change. */}
-              <button type="button" data-workspace-focus
-                disabled={bulkBusy}
+      <div id="ds-images-bulk" tabIndex={-1} className="scroll-mt-20 empty:hidden">
+        {onBatch && images.length > 0 && (
+          <div className="flex items-center justify-between gap-2 text-xs">
+            {selected.size === 0 ? (
+              <button type="button" data-workspace-focus disabled={bulkBusy}
                 title="Includes all matching pages."
                 onClick={() => setSelected(new Set(selectable.map((i) => i.id)))}
-                className={btnClass()}>Select All ({selectable.length})</button>
-            </>
-          ) : (
-            <div role="toolbar" aria-label="Bulk actions on the selection"
-              className="col-span-full flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-indigo-400/40 bg-indigo-500/10 px-2.5 py-1.5">
-              <span className="text-content font-semibold">{selected.size} selected</span>
-              {bulkAction && (
-                <span role="status" aria-live="polite" aria-atomic="true"
-                  className="rounded-md border border-amber-400/40 bg-amber-500/10 px-2 py-1 text-amber-200">
-                  {bulkActionMessage(bulkAction)}
-                </span>
-              )}
-              <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 max-sm:[&>button:last-child:nth-child(odd)]:col-span-full">
-              <button type="button" disabled={curationWriteBusy} onClick={() => act('reject')}
-                aria-keyshortcuts="R"
-                className={`${batchBtn} bg-red-600/80 text-white`}>✕ Reject<ShortcutKey>R</ShortcutKey></button>
-              <button type="button" disabled={curationWriteBusy} onClick={() => act('keep')}
-                aria-keyshortcuts="K"
-                className={`${batchBtn} bg-green-600/80 text-white`}>✓ Keep<ShortcutKey>K</ShortcutKey></button>
-              <button type="button" disabled={curationWriteBusy} onClick={() => act('pending')}
-                title="Back to undecided" className={`${batchBtn} bg-surface text-content border border-border`}>↺ Undecide</button>
-              <button type="button" disabled={curationWriteBusy} onClick={() => act('clear_caption')}
-                className={`${batchBtn} bg-surface text-content border border-border`}>🧹 Clear Captions</button>
+                className={menuButton}>Select All ({selectable.length})</button>
+            ) : (
+              <>
+                <span className="whitespace-nowrap font-semibold tabular-nums">{selected.size} selected</span>
+                <button type="button" disabled={bulkBusy} onClick={() => setSelected(new Set())}
+                  aria-label="Clear selection" className={menuButton}>Clear</button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      <div hidden={!onBatch || selected.size === 0}>
+        <div role="group" aria-label="Bulk actions on the selection"
+          className="flex min-w-0 flex-col gap-2 rounded-lg border border-indigo-400/40 bg-indigo-500/10 p-1.5 text-xs">
+          <div className="grid min-w-0 grid-cols-4 gap-1">
+            <button type="button" disabled={curationWriteBusy} onClick={() => act('reject')}
+              aria-keyshortcuts="R"
+              className={`${batchBtn} bg-red-600/80 text-white`}>✕ Reject<ShortcutKey>R</ShortcutKey></button>
+            <button type="button" disabled={curationWriteBusy} onClick={() => act('keep')}
+              aria-keyshortcuts="K"
+              className={`${batchBtn} bg-green-600/80 text-white`}>✓ Keep<ShortcutKey>K</ShortcutKey></button>
+            <button type="button" disabled={curationWriteBusy} onClick={() => act('pending')}
+              title="Back to undecided" className={`${batchBtn} bg-surface text-content border border-border`}>↺ Undecide</button>
+            <DatasetGridMenu label="More" active={active && selected.size > 0}>{(close) => <>
+              <IdentityTools key={String(datasetId) + ':' + datasetInstanceId}
+                source="dataset" scopeId={datasetId} imageIds={ids}
+                busy={bulkBusy} defaultKind={subjectType === 'anime' ? 'anime' : 'person'}
+                onChanged={onIdentityChanged} onOpen={close} />
               {onAddTag && (
                 <button type="button" disabled={curationWriteBusy} onClick={addTag}
-                  className={`${batchBtn} bg-surface text-content border border-border`}>🏷️ Add Tag</button>
+                  className={menuButton}>🏷️ Add Tag</button>
               )}
-              {/* One button per engine that can actually run, because the two
-                  passes are a CHOICE, not two qualities of the same thing:
-                  Klein re-renders detail (and can move skin and colour),
-                  SeedVR2 resolves it and leaves the look alone (issue #32,
-                  SurpassHR). Each button's title carries that sentence, so the
-                  difference is readable before the click. Each action fills its grid cell. */}
+              <button type="button" disabled={curationWriteBusy} onClick={() => act('clear_caption')}
+                className={menuButton}>🧹 Clear Captions</button>
               {onImproveBatch && improveEngines.map((engine) => {
                 const blocked = improveEngineBlockedReason(engine.id, {
                   caps, engines: caps?.engines,
@@ -623,37 +636,28 @@ export default function DatasetGrid({ images, datasetId, datasetInstanceId = nul
               })}
               <button type="button" disabled={curationWriteBusy} onClick={() => act('delete')}
                 className={`${batchBtn} bg-red-500/15 border border-red-500/40 text-red-300`}>
-                {bulkAction?.action === 'delete' ? bulkActionMessage(bulkAction) : <><Trash2 aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Delete</>}
+                {bulkAction?.action === 'delete' ? bulkActionMessage(bulkAction) : <><Trash2 aria-hidden="true" className="h-3.5 w-3.5" />Delete</>}
               </button>
-              </div>
-              {onImproveBatch && improveSelection.excluded.length > 0 && (
-                <span className="text-content-subtle" title={exclusionSummary}>
-                  {improveSelection.excluded.length} not eligible
-                </span>
-              )}
-              <span className="grid w-full grid-cols-2 gap-2">
-                <button type="button" disabled={bulkBusy}
-                  title="Includes all matching pages."
-                  onClick={() => setSelected(new Set(selectable.map((i) => i.id)))}
-                  className={btnClass({ size: 'sm' })}>Select All ({selectable.length})</button>
-                <button type="button" disabled={bulkBusy} onClick={() => setSelected(new Set())}
-                  className={btnClass({ size: 'sm' })}>Clear Selection</button>
-              </span>
-              {/* A bulk improve is where the damage scales: the instruction that
-                  turned ONE anime tile realistic is about to run on the whole
-                  selection. w-full = its own line under the buttons, at every
-                  width (Qeeyana, Reddit). */}
-              {/* The anime-realism warning is about KLEIN's rewrite specifically —
-                  a SeedVR2 pass does not restyle, so the note follows Klein. */}
-              {onImproveBatch && kleinAvailable && improveSelection.eligible.length > 0 && (
-                <KleinImproveNote subjectType={subjectType} datasetId={datasetId}
-                  className="w-full border-t border-indigo-400/20 pt-1.5" />
-              )}
-            </div>
-          )
-        )}
-        <TileSizeControl size={tileSize} onChange={setTileSize} titles={TILE_SIZE_TITLE} className="col-start-2 min-w-0" />
+            </>}</DatasetGridMenu>
+          </div>
+          {bulkAction && (
+            <span role="status" aria-live="polite" aria-atomic="true"
+              className="rounded-md border border-amber-400/40 bg-amber-500/10 px-2 py-1 text-amber-200">
+              {bulkActionMessage(bulkAction)}
+            </span>
+          )}
+          {onImproveBatch && improveSelection.excluded.length > 0 && (
+            <span className="text-content-subtle" title={exclusionSummary}>
+              {improveSelection.excluded.length} not eligible
+            </span>
+          )}
+          {onImproveBatch && kleinAvailable && improveSelection.eligible.length > 0 && (
+            <KleinImproveNote subjectType={subjectType} datasetId={datasetId}
+              className="w-full border-t border-indigo-400/20 pt-1.5" />
+          )}
+        </div>
       </div>
+      {!images.length && <p className="text-content-subtle text-xs">{emptyMessage}</p>}
       <GridPager view={view} onGo={goToPage} where="top" />
       <div className={`grid ${bankTileGridClass(tileSize, compactTiles)} gap-2`}>
         {view.items.map((img) => (

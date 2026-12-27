@@ -140,12 +140,11 @@ test('the persisted sort id is normalised on read (legacy/hand-edited values)', 
   assert.match(WORKSPACE, /normalizeDatasetSort\(localStorage\.getItem\(GRID_SORT_KEY\)\)/)
 })
 
-test('both selects stay inside a 400 px toolbar', () => {
+test('both selects can shrink within their filter or view panels', () => {
   // The bank select must shrink into its grid cell even with long options.
   assert.match(BANK_RAIL, /<Select size="sm" value=\{filter\.sort\}[\s\S]*?className=\{`w-full min-w-0 !text-base \$\{FILTER_HOVER\}`\}/)
-  assert.match(WORKSPACE, /<Select size="sm" value=\{value\}[\s\S]*?className="w-full min-w-0"/)
-  assert.match(WORKSPACE, /grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6/)
-  assert.match(WORKSPACE, /<GridStatusFilter[\s\S]*?<GridSortSelect[\s\S]*?<\/GridStatusFilter>/)
+  assert.match(WORKSPACE, /<Select size="sm" value=\{value\}[\s\S]*?className="w-full min-w-0 max-lg:h-11"/)
+  assert.match(WORKSPACE, /sortControl=\{<>\s*<GridSortSelect value=\{gridSort\}/)
 })
 
 test('the grouped menu is readable in a dark-only app', () => {

@@ -118,6 +118,12 @@ VAE under **Settings → Image engines → Trained image models**.
 
 ## 2. How many images, and which ones
 
+In **Images**, open **Filters** for decision and identity filters. Remove an
+active filter with its chip or choose **Clear Filters**. Open **View** to sort
+the grid or change thumbnail size. **Tools** holds face analysis, auto-triage
+and identity undo when available. **Select All** covers all matching pages.
+After selecting images, use **Reject**, **Keep**, **Undecide** or **More**.
+
 - **Target ~25 images** for a balanced character LoRA. More isn't automatically
   better — 25 varied images beat 60 near-duplicates every time.
 - **Balance the framing.** The app tracks four buckets: **face / bust / body / back**.

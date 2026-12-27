@@ -46,15 +46,18 @@ export function IdentityFilter({ source, scopeId, value = '', onChange, version 
   }, [source, scopeId, version, query]);
   const options = value && !rows.some((row) => row.id === value) && seen.current.has(value)
     ? [seen.current.get(value), ...rows] : rows;
-  return <div className="grid w-full min-w-0 grid-cols-2 gap-2 text-xs">
-    <input aria-label="Find Identity" placeholder="Find Identity" className={FIELD}
+  return <div className="grid w-full min-w-0 gap-2 text-xs">
+    <input aria-label="Find Identity" placeholder="Find Identity" className={FIELD + ' max-lg:h-11'}
       value={query} onChange={(event) => setQuery(event.target.value)} />
-    <select aria-label="Identity Filter" className={FIELD} value={value || ''}
-      onChange={(event) => onChange(event.target.value)}>
+    <select aria-label="Identity Filter" className={FIELD + ' max-lg:h-11'} value={value || ''}
+      onChange={(event) => {
+        const id = event.target.value;
+        onChange(id, options.find((row) => row.id === id)?.name);
+      }}>
       <option value="">All Identities</option>
       {options.map((row) => <option key={row.id} value={row.id}>{row.name} ({row.kind === 'person' ? 'Person' : 'Anime'})</option>)}
     </select>
-    {error && <span role="alert" className="col-span-2 text-danger">{error}</span>}
+    {error && <span role="alert" className="text-danger">{error}</span>}
   </div>;
 }
 
@@ -84,16 +87,17 @@ export function IdentityUndo({ source, scopeId, version = 0, busy = false, onCha
     } catch (failure) { setError(failure.message || 'Undo failed.'); }
     finally { setWorking(false); }
   };
+  if (!offer && !error && !notice) return null;
   return <div className="w-full min-w-0">
-    <button type="button" className={BUTTON + ' w-full'} disabled={working || busy || (!offer && !error)} onClick={undo}>
+    {(offer || error) && <button type="button" className={BUTTON + ' w-full max-lg:h-11'} disabled={working || busy} onClick={undo}>
       {error ? 'Retry Undo' : 'Undo Identity'}
-    </button>
+    </button>}
     {notice && <p role="status" className="mt-1 text-xs">{notice}</p>}
     {error && <p role="alert" className="mt-1 text-xs text-danger">{error}</p>}
   </div>;
 }
 
-export default function IdentityTools({ source, scopeId, imageIds, busy = false, onChanged, defaultKind = 'anime' }) {
+export default function IdentityTools({ source, scopeId, imageIds, busy = false, onChanged, onOpen, defaultKind = 'anime' }) {
   const [open, setOpen] = useState(false);
   const [working, setWorking] = useState(false);
   const [kind, setKind] = useState(defaultKind);
@@ -380,8 +384,11 @@ export default function IdentityTools({ source, scopeId, imageIds, busy = false,
   }
 
   return <>
-    <button ref={trigger} type="button" className={BUTTON} data-identity-open
-      disabled={busy || !imageIds.length} onClick={() => { setOpen(true); setError(''); setNotice(''); setSuggestions([]); setTagRows([]); }}>
+    <button ref={trigger} type="button" className={BUTTON + ' max-lg:h-11'} data-identity-open
+      disabled={busy || !imageIds.length} onClick={() => {
+        onOpen?.();
+        setOpen(true); setError(''); setNotice(''); setSuggestions([]); setTagRows([]);
+      }}>
       Assign Identity{imageIds.length ? ' (' + imageIds.length + ')' : ''}
     </button>
     {open && createPortal(<div className="fixed inset-0 z-[100] overflow-y-auto bg-black/60 p-3 sm:p-6" data-probe-layer>

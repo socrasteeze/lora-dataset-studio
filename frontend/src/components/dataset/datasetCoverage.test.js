@@ -142,7 +142,7 @@ test('the grid narrows to the ids a chip picked, and says so in the filter bar',
   // It narrows by id — never by re-running the caption lexicon in the browser.
   assert.match(ws, /coverageIds\.has\(i\.id\)/);
   // It is a filter like the others: it shows in the bar, it clears with the rest.
-  assert.match(ws, /coverageLabel=\{coverageFilter \? coverageFilter\.label : ''\}/);
+  assert.match(ws, /coverageLabel=\{coverageFilter \? `\$\{coverageFilter\.label\} \(\$\{coverageFilter\.ids\.length\}\)` : ''\}/);
   assert.match(ws, /filtersActive = tagFiltersActive \|\| statusFilterActive \|\| !!coverageFilter/);
   const clearAll = ws.slice(ws.indexOf('const clearFilters'), ws.indexOf('const tagFiltersActive'));
   assert.match(clearAll, /setCoverageFilter\(null\)/, 'clear all must clear it too');

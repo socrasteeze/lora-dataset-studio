@@ -14,14 +14,16 @@ import test from 'node:test';
 
 const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
 const workspace = read('./DatasetWorkspace.jsx');
+const grid = read('./DatasetGrid.jsx');
 const lightbox = read('./DatasetLightbox.jsx');
 const probe = read('../../../scripts/responsiveProbe.mjs');
 
 test('every fixed surface of the workspace is marked for the responsive probe', () => {
-  for (const surface of ['header', 'more-menu', 'sections', 'grid-toolbar', 'filter-bar']) {
+  for (const surface of ['header', 'more-menu', 'sections', 'filter-bar']) {
     assert.ok(workspace.includes(`data-probe-chrome="${surface}"`),
       `the ${surface} lost its data-probe-chrome marker — the probe stops measuring it`);
   }
+  assert.match(grid, /data-probe-chrome="grid-toolbar"/);
   // the desktop rail is a side column: a panel (fill), never chrome (a column
   // is not a share of the fold)
   assert.match(workspace, /data-probe-panel="sections-rail"/);

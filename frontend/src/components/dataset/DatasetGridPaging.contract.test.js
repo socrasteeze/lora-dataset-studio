@@ -21,19 +21,18 @@ test('only the tile loop is paged', () => {
 });
 
 test('select all still takes the whole filtered list, not the page', () => {
-  // `selectable` is derived from `images` (every filtered row), and both
-  // select-all buttons build the selection from it.
+  // `selectable` comes from every filtered row, across all pages.
   assert.match(source,
     /const selectable = images\.filter\(\(i\) => i\.filename && !isSmallImageRescueRow\(i\)\);/);
   const selectAllCalls = source.match(/setSelected\(new Set\(selectable\.map\(\(i\) => i\.id\)\)\)/g);
-  assert.equal(selectAllCalls?.length, 2, 'both "all" buttons select the whole filtered list');
+  assert.equal(selectAllCalls?.length, 1, 'one Select All button selects the whole filtered list');
   assert.doesNotMatch(source, /new Set\(view\.items/);
 });
 
 test('the page-crossing reach of select all is stated, not implied', () => {
   const titles = source.match(
     /title="Includes all matching pages\."/g);
-  assert.equal(titles?.length, 2);
+  assert.equal(titles?.length, 1);
 });
 
 test('auto-triage and improve eligibility keep reading the full list', () => {
