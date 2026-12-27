@@ -303,14 +303,26 @@ def run_remote_pass(job, device_id, *, script, by_path, extra_payload,
     }
     label = cluster_svc.device_label(device_id)
 
+    kaloscope = stdin.get('style_engine') == 'kaloscope'
     with tempfile.TemporaryDirectory(prefix='lds-ship-cache-') as tmp_dir:
-        shipped, covered = _ship_cache(cache_path, cache_name, name_to_hub,
-                                       tmp_dir)
+        style_file = None
+        if kaloscope:
+            from infer import bank_score_infer as score
+            style_name = score.KALOSCOPE_CACHE
+            style_path = os.path.join(os.path.dirname(cache_path), style_name)
+            stdin['style_cache'] = style_name
+            shipped, style_file, covered = _ship_score_pair(
+                cache_path, style_path, name_to_hub, tmp_dir, stdin.get('rescore'))
+        else:
+            shipped, covered = _ship_cache(cache_path, cache_name, name_to_hub,
+                                           tmp_dir)
         # The whole point: an image the shipped cache already covers is not
         # uploaded and not recomputed. Derived from `covered` and nowhere else,
         # so the file and the skip list cannot drift apart.
         to_send = [(p, n) for p, n in staged if n not in covered]
         files = list(to_send)
+        if style_file:
+            files.append((style_file, style_name))
         if shipped:
             files.append((shipped, cache_name))
             _log(f'{len(covered)} image(s) already done — sending the cache '
@@ -345,6 +357,8 @@ def run_remote_pass(job, device_id, *, script, by_path, extra_payload,
         # a Stop worth waiting for: this is the line that keeps the work.
         if cache_name:
             _install_cache(job_id, cache_name, cache_path, name_to_hub)
+        if kaloscope and _artifact_exists(job_id, style_name):
+            _install_cache(job_id, style_name, style_path, name_to_hub)
         if stopped:
             # The pass did not finish, so the caller must not apply these as a
             # complete result — but the embeddings are now home, and the peer's
@@ -589,6 +603,33 @@ def _await_remote_job(job, job_id, *, staged_count, detail_label, label, bank_id
         time.sleep(POLL_SECONDS)
 
 
+def _ship_score_pair(cache_path, style_path, name_to_hub, tmp_dir, rescore):
+    """Only skip the upload if both caches cover the same verified bytes."""
+    from infer import bank_score_infer as score
+    if rescore:
+        return None, None, set()
+    clip = score._load_cache(cache_path)
+    styles = score._load_cache(style_path)
+    fresh = {name: clip[p] for name, p in name_to_hub.items()
+             if p in clip and clip[p][0] == 'ok' and not score._is_stale(p, clip[p])}
+    ready = {name: styles[p] for name, p in name_to_hub.items()
+             if name in fresh and score._valid_style(styles.get(p))
+             and styles[p][4:] == fresh[name][4:]}
+    covered = {name for name in ready if not score._incomplete(fresh, name)}
+
+    def ship(path, entries):
+        if entries:
+            dest = os.path.join(tmp_dir, os.path.basename(path))
+            score._save_cache(dest, entries)
+            return dest
+        return None
+
+    try:
+        return ship(cache_path, fresh), ship(style_path, ready), covered
+    except OSError:
+        return None, None, set()
+
+
 def _ship_cache(cache_path, cache_name, name_to_hub, tmp_dir):
     """Re-key the hub's existing cache for the peer, and say which artifact
     names it already covers.
@@ -763,7 +804,8 @@ def _install_cache(job_id, cache_name, cache_path, name_to_hub) -> None:
         if 'sigs' in arrays:
             out['sigs'] = np.array(keep_sigs)
         os.makedirs(os.path.dirname(str(cache_path)), exist_ok=True)
-        np.savez(str(cache_path), **out)
+        from .atomic_npz import save_npz_atomic
+        save_npz_atomic(str(cache_path), out)
     except Exception:
         logger.exception('bank_remote: could not install the returned cache — '
                          'scores landed, embeddings features degraded')

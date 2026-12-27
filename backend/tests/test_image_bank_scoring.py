@@ -74,6 +74,41 @@ def _by_name(client, bank_id, **params):
 
 
 # --- read-time score flags ---------------------------------------------------
+def test_cached_style_regroup(client, tmp_path, app):
+    import numpy as np
+    from infer import bank_score_infer as score
+    from app.services import image_bank_service as banks, bank_jobs
+    bank_id, src = _mkbank(client, tmp_path, {'one.png': _flat(), 'two.png': _photo()})
+    _set_scores(app, bank_id, **{name: {'style_cluster': 1}
+                                 for name in ('one.png', 'two.png')})
+    url = f'/api/bank/{bank_id}/style-groups'
+    params = {'engine': 'kaloscope', 'kaloscope_k': 2}
+    assert not client.get(url).get_json()['kaloscope_ready']
+    for invalid in ({'engine': 'unknown'}, {**params, 'kaloscope_k': -1},
+                    {**params, 'kaloscope_k': True}):
+        assert client.post(url + '/regroup', json=invalid).status_code == 400
+    assert 'Score' in client.post(url + '/regroup', json=params).get_json()['error']
+    with app.app_context():
+        folder = banks._bank_dir(bank_id)
+        folder.mkdir(parents=True, exist_ok=True)
+        paths = [str(src / name) for name in ('one.png', 'two.png')]
+        for name, vectors in ((score.KALOSCOPE_CACHE, np.eye(2, 256)),
+                              ('score_cache.npz', np.ones((2, 768)))):
+            score._save_cache(str(folder / name), {
+                p: ('ok', None, None, vec, score._file_sig(p), score._file_hash(p))
+                for p, vec in zip(paths, vectors)})
+        with bank_jobs.mutation_lease(bank_id, 'score'):
+            assert client.post(url + '/regroup', json=params).status_code == 409
+    result = client.post(url + '/regroup', json=params).get_json()
+    assert result['kaloscope_ready'] and result['total'] == 2
+    result = client.post(url + '/regroup', json={'engine': 'clip'}).get_json()
+    assert result['engine'] == 'clip' and result['total'] == 1
+    assert client.get(url).get_json()['kaloscope_k'] == 2
+    _save(paths[0], _flat(value=12))
+    assert not client.get(url).get_json()['kaloscope_ready']
+    assert client.post(url + '/regroup', json=params).status_code == 400
+
+
 def test_score_flags_are_read_time_and_retunable(client, tmp_path, app):
     bank_id, _ = _mkbank(client, tmp_path, {
         'nice.jpg': _flat(), 'ugly.jpg': _flat(200),

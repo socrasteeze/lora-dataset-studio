@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-26-kaloscope-styles',
+    date: '2026-12-26',
+    title: 'Group bank images by art style',
+    blurb: 'Score now uses Kaloscope by default. Open Styles > Browse All to switch engines or regroup cached images. Choose Use Kaloscope to update an existing bank.',
+  },
+  {
     id: '2026-12-22-custom-clean-size',
     date: '2026-12-22',
     title: 'Reduce processing time for large watermark cleans',

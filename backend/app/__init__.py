@@ -577,6 +577,8 @@ _SCHEMA_ADDITIONS = (
     ('image_bank', 'excluded_folders', 'TEXT'),
     # Per-Bank semantic engine. The non-null default makes every historical row
     # byte-for-byte compatible with the CLIP behaviour it already had.
+    ('image_bank', 'style_engine', "VARCHAR(16) NOT NULL DEFAULT 'kaloscope'"),
+    ('image_bank', 'kaloscope_k', 'INTEGER NOT NULL DEFAULT 0'),
     ('image_bank', 'semantic_engine', "VARCHAR(16) NOT NULL DEFAULT 'clip'"),
     # Cloud stop that cannot lie: the moment the user asked for a stop, kept in
     # the database so the supervisor can terminate a pod whose monitor thread

@@ -496,6 +496,9 @@ class ImageBank(db.Model):
     # coverage and semantic duplicate grouping. CLIP remains the durable default
     # for every existing Bank; SigLIP2 uses its own cache and never replaces the
     # CLIP vectors needed by aesthetic, NSFW, style and medium analysis.
+    style_engine = db.Column(String(16), nullable=False, default='kaloscope',
+                             server_default='kaloscope')
+    kaloscope_k = db.Column(Integer, nullable=False, default=0, server_default='0')
     semantic_engine = db.Column(String(16), nullable=False, default='clip',
                                 server_default='clip')
     # {step: {at, detail, counts, ...}} — when each pass last COMPLETED on its

@@ -212,6 +212,76 @@ def _images(tmp_path, spec):
     return paths
 
 
+def test_kaloscope_backfill_reuse_and_fallback(tmp_path, monkeypatch):
+    mod = _load_child()
+    import kaloscope
+    paths = _images(tmp_path, {'one.jpg': 40, 'two.jpg': 80})
+    req = {'images': paths, 'cache': str(tmp_path / 'score_cache.npz')}
+    calls = []
+    _install_stubs(monkeypatch, mod, calls)
+    _, original = _run_child(mod, monkeypatch, req)
+    assert len(calls) == 2
+    req['style_engine'] = 'kaloscope'
+    batches = []
+
+    def embed(payloads):
+        batches.append(len(payloads))
+        return np.eye(len(payloads), 256, dtype='float32')
+
+    monkeypatch.setattr(kaloscope, 'load', lambda root: embed)
+    for _ in range(2):
+        _, data = _run_child(mod, monkeypatch, req)
+        assert data['style_engine'] == 'kaloscope' and data['computed'] == 0
+        assert len(set(data['clusters'].values())) == 2
+    assert batches == [2] and len(calls) == 2
+    assert [mod._style_count(n, 0) for n in (1, 80, 2000)] == [4, 9, 40]
+    assert mod._style_count(100, 55) == 55
+
+    def fail(root):
+        raise OSError('offline')
+
+    monkeypatch.setattr(kaloscope, 'load', fail)
+    mod._save_cache(str(tmp_path / mod.KALOSCOPE_CACHE), {
+        paths[0]: mod._load_cache(tmp_path / mod.KALOSCOPE_CACHE)[paths[0]]})
+    _, data = _run_child(mod, monkeypatch, req)
+    assert data['ok'] and data['style_engine'] == 'clip'
+    assert data['clusters'] == original['clusters'] and len(calls) == 2
+    monkeypatch.setattr(kaloscope, 'load', lambda root: embed)
+    _run_child(mod, monkeypatch, req)
+    assert batches == [2, 1]
+
+
+def test_peer_backfills_only_missing_styles(tmp_path, monkeypatch):
+    from app.services import bank_remote
+    mod = _load_child()
+    import kaloscope
+    paths = _images(tmp_path, {'first.jpg': 40, 'second.jpg': 80})
+    clip = tmp_path / 'score_cache.npz'
+    styles = tmp_path / mod.KALOSCOPE_CACHE
+    calls = []
+    _install_stubs(monkeypatch, mod, calls)
+    _run_child(mod, monkeypatch, {'images': paths, 'cache': str(clip)})
+    first = mod._load_cache(clip)[paths[0]]
+    mod._save_cache(str(styles), {paths[0]: ('ok', None, None, np.ones(256), *first[4:])})
+    folder = tmp_path / 'peer'
+    folder.mkdir()
+    names = {os.path.basename(p): p for p in paths}
+    cache, style, covered = bank_remote._ship_score_pair(clip, styles, names, folder, False)
+    assert covered == {'first.jpg'}
+    batches = []
+
+    def embed(payloads):
+        batches.append(len(payloads))
+        return np.eye(len(payloads), 256, dtype='float32')
+
+    monkeypatch.setattr(kaloscope, 'load', lambda root: embed)
+    _, result = _run_child(mod, monkeypatch, {
+        'images': ['first.jpg', paths[1]], 'cache': cache, 'style_cache': style,
+        'style_engine': 'kaloscope'})
+    assert result['style_engine'] == 'kaloscope' and len(result['clusters']) == 2
+    assert result['computed'] == 0 and batches == [1]
+
+
 # --- 1. a relaunch computes only what is missing ------------------------------
 def test_relaunch_embeds_only_the_images_that_have_no_score(tmp_path, monkeypatch):
     mod = _load_child()
@@ -618,6 +688,7 @@ def test_the_pool_is_the_whole_bank_minus_rejects_and_rescore_is_explicit(
     seen = json.loads(pathlib.Path(cache_seen).read_text(encoding='utf-8'))
     assert [os.path.basename(p) for p in seen['images']] == ['keep.jpg']
     assert seen['rescore'] is False
+    assert seen['style_engine'] == 'kaloscope' and seen['kaloscope_k'] == 0
     rows = _rows(app, bank_id)
     assert rows['bad.jpg'].aesthetic_score is None      # a reject is never scored
     assert rows['keep.jpg'].aesthetic_score == pytest.approx(5.0)
@@ -627,6 +698,12 @@ def test_the_pool_is_the_whole_bank_minus_rejects_and_rescore_is_explicit(
                        json={'rescore': True}).status_code == 202
     seen = json.loads(pathlib.Path(cache_seen).read_text(encoding='utf-8'))
     assert seen['rescore'] is True
+
+    style = {'engine': 'kaloscope', 'kaloscope_k': 8}
+    assert client.post(f'/api/bank/{bank_id}/score', json={'style': style}).status_code == 202
+    seen = json.loads(pathlib.Path(cache_seen).read_text(encoding='utf-8'))
+    assert not seen['rescore'] and seen['kaloscope_k'] == 8
+    assert client.get(f'/api/bank/{bank_id}/style-groups').get_json()['kaloscope_k'] == 8
 
 
 def test_the_closing_line_separates_recomputed_from_reused(

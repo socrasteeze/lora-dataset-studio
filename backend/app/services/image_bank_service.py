@@ -6304,9 +6304,8 @@ def rebuild_semantic_dup_groups(bank_id, threshold=None, *,
                                 _bank_lease=None, on_phase=None) -> int | None:
     """Stage-2 near-duplicate grouping in the Bank's selected semantic space.
 
-    CLIP preserves the historical Score-cache/style-blocking path byte for byte;
-    SigLIP2 reads its independent semantic cache and always compares globally,
-    because ``style_cluster`` remains an explicitly CLIP-owned product.
+    Only CLIP threshold groups can bound CLIP comparisons. SigLIP2 and
+    Kaloscope use different spaces and require global comparisons.
 
     Cost: a semantic near-dup (cosine ≥ threshold) is necessarily inside one style
     union-find component (that clustering uses style_threshold ≤ threshold), so we
@@ -6346,7 +6345,7 @@ def rebuild_semantic_dup_groups(bank_id, threshold=None, *,
     t = _semantic_dup_threshold(engine, threshold)
     # k-means groups carry no threshold guarantee — a pair above t can straddle
     # two of them — so blocking is only sound over the union-find partition.
-    block_by_style = (engine == 'clip' and style_kmeans_k() == 0
+    block_by_style = (engine == 'clip' and bank.style_engine == 'clip' and style_kmeans_k() == 0
                       and th['style_threshold'] <= t)
     rows = (BankImage.query.filter_by(bank_id=bank_id)
             .order_by(BankImage.id.asc()).all())
@@ -6516,6 +6515,73 @@ def dup_groups_payload(user_id, bank_id, offset=0, limit=50,
 _STYLE_PREVIEWS = 4
 
 
+def style_options(data):
+    if not isinstance(data, dict) or data.get('engine') not in ('kaloscope', 'clip'):
+        raise ValueError('Choose Kaloscope or CLIP.')
+    count = data.get('kaloscope_k', 0)
+    if type(count) is not int or not 0 <= count <= 2147483647:
+        raise ValueError('Groups must be a non-negative integer.')
+    return {'style_engine': data['engine'], 'kaloscope_k': count}
+
+
+def _style_rows(bank):
+    rows = (BankImage.query.filter(_processable(bank.id), BankImage.status != 'reject')
+            .order_by(BankImage.id.asc()).all())
+    for row in rows:
+        path = analysis_image_path(bank, row, materialize=False)
+        if path:
+            yield path, row
+
+
+def _kaloscope_ready(bank):
+    from infer import bank_score_infer as score
+    cache = score._load_cache(_bank_dir(bank.id) / score.KALOSCOPE_CACHE)
+    if not cache:
+        return False
+    found = False
+    for path, row in _style_rows(bank):
+        if row.style_cluster is None:
+            continue
+        found = True
+        entry = cache.get(path)
+        if (not score._valid_style(entry) or score._cache_sig(entry) != score._file_sig(path)
+                or score._cache_hash(entry).hex() != row.analysis_fingerprint):
+            return False
+    return found
+
+
+@_serialized_bank_mutation('regroup')
+def regroup_styles(user_id, bank_id, data, *, _bank_lease=None):
+    from infer import bank_score_infer as score
+    bank = get_bank(user_id, bank_id)
+    if not bank:
+        return None
+    options = style_options(data)
+    kaloscope = options['style_engine'] == 'kaloscope'
+    cache = score._load_cache(_bank_dir(bank_id) / score.KALOSCOPE_CACHE
+                              if kaloscope else _score_cache_path(bank_id))
+    by_path = {}
+    for path, row in _style_rows(bank):
+        entry = cache.get(path)
+        if (not entry or entry[0] != 'ok' or (kaloscope and not score._valid_style(entry))
+                or score._cache_hash(entry).hex() != row.analysis_fingerprint
+                or score._is_stale(path, entry)):
+            raise ValueError('Run Score to compute missing vectors.')
+        by_path[path] = row.id
+    if not by_path:
+        raise ValueError('Run Score to compute missing vectors.')
+    k = (score._style_count(len(by_path), options['kaloscope_k']) if kaloscope
+         else style_kmeans_k())
+    clusters = (score._kmeans_style(by_path, cache, k) if k else
+                score._cluster_style(by_path, cache, thresholds()['style_threshold']))
+    bank.style_engine = options['style_engine']
+    if kaloscope:
+        bank.kaloscope_k = options['kaloscope_k']
+    if not _write_style_clusters(by_path, clusters, score._results_from_cache(by_path, cache)):
+        raise ValueError('An image changed. Run Score again.')
+    return style_groups_payload(user_id, bank_id)
+
+
 def style_groups_payload(user_id, bank_id) -> dict | None:
     """EVERY 🎨 style group, for the browser. The rail lists only the 40 biggest,
     and a k-means pass makes hundreds.
@@ -6550,7 +6616,8 @@ def style_groups_payload(user_id, bank_id) -> dict | None:
         g['preview_ids'] = [i for _k, i in sorted(g.pop('_pick'))[:_STYLE_PREVIEWS]]
         out.append(g)
     out.sort(key=lambda g: (-g['size'], g['id']))
-    return {'groups': out, 'total': len(out)}
+    return {'groups': out, 'total': len(out), 'engine': bank.style_engine,
+            'kaloscope_k': bank.kaloscope_k, 'kaloscope_ready': bool(out) and _kaloscope_ready(bank)}
 
 
 def semantic_dup_groups_payload(user_id, bank_id, offset=0, limit=50) -> dict | None:
@@ -9684,7 +9751,7 @@ def refuse_steps_for_device(device_id, steps) -> None:
         f'Untick those passes, or Run on a different device.')
 
 
-def start_score(app, user_id, bank_id, device_id=None, rescore=False):
+def start_score(app, user_id, bank_id, device_id=None, rescore=False, style=None):
     """Launch the scoring pass (LAION aesthetic + NSFW + style clustering) over
     the bank's non-rejected images. Needs the bank-scoring extra (Setup ▸ Quality
     tools). Serialized against training/vision ONLY when it will really run on
@@ -9729,7 +9796,7 @@ def start_score(app, user_id, bank_id, device_id=None, rescore=False):
              .filter(BankImage.status != 'reject').count())
     return bank_jobs.start(app, bank_id, 'score',
                            _score_job(bank_id, device_id if remote else None,
-                                      rescore),
+                                      rescore, **({'style': style} if style else {})),
                            total=total,
                            device_label=_device_label(device_id if remote else None),
                            device_id=device_id if remote else None)
@@ -9971,7 +10038,7 @@ def _write_style_clusters(by_path, clusters, results):
 
 
 @shared_pass('score')
-def _score_job(bank_id, device_id=None, rescore=False):
+def _score_job(bank_id, device_id=None, rescore=False, style=None):
     def run(job):
         import json as _json
         import sys
@@ -10021,6 +10088,8 @@ def _score_job(bank_id, device_id=None, rescore=False):
         _bank_dir(bank_id).mkdir(parents=True, exist_ok=True)
         th = thresholds()
         kmeans_k = style_kmeans_k()
+        options = style_options(style) if style is not None else {
+            'style_engine': bank.style_engine, 'kaloscope_k': bank.kaloscope_k}
         cache_path = _score_cache_path(bank_id)
         if device_id:
             # The whole pass moves to the peer as ONE job (chunking would break
@@ -10032,7 +10101,7 @@ def _score_job(bank_id, device_id=None, rescore=False):
             try:
                 data = bank_remote.run_remote_pass(
                     job, device_id, script=_SCORE_SCRIPT, by_path=by_path,
-                    extra_payload={'style_threshold': th['style_threshold'],
+                    extra_payload={**options, 'style_threshold': th['style_threshold'],
                                    'style_kmeans_k': kmeans_k,
                                    'rescore': bool(rescore)},
                     cache_path=cache_path, progress_re=_SCORE_PROGRESS_RE,
@@ -10052,6 +10121,7 @@ def _score_job(bank_id, device_id=None, rescore=False):
                 'cancel_file': str(cache_path) + '.cancel',
                 'style_threshold': th['style_threshold'],
                 'style_kmeans_k': kmeans_k,
+                **options,
                 'rescore': bool(rescore),
             })
             python = cfg.get('bank_scoring.python') or sys.executable
@@ -10138,6 +10208,9 @@ def _score_job(bank_id, device_id=None, rescore=False):
         bank_jobs.progress(job, done=0, total=0,
                            detail=f'Grouping styles · {_image_count(count)}')
         bank_jobs.set_stop_notice(job, wait='Saving style groups')
+        if style is not None and current_bank is not None:
+            current_bank.style_engine = options['style_engine']
+            current_bank.kaloscope_k = options['kaloscope_k']
         style_written = _write_style_clusters(by_path, clusters, results)
         # 🎨 Medium runs next inside this same job and stops on its own terms;
         # leaving the grouping's promise up would describe a step that is over.
@@ -10171,7 +10244,8 @@ def _score_job(bank_id, device_id=None, rescore=False):
             missing.append('aesthetic')
         if ok and any('nsfw' not in r for r in ok):
             missing.append('NSFW')
-        if kmeans_k:
+        used_kaloscope = data.get('style_engine') == 'kaloscope'
+        if kmeans_k or used_kaloscope:
             biggest = max(sizes.values(), default=0)
             grouping = (f'{len(sizes)} k-means style group(s) '
                         f'(the biggest holds {biggest} of {len(clusters)} images)')
@@ -10180,6 +10254,8 @@ def _score_job(bank_id, device_id=None, rescore=False):
                                      th['style_threshold'],
                                      '🎚 Filter thresholds ▸ style_threshold')
         detail = f'done · scored {_image_count(scored)}, ' + grouping
+        if options['style_engine'] == 'kaloscope' and not used_kaloscope:
+            detail += ' · Kaloscope unavailable, used CLIP for styles'
         if not style_written:
             detail += ' (style grouping discarded: an image changed during write-back)'
         # Where the work went. Both numbers count images HANDED to the pass, so

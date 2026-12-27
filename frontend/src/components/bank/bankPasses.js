@@ -61,7 +61,7 @@ export const BANK_PASSES = {
     label: 'Score',
     verb: 'Score',
     endpoint: 'score',
-    what: 'Aesthetics, NSFW and style groups from one CLIP pass.',
+    what: 'Aesthetics, NSFW and style groups with Kaloscope or CLIP.',
     scopes: PARTITION_REASON('The style grouping'),
     selection: PARTITION_REASON('The style grouping'),
     fixedScopeLine: 'Kept + undecided',
@@ -73,9 +73,9 @@ export const BANK_PASSES = {
     },
     settings: [
       { name: 'Style threshold (Filter thresholds ▸ style_threshold)',
-        note: 'Decides how tight the style groups are.' },
+        note: 'Controls CLIP style groups when k-means is off.' },
       { name: 'Style groups, k-means (Settings ▸ Captioning ▸ bank_style.kmeans_k)',
-        note: 'Above 0, splits the bank into exactly that many groups instead.' },
+        note: 'Above 0, sets the CLIP group count.' },
       { name: 'Bank scoring models folder + Python (Setup ▸ Quality tools)' },
       { name: 'Scoring device (CPU / GPU, resolved from this machine)',
         note: 'On the GPU the pass takes the exclusive window: ComfyUI is unloaded '
@@ -111,7 +111,7 @@ export const BANK_PASSES = {
     ],
     notHere: [
       'Which engine this Bank uses · choose it in Analyze before opening this window.',
-      'Score’s aesthetic, NSFW, visual-style and Medium results · they stay on CLIP.',
+      'Score’s aesthetic, NSFW, style and Medium results.',
     ],
     caveats: [
       'A rebuild recomputes this engine’s entire cache.',

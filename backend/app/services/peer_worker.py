@@ -605,7 +605,7 @@ class PeerWorker:
             # completes, which is exactly how the embeddings cache gets home.
             out_dir = work / 'out'
             cancel_sentinel = None
-            for key in ('cache', 'cancel_file'):
+            for key in ('cache', 'style_cache', 'cancel_file'):
                 if isinstance(stdin_payload.get(key), str) and stdin_payload[key]:
                     out_dir.mkdir(exist_ok=True)
                     local = out_dir / os.path.basename(stdin_payload[key])

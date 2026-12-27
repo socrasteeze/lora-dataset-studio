@@ -4834,9 +4834,13 @@ app already ships for its other video work.
 
 **✨ Score** always covers the whole bank — but it only *computes* what it does
 not already have. Every image it scores is written to a cache next to the bank
-(the CLIP embedding plus the aesthetic and NSFW numbers), and a relaunch reads
-that cache and pays only for the rest. On a bank that is fully scored, the pass
-does not even load the model: it goes straight to the grouping.
+(the CLIP embedding plus the aesthetic and NSFW numbers). Score caches Kaloscope
+style vectors separately. It loads each model only for missing or stale work.
+
+Open **Styles > Browse All** to choose Kaloscope or CLIP for this bank.
+**Regroup** uses the cache. **Use Kaloscope** starts Score to fill missing
+vectors. First use downloads the verified model (603 MB). If it cannot load,
+Score uses CLIP for that run and reports the fallback.
 
 So **Stop is safe**, and it is now safe in the database too. When you stop a run,
 Score finishes its current scoring batch before saving. On CUDA this is at most

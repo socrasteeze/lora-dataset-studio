@@ -2676,7 +2676,7 @@ const TOPICS = [
     ['score', 'scoring', 'stop', 'stopped', 'cancel', 'resume', 'relaunch', 'restart',
      'rerun', 're-run', 'again', 'cache', 'cached', 'skip', 'already scored',
      'lost my scores', 'starts over', 'from scratch', 'rescore', 'rescore all',
-     'recompute', 'redo', 'style groups', 'style cluster', 'aesthetic', 'nsfw',
+     'recompute', 'redo', 'style groups', 'kaloscope', 'regroup', 'style cluster', 'aesthetic', 'nsfw',
      'partial', 'interrupted', 'bank', 'triage'],
     '/bank', 'using-the-app', 'stopping-score-and-what-a-relaunch-costs'),
   action('action-grid-status-filter', 'Filter the grid by decision',

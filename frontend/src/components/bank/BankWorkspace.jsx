@@ -2297,6 +2297,12 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
         )}
         {styleBrowserOpen && (
           <StyleGroupsBrowser bankId={bankId} activeStyle={filter.style}
+            onScore={(style) => runPass('score', {}, { style })}
+            onRegroup={() => {
+              if (filter.style != null) setF({ style: null })
+              else refreshImages()
+              refreshPayload({ force: true })
+            }}
             onCompare={(id) => openComparison({ params: { style: String(id) }, kind: 'style', title: `Style Group ${id}` }).catch(() => {})}
             onSaveCollection={(id) => openGroupCollection({ style: String(id) })}
             onPick={(id) => {

@@ -3,8 +3,7 @@ embeddings, run in the DEDICATED "bank scoring" ML interpreter (torch/open_clip/
 transformers are not in the Flask venv). Same subprocess family as
 face_embed_infer.py; CUDA when available, else CPU.
 
-One CLIP embedding per image feeds THREE outputs; CUDA shares model calls across
-small batches. A mixed dump can be triaged by
+CLIP scores and optional Kaloscope style embeddings share one pass. A mixed dump can be triaged by
 "nice vs ugly", "SFW vs NSFW" and "grouped by visual style" from a single pass:
 
   * aesthetic — the LAION improved-aesthetic MLP head on the (L2-normed) CLIP
@@ -13,10 +12,8 @@ small batches. A mixed dump can be triaged by
   * nsfw      — Marqo/nsfw-image-detection-384 (a small self-contained timm/
     transformers classifier) → P(NSFW) in 0..1. A SEPARATE tiny model load, kept in
     the same subprocess so the pass stays one queued job.
-  * style     — the CLIP image embedding itself (L2-normed), cached in the .npz and
-    union-find clustered by cosine ≥ style_threshold, exactly like the face pass
-    clusters by identity — or, when style_kmeans_k > 0, spherical k-means into
-    that many groups. Cluster ids are 1-based, biggest first.
+  * style     — Kaloscope spherical k-means, or CLIP threshold/k-means
+    for legacy requests, explicit CLIP selection and fallback.
 
 Protocol (same shape as face_embed_infer.py):
   stdin  : {"images": [abs paths], "models_root": path|null,
@@ -586,6 +583,70 @@ def _incomplete(cache, path):
     return bool(entry) and entry[0] == 'ok' and (entry[1] is None or entry[2] is None)
 
 
+KALOSCOPE_CACHE = 'kaloscope_cache.npz'
+
+
+def _style_count(n, requested):
+    return requested or min(40, max(4, round(n ** .5)))
+
+
+def _valid_style(entry):
+    import numpy as np
+    return (entry is not None and entry[0] == 'ok' and entry[3].shape == (256,)
+            and np.isfinite(entry[3]).all() and entry[3].any())
+
+
+def _score_cache(path, images, peer):
+    cache = _load_cache(path)
+    if peer:
+        # The hub verified these entries before shipping. Only missing images
+        # have a downloaded path instead of their artifact name.
+        return {p: cache[os.path.basename(p)] for p in images if os.path.basename(p) in cache}
+    return cache
+
+
+def _kaloscope_groups(images, clip, cache_path, root, count, stop, rescore, peer):
+    import kaloscope
+    path = os.path.join(os.path.dirname(cache_path), KALOSCOPE_CACHE)
+    _salvage_cache(path)
+    cache = {} if rescore else _score_cache(path, images, peer)
+    order = [p for p in images if p in clip and clip[p][0] == 'ok']
+    # Score has already checked the live signatures and hashes for these rows.
+    todo = [p for p in order if not _valid_style(cache.get(p))
+            or cache[p][4:] != clip[p][4:]]
+    if todo and not stop():
+        _phase(f'Loading Kaloscope · {len(todo)} images')
+        embed = kaloscope.load(root)
+        dirty = False
+        last = time.monotonic()
+        try:
+            for start in range(0, len(todo), 8):
+                if stop():
+                    return None
+                batch = todo[start:start + 8]
+                payloads = [read_validated_bank_image(p) for p in batch]
+                for p, payload in zip(batch, payloads):
+                    if hashlib.sha256(payload).digest() != _cache_hash(clip[p]):
+                        raise ValueError('Image changed during scoring')
+                for p, vector in zip(batch, embed(payloads), strict=True):
+                    entry = ('ok', None, None, vector, _cache_sig(clip[p]), _cache_hash(clip[p]))
+                    if not _valid_style(entry):
+                        raise ValueError('Invalid Kaloscope embedding')
+                    cache[p] = entry
+                    dirty = True
+                _phase(f'Kaloscope · {start + len(batch)}/{len(todo)}')
+                if time.monotonic() - last >= CACHE_SAVE_SECONDS:
+                    _flush_cache(path, cache)
+                    last = time.monotonic()
+                    dirty = False
+        finally:
+            if dirty:
+                _flush_cache(path, cache)
+    if stop():
+        return None
+    return _kmeans_style(order, cache, _style_count(len(order), count), stop)
+
+
 def _main() -> int:
     raw = sys.stdin.read()
     try:
@@ -616,11 +677,12 @@ def _main() -> int:
     # left to do. Done even on the rescore lane, which is also where leftover
     # temporaries get swept instead of accumulating forever.
     _salvage_cache(cache_path)
-    cache = {} if rescore else _load_cache(cache_path)
+    peer = bool(req.get('style_cache'))
+    cache = {} if rescore else _score_cache(cache_path, images, peer)
     # A cached error is a failed attempt, not completed work. Retrying it must
     # not require throwing away the successful embeddings from the same run.
     todo = [p for p in images if p not in cache or cache[p][0] != 'ok'
-            or _is_stale(p, cache[p])]
+            or (not peer and _is_stale(p, cache[p]))]
     todo_set = set(todo)
     # Cached entries with a hole a head could not fill last time. Whether they are
     # really worth re-running depends on which heads load THIS time, so the list is
@@ -872,9 +934,18 @@ def _main() -> int:
     count = len(images)
     _phase(f"Grouping styles · {count} {'image' if count == 1 else 'images'}")
     stop = lambda: _cancel_requested(cancel_file)  # noqa: E731
-    clusters = (_kmeans_style(images, cache, style_kmeans_k, stop)
-                if style_kmeans_k > 0
-                else _cluster_style(images, cache, style_threshold, stop))
+    engine = req.get('style_engine', 'clip')
+    if engine == 'kaloscope':
+        try:
+            clusters = _kaloscope_groups(images, cache, cache_path, models_root,
+                                         req.get('kaloscope_k', 0), stop, rescore, peer)
+        except Exception as exc:
+            _log(f'[score] Kaloscope unavailable ({type(exc).__name__}), using CLIP')
+            engine = 'clip'
+    if engine != 'kaloscope':
+        clusters = (_kmeans_style(images, cache, style_kmeans_k, stop)
+                    if style_kmeans_k > 0
+                    else _cluster_style(images, cache, style_threshold, stop))
     if clusters is None:
         # Stopped inside the clustering — everything is scored and cached, only the
         # partition is missing. Say so instead of dying under the watchdog kill.
@@ -890,7 +961,7 @@ def _main() -> int:
     _phase(f'handing {len(results)} result(s) back to the app…')
     print(json.dumps({'ok': True, 'results': results, 'clusters': clusters,
                       'computed': computed, 'reused': reused,
-                      'head_errors': head_errors,
+                      'style_engine': engine, 'head_errors': head_errors,
                       'image_errors': image_errors, 'runtime': runtime}), file=_OUT)
     return 0
 
