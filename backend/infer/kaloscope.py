@@ -40,7 +40,11 @@ def verify_checkpoint(path):
         raise CheckpointError(invalid)
 
 
-def _backbone(state):
+def _backbone(state, target_keys):
+    # Transformers 4 exposes layers directly. Transformers 5 nests them under model.
+    layer_prefix = 'model.layer.'
+    if 'layer.0.norm1.weight' in target_keys and 'model.layer.0.norm1.weight' not in target_keys:
+        layer_prefix = 'layer.'
     weights = {}
     for key, value in state.items():
         if not key.startswith('backbone.') or key.endswith(('rope_embed.periods', 'bias_mask')):
@@ -53,7 +57,7 @@ def _backbone(state):
         for src, dest in (
             ('storage_tokens', 'embeddings.register_tokens'),
             ('patch_embed.proj', 'embeddings.patch_embeddings'),
-            ('blocks.', 'model.layer.'), ('attn.proj', 'attention.o_proj'),
+            ('blocks.', layer_prefix), ('attn.proj', 'attention.o_proj'),
             ('ls1.gamma', 'layer_scale1.lambda1'), ('ls2.gamma', 'layer_scale2.lambda1'),
             ('mlp.fc1', 'mlp.up_proj'), ('mlp.fc2', 'mlp.down_proj'),
         ):
@@ -81,7 +85,7 @@ def load(root):
         hidden_size=768, num_hidden_layers=12, num_attention_heads=12,
         intermediate_size=3072, patch_size=16, num_register_tokens=4,
         query_bias=True, key_bias=True, value_bias=True, proj_bias=True))
-    model.load_state_dict(_backbone(state))
+    model.load_state_dict(_backbone(state, model.state_dict().keys()))
     projector = nn.Sequential(nn.Linear(1536, 1536), nn.GELU(), nn.Linear(1536, 256))
     projector.load_state_dict({k.removeprefix('projector.'): v for k, v in state.items()
                                if k.startswith('projector.')})

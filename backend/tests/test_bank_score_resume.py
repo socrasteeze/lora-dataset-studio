@@ -212,6 +212,17 @@ def _images(tmp_path, spec):
     return paths
 
 
+@pytest.mark.parametrize('prefix', ['layer.', 'model.layer.'])
+def test_kaloscope_backbone_matches_dinov3_layout(prefix):
+    from infer import kaloscope
+
+    state = {'backbone.blocks.0.norm1.weight': 1, 'backbone.blocks.1.attn.proj.weight': 2,
+             'backbone.cls_token': 3}
+    expected = {prefix + '0.norm1.weight': 1, prefix + '1.attention.o_proj.weight': 2,
+                'embeddings.cls_token': 3}
+    assert kaloscope._backbone(state, expected.keys()) == expected
+
+
 def test_kaloscope_backfill_reuse_and_fallback(tmp_path, monkeypatch):
     mod = _load_child()
     import kaloscope
