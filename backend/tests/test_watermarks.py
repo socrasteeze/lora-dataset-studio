@@ -379,7 +379,7 @@ def test_clean_crops_border_and_preserves_original(app, monkeypatch):
         ds = svc.create_dataset(LOCAL_USER, 'C', 'c')
         img = _kept_image(svc, ds.id, 'wm.webp', size=(1024, 1024), bbox=[0.0, 0.0, 1.0, 0.05])
         path = svc._img_path(img)
-        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id)
+        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, allow_crop=True)
         assert err is None and counts['cropped'] == 1
         stem, ext = os.path.splitext(path)
         assert os.path.exists(f'{stem}.orig{ext}')          # original preserved
@@ -427,7 +427,7 @@ def test_clean_refuses_every_destructive_route_when_original_backup_fails(
         path = svc._img_path(img)
         before = open(path, 'rb').read()
 
-        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, method=method)
+        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, method=method, allow_crop=True)
 
         assert counts['failed'] == 1
         assert counts['cropped'] == counts['inpainted'] == counts['inpainted_klein'] == 0
@@ -796,7 +796,7 @@ def test_auto_watermark_crop_uses_exif_oriented_visual_dimensions(app, monkeypat
         svc.db.session.add(img)
         svc.db.session.commit()
 
-        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, image_ids=[img.id])
+        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, image_ids=[img.id], allow_crop=True)
 
         assert err is None and counts['cropped'] == 1
         stem, ext = os.path.splitext(path)
@@ -1219,7 +1219,7 @@ def test_clean_watermarks_subset_by_image_ids(app, monkeypatch):
         ds = svc.create_dataset(LOCAL_USER, 'C', 'c')
         a = _kept_image(svc, ds.id, 'a.webp', size=(1024, 1024), bbox=[0.0, 0.0, 1.0, 0.05])
         b = _kept_image(svc, ds.id, 'b.webp', size=(1024, 1024), bbox=[0.0, 0.0, 1.0, 0.05])
-        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, image_ids=[a.id])
+        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, image_ids=[a.id], allow_crop=True)
         assert err is None and counts['cropped'] == 1
         assert svc.db.session.get(FaceDatasetImage, a.id).watermark_state == 'cleaned'
         # b was NOT in the subset → left detected, untouched on disk
@@ -2514,7 +2514,7 @@ def test_restore_recovers_cropped_original_and_keeps_orig(app, monkeypatch):
         img = _kept_image(svc, ds.id, 'wm.webp', size=(1024, 1024), bbox=[0.0, 0.0, 1.0, 0.05])
         path = svc._img_path(img)
         before = open(path, 'rb').read()
-        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id)
+        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, allow_crop=True)
         assert err is None and counts['cropped'] == 1
         with Image.open(path) as im:
             assert im.height < 1024                       # cropped in place
@@ -2549,12 +2549,12 @@ def test_restore_then_reclean_reuses_write_once_original(app, monkeypatch):
         orig = f'{stem}.orig{ext}'
         before = open(path, 'rb').read()
 
-        assert svc.clean_watermarks(LOCAL_USER, ds.id)[0]['cropped'] == 1      # crop #1
+        assert svc.clean_watermarks(LOCAL_USER, ds.id, allow_crop=True)[0]['cropped'] == 1      # crop #1
         assert open(orig, 'rb').read() == before
         svc.restore_watermark_original(LOCAL_USER, ds.id, img.id)
         assert open(path, 'rb').read() == before
 
-        assert svc.clean_watermarks(LOCAL_USER, ds.id)[0]['cropped'] == 1      # crop #2 (detected again)
+        assert svc.clean_watermarks(LOCAL_USER, ds.id, allow_crop=True)[0]['cropped'] == 1      # crop #2 (detected again)
         assert open(orig, 'rb').read() == before                              # write-once: still the original
         svc.restore_watermark_original(LOCAL_USER, ds.id, img.id)
         assert open(path, 'rb').read() == before                              # original recovered after N cycles

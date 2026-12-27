@@ -296,7 +296,7 @@ export default function CaptioningSection({ config, setField, configDefaults }) 
         </div>
         <label className="mt-3 flex items-start gap-2 text-sm text-content">
           <input id="watermark-allow-crop" type="checkbox"
-            checked={config.watermark?.allow_crop !== false}
+            checked={config.watermark?.allow_crop === true}
             onChange={(e) => setField('watermark', 'allow_crop', e.target.checked)}
             className="mt-0.5" />
           <span>

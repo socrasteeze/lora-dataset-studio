@@ -643,11 +643,11 @@ DEFAULTS = {
     # Watermark inpainting (simple-lama-inpainting, extra ML). Dedicated key so a
     # user can override it, but defaults empty -> reuse the same ML interpreter as
     # rembg/insightface (masks.python) then sys.executable. Never imported in-process.
-    # allow_crop (default True = the shipped behaviour): when False the auto-routing
+    # allow_crop (default False): when False the auto-routing
     # NEVER crops a border mark — it repaints it instead (LaMa/Klein per the chosen
     # engine). A persisted user preference (Settings ▸ Watermark inpainting AND the
     # batch Clean bar both edit it); the review lightbox can still override it per image.
-    'watermark': {'python': '', 'device': 'auto', 'allow_crop': True},  # auto|cuda|cpu
+    'watermark': {'python': '', 'device': 'auto', 'allow_crop': False},  # auto|cuda|cpu
     # 🧽 The KLEIN clean's own three dials, on BOTH surfaces (bank panel and the
     # dataset Clean bar write the same keys through, exactly like the scan dials
     # next to them). Its own section rather than three more keys under

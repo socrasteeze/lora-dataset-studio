@@ -103,7 +103,7 @@ test('lightbox offers a per-image crop/inpaint choice only when a safe crop exis
   // canCrop is gated on a border crop being available AND no manual zones.
   assert.match(lightbox, /const canCrop = Boolean\(item\) && !manual && item\.watermark_route === 'crop'/);
   // The choice defaults to the persisted preference and resolves to useCrop.
-  assert.match(lightbox, /caps\?\.watermark_allow_crop !== false/);
+  assert.match(lightbox, /caps\?\.watermark_allow_crop === true/);
   assert.match(lightbox, /const useCrop = canCrop &&/);
   // The Method group only renders when a crop is actually on the table.
   assert.match(lightbox, /\{canCrop && !\(oc && oc\.terminal\) && \(/);
@@ -128,7 +128,7 @@ test('workspace + hook thread allow_crop through clean, and the batch bar toggle
   assert.match(hook, /const cleanWatermarkImages = useCallback\(async \(ids, method, allowCrop\)/);
   assert.match(hook, /typeof allowCrop === 'boolean' \? \{ allow_crop: allowCrop \}/);
   // The batch bar exposes + persists the same "Allow auto-crop" preference.
-  assert.match(workspace, /const allowAutoCrop = caps\.watermark_allow_crop !== false/);
+  assert.match(workspace, /const allowAutoCrop = caps\.watermark_allow_crop === true/);
   assert.match(workspace, /config: \{ watermark: \{ allow_crop: Boolean\(value\) \} \}/);
   assert.match(workspace, /aria-checked=\{allowAutoCrop\}/);
 });

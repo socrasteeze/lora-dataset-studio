@@ -178,7 +178,7 @@ export default function WatermarkReviewLightbox({ datasetId, queue, initialImage
   // — and drives both the planned-action label and the LaMa-needed gating below.
   const canCrop = Boolean(item) && !manual && item.watermark_route === 'crop';
   const cropChoice = item ? cropChoiceById[item.id] : undefined;
-  const defaultUseCrop = caps?.watermark_allow_crop !== false;
+  const defaultUseCrop = caps?.watermark_allow_crop === true;
   const useCrop = canCrop && (cropChoice ? cropChoice === 'crop' : defaultUseCrop);
   const effectiveRoute = !item || manual
     ? null

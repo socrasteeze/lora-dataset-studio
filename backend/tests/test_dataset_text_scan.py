@@ -403,7 +403,7 @@ class TestCleanTargetDataset:
         ds, text_id, mark_id = self._mixed_dataset(app, client, monkeypatch)
         self._arm_fill(monkeypatch)
         with app.app_context():
-            counts, err = svc.clean_watermarks('local', ds, target='watermark')
+            counts, err = svc.clean_watermarks('local', ds, target='watermark', allow_crop=True)
         assert err is None
         assert counts['cropped'] == 1 and counts['text_filled'] == 0
         assert _row(app, text_id)['watermark_state'] == 'detected'

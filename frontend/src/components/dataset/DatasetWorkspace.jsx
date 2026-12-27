@@ -412,7 +412,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
   // batch Clean bar shows the SAME setting and writes it through here, so there's one
   // source of truth: Clean then reads it server-side. Best-effort — a failed save leaves
   // the toggle where it was and tells the user, never silently diverging from Settings.
-  const allowAutoCrop = caps.watermark_allow_crop !== false;
+  const allowAutoCrop = caps.watermark_allow_crop === true;
   const setWatermarkAllowCrop = useCallback(async (value) => {
     setSavingAllowCrop(true);
     try {

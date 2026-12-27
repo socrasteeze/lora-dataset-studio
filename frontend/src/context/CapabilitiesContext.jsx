@@ -25,7 +25,7 @@ const EMPTY_CAPS = {
   python: { version: '', ml_supported: true, ml_range: '3.10-3.12' },
   masks: false,
   watermark_inpaint: false,
-  watermark_allow_crop: true,
+  watermark_allow_crop: false,
   training_visible: false,
   cloud_training: false,
   studio_visible: false,

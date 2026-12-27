@@ -2,15 +2,13 @@
 and the review lightbox's per-image crop-vs-inpaint override. Kept in its own module
 (test_watermarks.py is large and often touched in parallel).
 
-The point of the feature: a border mark used to be CROPPED with no say from the user.
-With allow_crop off (Settings, the batch bar, or a per-image "force inpaint") the same
-mark is REPAINTED instead — nothing else about the routing changes, and the shipped
-default (crop allowed) is preserved everywhere it isn't explicitly overridden.
+Auto-crop is off by default. An explicit override or saved preference can enable it.
 """
 import io
 import json
 import os
 
+import pytest
 from PIL import Image
 
 
@@ -66,8 +64,9 @@ def test_route_non_border_mark_unaffected_by_allow_crop(app):
 
 # --- clean_watermarks (LaMa mocked) ----------------------------------------
 
-def test_clean_border_mark_inpainted_not_cropped_when_disallowed(app, monkeypatch):
-    """allow_crop=False: the border mark is REPAINTED in place (LaMa) — the file keeps its
+@pytest.mark.parametrize("options", [{}, {"allow_crop": False}], ids=["default", "disabled"])
+def test_clean_border_mark_inpainted_not_cropped_when_disallowed(app, monkeypatch, options):
+    """With Auto-crop off, LaMa repaints the border mark in place. The file keeps its
     original dimensions (never a crop) and the .orig is preserved for restore."""
     from app.services import face_dataset_service as svc
     from app.services import watermark_lama
@@ -86,7 +85,7 @@ def test_clean_border_mark_inpainted_not_cropped_when_disallowed(app, monkeypatc
         ds = svc.create_dataset(LOCAL_USER, 'C', 'c')
         img = _kept_image(svc, ds.id, 'wm.webp', size=(1024, 1024), bbox=[0.0, 0.0, 0.3, 0.05])
         path = svc._img_path(img)
-        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, allow_crop=False)
+        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, **options)
         assert err is None and counts['inpainted'] == 1 and counts['cropped'] == 0
         assert seen['bbox'] == [0.0, 0.0, 0.3, 0.05]
         with Image.open(path) as im:
@@ -96,8 +95,8 @@ def test_clean_border_mark_inpainted_not_cropped_when_disallowed(app, monkeypatc
         assert svc.db.session.get(FaceDatasetImage, img.id).watermark_state == 'cleaned'
 
 
-def test_clean_default_still_crops_border(app, monkeypatch):
-    """Default (allow_crop unset -> persisted preference, shipped True): unchanged crop."""
+def test_clean_explicit_allow_crop_crops_border(app, monkeypatch):
+    """An explicit crop request overrides the disabled default."""
     from app.services import face_dataset_service as svc
     from app.services import watermark_lama
     from app.config import LOCAL_USER
@@ -109,7 +108,7 @@ def test_clean_default_still_crops_border(app, monkeypatch):
         ds = svc.create_dataset(LOCAL_USER, 'C', 'c')
         img = _kept_image(svc, ds.id, 'wm.webp', size=(1024, 1024), bbox=[0.0, 0.0, 0.3, 0.05])
         path = svc._img_path(img)
-        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id)       # allow_crop=None
+        counts, err = svc.clean_watermarks(LOCAL_USER, ds.id, allow_crop=True)
         assert err is None and counts['cropped'] == 1
         with Image.open(path) as im:
             assert im.height < 1024                                 # cropped
@@ -193,15 +192,15 @@ def test_payload_exposes_route_nocrop_for_border_marks(app):
         assert by_name['clean.webp']['watermark_route_nocrop'] is None
 
 
-def test_config_default_allow_crop_true(app):
+def test_config_default_allow_crop_false(app):
     from app import config as cfg
     with app.app_context():
-        assert cfg.get('watermark.allow_crop') is True
+        assert cfg.get('watermark.allow_crop') is False
 
 
 def test_capabilities_exposes_allow_crop(app, monkeypatch):
     from app import capabilities, config as cfg
     with app.app_context():
-        assert capabilities.probe(force=True)['watermark_allow_crop'] is True
-        cfg.save_config({'watermark': {'allow_crop': False}})
         assert capabilities.probe(force=True)['watermark_allow_crop'] is False
+        cfg.save_config({'watermark': {'allow_crop': True}})
+        assert capabilities.probe(force=True)['watermark_allow_crop'] is True
