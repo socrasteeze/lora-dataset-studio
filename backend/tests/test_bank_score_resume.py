@@ -9,12 +9,14 @@ The child is exercised in-process against stub torch/open_clip modules — that 
 what makes "how many images were embedded" observable at all, and it keeps the
 suite free of a 1 GB model download.
 """
+import hashlib
 import importlib.util
 import io
 import json
 import os
 import pathlib
 import sys
+import threading
 import types
 
 import pytest
@@ -223,6 +225,64 @@ def test_kaloscope_backbone_matches_dinov3_layout(prefix):
     assert kaloscope._backbone(state, expected.keys()) == expected
 
 
+def test_kaloscope_prefetch_keeps_order(tmp_path, monkeypatch):
+    mod = _load_child()
+    import kaloscope
+    paths = [str(i) for i in range(17)]
+    clip = {p: ('ok', None, None, None, '', hashlib.sha256(p.encode()).digest())
+            for p in paths}
+    next_batch = threading.Event()
+    batches = []
+
+    def prepare(payload):
+        if payload == b'0':
+            assert next_batch.wait(5)
+        if payload == b'8':
+            next_batch.set()
+        return int(payload)
+
+    def embed(items):
+        batches.append(items)
+        return np.eye(256, dtype='float32')[items]
+
+    monkeypatch.setattr(mod, 'read_validated_bank_image', str.encode)
+    monkeypatch.setattr(kaloscope, 'load', lambda root: (prepare, embed))
+    mod._kaloscope_groups(paths, clip, str(tmp_path / 'score.npz'), None, 2,
+                          lambda: False, True, False)
+    assert batches == [list(range(8)), list(range(8, 16)), [16]]
+    cache = mod._load_cache(tmp_path / mod.KALOSCOPE_CACHE)
+    assert [cache[p][3].argmax() for p in paths] == list(range(17))
+
+
+def test_kaloscope_resident_retries_load_and_rechecks_hash(tmp_path, monkeypatch):
+    mod = _load_child()
+    import kaloscope
+    import model_memo
+    monkeypatch.setattr(model_memo, 'ENABLED', True)
+    monkeypatch.setattr(model_memo, '_MODELS', {})
+    loads = []
+
+    def load(root):
+        loads.append(root)
+        if len(loads) == 1:
+            raise OSError('offline')
+        return pytest.fail, pytest.fail
+
+    def score(root):
+        clip = {'0': ('ok', None, None, None, '', hashlib.sha256(b'old').digest())}
+        mod._kaloscope_groups(['0'], clip, str(tmp_path / 'score.npz'), root, 2,
+                              lambda: False, True, False)
+
+    monkeypatch.setattr(kaloscope, 'load', load)
+    monkeypatch.setattr(mod, 'read_validated_bank_image', lambda p: b'changed')
+    with pytest.raises(OSError, match='offline'):
+        score('a')
+    for root in ('a', 'a', 'b'):
+        with pytest.raises(ValueError, match='Image changed during scoring'):
+            score(root)
+    assert loads == ['a', 'a', 'b']
+
+
 def test_kaloscope_backfill_reuse_and_fallback(tmp_path, monkeypatch):
     mod = _load_child()
     import kaloscope
@@ -239,7 +299,7 @@ def test_kaloscope_backfill_reuse_and_fallback(tmp_path, monkeypatch):
         batches.append(len(payloads))
         return np.eye(len(payloads), 256, dtype='float32')
 
-    monkeypatch.setattr(kaloscope, 'load', lambda root: embed)
+    monkeypatch.setattr(kaloscope, 'load', lambda root: (bytes, embed))
     for _ in range(2):
         _, data = _run_child(mod, monkeypatch, req)
         assert data['style_engine'] == 'kaloscope' and data['computed'] == 0
@@ -258,7 +318,7 @@ def test_kaloscope_backfill_reuse_and_fallback(tmp_path, monkeypatch):
     assert data['ok'] and data['style_engine'] == 'clip'
     assert data['style_fallback_reason'] == 'Kaloscope failed, used CLIP for styles'
     assert data['clusters'] == original['clusters'] and len(calls) == 2
-    monkeypatch.setattr(kaloscope, 'load', lambda root: embed)
+    monkeypatch.setattr(kaloscope, 'load', lambda root: (bytes, embed))
     _run_child(mod, monkeypatch, req)
     assert batches == [2, 1]
 
@@ -320,7 +380,7 @@ def test_peer_backfills_only_missing_styles(tmp_path, monkeypatch):
         batches.append(len(payloads))
         return np.eye(len(payloads), 256, dtype='float32')
 
-    monkeypatch.setattr(kaloscope, 'load', lambda root: embed)
+    monkeypatch.setattr(kaloscope, 'load', lambda root: (bytes, embed))
     _, result = _run_child(mod, monkeypatch, {
         'images': ['first.jpg', paths[1]], 'cache': cache, 'style_cache': style,
         'style_engine': 'kaloscope'})

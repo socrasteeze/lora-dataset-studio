@@ -104,10 +104,10 @@ def load(root):
             return transform(Image.alpha_composite(white, image).convert('RGB'))
 
     @torch.inference_mode()
-    def embed(payloads):
-        batch = torch.stack([prepare(data) for data in payloads]).to(device)
+    def embed(prepared):
+        batch = torch.stack(prepared).to(device)
         tokens = model(pixel_values=batch).last_hidden_state
         pooled = torch.cat((tokens[:, 0], tokens[:, 5:].mean(1)), dim=1)
         return nn.functional.normalize(projector(pooled), dim=1).cpu().numpy()
 
-    return embed
+    return prepare, embed

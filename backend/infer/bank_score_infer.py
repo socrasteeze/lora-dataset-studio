@@ -616,19 +616,29 @@ def _kaloscope_groups(images, clip, cache_path, root, count, stop, rescore, peer
             or cache[p][4:] != clip[p][4:]]
     if todo and not stop():
         _phase(f'Loading Kaloscope · {len(todo)} images')
-        embed = kaloscope.load(root)
+        prepare, embed = memo(('kaloscope', root), lambda: kaloscope.load(root))
+
+        def decode(p):
+            payload = read_validated_bank_image(p)
+            if hashlib.sha256(payload).digest() != _cache_hash(clip[p]):
+                raise ValueError('Image changed during scoring')
+            return prepare(payload)
+
+        batch_size = 8
+        pool = ThreadPoolExecutor(max_workers=batch_size)
+        pending = deque()
         dirty = False
         last = time.monotonic()
         try:
-            for start in range(0, len(todo), 8):
+            for start in range(0, len(todo), batch_size):
                 if stop():
                     return None
-                batch = todo[start:start + 8]
-                payloads = [read_validated_bank_image(p) for p in batch]
-                for p, payload in zip(batch, payloads):
-                    if hashlib.sha256(payload).digest() != _cache_hash(clip[p]):
-                        raise ValueError('Image changed during scoring')
-                for p, vector in zip(batch, embed(payloads), strict=True):
+                batch = todo[start:start + batch_size]
+                # Queue one batch ahead and consume futures in image order.
+                for p in todo[start + len(pending):start + 2 * batch_size]:
+                    pending.append(pool.submit(decode, p))
+                prepared = [pending.popleft().result() for _ in batch]
+                for p, vector in zip(batch, embed(prepared), strict=True):
                     entry = ('ok', None, None, vector, _cache_sig(clip[p]), _cache_hash(clip[p]))
                     if not _valid_style(entry):
                         raise ValueError('Invalid Kaloscope embedding')
@@ -640,6 +650,7 @@ def _kaloscope_groups(images, clip, cache_path, root, count, stop, rescore, peer
                     last = time.monotonic()
                     dirty = False
         finally:
+            pool.shutdown(cancel_futures=True)
             if dirty:
                 _flush_cache(path, cache)
     if stop():
