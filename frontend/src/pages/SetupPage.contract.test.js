@@ -19,6 +19,10 @@ import { readFileSync } from 'node:fs'
 
 const source = readFileSync(new URL('./SetupPage.jsx', import.meta.url), 'utf8')
 
+test('Quality tools offers the managed Kaloscope download and repair', () => {
+  assert.match(source, /<InstallRunner action="kaloscope_model" /)
+})
+
 test('the Ollama step offers a conscious way out, and persists it', () => {
   // The panel and its button, asserted as FACTS rather than as literal text: the
   // provider name became an expression when LM Studio arrived, and a contract that

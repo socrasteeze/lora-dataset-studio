@@ -935,12 +935,17 @@ def _main() -> int:
     _phase(f"Grouping styles · {count} {'image' if count == 1 else 'images'}")
     stop = lambda: _cancel_requested(cancel_file)  # noqa: E731
     engine = req.get('style_engine', 'clip')
+    style_fallback_reason = None
     if engine == 'kaloscope':
+        from kaloscope import CheckpointError
+
         try:
             clusters = _kaloscope_groups(images, cache, cache_path, models_root,
                                          req.get('kaloscope_k', 0), stop, rescore, peer)
         except Exception as exc:
             _log(f'[score] Kaloscope unavailable ({type(exc).__name__}), using CLIP')
+            style_fallback_reason = (str(exc) if isinstance(exc, CheckpointError)
+                                     else 'Kaloscope failed, used CLIP for styles')
             engine = 'clip'
     if engine != 'kaloscope':
         clusters = (_kmeans_style(images, cache, style_kmeans_k, stop)
@@ -961,7 +966,8 @@ def _main() -> int:
     _phase(f'handing {len(results)} result(s) back to the app…')
     print(json.dumps({'ok': True, 'results': results, 'clusters': clusters,
                       'computed': computed, 'reused': reused,
-                      'style_engine': engine, 'head_errors': head_errors,
+                      'style_engine': engine, 'style_fallback_reason': style_fallback_reason,
+                      'head_errors': head_errors,
                       'image_errors': image_errors, 'runtime': runtime}), file=_OUT)
     return 0
 

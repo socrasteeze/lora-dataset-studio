@@ -1134,6 +1134,15 @@ def create_app(config_object=None):
             response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
         return response
 
+    @app.get('/manifest.webmanifest')
+    def manifest():
+        return send_from_directory(FRONTEND_DIST, 'manifest.webmanifest',
+                                   mimetype='application/manifest+json')
+
+    @app.get('/icons/<filename>')
+    def icons(filename):
+        return send_from_directory(FRONTEND_DIST / 'icons', filename)
+
     @app.after_request
     def _gzip_response(resp):
         if (resp.status_code not in (200, 304) or 'Content-Encoding' in resp.headers

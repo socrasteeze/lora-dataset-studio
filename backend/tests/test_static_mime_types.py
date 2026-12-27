@@ -50,6 +50,27 @@ def _one_asset(suffix):
     pytest.skip(f'no {suffix} asset in frontend/dist/assets')
 
 
+def test_pwa_static_routes(client, tmp_path, monkeypatch):
+    monkeypatch.setattr('app.FRONTEND_DIST', tmp_path)
+    assert client.get('/manifest.webmanifest').status_code == 404
+    (tmp_path / 'manifest.webmanifest').write_text('{}', encoding='utf-8')
+    (tmp_path / 'plugin-build.json').write_text('{}', encoding='utf-8')
+    icons = tmp_path / 'icons'
+    icons.mkdir()
+    (icons / 'icon-192.png').write_bytes(b'\x89PNG\r\n\x1a\n')
+
+    manifest = client.get('/manifest.webmanifest')
+    assert manifest.status_code == 200
+    assert manifest.headers['Content-Type'] == 'application/manifest+json'
+    assert manifest.get_json() == {}
+    icon = client.get('/icons/icon-192.png')
+    assert icon.status_code == 200 and icon.mimetype == 'image/png'
+    for url in ('/icons/unknown.png', '/unknown.txt', '/plugin-build.json',
+                '/icons/../manifest.webmanifest', '/icons/%2e%2e%2fmanifest.webmanifest',
+                '/icons/%2e%2e%5cmanifest.webmanifest'):
+        assert client.get(url).status_code == 404
+
+
 # --------------------------------------------------------------------------
 # 1. gessyoo's scenario, end to end
 # --------------------------------------------------------------------------

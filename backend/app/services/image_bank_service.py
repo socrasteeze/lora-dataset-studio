@@ -10255,7 +10255,8 @@ def _score_job(bank_id, device_id=None, rescore=False, style=None):
                                      '🎚 Filter thresholds ▸ style_threshold')
         detail = f'done · scored {_image_count(scored)}, ' + grouping
         if options['style_engine'] == 'kaloscope' and not used_kaloscope:
-            detail += ' · Kaloscope unavailable, used CLIP for styles'
+            reason = data.get('style_fallback_reason') or 'Kaloscope unavailable, used CLIP for styles'
+            detail += ' · ' + reason
         if not style_written:
             detail += ' (style grouping discarded: an image changed during write-back)'
         # Where the work went. Both numbers count images HANDED to the pass, so

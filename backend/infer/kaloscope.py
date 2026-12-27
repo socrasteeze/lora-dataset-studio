@@ -3,42 +3,41 @@ import hashlib
 import io
 import os
 from pathlib import Path
-import shutil
-import tempfile
-from urllib.request import urlopen
 
-_URL = 'https://huggingface.co/heathcliff01/Kaloscope3.0-preview/resolve/main/best.pt'
-_SHA256 = 'c370c49c7a7c1a68b2942b8b3aab080c25384a67c9d652d2005e15c8ab8860dd'
+CHECKPOINT_DEST = ('kaloscope-3.0', 'best.pt')
+CHECKPOINT_BYTES = 602927635
+CHECKPOINT_SHA256 = 'c370c49c7a7c1a68b2942b8b3aab080c25384a67c9d652d2005e15c8ab8860dd'
 
 
-def _verify(path):
-    if path.stat().st_size != 602927635:
-        raise ValueError('Wrong Kaloscope checkpoint size')
-    digest = hashlib.sha256()
-    with path.open('rb') as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b''):
-            digest.update(block)
-    if digest.hexdigest() != _SHA256:
-        raise ValueError('Wrong Kaloscope checkpoint hash')
+class CheckpointError(ValueError):
+    """A checkpoint problem with a short, path-free message."""
 
 
-def _checkpoint(root):
+def checkpoint_path(root):
     base = Path(root) if root else Path(__file__).resolve().parents[2] / 'data' / 'models'
-    folder = base.resolve() / 'kaloscope-3.0'
-    if folder.drive.lower() == 'c:':
-        raise ValueError('Kaloscope requires a non-system model directory')
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / 'best.pt'
-    if path.exists():
-        _verify(path)
-    else:
-        with tempfile.TemporaryDirectory(dir=folder) as tmp:
-            part = Path(tmp) / 'best.pt'
-            with urlopen(_URL, timeout=60) as response, part.open('wb') as out:
-                shutil.copyfileobj(response, out, 1024 * 1024)
-            _verify(part)
-            os.replace(part, path)
+    path = base.resolve().joinpath(*CHECKPOINT_DEST)
+    drive = path.resolve().drive.rsplit('\\', 1)[-1]
+    system_drive = os.environ.get('SystemDrive') or 'C:'
+    if drive.lower() == system_drive.lower():
+        raise CheckpointError('Kaloscope needs a model folder off the system drive')
     return path
+
+
+def verify_checkpoint(path):
+    invalid = 'Kaloscope model is damaged, run Setup'
+    try:
+        if path.stat().st_size != CHECKPOINT_BYTES:
+            raise CheckpointError(invalid)
+        digest = hashlib.sha256()
+        with path.open('rb') as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b''):
+                digest.update(block)
+    except FileNotFoundError as exc:
+        raise CheckpointError('Kaloscope model missing, run Setup') from exc
+    except OSError as exc:
+        raise CheckpointError('Kaloscope model cannot be read') from exc
+    if digest.hexdigest() != CHECKPOINT_SHA256:
+        raise CheckpointError(invalid)
 
 
 def _backbone(state):
@@ -68,13 +67,16 @@ def _backbone(state):
 
 
 def load(root):
+    path = checkpoint_path(root)
+    verify_checkpoint(path)
+
     import torch
     from torch import nn
     from torchvision import transforms
     from transformers import DINOv3ViTConfig, DINOv3ViTModel
     from PIL import Image, ImageOps
 
-    state = torch.load(_checkpoint(root), map_location='cpu', weights_only=False)['model']
+    state = torch.load(path, map_location='cpu', weights_only=False)['model']
     model = DINOv3ViTModel(DINOv3ViTConfig(
         hidden_size=768, num_hidden_layers=12, num_attention_heads=12,
         intermediate_size=3072, patch_size=16, num_register_tokens=4,

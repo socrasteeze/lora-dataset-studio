@@ -245,10 +245,45 @@ def test_kaloscope_backfill_reuse_and_fallback(tmp_path, monkeypatch):
         paths[0]: mod._load_cache(tmp_path / mod.KALOSCOPE_CACHE)[paths[0]]})
     _, data = _run_child(mod, monkeypatch, req)
     assert data['ok'] and data['style_engine'] == 'clip'
+    assert data['style_fallback_reason'] == 'Kaloscope failed, used CLIP for styles'
     assert data['clusters'] == original['clusters'] and len(calls) == 2
     monkeypatch.setattr(kaloscope, 'load', lambda root: embed)
     _run_child(mod, monkeypatch, req)
     assert batches == [2, 1]
+
+
+@pytest.mark.parametrize('checkpoint', [None, b'bad'])
+def test_kaloscope_worker_falls_back_offline(tmp_path, monkeypatch, checkpoint):
+    mod = _load_child()
+    import kaloscope
+
+    root = tmp_path / 'models'
+    if checkpoint is not None:
+        path = kaloscope.checkpoint_path(root)
+        path.parent.mkdir(parents=True)
+        path.write_bytes(checkpoint)
+        monkeypatch.setattr(kaloscope, 'CHECKPOINT_BYTES', len(checkpoint))
+    calls = []
+
+    def refuse(*args, **kwargs):
+        calls.append('network')
+        raise AssertionError('Kaloscope must load only local weights')
+
+    monkeypatch.setattr('urllib.request.urlopen', refuse)
+    monkeypatch.setattr('requests.get', refuse)
+    _install_stubs(monkeypatch, mod, [])
+    rc, result = _run_child(mod, monkeypatch, {
+        'images': _images(tmp_path, {'one.jpg': 40}),
+        'cache': str(tmp_path / 'score_cache.npz'),
+        'models_root': str(root),
+        'style_engine': 'kaloscope',
+    })
+    assert rc == 0 and result['style_engine'] == 'clip'
+    reason = 'missing' if checkpoint is None else 'is damaged'
+    assert result['style_fallback_reason'] == f'Kaloscope model {reason}, run Setup'
+    assert not calls
+    if checkpoint is None:
+        assert not root.exists()
 
 
 def test_peer_backfills_only_missing_styles(tmp_path, monkeypatch):
@@ -585,6 +620,22 @@ def scoring_available(monkeypatch):
     monkeypatch.setattr(capabilities, 'probe_bank_scoring',
                         lambda: {'ok': True, 'detail': ''})
     monkeypatch.setattr(capabilities, 'bank_scoring_gpu_available', lambda: False)
+
+
+def test_score_report_includes_kaloscope_fallback(client, tmp_path, monkeypatch, scoring_available):
+    from app.services import image_bank_service as banks
+
+    bank_id = _mkbank(client, tmp_path, {'one.jpg': _flat(30)})
+    script = _fake_child(
+        tmp_path,
+        'out = {"ok": True, "computed": 1, "reused": 0, "style_engine": "clip",\n'
+        '       "style_fallback_reason": "Kaloscope model missing, run Setup",\n'
+        '       "results": {p: {"state": "ok", "aesthetic": 5.0, "nsfw": 0.2} for p in images},\n'
+        '       "clusters": {p: 1 for p in images}}')
+    monkeypatch.setattr(banks, '_SCORE_SCRIPT', script)
+    assert client.post(f'/api/bank/{bank_id}/score', json={}).status_code == 202
+    detail = client.get(f'/api/bank/{bank_id}').get_json()['activity']['detail']
+    assert 'Kaloscope model missing, run Setup' in detail
 
 
 def test_stopping_writes_the_computed_scores_and_leaves_style_alone(

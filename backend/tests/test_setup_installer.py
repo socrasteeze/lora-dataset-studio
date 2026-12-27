@@ -563,6 +563,67 @@ def test_run_model_download_skips_when_already_present(app, tmp_path, monkeypatc
     assert any('already present' in l for l in setup_installer._runs['klein_lora']['log'])
 
 
+@pytest.mark.parametrize('repair', [False, True])
+def test_kaloscope_setup_preserves_verified_weights_or_repairs_them(app, tmp_path, monkeypatch, repair):
+    import hashlib
+    from app import config, setup_installer as installer
+
+    action = 'kaloscope_model'
+    spec = installer.model_download_spec(action)
+    assert spec['dest'] == ('kaloscope-3.0', 'best.pt')
+    assert spec['expected_bytes'] == 602927635
+    assert spec['sha256'] == 'c370c49c7a7c1a68b2942b8b3aab080c25384a67c9d652d2005e15c8ab8860dd'
+    assert installer.known_action(action)
+    assert installer._worker_for(action) is installer._run_model_download
+
+    payload = b'PK\x03\x04' + bytes(range(32))
+    digest = hashlib.sha256(payload).hexdigest()
+    monkeypatch.setattr(installer.kaloscope, 'CHECKPOINT_BYTES', len(payload))
+    monkeypatch.setattr(installer.kaloscope, 'CHECKPOINT_SHA256', digest)
+    monkeypatch.setitem(installer._MODEL_DOWNLOADS, action,
+                        {**spec, 'expected_bytes': len(payload), 'sha256': digest})
+    root = tmp_path / 'scoring-models'
+    path = root.joinpath(*spec['dest'])
+    path.parent.mkdir(parents=True)
+    original = payload[::-1] if repair else payload
+    path.write_bytes(original)
+    mtime = path.stat().st_mtime_ns
+    calls = []
+
+    def get(url, **kwargs):
+        calls.append(url)
+        assert path.read_bytes() == original
+        return _FakeGet(payload=payload)(url, **kwargs)
+
+    monkeypatch.setattr(installer.requests, 'get', get)
+    with app.app_context():
+        config.save_config({'bank_scoring': {'models_root': str(root)}})
+        assert installer._download_dest_path(action) == str(path)
+        installer._check_download_precondition(action)
+        assert installer._run_model_download(action) == 0
+    assert calls == ([spec['url']] if repair else [])
+    assert path.read_bytes() == payload
+    assert not path.with_suffix('.pt.part').exists()
+    if not repair:
+        assert path.stat().st_mtime_ns == mtime
+
+
+def test_kaloscope_setup_rejects_windows_system_drive(monkeypatch):
+    from pathlib import PureWindowsPath
+    from app import setup_installer as installer
+
+    class ResolvedWindowsPath(PureWindowsPath):
+        def resolve(self):
+            return self
+
+    monkeypatch.setattr(installer.kaloscope, 'Path', ResolvedWindowsPath)
+    monkeypatch.setenv('SystemDrive', 'C:')
+    for root in ('C:/models', '//?/C:/models'):
+        monkeypatch.setattr(installer.cfg, 'get', lambda key: root)
+        with pytest.raises(installer.Precondition, match='off the system drive'):
+            installer._download_dest_path('kaloscope_model')
+
+
 def test_a_file_that_cannot_be_loaded_is_replaced_not_skipped(app, tmp_path, monkeypatch):
     """The dead end reported by zigzag4794 (Discord).
 

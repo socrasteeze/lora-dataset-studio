@@ -291,12 +291,6 @@
     "github.com"
    ]
   },
-  "backend/infer/kaloscope.py": {
-   "calls": 1,
-   "hosts": [
-    "huggingface.co"
-   ]
-  },
   "backend/infer/wd14_infer.py": {
    "calls": 1,
    "hosts": []

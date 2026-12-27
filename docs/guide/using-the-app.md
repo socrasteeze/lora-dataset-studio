@@ -4839,8 +4839,9 @@ style vectors separately. It loads each model only for missing or stale work.
 
 Open **Styles > Browse All** to choose Kaloscope or CLIP for this bank.
 **Regroup** uses the cache. **Use Kaloscope** starts Score to fill missing
-vectors. First use downloads the verified model (603 MB). If it cannot load,
-Score uses CLIP for that run and reports the fallback.
+vectors. To install the model (603 MB), open **Setup > Quality tools** and click
+**Download or repair Kaloscope**. If the model cannot load, Score uses CLIP for
+that run and reports why.
 
 So **Stop is safe**, and it is now safe in the database too. When you stop a run,
 Score finishes its current scoring batch before saving. On CUDA this is at most

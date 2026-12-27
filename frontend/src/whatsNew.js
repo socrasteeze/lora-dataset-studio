@@ -85,6 +85,18 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-26-pwa-install-icons',
+    date: '2026-12-26',
+    title: 'Use the LDS icon on your home screen',
+    blurb: 'The web app now serves its install manifest and home screen icons.',
+  },
+  {
+    id: '2026-12-26-kaloscope-setup',
+    date: '2026-12-26',
+    title: 'Prepare Kaloscope for offline scoring',
+    blurb: 'Download or repair Kaloscope in Setup > Quality tools. Score explains why it uses CLIP if Kaloscope fails.',
+  },
+  {
     id: '2026-12-26-kaloscope-styles',
     date: '2026-12-26',
     title: 'Group bank images by art style',

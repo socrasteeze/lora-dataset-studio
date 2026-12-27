@@ -929,7 +929,7 @@ const TOPICS = [
   setupStep('setup-quality', 'quality', 'Install the optional ML helpers',
     ['face scoring', 'face similarity', 'insightface', 'person masks', 'masks', 'rembg',
      'watermark inpainting', 'lama', 'inpaint', 'bank scoring', 'ml extras', 'install',
-     'reinstall', 'repair', 'optional helpers',
+     'reinstall', 'repair', 'optional helpers', 'kaloscope', 'kaloscope model',
      'wd14', 'tagger', 'image tagging', 'booru', 'danbooru', 'onnx', 'tag model',
      'watermark detector', 'detector', 'siglip', 'siglip2', 'grounding dino',
      'faster watermark', 'watermark speed', 'find watermarks faster',

@@ -63,8 +63,10 @@ import sys
 import tempfile
 import threading
 import time
+from pathlib import Path
 
 import requests
+from infer import kaloscope
 
 from . import capabilities
 from . import config as cfg
@@ -318,7 +320,16 @@ _DESIREX = {
     'sha256': '6d56eeab33cadb9dd9cf5733dae2d91881cded161fac97094ab55cf7fce80f37',
 }
 
-_MODEL_DOWNLOADS = {'krea_desirex': _DESIREX, **_KLEIN_DOWNLOADS, **_KREA_DOWNLOADS, **_SEEDVR2_DOWNLOADS,
+_KALOSCOPE = {
+    'url': 'https://huggingface.co/heathcliff01/Kaloscope3.0-preview/resolve/main/best.pt',
+    'dest': kaloscope.CHECKPOINT_DEST,
+    'expected_bytes': kaloscope.CHECKPOINT_BYTES,
+    'sha256': kaloscope.CHECKPOINT_SHA256,
+    'min_free_gb': 0.7,
+}
+
+_MODEL_DOWNLOADS = {'krea_desirex': _DESIREX, 'kaloscope_model': _KALOSCOPE,
+                    **_KLEIN_DOWNLOADS, **_KREA_DOWNLOADS, **_SEEDVR2_DOWNLOADS,
                     **_CAMERA_DOWNLOADS, **_H3_DOWNLOADS, **_STUDIO_DOWNLOADS}
 
 # Custom-node packs the app can install itself. The first git-cloned
@@ -1098,8 +1109,12 @@ def _comfyui_root() -> str:
 
 
 def _download_dest_path(action) -> str:
-    """Absolute destination for a model download, under the validated ComfyUI
-    models root."""
+    """Absolute destination for a managed model download."""
+    if action == 'kaloscope_model':
+        try:
+            return str(kaloscope.checkpoint_path(cfg.get('bank_scoring.models_root')))
+        except kaloscope.CheckpointError as exc:
+            raise Precondition(str(exc)) from exc
     spec = model_download_spec(action)
     root = _comfyui_root()
     models_root = os.path.join(root, 'models')
@@ -1175,6 +1190,9 @@ def _check_download_precondition(action):
     try:
         free_gb = shutil.disk_usage(probe).free / 1e9
         if free_gb < spec['min_free_gb']:
+            if (action == 'kaloscope_model' and os.path.isfile(dest)
+                    and not _unloadable_reason(action, dest, spec)):
+                return
             raise Precondition(f'not enough disk space: {free_gb:.1f} GB free, '
                                f"~{spec['min_free_gb']} GB needed for this file")
     except OSError:
@@ -2606,6 +2624,9 @@ def _verify_downloaded_model(action, dest, spec, provider='hf') -> bool:
             except OSError:
                 pass
             return False
+        if action == 'kaloscope_model':
+            # Kaloscope is a PyTorch archive. The pinned hash verifies it.
+            return True
     try:
         from .services import model_integrity
         res = model_integrity.validate_model_file(dest, min_bytes=spec.get('min_bytes'))
@@ -2694,6 +2715,12 @@ def _unloadable_reason(action, path, spec):
     too short to satisfy), which is a file no loader can open under any
     circumstances. Advisory `too_small` is the user's business. A failing checker
     is never grounds to condemn either — no answer means keep."""
+    if action == 'kaloscope_model':
+        try:
+            kaloscope.verify_checkpoint(Path(path))
+        except kaloscope.CheckpointError as exc:
+            return str(exc)
+        return None
     try:
         if os.path.getsize(path) in spec.get('superseded_bytes', ()):
             return 'superseded model revision; download the current official file'
@@ -3822,12 +3849,12 @@ def _run_primary_download(action) -> int:
         _append(action, f'already present ({variant}) · an earlier build is '
                         'installed and still resolves; skipping download')
         return 0
-    if _download_present_in_extra(action):
+    if action != 'kaloscope_model' and _download_present_in_extra(action):
         _drop_condemned(action, condemned)
         _append(action, 'already available via a configured extra_model_paths.yaml root - skipping download')
         return 0
     # An older selectable identity LoRA does not satisfy a v2 install.
-    if action != 'krea_identity_lora' and _krea_asset_already_installed(action):
+    if action not in ('krea_identity_lora', 'kaloscope_model') and _krea_asset_already_installed(action):
         _drop_condemned(action, condemned)
         _append(action, 'already installed · the engine already resolves this asset from a '
                         'file you have; skipping download')

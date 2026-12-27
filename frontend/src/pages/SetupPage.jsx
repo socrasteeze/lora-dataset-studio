@@ -1163,6 +1163,9 @@ export default function SetupPage() {
                 </div>
               )
             })}
+            <div className="lds-section py-3 [&_button]:min-h-11 lg:[&_button]:min-h-0">
+              <InstallRunner action="kaloscope_model" buttonLabel="Download or repair Kaloscope" />
+            </div>
           </div>
           <details className="lds-section py-2">
             <summary className="cursor-pointer text-xs text-content-subtle hover:text-content">

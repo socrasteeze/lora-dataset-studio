@@ -1,6 +1,6 @@
 > [!WARNING]
 
-This fork runs local generation and training. Image Sources adds operator-started acquisition through gallery-dl, yt-dlp and configured local extractors. Online publishing, Civitai model browsing and in-app update APIs remain disabled. Setup downloads require an explicit action. Bank Score can fetch Kaloscope on first use. Other runtime models must already be present. See [Offline Workflows](docs/OFFLINE_WORKFLOWS.md).
+This fork runs local generation and training. Image Sources adds operator-started acquisition through gallery-dl, yt-dlp and configured local extractors. Online publishing, Civitai model browsing and in-app update APIs remain disabled. Setup downloads require an explicit action. Bank Score uses local Kaloscope weights. See [Offline Workflows](docs/OFFLINE_WORKFLOWS.md).
 > **No affiliation with loradataset.com.** That website is not operated, endorsed, or supported by the LoRA Dataset Studio team. Any payments made to that service do not support this project. Use this repository and the links provided here to find our official downloads and community channels.
 
 # LoRA Dataset Studio V2
