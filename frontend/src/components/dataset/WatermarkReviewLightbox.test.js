@@ -136,7 +136,7 @@ test('Bank review restores only the displayed cleaned image through undo', () =>
   assert.match(bankLightbox, /const canRestore = img\?\.watermark_state === 'cleaned'/);
   assert.match(bankLightbox, /watermark\/undo`, \{ image_ids: \[id\] \}/);
   assert.match(bankLightbox, /canRestore && e\.key\.toLowerCase\(\) === 'r'\) \{\s*e\.preventDefault\(\)\s*restoreOriginal\(\)/);
-  assert.match(bankLightbox, /↩ Restore original/);
+  assert.match(bankLightbox, /↩ Restore Original/);
   assert.match(bankLightbox, /const restoreBlock = img\?\.watermark_clean_in_place \? sourceWriteBlock : null/);
   assert.match(bankLightbox, /if \(restoreBlock\) \{\s*setError\(restoreBlock\)\s*return/);
   assert.match(bankLightbox, /onClick=\{restoreOriginal\} disabled=\{controlsBusy \|\| !!restoreBlock\}/);
