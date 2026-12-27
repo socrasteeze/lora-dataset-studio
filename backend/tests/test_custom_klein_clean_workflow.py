@@ -257,6 +257,30 @@ def test_picker_never_walks_the_selected_parents(tmp_path, monkeypatch):
     assert inspected == selected
 
 
+def test_dataset_klein_uses_shared_workflow_and_reports_gpu(app, tmp_path, workflow, monkeypatch):
+    from app.services import dataset_activity, face_dataset_service as datasets
+    from test_watermarks import _kept_image
+
+    calls = []
+
+    def inpaint(user_id, path, boxes, **kwargs):
+        calls.append((kwargs['custom_path'], dataset_activity.get(dataset_id)['detail']))
+        return True, None
+
+    monkeypatch.setattr(capabilities, 'probe_comfyui', lambda: {'ok': True})
+    monkeypatch.setattr(klein, 'inpaint_watermark_klein', inpaint)
+    with app.app_context():
+        path = _configure(workflow, tmp_path)
+        dataset_id = datasets.create_dataset('local', 'Clean sample', 'clean-sample').id
+        _kept_image(datasets, dataset_id, 'sample.webp', bbox=[0.35, 0.35, 0.45, 0.45])
+        counts, error = datasets.clean_watermarks('local', dataset_id, method='klein')
+
+    assert error is None and counts['inpainted_klein'] == 1
+    (custom_path, detail), = calls
+    assert custom_path == str(path)
+    assert 'Klein' in detail and 'GPU' in detail and 'CPU' not in detail
+
+
 def test_dataset_custom_clean_skips_builtin_preflight(client, app, tmp_path, workflow, mock_comfy):
     from app.services import face_dataset_service as datasets
 

@@ -11182,12 +11182,13 @@ def clean_watermarks(user_id, dataset_id, image_ids=None, device='cpu', method='
         if not keh.klein_model_on_disk(klein_model):
             raise keh.KleinModelGone(klein_model)
 
-    # Persistent progress indicator (survives a page reload). The device is included
-    # so the UI can honestly state whether ComfyUI is paused for the GPU pass.
-    device_label = 'GPU' if device == 'cuda' else 'CPU'
+    if method == 'klein':
+        detail = 'Cleaning with Klein on GPU…'
+    else:
+        device_label = 'GPU' if device == 'cuda' else 'CPU'
+        detail = f'Preparing cleanup and applying direct edits on {device_label}…'
     token = dataset_activity.begin(
-        dataset_id, 'watermark_clean', total=len(rows),
-        detail=f'Preparing cleanup and applying direct edits on {device_label}…')
+        dataset_id, 'watermark_clean', total=len(rows), detail=detail)
     try:
         lama_pending, text_pending, error, vanished = _wm_route_images(
             user_id, row_ids, token, method, allow_crop, lama_ok,

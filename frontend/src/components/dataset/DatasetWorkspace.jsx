@@ -27,6 +27,7 @@ import QuickSetDialog from './QuickSetDialog.jsx';
 import { datasetBusyReason } from './datasetBusyReason.js';
 import KleinModelSetting from '../shared/KleinModelSetting';
 import KleinCleanOptions from '../shared/KleinCleanOptions';
+import KleinCleanWorkflowPicker from '../shared/KleinCleanWorkflowPicker';
 import KleinCompareDialog from '../shared/KleinCompareDialog';
 import SmallImageRescueReview from './SmallImageRescueReview';
 import CaptionToolsBar from './CaptionToolsBar';
@@ -343,6 +344,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
   const [labImage, setLabImage] = useState(null);
   const [installInpaintOpen, setInstallInpaintOpen] = useState(false);  // LaMa installation panel
   const [watermarkMethod, setWatermarkMethod] = useState('lama');  // Batch inpainting engine: lama | klein
+  const [workflowSelected, setWorkflowSelected] = useState(null);
   const [kleinCompareOpen, setKleinCompareOpen] = useState(false); // Compare models before the batch.
   const [kleinCompareState, setKleinCompareState] = useState({ choices: [], stored: null });
   /* What 🧽 Clean aims at: every flagged page ('all'), only the 🔤 text-flagged
@@ -1662,6 +1664,15 @@ export default function DatasetWorkspace({ ds, onBack }) {
                         className={SEGMENT_CLASS}>
                         🚩 Marks
                       </button>
+                    </div>
+                  )}
+                  {watermarkMethod === 'klein' && (
+                    <div className="col-span-full min-w-0">
+                      <KleinCleanWorkflowPicker selected={workflowSelected} onSelected={setWorkflowSelected}
+                        disabled={ds.busy} onSaved={() => {
+                          setKleinCompareOpen(false);
+                          refreshCaps(true, { background: true });
+                        }} />
                     </div>
                   )}
                   {/* A clean OVERWRITES the image, so the model that repaints it is

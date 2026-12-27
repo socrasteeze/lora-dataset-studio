@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-27-dataset-klein-workflow',
+    date: '2026-12-27',
+    title: 'Choose the shared Klein workflow in Curation',
+    blurb: 'Dataset and Bank use the same workflow for text and watermark cleanup. Klein progress now shows GPU.',
+  },
+  {
     id: '2026-12-27-bank-pass-launch',
     date: '2026-12-27',
     title: 'Queue a Bank pass without waiting for the grid',

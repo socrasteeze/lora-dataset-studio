@@ -85,6 +85,18 @@ test('Bank lists clean workflows and writes the same key Settings uses', () => {
   assert.match(settings, /setField\('watermark_clean', 'custom_workflow', value\)/)
 })
 
+test('Dataset shows the shared workflow picker only for Klein and refreshes after save', () => {
+  const dataset = read(SURFACES.dataset)
+  assert.match(dataset, /import KleinCleanWorkflowPicker from '\.\.\/shared\/KleinCleanWorkflowPicker'/)
+  const bar = dataset.slice(dataset.indexOf('aria-label="Watermark inpaint method"'),
+    dataset.indexOf('ds.cleanWatermarks('))
+  assert.match(bar, /watermarkMethod === 'klein' && \(\s*<div className="col-span-full[^"]*">\s*<KleinCleanWorkflowPicker\b/)
+  const picker = bar.match(/<KleinCleanWorkflowPicker\b[\s\S]*?\/>/)?.[0] ?? ''
+  assert.match(picker, /selected=\{workflowSelected\} onSelected=\{setWorkflowSelected\}/)
+  assert.match(picker, /disabled=\{ds\.busy\}/)
+  assert.match(picker, /onSaved=\{[\s\S]*?refreshCaps\(true, \{ background: true \}\)/)
+})
+
 test('custom clean hides the built-in model on both surfaces', () => {
   assert.match(read(SURFACES.bank),
     /method === 'klein' && !customWorkflow && \([\s\S]*?<KleinModelSetting\b/)
