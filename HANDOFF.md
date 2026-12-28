@@ -863,6 +863,24 @@ On 2026-12-23, upstream's default branch was v2 at bb1715a5b6c3ae278ef1fb9aeeeb8
 | 180b8b381, 284f31d90, 99d84139d, fef491a1e, 8140e3d72 | SKIP-BUILD. |
 
 Decision: no ports yet; record only. The candidates wait for the owner's pick, with those of 2026-12-13, 2026-12-16, 2026-12-20 and 2026-12-22. No tests, lint or build ran; nothing changed but this file. Do not merge upstream/v1 or upstream/v2. A later review starts after `bb1715a5b`.
+
+On 2026-12-27, upstream's default branch was v2 at cb77e566bf39ea51805e04ddd361767c5fd40e80. v1 remained 3fe3d4f0e29e28de583a6e22bce886c35e5ecd3f. The review started after bb1715a5b on fork `main` at 51c60d606. The window has 23 commits, no merges. Source diffs were read for b9c8c52e5, a799ca3e9, 5c69e03b7 and f8af4119e; the rest was classified from messages and file lists.
+
+| Upstream commits | Class and evidence |
+|---|---|
+| b9c8c52e5 | CANDIDATE, recommended. PORT + DIVERGENCE. The fork has the bug: `_sanitize_incoming_config` drops only `server.access_token` and merges every other known section, so restoring a full backup replaces this machine's folders, ComfyUI address and plugin settings, and can turn `server.require_token` off. Upstream restores a checked list of portable preferences. The list needs the fork's own sections, and `full_backup.py` already differs. |
+| f8af4119e, 3e5de391b | CANDIDATE, recommended. filelock 4.3.1, react-router 8.5.1 and vite 6.4.6. The GitHub advisory database lists open advisories for the versions the fork pins (4.2.10, 8.3.0, 6.4.5). Several react-router ones concern server rendering, and the vite one its development server; neither runs in normal use. Needs a new lockfile, a bundle and the compatibility table in `plugins/compatibility.py`. |
+| a799ca3e9, ddd4eb358 | CANDIDATE, small. An import checkbox that keeps photos the duplicate check would skip. The fork passes `dedupe=True` in all three import paths. Divergence 10 for its help topic, and the fork's import and upload queue differ. |
+| 5c69e03b7 | CANDIDATE, small, with 69b821d12 of 2026-12-16. On a ComfyUI portable without the template gallery media, `pip check` always fails and blocks a node pack install. The fork runs the same check. |
+| 1034157b3 | SKIP. Upstream retires its Live plugin because renting a GPU for it stopped working. The fork's `live` 1.0.2 runs a local channel. Consequence: upstream will not fix it any more. |
+| b2925bba0 | SKIP. An SDK call that lists pictures a plugin finishes on its own in the Gallery, made for 360 Panorama, which the fork does not ship. |
+| 740286a1d, a897b8a69 | REJECT. Divergence 12: the 360 Panorama store plugin. |
+| 667bb61c3 | SKIP. Setup and guide wording. |
+| 6a4aba45f, e86cde38b, ca81bdac7 | REJECT. README member, store and rental text, and `docs/site`. |
+| cd6fda304, 8e275bf1a, 82386742b, 0504fc68a | REJECT. Version: upstream `release:` bumps. |
+| f0b10b6b9, a32b75e8a, 88b17e167, 8eaecd213, cb77e566b | SKIP-BUILD. |
+
+Decision: no ports yet; record only. The candidates wait for the owner's pick, with those of 2026-12-13, 2026-12-16, 2026-12-20, 2026-12-22 and 2026-12-23. No tests, lint or build ran; nothing changed but this file. Do not merge upstream/v1 or upstream/v2. A later review starts after `cb77e566b`.
 ## Performance: bank navigation speed (added 2026-11-18)
 
 ### Problem
