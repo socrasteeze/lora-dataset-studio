@@ -1372,7 +1372,8 @@ def dataset_caption(dataset_id):
         return _map_error(e)
     return jsonify({'ok': True, 'captioned': n, 'stopped': stopped, 'engines': engines,
                     'skipped': int(outcome.get('skipped') or 0),
-                    'skipped_reason': outcome.get('skipped_reason') or ''})
+                    'skipped_reason': outcome.get('skipped_reason') or '',
+                    'txt_failed': outcome.get('txt_failed', 0)})
 
 
 @bp.post('/dataset/<int:dataset_id>/caption/cancel')
@@ -2418,13 +2419,14 @@ def dataset_captions_replace(dataset_id):
     data = request.get_json(silent=True) or {}
     if not svc.get_dataset(LOCAL_USER, dataset_id):
         return jsonify({'error': 'not found'}), 404
+    outcome = {}
     try:
         n = svc.replace_in_captions(LOCAL_USER, dataset_id,
                                     data.get('find'), data.get('replace') or '',
-                                    mode=data.get('mode') or 'text')
+                                    mode=data.get('mode') or 'text', outcome=outcome)
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
-    return jsonify({'ok': True, 'changed': n})
+    return jsonify({'ok': True, 'changed': n, **outcome})
 
 
 @bp.post('/dataset/<int:dataset_id>/captions/add-tag')
@@ -2436,13 +2438,15 @@ def dataset_captions_add_tag(dataset_id):
         return jsonify({'error': 'JSON body must be an object'}), 400
     if not svc.get_dataset(LOCAL_USER, dataset_id):
         return jsonify({'error': 'not found'}), 404
+    outcome = {}
     try:
-        counts = svc.add_tag_to_captions(LOCAL_USER, dataset_id, data.get('ids'), data.get('tag'))
+        counts = svc.add_tag_to_captions(LOCAL_USER, dataset_id, data.get('ids'), data.get('tag'),
+                                          outcome=outcome)
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
     except Exception as e:
         return _map_error(e)
-    return jsonify({'ok': True, **counts})
+    return jsonify({'ok': True, **counts, **outcome})
 
 
 @bp.post('/dataset/<int:dataset_id>/captions/write-files')
@@ -2498,11 +2502,12 @@ def dataset_images_batch(dataset_id):
         return jsonify({'error': str(e)}), 400
     if not svc.get_dataset(LOCAL_USER, dataset_id):
         return jsonify({'error': 'not found'}), 404
+    outcome = {}
     try:
-        n = svc.batch_image_action(LOCAL_USER, dataset_id, ids, action)
+        n = svc.batch_image_action(LOCAL_USER, dataset_id, ids, action, outcome=outcome)
     except Exception as e:
         return _map_error(e)
-    return jsonify({'ok': True, 'affected': n})
+    return jsonify({'ok': True, 'affected': n, **outcome})
 
 
 @bp.post('/dataset/<int:dataset_id>/purge')
@@ -2519,8 +2524,9 @@ def dataset_image_caption(image_id):
     # caption_short only touched when the key is present (the expanded editor sends it);
     # the inline long-caption textarea omits it so it can't wipe an existing short.
     kwargs = {'short': data['caption_short']} if 'caption_short' in data else {}
-    ok = svc.set_image_caption(LOCAL_USER, image_id, data.get('caption', ''), **kwargs)
-    return (jsonify({'ok': True}), 200) if ok else (jsonify({'error': 'not found'}), 404)
+    outcome = {}
+    ok = svc.set_image_caption(LOCAL_USER, image_id, data.get('caption', ''), outcome=outcome, **kwargs)
+    return (jsonify({'ok': True, **outcome}), 200) if ok else (jsonify({'error': 'not found'}), 404)
 
 
 @bp.post('/dataset/image/<int:image_id>/crop')

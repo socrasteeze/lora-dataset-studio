@@ -85,6 +85,12 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2026-12-30-dataset-caption-txt-sync',
+    date: '2026-12-30',
+    title: 'Train from the dataset folder without a separate Write TXT step',
+    blurb: 'When you caption, re-caption or edit a kept image, its TXT file updates with the saved trigger and caption. Clearing the caption removes the TXT file.',
+  },
+  {
     id: '2026-12-27-dataset-mobile-image-controls',
     date: '2026-12-27',
     title: 'Reach dataset image controls in fewer rows',

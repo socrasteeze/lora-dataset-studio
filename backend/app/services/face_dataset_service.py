@@ -39,7 +39,7 @@ from ..models import (CanvasImageNode, CanvasLanePlacement, CanvasNodePosition, 
 from .. import config as cfg
 from ..engines.registry import (api_ids as api_engine_ids, ids as known_engine_ids,
                                local_ids as local_engine_ids)
-from . import (bank_transfer_metadata, caption_origin, dataset_activity,
+from . import (bank_transfer_metadata, caption_origin, caption_sidecar, dataset_activity,
                image_encoding, reference_edit_jobs,
                scene_captions, trash)
 from .dataset_storage import dataset_path, ensure_dataset_dir
@@ -2540,7 +2540,7 @@ _UNSET = object()
 
 
 @_serialize_dataset_image_ingest
-def set_image_caption(user_id, image_id, caption, short=_UNSET):
+def set_image_caption(user_id, image_id, caption, short=_UNSET, *, outcome=None):
     """Save one image's long caption; optionally its short variant. `short` defaults to a
     sentinel so a caller that only edits the long caption (the inline grid textarea) never
     wipes an existing short — only the expanded editor passes `short` to touch it.
@@ -2555,11 +2555,12 @@ def set_image_caption(user_id, image_id, caption, short=_UNSET):
     img = _owned_image(user_id, image_id)
     if not img:
         return False
+    ds = get_dataset(user_id, img.dataset_id)
     caption_origin.stamp(img, _cap_caption(caption) or None, caption_origin.ASSERTED)
     if short is not _UNSET:
         caption_origin.stamp(img, _cap_caption(short) or None, caption_origin.ASSERTED,
                              field='caption_short')
-    db.session.commit()
+    _commit_caption_changes(ds, [img], outcome)
     return True
 
 
@@ -4542,7 +4543,7 @@ def _import_backup_zipfile(user_id: int, z: zipfile.ZipFile):
 
 
 @_serialize_dataset_ingest
-def replace_in_captions(user_id, dataset_id, find, replace, mode='text'):
+def replace_in_captions(user_id, dataset_id, find, replace, mode='text', *, outcome=None):
     """Bulk-edit the captions of KEPT images (the ones that train). Two modes:
 
     - 'text': whole-word replace, CASE-INSENSITIVE — the same match rule as the
@@ -4570,7 +4571,7 @@ def replace_in_captions(user_id, dataset_id, find, replace, mode='text'):
     rows = (FaceDatasetImage.query
             .filter_by(dataset_id=dataset_id, status='keep')
             .filter(FaceDatasetImage.caption.isnot(None)).all())
-    changed = 0
+    changed = []
     for img in rows:
         old = img.caption or ''
         if mode == 'text':
@@ -4599,14 +4600,14 @@ def replace_in_captions(user_id, dataset_id, find, replace, mode='text'):
             # when a model wrote the sentence it started from: cleaning a term out
             # of 200 captions is exactly the work a later forced pass must not undo.
             caption_origin.stamp(img, new, caption_origin.ASSERTED)
-            changed += 1
+            changed.append(img)
     if changed:
-        db.session.commit()
-    return changed
+        _commit_caption_changes(ds, changed, outcome)
+    return len(changed)
 
 
 @_serialize_dataset_ingest
-def add_tag_to_captions(user_id, dataset_id, image_ids, tag):
+def add_tag_to_captions(user_id, dataset_id, image_ids, tag, *, outcome=None):
     """Append one tag to the captions of SELECTED images (the grid's multi-select).
 
     A caption already holding the tag as a whole comma-separated entry (trimmed,
@@ -4631,6 +4632,7 @@ def add_tag_to_captions(user_id, dataset_id, image_ids, tag):
         rows.extend(FaceDatasetImage.query
                     .filter_by(dataset_id=dataset_id)
                     .filter(FaceDatasetImage.id.in_(ids[i0:i0 + 500])).all())
+    changed = []
     for img in rows:
         old = (img.caption or '').strip()
         if not old:
@@ -4645,9 +4647,10 @@ def add_tag_to_captions(user_id, dataset_id, image_ids, tag):
             counts['too_long'] += 1
             continue
         caption_origin.stamp(img, new, caption_origin.ASSERTED)
-        counts['added'] += 1
-    if counts['added']:
-        db.session.commit()
+        changed.append(img)
+    counts['added'] = len(changed)
+    if changed:
+        _commit_caption_changes(ds, changed, outcome)
     return counts
 
 
@@ -4694,7 +4697,7 @@ def triage_images(user_id, dataset_id, image_ids, action, threshold):
 
 
 @_serialize_dataset_ingest
-def batch_image_action(user_id, dataset_id, image_ids, action):
+def batch_image_action(user_id, dataset_id, image_ids, action, *, outcome=None):
     """Apply one whitelisted action to a set of this dataset's images in one call
     (the grid's multi-select). Ownership is checked once on the dataset; ids that
     don't belong to it (or don't exist) are silently skipped, so a stale selection
@@ -4743,7 +4746,10 @@ def batch_image_action(user_id, dataset_id, image_ids, action):
         for img in rows:
             if img.status == 'keep':
                 _unkeep_parent_for_kept_improvement(img)
-    db.session.commit()
+    if action == 'clear_caption':
+        _commit_caption_changes(ds, rows, outcome)
+    else:
+        db.session.commit()
     return n
 
 
@@ -8091,7 +8097,7 @@ def _cc_store_joy_drafts(ds, refine_targets, remaining, jc_errors, concept_desc,
             continue
         caption_origin.stamp(img, _cap_caption(_with_camera_pose_phrase(img, final)),
                              engine)
-        db.session.commit()
+        _commit_caption_changes(ds, [img], outcome)
         n += 1
         _writer(report, engine)
     return n, vanished, spared
@@ -8099,7 +8105,7 @@ def _cc_store_joy_drafts(ds, refine_targets, remaining, jc_errors, concept_desc,
 
 def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
                           concept_desc, extra_instructions, force,
-                          spare_asserted, token, report, cleaner, format_rule, engine):
+                          spare_asserted, token, report, cleaner, format_rule, engine, outcome):
     """Qwen refine of each Joy draft with the direct-Qwen and Joy-draft
     fallbacks and the ban-list enforcement. Moved verbatim from
     _caption_concept; stops at an image boundary on cancel and returns the
@@ -8184,14 +8190,14 @@ def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
                 # an origin describing a sentence that no longer exists.
                 if force and (img.caption or ''):
                     caption_origin.stamp(img, '', None)
-                    db.session.commit()
+                    _commit_caption_changes(ds, [img], outcome)
                 logger.info('caption concept: no usable caption for image %s '
                             '-> left blank', image_id)
                 dataset_activity.bump(token)
                 continue
         caption_origin.stamp(img, _cap_caption(_with_camera_pose_phrase(img, final)),
                              origin)
-        db.session.commit()
+        _commit_caption_changes(ds, [img], outcome)
         n += 1
         _writer(report, writer)
         dataset_activity.bump(token)
@@ -8199,7 +8205,7 @@ def _cc_refine_joy_drafts(ds, refine_targets, describe, leak_re, cap_prompt,
 
 
 def _cc_direct_captions(ds, remaining, describe, leak_re, cap_prompt,
-                        concept_desc, force, spare_asserted, token, report, cleaner):
+                        concept_desc, force, spare_asserted, token, report, cleaner, outcome):
     """Direct-Qwen caption of the images JoyCaption never drafted. Moved
     verbatim from _caption_concept; same cancel/deltas contract as the
     refine loop."""
@@ -8232,13 +8238,13 @@ def _cc_direct_captions(ds, remaining, describe, leak_re, cap_prompt,
         if _usable_caption(cap):
             caption_origin.stamp(img, _cap_caption(_with_camera_pose_phrase(img, cap)),
                                  caption_origin.OLLAMA)
-            db.session.commit()
+            _commit_caption_changes(ds, [img], outcome)
             n += 1
             _writer(report, CAPTION_WRITER_OLLAMA)
         else:
             if force and (img.caption or ''):
                 caption_origin.stamp(img, '', None)
-                db.session.commit()
+                _commit_caption_changes(ds, [img], outcome)
             logger.info('caption concept: no usable direct caption for image '
                         '%s -> left blank', image_id)
         dataset_activity.bump(token)
@@ -8382,13 +8388,14 @@ def _caption_concept(ds, force, backend, token=None, image_ids=None,
         try:
             rn, rv, rs = _cc_refine_joy_drafts(
                 ds, refine_targets, describe, leak_re, cap_prompt, concept_desc,
-                extra_instructions, force, spare_asserted, token, report, cleaner, format_rule, engine)
+                extra_instructions, force, spare_asserted, token, report, cleaner, format_rule,
+                engine, outcome)
             n += rn
             vanished += rv
             spared += rs
             dn, dv, ds_ = _cc_direct_captions(
                 ds, remaining, describe, leak_re, cap_prompt, concept_desc,
-                force, spare_asserted, token, report, cleaner)
+                force, spare_asserted, token, report, cleaner, outcome)
             n += dn
             vanished += dv
             spared += ds_
@@ -8563,7 +8570,7 @@ def _store_wd14_dataset_captions(ds, todo, *, token, dataset_id, force,
         caption_origin.stamp(
             img, _cap_caption(_with_camera_pose_phrase(img, cleaned)),
             caption_origin.WD14)
-        db.session.commit()
+        _commit_caption_changes(ds, [img], outcome)
         n += 1
         _writer(report, CAPTION_WRITER_WD14)
     if report is not None:
@@ -8754,7 +8761,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                     return False
                 caption_origin.stamp(
                     img, _cap_caption(_with_camera_pose_phrase(img, cleaned)), engine)
-                db.session.commit()
+                _commit_caption_changes(ds, [img], outcome)
                 n += 1
                 _writer(report, engine)
                 return True
@@ -8884,7 +8891,7 @@ def caption_images(user_id, dataset_id, force=False, mode=None, image_ids=None, 
                         caption_origin.stamp(
                             img, _cap_caption(_with_camera_pose_phrase(img, cleaned)),
                             caption_origin.OLLAMA)
-                        db.session.commit()
+                        _commit_caption_changes(ds, [img], outcome)
                         n += 1
                         _writer(report, CAPTION_WRITER_OLLAMA)
                     dataset_activity.bump(token)   # image handled (captioned or not)
@@ -13538,7 +13545,7 @@ def build_export_zip(user_id: int, dataset_id: int) -> bytes:
 
 
 def _caption_file_text(ds, caption, trigger):
-    """Prefix explicit TXT output once without editing the stored caption."""
+    """Prefix TXT output once without editing the stored caption."""
     cap = style_content_caption(ds, caption)
     if not cap:
         return ''
@@ -13551,6 +13558,68 @@ def _caption_file_text(ds, caption, trigger):
     return f'{trigger}, {cap}' if cap else trigger
 
 
+def _caption_file_trigger(trigger):
+    if trigger is None:
+        trigger = ''
+    if not isinstance(trigger, str):
+        raise ValueError('Enter a trigger word before writing caption files.')
+    trigger = trigger.strip()
+    if trigger and (len(trigger) > 60 or len(trigger.splitlines()) != 1
+                    or any(ord(c) < 32 or ord(c) == 127 for c in trigger)):
+        raise ValueError('Use a trigger of 1 to 60 characters on one line.')
+    return trigger
+
+
+def _sync_caption_file(ds, folder, filename, caption, trigger):
+    """Mirror one kept image. Only an empty caption removes an existing TXT."""
+    image_path = os.path.join(folder, filename)
+    if os.path.basename(filename) != filename or not os.path.isfile(image_path):
+        return 'missing'
+    path = caption_sidecar.sidecar_path_for(image_path)
+    body = _caption_file_text(ds, caption, trigger)
+    if body:
+        caption_sidecar.write_text_atomic(path, body)
+        return 'written'
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        return 'empty'
+    return 'removed'
+
+
+def _commit_caption_changes(ds, images, outcome=None):
+    """Commit first, then publish only the changed kept captions, even mid-pass."""
+    # Snapshot before commit expires the rows. A bulk edit needs no per-image reload.
+    pending = [(img.filename, img.caption) for img in images
+               if getattr(img, 'filename', None) and img.status == 'keep']
+    if not pending:
+        db.session.commit()
+        return
+    # Serialize publication with manual edits and Write TXT, never with inference.
+    with _dataset_ingest_lock(ds.user_id, ds.id):
+        db.session.commit()
+        try:
+            trigger = _caption_file_trigger(ds.trigger_word)
+            folder = dataset_path(ds.id)
+        except (OSError, ValueError):
+            failed = len(pending)
+        else:
+            failed = 0
+            for filename, caption in pending:
+                try:
+                    result = _sync_caption_file(ds, folder, filename, caption, trigger)
+                except (OSError, UnicodeError):
+                    failed += 1
+                    continue
+                if result == 'missing':
+                    failed += 1
+        if failed:
+            logger.warning('Dataset %s: failed to sync %s caption files', ds.id, failed)
+            if outcome is not None:
+                outcome['txt_failed'] = outcome.get('txt_failed', 0) + failed
+
+
+@_serialize_dataset_ingest
 def write_caption_files(user_id, dataset_id, trigger_word=None) -> dict:
     """Write kept-image TXT captions with an optional trigger for every kind.
 
@@ -13561,39 +13630,23 @@ def write_caption_files(user_id, dataset_id, trigger_word=None) -> dict:
     ds = get_dataset(user_id, dataset_id)
     if not ds:
         raise ValueError('dataset not found')
-    trigger = ds.trigger_word if trigger_word is None else trigger_word
-    if trigger is None:
-        trigger = ''
-    if not isinstance(trigger, str):
-        raise ValueError('Enter a trigger word before writing caption files.')
-    trigger = trigger.strip()
-    if trigger and (len(trigger) > 60 or len(trigger.splitlines()) != 1
-                    or any(ord(c) < 32 or ord(c) == 127 for c in trigger)):
-        raise ValueError('Use a trigger of 1 to 60 characters on one line.')
+    trigger = _caption_file_trigger(ds.trigger_word if trigger_word is None else trigger_word)
     kept = (FaceDatasetImage.query.filter_by(dataset_id=dataset_id, status='keep')
             .order_by(FaceDatasetImage.id.asc()).all())
+    folder = dataset_path(ds.id)
     written = skipped_uncaptioned = removed_stale = 0
     for img in kept:
-        if not img.filename or not os.path.exists(_img_path(img)):
-            continue                       # nothing on disk to sit next to
-        stem = os.path.splitext(os.path.basename(img.filename))[0]
-        sidecar = os.path.join(_dataset_dir(dataset_id), f'{stem}.txt')
-        if not (img.caption or '').strip():
-            if os.path.isfile(sidecar):
-                os.remove(sidecar)
-                removed_stale += 1
-            skipped_uncaptioned += 1
+        if not img.filename:
             continue
-        body = _caption_file_text(ds, img.caption, trigger)
-        if not body:                      # legacy Style caption = internal id only
-            if os.path.isfile(sidecar):
-                os.remove(sidecar)
-                removed_stale += 1
+        try:
+            result = _sync_caption_file(ds, folder, img.filename, img.caption, trigger)
+        except (OSError, UnicodeError) as exc:
+            raise RuntimeError('Could not update TXT files. Check folder access and retry.') from exc
+        if result == 'written':
+            written += 1
+        elif result in ('removed', 'empty'):
             skipped_uncaptioned += 1
-            continue
-        with open(sidecar, 'w', encoding='utf-8', newline=None if trigger else '') as fh:
-            fh.write(body)
-        written += 1
+            removed_stale += result == 'removed'
     return {'ok': True, 'written': written,
             'skipped_uncaptioned': skipped_uncaptioned,
             'removed_stale': removed_stale}

@@ -232,9 +232,9 @@ before a dataset is saved. Model file names live under `quick_set` in
    that describes a trait currently set to Omit (face/eyes/skin, and by default
    hair). ⚙️ Options lets you Describe hair, makeup, facial hair or glasses so
    they stay prompt-controllable. Fix every flagged caption. A find/replace +
-   tag-frequency panel sweeps the whole set at once; its **💾 Write TXT**
-   button writes a `<image>.txt` next to each captioned kept image, with the
-   chosen trigger prepended. See [Write caption TXT](#write-caption-txt).
+   tag-frequency panel sweeps the whole set at once. When you save a caption
+   for a kept image, the app updates its TXT file with the saved trigger and
+   caption. See [Write caption TXT](#write-caption-txt).
 8. **Fix individual shots** — every generated tile has a ✏ button: edit the
    exact prompt that made it and regenerate in place, without losing the rest.
 9. **Train** — the pre-flight check runs the full checklist (count, balance,
@@ -266,17 +266,21 @@ as your own edit, so a later forced caption pass does not overwrite it.
 
 ## Write caption TXT
 
-Open **Captions → Caption Tools**. Review **Trigger Word**, which starts with
-the dataset's saved trigger. Enter a different prefix, including an `@artist`
-tag, when needed. Select **Write TXT** to write `trigger, caption` into each
-captioned kept image's TXT file. An existing leading copy of the trigger is not
-duplicated. This includes Style datasets.
+Each time you caption, re-caption or edit a kept image, the app writes
+`trigger, caption` to `<image>.txt` beside the image. It uses the dataset's
+saved trigger once, including for Style datasets. This replaces the previous
+TXT file. Clearing the caption removes the file. If you stop a batch, the
+images already captioned keep their files.
 
-The action overwrites existing TXT files. Images without captions are skipped,
-and their stale TXT files are removed. Stored image captions and the dataset's
-saved trigger stay intact. A failed request keeps the typed prefix for retry.
-The typed prefix applies to this TXT action; Style ZIP exports and built-in
-training retain their existing caption rules.
+To refresh the whole folder or retry a failed write, open **Captions →
+Caption Tools**. Review **Trigger Word**. Select **Write TXT**. This rewrites
+all captioned kept images' TXT files and removes stale files for uncaptioned
+kept images.
+
+A different prefix, such as an `@artist` tag, applies only to that manual
+write. The next caption edit uses the saved trigger again. The app keeps the
+prefix separate from the stored caption. Style ZIP exports and built-in
+training keep their existing caption rules.
 
 ## Review training duplicates
 

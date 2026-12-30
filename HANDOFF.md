@@ -6,6 +6,15 @@
   Its 1.0.0 package stays excluded. Skipped the 807878eb4 catalog and 47734dd58
   announcement. The local 1.1.0 integration needs verification with that package.
 
+## Dataset caption TXT sync (2026-12-30)
+
+- Each saved long caption for a kept image updates its TXT file with the saved
+  trigger. Clearing the caption removes the file. Write TXT still refreshes
+  the whole folder, including unchanged captions saved before this change.
+- The frontend build and repository Ruff passed. ESLint reported three
+  existing warnings. The privacy scan found no issues.
+- No tests or live writes ran. Restart the backend to load the change.
+
 ## Dataset library and training settings (2026-12-12)
 
 - Dataset cards use saved trained status. Creation order uses the dataset ID.

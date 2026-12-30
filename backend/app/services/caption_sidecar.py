@@ -4,7 +4,7 @@ Bank captions live in ``BankImage.caption``. This module mirrors a non-empty
 caption into ``<image stem>.txt`` next to the source file (``source_path``
 joined with ``relpath``). It is a different contract from
 ``face_dataset_service.write_caption_files``: no trigger word, no WD14 tags,
-no delete on a cleared caption, and the write is atomic.
+and no delete on a cleared caption. Both use the same atomic text writer.
 
 A sidecar failure must never raise into a caption job or roll back the DB
 write. Skip and log when the source is protected by Read-only Source, the image

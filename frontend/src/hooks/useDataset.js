@@ -22,6 +22,13 @@ import { classifyResultMessage } from '../components/dataset/classifyFramingGate
 import { captionResultSuffix, captionSkippedSuffix } from '../utils/captionEngines.js';
 import { useImportQueue } from './useImportQueue.js';
 
+function warnCaptionFiles(toast, result) {
+  const count = result.txt_failed;
+  if (!count) return;
+  const files = count === 1 ? '1 TXT file' : `${count} TXT files`;
+  toast.warning(`Captions saved. Could not update ${files}. Check folder access, then use Write TXT.`, 6000);
+}
+
 function post(url, body, isForm) {
   // Routes through the shared fetchWithCsrfRetry: a token that aged out mid-session
   // (WTF_CSRF_TIME_LIMIT) is refreshed and the request replayed once, exactly like
@@ -706,6 +713,7 @@ export function useDataset() {
         toast.error([d.error, d.detail].filter(Boolean).join(' · ') || 'Unexpected error');
         return;
       }
+      warnCaptionFiles(toast, d);
       setLastCaptionRun({ datasetId: run.datasetId, captioned: d.captioned, engines: d.engines });
       if (d.stopped) toast.info(`Stopped. ${d.captioned} captions saved.`);
       else toast.success(`${d.captioned} captioned${captionResultSuffix(d.engines)}${captionSkippedSuffix(d)}`);
@@ -727,6 +735,7 @@ export function useDataset() {
         toast.error([d.error, d.detail].filter(Boolean).join(' · ') || 'Unexpected error');
         return;
       }
+      warnCaptionFiles(toast, d);
       setLastCaptionRun({ datasetId: run.datasetId, captioned: d.captioned, engines: d.engines });
       if (d.stopped) toast.info(`Stopped. ${d.captioned} captions updated.`);
       else toast.success(`${d.captioned} re-captioned${captionResultSuffix(d.engines)}${captionSkippedSuffix(d)}`);
@@ -774,6 +783,7 @@ export function useDataset() {
         toast.error(d.detail ? `${d.error} · ${d.detail}` : (d.error || 'Could not re-caption'));
         return d;
       }
+      warnCaptionFiles(toast, d);
       setLastCaptionRun({ datasetId: currentId, captioned: d.captioned, engines: d.engines });
       toast.success(`${d.captioned} re-captioned${captionResultSuffix(d.engines)}${captionSkippedSuffix(d)}`);
       await refresh();  // re-pulls captions + the live leak flags (scan is server-side)
@@ -1146,6 +1156,7 @@ export function useDataset() {
       if (!silent) toast.error(error);
       return { ok: false, error };
     }
+    warnCaptionFiles(toast, d);
     await refresh();
     return { ok: true };
   }, [refresh, toast]);
@@ -1342,6 +1353,7 @@ export function useDataset() {
     const d = await postJson(`/api/dataset/${currentId}/captions/replace`,
       { find, replace, mode });
     if (!d.ok) { toast.error(d.error || 'Unexpected error'); return 0; }
+    warnCaptionFiles(toast, d);
     toast.success(`${d.changed} caption(s) updated`);
     await refresh();
     return d.changed;
@@ -1386,6 +1398,7 @@ export function useDataset() {
     }
     const d = await postJson(`/api/dataset/${currentId}/images/batch`, { ids, action });
     if (!d.ok) { toast.error(d.error || 'Unexpected error'); return null; }
+    warnCaptionFiles(toast, d);
     await refresh();
     if (!silent) toast.success(action === 'delete'
       ? `${d.affected} ${d.affected === 1 ? 'image' : 'images'} deleted`
@@ -1399,6 +1412,7 @@ export function useDataset() {
     if (!ids?.length || !tag) return 0;
     const d = await postJson(`/api/dataset/${currentId}/captions/add-tag`, { ids, tag });
     if (!d.ok) { toast.error(d.error || 'Unexpected error'); return null; }
+    warnCaptionFiles(toast, d);
     await refresh();
     const skipped = [
       d.already && `${d.already} already had it`,

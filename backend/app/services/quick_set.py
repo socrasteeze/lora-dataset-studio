@@ -1057,9 +1057,14 @@ def _caption(user_id, dataset_id, kept):
         fds.caption_images(user_id, dataset_id)
     except Exception:
         logger.exception('quick set: caption pass failed')
+    ds = fds.get_dataset(user_id, dataset_id)
+    if not ds:
+        return
+    images = []
     for row in kept:
         image = db.session.get(FaceDatasetImage, row.get('image_id'))
         if image is None:
             continue
         image.caption = merge_caption(image.caption, row['angle'], row['framing'])
-    db.session.commit()
+        images.append(image)
+    fds._commit_caption_changes(ds, images)
