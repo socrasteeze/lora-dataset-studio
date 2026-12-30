@@ -334,7 +334,6 @@ def test_clean_selected_lama_leaves_on_subject_marks_flagged(
 
     monkeypatch.setattr(watermark_lama, 'inpaint_watermarks', lama)
 
-    off_src = folder / 'off.jpg'
     on_src = folder / 'on.jpg'
     on_before = on_src.read_bytes()
     response = client.post(f'/api/bank/{bank_id}/watermark/inpaint', json={
