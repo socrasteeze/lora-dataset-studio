@@ -2087,7 +2087,7 @@ def random_kept_caption(user_id, dataset_id) -> str | None:
     return (caption or '').strip() or None
 
 
-def list_datasets(user_id):
+def list_datasets(user_id, *, session=db.session):
     """Every dataset of this user, newest touched first.
 
     The choke-point for "the datasets that exist": it feeds the library page,
@@ -2098,11 +2098,11 @@ def list_datasets(user_id):
     Eight surfaces, one query — so a rule about which datasets count belongs
     HERE, never copied into a caller.
     """
-    return (FaceDataset.query.filter_by(user_id=str(user_id))
+    return (session.query(FaceDataset).filter_by(user_id=str(user_id))
             .order_by(FaceDataset.updated_at.desc()).all())
 
 
-def dataset_list_stats(user_id):
+def dataset_list_stats(user_id, *, session=db.session):
     """Per-dataset aggregates for the library page — image counts and the
     families ever trained — in grouped queries (never one per dataset).
     Returns {dataset_id: {'images_total', 'images_kept', 'images_captioned',
@@ -2114,10 +2114,10 @@ def dataset_list_stats(user_id):
     from ..models import TrainingRunRecord
     # Same scope as list_datasets: the counts shown next to the library must add
     # up to the library. One subquery, reused by BOTH grouped queries.
-    owned = (db.session.query(FaceDataset.id)
+    owned = (session.query(FaceDataset.id)
              .filter_by(user_id=str(user_id))).subquery()
     stats = {}
-    img_rows = (db.session.query(
+    img_rows = (session.query(
         FaceDatasetImage.dataset_id,
         func.count(FaceDatasetImage.id),
         func.sum(case((FaceDatasetImage.status == 'keep', 1), else_=0)),
@@ -2126,7 +2126,7 @@ def dataset_list_stats(user_id):
         func.min(case((FaceDatasetImage.status == 'keep',
                        FaceDatasetImage.id), else_=None)),
         func.min(FaceDatasetImage.id))
-        .filter(FaceDatasetImage.dataset_id.in_(db.session.query(owned.c.id)))
+        .filter(FaceDatasetImage.dataset_id.in_(session.query(owned.c.id)))
         .group_by(FaceDatasetImage.dataset_id).all())
     preview_picks = []
     for ds_id, total, kept, captioned, first_kept_id, first_id in img_rows:
@@ -2138,13 +2138,13 @@ def dataset_list_stats(user_id):
             preview_picks.append((ds_id, pick))
     if preview_picks:
         names = dict(
-            db.session.query(FaceDatasetImage.id, FaceDatasetImage.filename)
+            session.query(FaceDatasetImage.id, FaceDatasetImage.filename)
             .filter(FaceDatasetImage.id.in_([pick for _, pick in preview_picks]))
             .all())
         for ds_id, pick in preview_picks:
             stats[ds_id]['preview_filename'] = names.get(pick)
-    fam_rows = (db.session.query(TrainingRunRecord.dataset_id, TrainingRunRecord.family)
-                .filter(TrainingRunRecord.dataset_id.in_(db.session.query(owned.c.id)))
+    fam_rows = (session.query(TrainingRunRecord.dataset_id, TrainingRunRecord.family)
+                .filter(TrainingRunRecord.dataset_id.in_(session.query(owned.c.id)))
                 .distinct().all())
     for ds_id, fam in fam_rows:
         entry = stats.setdefault(ds_id, {'images_total': 0, 'images_kept': 0,
@@ -3100,6 +3100,8 @@ def delete_dataset(user_id, dataset_id):
     # at most one row.
     canvas_lane = CanvasLanePlacement.query.filter_by(dataset_id=dataset_id).all()
     dataset_path = _dataset_path(dataset_id)
+    from .aitoolkit_discovery import require_owned
+    require_owned(dataset_path)
     trashed_path = None
     try:
         # Keep Studio queue cancellation atomic with deleting its owning rows.

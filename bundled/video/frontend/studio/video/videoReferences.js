@@ -103,7 +103,7 @@ export function referenceDescriptors(references = []) {
   });
 }
 
-export function readReferenceDraft(storage, key = REFERENCE_STORAGE) {
+export function readReferenceDraft(storage, key = globalThis.window?.lds?.library?.profileKey(REFERENCE_STORAGE) ?? REFERENCE_STORAGE) {
   try {
     storage ??= globalThis.localStorage;
     const saved = JSON.parse(storage?.getItem(key) || 'null');
@@ -120,7 +120,7 @@ export function readReferenceDraft(storage, key = REFERENCE_STORAGE) {
   } catch { return { active: false, references: [], settings: { ...REFERENCE_DEFAULTS }, firstFrame: null, endFrame: null }; }
 }
 
-export function writeReferenceDraft(draft, storage, key = REFERENCE_STORAGE) {
+export function writeReferenceDraft(draft, storage, key = globalThis.window?.lds?.library?.profileKey(REFERENCE_STORAGE) ?? REFERENCE_STORAGE) {
   try {
     storage ??= globalThis.localStorage;
     storage?.setItem(key, JSON.stringify({ ...draft, references: referenceDescriptors(draft.references) }));

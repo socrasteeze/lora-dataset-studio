@@ -12,6 +12,7 @@ from .. import config as cfg, models
 from ..extensions import db
 from ..utils.timestamps import naive_utcnow
 from . import checkpoint_registry, cloud_run_dataset, cloud_training as ct
+from . import aitoolkit_discovery as external_runs
 from . import dataset_move, face_dataset_service as datasets, lora_training as lt, path_guard, trash
 from .checkpoint_names import split_checkpoint_name
 
@@ -138,6 +139,8 @@ def _local_lanes(dataset, output_root):
         dataset_id=dataset.id) if run.record_id}
     lanes = {}
     for record in records:
+        if external_runs.imported(record):
+            continue
         peer = peers.get(record.id)
         if not record.archived_output_dir and peer and peer_training._weights_dir(peer):
             folder = Path(peer_training._weights_dir(peer))
@@ -235,12 +238,14 @@ def inventory(dataset):
 
     if dataset.trained_output_dir:
         external = Path(dataset.trained_output_dir)
-        found = False
         for path in _external_files(external):
             step, _ = split_checkpoint_name(path.name)
-            found |= add(path, external, step, 'external')
-        if found:
-            folders.setdefault(external, (external.parent, []))
+            add(path, external, step, 'external')
+    protected = external_runs.protection()
+    for checkpoint in checkpoints.values():
+        if protected(checkpoint.path):
+            checkpoint.source = 'external'
+    folders = {path: rows for path, rows in folders.items() if not protected(path)}
     return checkpoints, folders
 
 
@@ -319,9 +324,12 @@ def finalize(dataset, policy, confirm):
     if policy not in ('skip', 'rename'):
         raise ValueError('Choose skip or rename for on_collision.')
     checkpoints, folders = inventory(dataset)
+    checkpoints = {key: c for key, c in checkpoints.items() if c.source != 'external'}
     if confirm and not any(checkpoint.starred for checkpoint in checkpoints.values()):
         raise ValueError('Star at least one checkpoint before finalizing.')
     destination = lora_destination(dataset)
+    if external_runs.protection()(destination, include_children=False):
+        raise ValueError('Choose a destination outside external training folders.')
     if destination.exists() and not destination.is_dir():
         raise ValueError('The LoRA destination must be a folder.')
     if any(path_guard.relation(destination, source) in ('inside', 'same') for source in folders):

@@ -27,7 +27,7 @@ const asIdList = (v) => (Array.isArray(v) ? v : [])
 /** Read the stored selection. `null` means "never chosen" (≠ an empty array,
  *  which means "the user unticked everything"). A corrupt value reads as null:
  *  a bad localStorage entry must not be able to blank the board forever. */
-export function readSelection(store, key = CANVAS_SELECTION_KEY) {
+export function readSelection(store, key = globalThis.window?.lds?.library?.profileKey(CANVAS_SELECTION_KEY) ?? CANVAS_SELECTION_KEY) {
   try {
     const raw = store?.getItem(key);
     if (raw == null) return null;
@@ -41,7 +41,7 @@ export function readSelection(store, key = CANVAS_SELECTION_KEY) {
 
 /** Persist a selection. Best-effort: a full or blocked localStorage must never
  *  break the canvas over a display preference. */
-export function writeSelection(store, ids, key = CANVAS_SELECTION_KEY) {
+export function writeSelection(store, ids, key = globalThis.window?.lds?.library?.profileKey(CANVAS_SELECTION_KEY) ?? CANVAS_SELECTION_KEY) {
   try {
     store?.setItem(key, JSON.stringify(asIdList(ids)));
     return true;

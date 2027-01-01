@@ -1,3 +1,4 @@
+import { ProfileBar } from '../components/common/InstanceProfile.jsx'
 /**
  * Dataset Maker page — build a face dataset for LoRA character training:
  * generate Klein variations from a reference, import real photos, curate,
@@ -19,6 +20,7 @@ export default function DatasetPage() {
            browsing surface — more columns beat a narrower reading measure.
            The empty-state hero and the creation form re-cap themselves. */
         <div className="flex min-w-0 flex-col gap-3">
+          <ProfileBar />
           {/* onRename is the fork's and upstream's call site does not pass it —
               taking their side verbatim would silently remove dataset renaming
               while leaving renameDataset live in useDataset. */}

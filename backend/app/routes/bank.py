@@ -196,6 +196,9 @@ def banks_list():
     list still probes each folder's EXISTENCE (one syscall per bank) and reports
     how old the last walk is, so the page can say its counts may lag instead of
     showing stale ones silently. ``folder_sync`` carries both shapes."""
+    if request.args.get('scope') == 'all':
+        from ..services.profile_catalog import catalog
+        return catalog('bank')
     rescan = request.args.get('rescan') == '1'
     dataset_id = request.args.get('dataset_id') or None
     if request.args.get('view') == 'cards' and not rescan and dataset_id is None:
@@ -2245,6 +2248,10 @@ def _row_or_404(bank_id, image_id):
 
 @bp.get('/bank/<int:bank_id>/thumb/<int:image_id>')
 def bank_thumb(bank_id, image_id):
+    from instance_profiles import public_profile
+    profile = request.args.get('profile')
+    if profile and profile != public_profile()['id']:
+        return jsonify(error='Profile changed.'), 409
     bank, row = _row_or_404(bank_id, image_id)
     if not bank or not row:
         return jsonify({'error': 'not found'}), 404
@@ -2255,8 +2262,10 @@ def bank_thumb(bank_id, image_id):
     # Versioned grid URLs (imageVersionQuery always sends orientation=2 and
     # wm=<clean method>) change whenever the pixels change, so the browser may
     # keep them and skip revalidation. Bare URLs can change in place.
-    if 'orientation' in request.args and 'wm' in request.args:
-        resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    if profile and 'orientation' in request.args and 'wm' in request.args:
+        resp.headers['Cache-Control'] = 'private, max-age=31536000, immutable'
+    elif not profile:
+        resp.headers['Cache-Control'] = 'private, no-cache'
     return resp
 
 

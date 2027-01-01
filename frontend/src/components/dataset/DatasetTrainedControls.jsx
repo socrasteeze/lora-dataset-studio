@@ -165,6 +165,27 @@ function LinkJob({ datasetId, onLinked }) {
   )
 }
 
+export function ExternalLink({ run, targets, busy, submit }) {
+  const [choice, setChoice] = useState('')
+  if (run.owner) return <Button className="!min-h-11" disabled={busy}
+    onClick={() => submit('link', { unlink: true })}>Unlink</Button>
+  const suggested = targets.filter(t => run.suggestions.some(s =>
+    s.profile_id === t.profile_id && s.kind === t.kind && s.instance_id === t.instance_id))
+  const selected = targets.find(t => t.instance_id === choice) || (!choice && suggested.length === 1 && suggested[0])
+  return <>
+    <Select aria-label="Link to dataset or bank" className="col-span-full w-full min-w-0 !min-h-11 !text-base"
+      disabled={busy} value={selected?.instance_id || ''} onChange={e => setChoice(e.target.value)}>
+      <option value="" disabled>Dataset or Bank</option>
+      {[...suggested, ...targets.filter(t => !suggested.includes(t))].map(t =>
+        <option key={t.instance_id} value={t.instance_id}>
+          {suggested.includes(t) ? 'Suggested · ' : ''}{t.kind === 'bank' ? 'Bank' : 'Dataset'} · {t.name}
+        </option>)}
+    </Select>
+    <Button className="!min-h-11" disabled={busy || !selected}
+      onClick={() => submit('link', { kind: selected.kind, instance_id: selected.instance_id })}>Link</Button>
+  </>
+}
+
 export function DatasetLoraFamily({ dataset, updateTrained, onLinked }) {
   const toast = useToast()
   const [busy, setBusy] = useState(false)

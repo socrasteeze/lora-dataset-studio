@@ -1,3 +1,4 @@
+import { profileKey } from '../../api/profiles.js'
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -47,7 +48,7 @@ function readDraft(key, base) {
 
 export default function AtkRecipeDialog({ settings, optimizer, instanceId, onSave, onClose }) {
   const [base] = useState(() => draftFrom(settings));
-  const storageKey = instanceId ? `lds:atk-recipe-draft:${instanceId}` : null;
+  const storageKey = instanceId ? profileKey(`lds:atk-recipe-draft:${instanceId}`) : null;
   const [recovery] = useState(() => storageKey ? readDraft(storageKey, base) : null);
   const [draft, setDraft] = useState(base);
   const [busy, setBusy] = useState(false);

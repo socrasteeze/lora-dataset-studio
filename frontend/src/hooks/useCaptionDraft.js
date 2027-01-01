@@ -1,3 +1,4 @@
+import { profileKey } from '../api/profiles.js'
 import { useState } from 'react';
 import { useUnsavedWork } from './useUnsavedWork';
 import { clearCaptionDraft, readCaptionDraft, writeCaptionDraft } from '../utils/captionDraft.js';
@@ -6,7 +7,8 @@ function browserStorage() {
   try { return window.localStorage; } catch { return null; }
 }
 
-export function useCaptionDraft(key, caption = '', short = '') {
+export function useCaptionDraft(id, caption = '', short = '') {
+  const key = id && profileKey(id);
   const base = { caption: caption || '', short: short || '' };
   const [state, setState] = useState(() => ({ key, base,
     ...readCaptionDraft(browserStorage(), key, base) }));

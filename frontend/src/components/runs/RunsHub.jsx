@@ -1,3 +1,6 @@
+import { libraryUrl, openLibraryItem, profiles, profileKey, rowKey, workspace } from '../../api/profiles.js'
+import { ProfileBar, ProfileChip } from '../common/InstanceProfile.jsx'
+import { ExternalRuns, SourceChip } from './ExternalRuns.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Cloud, Dumbbell, Eraser, FlaskConical, HardDrive, Monitor, Save } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
@@ -44,7 +47,9 @@ export function RunsHub({ endpoint = '/api/dataset/train/runs', render = null, c
   // Recent-history depth. The 5 s poll stays light by default (15); "Load older
   // runs" bumps this on demand (backend caps the history at 100), so a long
   // history is opt-in rather than paid on every tick.
-  const [historyLimit, setHistoryLimit] = useState(15);
+  const detail = location.hash.startsWith('#run-')
+  const combined = profiles().all && !detail
+  const [historyLimit, setHistoryLimit] = useState(detail ? 100 : 15);
   // React disables the button on the next render. The ref also closes the tiny
   // gap before that render, so a fast double-click cannot send two kill calls.
   const stoppingLocalRef = useRef(false);
@@ -57,12 +62,12 @@ export function RunsHub({ endpoint = '/api/dataset/train/runs', render = null, c
   // Per-dataset group folds inside Recent — same persistence pattern.
   const [groupsCollapsed, setGroupsCollapsed] = useState(() => {
     try {
-      const m = JSON.parse(localStorage.getItem(GROUPS_COLLAPSED_KEY) || '{}');
+      const m = JSON.parse(localStorage.getItem(profileKey(GROUPS_COLLAPSED_KEY)) || '{}');
       return m && typeof m === 'object' ? m : {};
     } catch { return {}; }
   });
   useEffect(() => {
-    try { localStorage.setItem(GROUPS_COLLAPSED_KEY, JSON.stringify(groupsCollapsed)); } catch { /* ignore — private mode */ }
+    try { localStorage.setItem(profileKey(GROUPS_COLLAPSED_KEY), JSON.stringify(groupsCollapsed)); } catch { /* private mode */ }
   }, [groupsCollapsed]);
   const toggleGroup = (datasetId) => setGroupsCollapsed((m) => {
     const key = String(datasetId);
@@ -116,12 +121,12 @@ export function RunsHub({ endpoint = '/api/dataset/train/runs', render = null, c
     const timeout = setTimeout(() => controller.abort(), 15000)
     try {
       if (!/^\/api\/[a-zA-Z0-9_/-]+$/.test(endpoint)) throw new Error('Invalid training history endpoint.')
-      const next = await apiFetch(endpoint + '?limit=' + historyLimit, { background: true, signal: controller.signal })
+      const next = await apiFetch(libraryUrl(endpoint + '?limit=' + (detail ? 100 : historyLimit), combined), { background: true, signal: controller.signal })
       if (!next || !Array.isArray(next.recent)) throw new Error('Invalid training history response.')
       if (alive.current && version === requestVersion.current) { setData(next); setLoadError(null) }
     } catch (error) { if (alive.current && version === requestVersion.current) setLoadError(error.message || 'Training history is unavailable.') }
     finally { clearTimeout(timeout) }
-  }, [endpoint, historyLimit])
+  }, [endpoint, historyLimit, combined, detail])
   useEffect(() => {
     alive.current = true
     let current = true, timer
@@ -174,7 +179,7 @@ export function RunsHub({ endpoint = '/api/dataset/train/runs', render = null, c
   }, [location.hash, location.key, data, recentCollapsed, groupsCollapsed]);
 
   const openDataset = (id) => {
-    try { localStorage.setItem('datasetCurrentId', String(id)); } catch { /* ignore */ }
+    try { localStorage.setItem(profileKey('datasetCurrentId'), String(id)); } catch { /* ignore */ }
     navigate('/datasets');
   };
 
@@ -271,7 +276,35 @@ const shareConfig = async (run) => {
     groupsCollapsed, toggleGroup, historyLimit, setHistoryLimit, brokenThumbs, setBrokenThumbs,
     lineageOpen, lineageData, setLineageData, toggleLineage, jumpToRun, openDataset, openTestStudio,
     stopLocal, stoppingLocal, retry, retrying, shareConfig }
-  return render ? render(host) : <RunsHubContent host={host} />
+  if (combined) return <section className="grid min-w-0 gap-3">
+    <ProfileBar />
+    <h1 className="text-xl font-semibold">Training Runs</h1>
+    {loadError && <p role="alert">{loadError}</p>}
+    {data?.unavailable_profiles?.length > 0 && <p role="alert">Some profiles are unavailable.</p>}
+    <ExternalRuns data={data} refresh={poll} />
+    {data?.recent?.length === 0 && !data?.external?.length && <p>No runs.</p>}
+    {data?.recent?.filter(run => run.profile_id).map(run =>
+      <button key={rowKey(run)} type="button" className="flex min-h-11 min-w-0 items-center gap-3 rounded-lg border border-border bg-surface p-3 text-left"
+        onClick={() => openLibraryItem(run, () => navigate(workspace('', run)))}>
+        <span className="grid w-24 shrink-0 justify-items-center gap-1">
+          <img src={run.preview_url} loading="lazy" alt="" onError={event => { event.currentTarget.hidden = true }}
+            className="h-16 w-16 object-contain" />
+          <ProfileChip row={run} />
+          <SourceChip />
+        </span>
+        <span className="min-w-0 truncate">{run.dataset_name} · {run.train_type} · #{run.id}</span>
+      </button>)}
+    {data?.recent?.length >= historyLimit && historyLimit < 100 &&
+      <button className="min-h-11" onClick={() => setHistoryLimit(n => Math.min(n + 25, 100))}>Load Older Runs</button>}
+  </section>
+  // Never mount execution controls against the previous combined response.
+  if (data?.recent?.some(run => run.profile_id)) return <ProfileBar />
+  return <>
+    {profiles().all && detail
+      ? <button type="button" className="min-h-11" onClick={() => navigate('/cloud')}>All Runs</button>
+      : <ProfileBar />}
+    {render ? render(host) : <RunsHubContent host={host} />}
+  </>
 }
 
 export function RunsHubContent({ host, cloud = null }) {
@@ -302,6 +335,7 @@ const renderRunCard = (run, i) => {
           onBroken={() => setBrokenThumbs((m) => ({ ...m, [thumbKey]: true }))} />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {run.source === 'local' && <SourceChip />}
             {ident ? (
               <RunIdChip source={run.source === 'cloud' ? 'cloud' : 'local'}
                 recordId={run.record_id} cloudId={run.source === 'cloud' ? run.run_id : null} />
@@ -534,6 +568,7 @@ const renderRunCard = (run, i) => {
           <div id={runRowDomId('local', data.local_active.record_id)}
             className="flex flex-col gap-2 rounded-xl border border-violet-500/30 bg-violet-500/5 p-3">
             <div className="flex flex-wrap items-center gap-2">
+              <SourceChip />
               {data.local_active.record_id != null
                 ? <RunIdChip source="local" recordId={data.local_active.record_id} />
                 : <Monitor aria-hidden="true" className="h-3.5 w-3.5" />}
@@ -591,12 +626,14 @@ const renderRunCard = (run, i) => {
         )}
 
         {!data && !loadError && <p className="text-sm text-content-subtle">Loading</p>}
-        {data && !data.local_active && !actives.length && <p className="text-sm text-content-subtle">No active runs.</p>}
+        {data && !data.local_active && !actives.length && !data.external?.some(r => ['running', 'stopping', 'queued'].includes(r.status)) &&
+          <p className="text-sm text-content-subtle">No active runs.</p>}
         {cloud?.activeContent || actives.map(renderRunCard)}
       </div>
       {/* Recent history — one card per run, grouped by dataset. The pod-kept
           billing warning lives INSIDE the concerned card (PodKeptNote), no
           longer as an orphan full-width banner here. */}
+      <ExternalRuns data={data} refresh={host.poll} />
       {recent.length > 0 && (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">

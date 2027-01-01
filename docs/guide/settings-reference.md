@@ -105,9 +105,14 @@ Open the **Settings** navigation menu and choose **Profiles**. On a phone, open
 the navigation menu and choose **Profiles**. The popup lists your profiles and
 lets you create another profile without leaving the app. Enter its name and
 choose **Create Profile**, then choose its row under **Switch Profile** to open
-it. One click switches: Studio restarts and returns to the same workspace.
-Open datasets, Banks and Studio selections are cleared, because their IDs belong
-to the previous profile.
+it. Studio reconnects in the same tab. Each profile keeps its own selections
+and saved drafts.
+
+Choose **All** in Banks, Datasets or Training Runs to browse accessible profiles
+without restarting. Each Bank has its own card, even when names match. The chip
+below the preview identifies the owner. Opening an item switches to its owner
+if needed. New items go to the active profile shown under the Studio title.
+Switch to a protected profile to access its library.
 
 New profiles have separate databases, settings, credentials, plugin data,
 datasets, caches and training storage. LAN access defaults to on for new profiles.
@@ -122,8 +127,8 @@ are blank uses them without running Setup again. A `*.python` or
 profile. The active profile name appears below the Studio title.
 
 Only one profile can run per installation. Choose another profile to stop
-running or queued work without a confirmation prompt. Studio allows a short
-time for work to stop, then restarts on the same port and opens the selected
+running work and clear queued jobs without confirmation. Studio allows about
+three seconds for shutdown, then restarts on the same port and opens the selected
 profile in the same tab. If Studio cannot confirm a stop, it still switches.
 You may need to recover unfinished work when you reopen the original profile.
 Switching to an older local-only profile
@@ -131,12 +136,12 @@ enables LAN access automatically. No extra checkbox or retry is required.
 Studio uses the running server's network bind address, or `0.0.0.0` when the
 current bind is local-only. Switching does not turn the access token on. A
 profile that already requires a token keeps that setting and its token. No other
-settings or credentials are copied. If restart scheduling fails, Studio restores the target's
-previous settings.
+settings or credentials are copied. The supervisor uses the pending selection
+even if a restart was already scheduled.
 An explicit local-only `LDS_HOST` override still requires a host-side change.
 
-A second Studio server blocks startup. Other browser tabs stay on the same
-address. Each profile has its own database and settings.
+A second Studio server blocks startup. Other tabs reconnect automatically.
+Studio rejects writes from a tab still using the previous profile or server session.
 
 Named profiles own their training export, output and generated-job directories.
 Their dataset/output overrides in **Local Tools** are read-only. Deployed LoRAs
@@ -717,7 +722,8 @@ LM Studio is a local model server with its own desktop app. Two differences from
 ### ai-toolkit
 
 - **ai-toolkit directory** → `aitoolkit.dir`. The folder containing ai-toolkit's `run.py`. Default **empty**. **Test** validates it and unlocks training + JoyCaption captioning. **Test also runs `import torch` on the chosen interpreter** — a folder that looks right but is paired with a Python that has no training dependencies used to pass this check and then fail every run.
-- ⚠ **This is ai-toolkit's folder and ai-toolkit's Python, not the Studio's.** The app you are using has its own `.venv`; the ai-toolkit folder has its own venv, the one carrying `torch`. The Next.js UI shipped inside ai-toolkit (`ui/`, port 8675) is unrelated — this app never launches or reads it. See [What is running on your machine](getting-started.md#architecture).
+- Use the Toolkit Python environment with `torch` installed. LDS has its own `.venv`. See [What is running on your machine](getting-started.md#architecture).
+- **Training Runs** reads the local Toolkit database, its configured training folder and the output override. Stop and Resume use the configured Toolkit UI address or loopback port 8675. See [AI Toolkit runs](using-the-app.md#ai-toolkit-runs).
 - **Python interpreter (optional)** → `aitoolkit.python`. Default **empty = auto-detect** a `venv/` or `.venv/` next to `run.py`. Fill this with the full path to the interpreter ai-toolkit should run with whenever there is no venv folder for the app to find — **conda, uv, the system Python**, or a **portable / embedded build** that ships its own `python_embeded\python.exe` (several community install scripts do exactly that). Examples: `C:\miniconda3\envs\aitk\python.exe`, `C:\ai-toolkit\python_embeded\python.exe`. A venv is one way to give ai-toolkit a Python, not a requirement — when Setup finds a plausible interpreter inside the ai-toolkit folder, it offers to fill this in for you in one click. **Nothing ever fills this field on your behalf**: it is set by that one-click offer, or typed here. **A value here always wins over auto-detection**, so a wrong path silently shadows a perfectly good venv — which is why a training launch now refuses, naming the path, when the interpreter set here cannot `import torch`, and offers the working venv it found next to `run.py` instead (reported by strouder, GitHub #19). On Windows, watch out for `\AppData\Local\Microsoft\WindowsApps\python.exe`: that is usually the Store alias, not a real Python. See also the [supported Python versions](getting-started.md#python-versions) — ai-toolkit wants 3.11.
 
 Under **Advanced: ai-toolkit overrides**, three optional path overrides (all default empty → derived from the ai-toolkit directory):

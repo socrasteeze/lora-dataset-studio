@@ -10,7 +10,7 @@ import VideoBankWorkspace from '../videobank/VideoBankWorkspace'
 import VideoCapabilityStrip from '../videobank/VideoCapabilityStrip'
 import { countsSummary } from '../videobank/videoBankStatus'
 
-const CURRENT_KEY = 'videoBankCurrentId'
+
 
 /** Video bank — triage a folder of RUSHES before it becomes a training set.
  *
@@ -26,6 +26,8 @@ const CURRENT_KEY = 'videoBankCurrentId'
  * decided which 128 of them are worth an encode.
  */
 export default function VideoBankPage() {
+  const { libraryUrl, openLibraryItem, profileKey, profiles, rowKey, ProfileBar, ProfileChip } = window.lds.library
+  const CURRENT_KEY = profileKey('videoBankCurrentId')
   const toast = useToast()
   const [banks, setBanks] = useState(null)
   const [capability, setCapability] = useState(null)
@@ -38,13 +40,13 @@ export default function VideoBankPage() {
 
   const refresh = useCallback(async () => {
     try {
-      const d = await apiFetch('/api/video-banks')
+      const d = await apiFetch(libraryUrl('/api/video-banks'))
       setBanks(d.banks || [])
     } catch (e) {
       toast.error(e?.message || 'Could not load the video banks.')
       setBanks([])
     }
-  }, [toast])
+  }, [toast, libraryUrl])
 
   useEffect(() => { if (currentId == null) refresh() }, [currentId, refresh])
 
@@ -53,7 +55,7 @@ export default function VideoBankPage() {
   // none: telling someone with no bank that ffmpeg is missing is a lecture, not
   // a warning. The create form still works either way; only promotion needs it.
   useEffect(() => {
-    if (currentId != null || !banks?.length) { setCapability(null); return undefined }
+    if (currentId != null || !banks?.length || banks[0].profile_id) { setCapability(null); return undefined }
     let alive = true
     apiFetch(`/api/video-bank/${banks[0].id}`, { background: true })
       .then((d) => { if (alive) setCapability(d.capability || null) })
@@ -69,11 +71,11 @@ export default function VideoBankPage() {
   const open = useCallback((id) => {
     try { localStorage.setItem(CURRENT_KEY, String(id)) } catch { /* ignore */ }
     setCurrentId(id)
-  }, [])
+  }, [CURRENT_KEY])
   const close = useCallback(() => {
     try { localStorage.removeItem(CURRENT_KEY) } catch { /* ignore */ }
     setCurrentId(null)
-  }, [])
+  }, [CURRENT_KEY])
 
   const create = async (e) => {
     e.preventDefault()
@@ -108,6 +110,7 @@ export default function VideoBankPage() {
 
   return (
     <div className="space-y-4">
+      <ProfileBar />
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="flex items-center gap-2 text-xl font-bold text-content">
           <Clapperboard aria-hidden="true" className="mr-2 inline h-5 w-5 align-[-3px]" />Video Bank
@@ -126,7 +129,7 @@ export default function VideoBankPage() {
           <label htmlFor="video-bank-name" className="mb-1 block text-sm font-medium text-content">Name</label>
           <input id="video-bank-name" value={name} onChange={(e) => setName(e.target.value)}
             placeholder="City rushes 08/2026" required
-            className={`${controlHeight('lg')} w-full rounded-md border border-border bg-surface px-3 py-0 text-sm text-content`} />
+            className={`${controlHeight('lg')} w-full rounded-md border border-border bg-surface px-3 py-0 text-base text-content`} />
         </div>
         <FolderPickerField inline size="lg" id="video-bank-folder" label="Folder"
             value={folder} onChange={setFolder} required
@@ -144,7 +147,7 @@ export default function VideoBankPage() {
           straight from the web. A new bank gets a folder of its own; an existing
           one receives the clips into the folder it already follows, and the
           picker names that folder when it is one of yours. */}
-      <PluginSlot slot="sources.panel" surface="videoBank" banks={banks} onDone={() => refresh()} />
+      <PluginSlot slot="sources.panel" surface="videoBank" banks={banks?.filter(b => !b.profile_id || b.profile_id === profiles().current)} onDone={() => refresh()} />
 
       {banks == null ? (
         <p className="text-sm text-content-muted">Loading</p>
@@ -159,24 +162,28 @@ export default function VideoBankPage() {
            on a phone — with `truncate` never getting a chance to fire. */
         <ul className="grid gap-3 grid-cols-1 sm:grid-cols-2">
           {banks.map((b) => (
-            <li key={b.id}
+            <li key={rowKey(b)}
               className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-surface p-4">
               <div className="flex min-w-0 items-center gap-2">
-                <button type="button" onClick={() => open(b.id)}
+                <button type="button" onClick={() => openLibraryItem(b, open)}
                   aria-label={`Open the video bank ${b.name}`}
                   className="min-w-0 truncate text-left text-base font-semibold text-content hover:underline">
                   {b.name}
                 </button>
-                <button type="button" onClick={() => remove(b)}
+                {!b.profile_id && <button type="button" onClick={() => remove(b)}
                   aria-label={`Remove video bank ${b.name}`}
-                  className="ml-auto px-1.5 text-content-subtle hover:text-rose-300">✕</button>
+                  className="ml-auto px-1.5 text-content-subtle hover:text-rose-300">✕</button>}
               </div>
+              {b.counts.thumbs > 0 && b.preview_url && <button type="button" onClick={() => openLibraryItem(b, open)} aria-label={b.name}>
+                <img src={b.preview_url} loading="lazy" alt="" className="h-28 w-full object-contain" />
+              </button>}
+              <ProfileChip row={b} />
               <p className="truncate font-mono text-xs text-content-subtle" title={b.source_path}>
                 {b.source_path}
               </p>
               <p className="text-xs text-content-muted">{countsSummary(b.counts)}</p>
-              <button type="button" onClick={() => open(b.id)}
-                className="self-start rounded-md border border-border bg-surface-raised px-3 py-1 text-xs font-semibold text-content hover:bg-surface">
+              <button type="button" onClick={() => openLibraryItem(b, open)}
+                className="min-h-11 w-full rounded-md border border-border bg-surface-raised px-3 py-1 text-xs font-semibold text-content hover:bg-surface">
                 Open →
               </button>
             </li>

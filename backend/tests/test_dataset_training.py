@@ -103,7 +103,9 @@ def test_finalize_uses_explicit_keepers(app, client, trained_case, monkeypatch, 
     _, local, record_id = _local_run(app, trained_case)
     nested = external / 'nested'
     nested.mkdir()
-    discard = nested / 'file_000002000.safetensors'
+    protected = nested / 'file_000002000.safetensors'
+    protected.write_bytes(b'external')
+    discard = local.with_name('lora_sample_000003000.safetensors')
     discard.write_bytes(b'discard')
     config = nested / 'run.json'
     config.write_bytes(b'config')
@@ -117,7 +119,7 @@ def test_finalize_uses_explicit_keepers(app, client, trained_case, monkeypatch, 
     assert _star(client, trained_case, local, False).json['starred'] is False
     assert _star(client, trained_case, local).status_code == 200
     items = client.get(_url(trained_case, 'checkpoints')).json['checkpoints']
-    by_source = {item['source']: item for item in items}
+    by_source = {item['source']: item for item in items if item['path'] != str(discard)}
     assert by_source['local']['run_id'] == record_id and by_source['local']['step'] == 1000
     assert by_source['local']['sample_urls']
     assert by_source['external']['step'] == 2000 and by_source['external']['mtime']
@@ -135,6 +137,7 @@ def test_finalize_uses_explicit_keepers(app, client, trained_case, monkeypatch, 
     assert response.status_code == 200 and response.json['finalized_at']
     assert response.json['copies'] == planned['copies']
     assert recycled == [discard]
+    assert protected.read_bytes() == b'external'
     assert local.exists() and config.exists() and collision.read_bytes() == b'existing'
     renamed = destination / f'{local.stem}_3.safetensors'
     if policy == 'rename':
@@ -145,9 +148,11 @@ def test_finalize_uses_explicit_keepers(app, client, trained_case, monkeypatch, 
 
 
 def test_archive_moves_registered_run_and_rewrites_all_paths(app, client, trained_case):
-    dataset_id, source, _, destination, archive, recycled = trained_case
+    dataset_id, source, external, destination, archive, recycled = trained_case
     run, keeper, record_id = _local_run(app, trained_case)
-    assert _mark(client, trained_case, trained=True, output_dir=str(run)).status_code == 200
+    protected = external / 'saved.safetensors'
+    protected.write_bytes(b'external')
+    assert _mark(client, trained_case, trained=True, output_dir=str(external)).status_code == 200
     assert _star(client, trained_case, keeper).status_code == 200
     assert client.post(_url(trained_case, 'finalize')).status_code == 200
     preview = client.post(_url(trained_case, 'archive/preview'))
@@ -165,12 +170,14 @@ def test_archive_moves_registered_run_and_rewrites_all_paths(app, client, traine
     with app.app_context():
         assert Path(dataset_path(dataset_id)) == new_dataset
         dataset = db.session.get(models.FaceDataset, dataset_id)
-        assert dataset.trained_output_dir == str(new_run)
+        assert dataset.trained_output_dir == str(external)
+        assert protected.read_bytes() == b'external'
         record = db.session.get(models.TrainingRunRecord, record_id)
         assert record.archived_output_dir == str(new_keeper.parent)
         assert json.loads(record.settings) == {'source': str(new_dataset), 'checkpoint': str(new_keeper)}
     rows = client.get(_url(trained_case, 'checkpoints')).json['checkpoints']
-    assert len(rows) == 1 and rows[0]['starred'] and rows[0]['path'] == str(new_keeper)
+    assert {row['path'] for row in rows} == {str(new_keeper), str(protected)}
+    assert rows[0]['starred'] and rows[0]['path'] == str(new_keeper)
     assert client.get(rows[0]['sample_urls'][0]).status_code == 200
     download = client.get(f'/api/dataset/{dataset_id}/train/checkpoint/file',
                           query_string={'record_id': record_id, 'filename': keeper.name})
@@ -225,10 +232,8 @@ def test_archive_copy_failure_restores_every_source(app, client, trained_case, m
 
 
 def test_cloud_recycling_clears_checkpoint_pointer(app, client, trained_case, tmp_path):
-    _, _, external, _, _, recycled = trained_case
-    keep = external / 'file.safetensors'
-    keep.write_bytes(b'keeper')
-    assert _mark(client, trained_case, trained=True, output_dir=str(external)).status_code == 200
+    recycled = trained_case[-1]
+    _, keep, _ = _local_run(app, trained_case)
     with app.app_context():
         run = models.CloudTrainingRun(dataset_id=trained_case[0], status='done',
                                       staging_dir=str(tmp_path / 'staging'))

@@ -1,5 +1,10 @@
 """Named http operations shared with the host; no module handle escapes."""
 
+def profile_catalog(kind):
+    from app.services.profile_catalog import catalog
+    return catalog(kind)
+
+
 def map_error(*args, **kwargs):
     from app.routes._common import _map_error
     return _map_error(*args, **kwargs)
@@ -21,7 +26,7 @@ def studio_missing_response(*args, **kwargs):
 
 
 
-__all__ = ['map_error', 'require_comfyui', 'require_no_stalled_comfyui', 'studio_missing_response']
+__all__ = ['profile_catalog', 'map_error', 'require_comfyui', 'require_no_stalled_comfyui', 'studio_missing_response']
 
 
 # Compatibility with the original public SDK exports.

@@ -27,6 +27,7 @@ import { Pagination, paginate } from '@lds/plugin-sdk/ui';
 const FOLD_KEY = 'ldsVideoSetsCollapsed'
 
 export default function VideoDatasetsPanel() {
+  const { libraryUrl, openLibraryItem, rowKey, ProfileChip } = window.lds.library
   const toast = useToast()
   const navigate = useNavigate()
   const [datasets, setDatasets] = useState(null)
@@ -44,12 +45,12 @@ export default function VideoDatasetsPanel() {
 
   const refresh = useCallback(async () => {
     try {
-      const d = await apiFetch('/api/video-datasets', { background: true })
+      const d = await apiFetch(libraryUrl('/api/video-datasets'), { background: true })
       setDatasets(d.datasets || [])
     } catch {
       setDatasets([])          // never break the image library over this panel
     }
-  }, [])
+  }, [libraryUrl])
   useEffect(() => { refresh() }, [refresh])
 
   const remove = async (ds) => {
@@ -94,17 +95,18 @@ export default function VideoDatasetsPanel() {
       <>
       <ul className="grid gap-2 grid-cols-1 sm:grid-cols-2">
         {paged.items.map((d) => (
-          <li key={d.id}
+          <li key={rowKey(d)}
             className="flex min-w-0 flex-col gap-1.5 rounded-lg border border-border bg-surface p-3">
             <div className="flex min-w-0 items-center gap-2">
-              <button type="button" onClick={() => navigate(`/video-dataset/${d.id}`)}
+              <button type="button" onClick={() => openLibraryItem(d, id => navigate(`/video-dataset/${id}`))}
                 className="min-w-0 flex-1 truncate text-left text-sm font-semibold text-content hover:underline">
                 {d.name}
               </button>
-              <button type="button" onClick={() => remove(d)}
+              {!d.profile_id && <button type="button" onClick={() => remove(d)}
                 aria-label={`Delete video dataset ${d.name}`}
-                className="px-1.5 text-content-subtle hover:text-rose-300">✕</button>
+                className="px-1.5 text-content-subtle hover:text-rose-300">✕</button>}
             </div>
+            <ProfileChip row={d} />
             <p className="text-xs text-content-muted">
               {d.clips} clip{d.clips === 1 ? '' : 's'} · {d.target_label}
               {d.frames ? ` · ${d.frames} frames` : ''}
@@ -132,8 +134,8 @@ export default function VideoDatasetsPanel() {
             <p className="truncate font-mono text-2xs text-content-subtle" title={d.output_dir}>
               {d.output_dir}
             </p>
-            <button type="button" onClick={() => navigate(`/video-dataset/${d.id}`)}
-              className="self-start rounded-md border border-border bg-surface-raised px-3 py-1 text-xs font-semibold text-content hover:bg-surface">
+            <button type="button" onClick={() => openLibraryItem(d, id => navigate(`/video-dataset/${id}`))}
+              className="min-h-11 w-full rounded-md border border-border bg-surface-raised px-3 py-1 text-xs font-semibold text-content hover:bg-surface">
               Open →
             </button>
           </li>

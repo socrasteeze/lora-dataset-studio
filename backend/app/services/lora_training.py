@@ -4921,6 +4921,8 @@ def export_dataset_to_aitoolkit(user_id, dataset_id, masked: bool = True, dest_d
         masked = False
     trigger = _safe_trigger(ds)
     out = str(dest_dir) if dest_dir else str(_datasets_dir() / _run_name(ds))
+    from .aitoolkit_discovery import require_owned
+    require_owned(out, _masks_dir(out))
     if os.path.isdir(out):
         # Derived training export cache, recreated below from the dataset source.
         # It is not user-authored data, so bypassing Trash is intentional.
@@ -6751,6 +6753,8 @@ def delete_imported_checkpoint(user_id, dataset_id, filename, family=None) -> st
     # trash, never destroy: a wrong click on a deployed LoRA is recoverable
     # until 'Empty trash' in Settings.
     from . import trash
+    from .aitoolkit_discovery import require_owned
+    require_owned(dest)
     trash.send_to_trash(dest, context=f'lora_ds{dataset_id}')
     logger.info(f'trashed imported checkpoint {dest}')
     return os.path.basename(dest)
@@ -6782,6 +6786,8 @@ def delete_checkpoint(user_id, dataset_id, filename, base_model=_PERSISTED,
         raise ValueError('unknown checkpoint')
     run_dir = _run_dir(user_id, dataset_id, base_model, family, variant)
     from . import trash
+    from .aitoolkit_discovery import require_owned
+    require_owned(os.path.join(run_dir, filename))
     trash.send_to_trash(os.path.join(run_dir, filename),
                         context=f'ckpt_ds{dataset_id}')
     return filename
@@ -6797,6 +6803,8 @@ def cleanup_checkpoints(user_id, dataset_id, keep, base_model=_PERSISTED,
     keep_set = {str(k) for k in (keep or [])}
     run_dir = _run_dir(user_id, dataset_id, base_model, family, variant)
     from . import trash
+    from .aitoolkit_discovery import require_owned
+    require_owned(run_dir)
     removed = 0
     for c in list_checkpoints(user_id, dataset_id, base_model, family, variant):
         if c['filename'] in keep_set:
@@ -6873,6 +6881,12 @@ def _training_artifact_roots():
 
 def training_artifact_paths(ds, safe=None):
     """Find this dataset's deployed weights, run/export folders and job configs."""
+    from .aitoolkit_discovery import protection
+    protected = protection()
+    yield from (path for path in _artifact_candidates(ds, safe) if not protected(path))
+
+
+def _artifact_candidates(ds, safe):
     token = _safe_trigger(ds) if safe is None else safe
     legacy = _legacy_artifact_datasets(ds, token)
     roots = {Path(root): family for family in _FAMILY_SUBDIR
@@ -6909,8 +6923,12 @@ def training_artifact_paths(ds, safe=None):
 
 def purge_training_artifacts(ds, *, paths=None) -> list[str]:
     """Trash only the artifacts identified while the dataset still owns them."""
+    from .aitoolkit_discovery import protection
+    protected = protection()
     removed = []
     for path in training_artifact_paths(ds) if paths is None else paths:
+        if protected(path):
+            continue
         try:
             trash.send_to_trash(str(path), context=f'training-ds{ds.id}')
             removed.append(str(path))
@@ -7000,6 +7018,8 @@ def rename_training_artifacts(ds, old_safe, new_safe) -> dict:
     if blocked:
         return {**result, 'ok': False, 'conflicts': blocked}
 
+    from .aitoolkit_discovery import require_owned
+    require_owned(*(path for pair in plan for path in pair))
     moved = []
     try:
         for src, dest in plan:
@@ -8176,6 +8196,8 @@ def archive_previous_run(ds) -> str | None:
     run_dir = _run_root(ds)
     if not run_dir.is_dir():
         return None
+    from .aitoolkit_discovery import require_owned
+    require_owned(run_dir)
     dest = f'{run_dir}_archived_{datetime.now().strftime("%Y%m%d-%H%M%S")}'
     try:
         os.rename(run_dir, dest)
@@ -8358,6 +8380,8 @@ def _lt_prepare_job(user_id, dataset_id, ds, launch_fam, variant, base_model,
     # checkpoints.  A requested restore is fail-closed.
     from . import aitoolkit_state_bridge
     _bridge_probe = aitoolkit_state_bridge.probe(_aitoolkit_dir())
+    from .aitoolkit_discovery import require_owned
+    require_owned(_run_root(ds, base_model, launch_fam, variant))
     _bridge_candidate = bool(
         _bridge_probe.get('supported')
         and _bridge_probe.get('aitoolkit_revision'))
@@ -9138,6 +9162,8 @@ def _archive_and_seed_exact_bundle(
     save_root = training_folder / f'lora_{trigger}'
     if not training_folder.is_dir():
         raise ValueError('run folder missing - cannot restore full training state')
+    from .aitoolkit_discovery import require_owned
+    require_owned(training_folder)
     token = secrets.token_hex(4)
     archived = Path(
         f'{training_folder}_superseded_'
@@ -9264,6 +9290,8 @@ def _seed_continuation_from(user_id, dataset_id, base, family, variant,
     training_folder = _run_root(ds, base, family, variant)
     if not training_folder.is_dir():
         raise ValueError('run folder missing - cannot seed the earlier checkpoint')
+    from .aitoolkit_discovery import require_owned
+    require_owned(training_folder)
     dest = f'{training_folder}_superseded_{datetime.now().strftime("%Y%m%d-%H%M%S")}'
     try:
         os.rename(training_folder, dest)
@@ -11087,6 +11115,9 @@ def _launchable_index(q) -> int | None:
 
 
 def _advance_training_queue() -> str | None:
+    from flask import current_app
+    if has_app_context() and current_app.extensions.get('profile_switching'):
+        return None
     # First action under the launch locks: recover any exact-resume lane move
     # whose watcher vanished with Flask. This must precede queue admission.
     if _reconcile_exact_resume_journals():

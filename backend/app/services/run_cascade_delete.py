@@ -250,13 +250,19 @@ def delete_run_cascade(record_id) -> dict:
     if rec is None:
         return out
 
+    from .aitoolkit_discovery import imported, protection
+    protected = protection()
+    entries = run_checkpoint_files(rec)
+    if imported(rec) or any(protected(entry['path']) for entry in entries):
+        return {**out, 'status': 'conflict', 'error': 'External training files are read-only.'}
+
     blocked = training_block_reason(rec)
     if blocked:
         out['status'] = 'training'
         out['error'] = blocked
         return out
 
-    files = _trash_checkpoints(rec, run_checkpoint_files(rec))
+    files = _trash_checkpoints(rec, entries)
     out['checkpoints_deleted'] = files['deleted']
     out['checkpoints_failed'] = files['failed']
     if files['failed']:

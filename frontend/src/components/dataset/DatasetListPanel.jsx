@@ -1,3 +1,5 @@
+import { openLibraryItem, rowKey } from '../../api/profiles.js'
+import { ProfileChip } from '../common/InstanceProfile.jsx'
 import { useEffect, useState } from 'react';
 import { familyBadge } from '../../utils/familyBadges';
 import { AlertTriangle, Download, Image as ImageIcon, Lightbulb, Palette, PenLine, PersonStanding, Plus, Save, Smile, Tags, Trash2, User, X } from 'lucide-react';
@@ -133,13 +135,13 @@ function DatasetTile({ d, onOpen, onDelete, onRename, onUpdateTrained, onExportZ
   const phoneHidden = compact ? 'hidden sm:block' : '';
   return (
     <div className="library-card group relative overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:border-primary/40">
-      <button type="button" onClick={() => onOpen(d.id)}
+      <button type="button" onClick={() => openLibraryItem(d, onOpen)}
         aria-label={`Open the dataset ${d.name}`}
         className="block w-full text-left">
         <div className="relative aspect-[3/4] bg-app/60">
           {showPreviews && previewName ? (
             <img
-              src={datasetThumbUrl(`/api/dataset/${d.id}/img/${encodeURIComponent(previewName)}`, 384)}
+              src={d.preview_url || datasetThumbUrl(`/api/dataset/${d.id}/img/${encodeURIComponent(previewName)}`, 384)}
               alt="" loading="lazy" decoding="async" aria-hidden="true"
               className="h-full w-full object-cover" />
           ) : (
@@ -148,18 +150,19 @@ function DatasetTile({ d, onOpen, onDelete, onRename, onUpdateTrained, onExportZ
               {(d.name || '?').charAt(0).toUpperCase()}
             </span>
           )}
-          {d.kind === 'concept' && (
+          {!d.profile_id && d.kind === 'concept' && (
             <span className="absolute left-1.5 top-1.5 rounded border border-fuchsia-400/40 bg-black/75 px-1.5 py-px text-2xs font-semibold uppercase text-fuchsia-300 inline-flex items-center gap-1">
               <Lightbulb aria-hidden="true" className="h-2.5 w-2.5" /> <span className={phoneHidden}>Concept</span>
             </span>
           )}
-          {d.kind === 'style' && (
+          {!d.profile_id && d.kind === 'style' && (
             <span className="absolute left-1.5 top-1.5 rounded border border-cyan-400/40 bg-black/75 px-1.5 py-px text-2xs font-semibold uppercase text-cyan-300 inline-flex items-center gap-1">
               <Palette aria-hidden="true" className="h-2.5 w-2.5" /> <span className={phoneHidden}>Style</span>
             </span>
           )}
         </div>
         <div className={`flex flex-col gap-0.5 ${compact ? 'p-1.5 sm:p-2.5' : 'p-2.5'}`}>
+          <ProfileChip row={d} />
           <span className="flex items-center gap-1.5 min-w-0">
             <span className={`truncate font-semibold text-content ${compact ? 'text-2xs sm:text-sm' : 'text-sm'}`}>{d.name}</span>
             {(d.trained_families || []).map((f) => {
@@ -178,6 +181,7 @@ function DatasetTile({ d, onOpen, onDelete, onRename, onUpdateTrained, onExportZ
           <span className={`text-2xs text-content-subtle ${phoneHidden}`}>{tileStats(d)}</span>
         </div>
       </button>
+      {!d.profile_id && <>
       {onUpdateTrained && (
         <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/4] items-end p-1">
           <DatasetTrainedAction dataset={d} quick
@@ -223,6 +227,7 @@ function DatasetTile({ d, onOpen, onDelete, onRename, onUpdateTrained, onExportZ
           </button>
         )}
       </div>
+      </>}
     </div>
   );
 }
@@ -611,7 +616,7 @@ export default function DatasetListPanel({
                 {open && (
                   <div className={GRID_COLS[tileSize]}>
                     {items.map((d) => (
-                      <DatasetTile key={d.id} d={d} onOpen={onOpen} onDelete={onDelete} onRename={onRename}
+                      <DatasetTile key={rowKey(d)} d={d} onOpen={onOpen} onDelete={onDelete} onRename={onRename}
                         onUpdateTrained={onUpdateTrained}
                         onExportZip={onExportZip} onExportBackup={onExportBackup}
                         showPreviews={showPreviews} compact={tileSize !== 'L'} />

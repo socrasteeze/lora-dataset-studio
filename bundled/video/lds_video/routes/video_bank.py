@@ -66,6 +66,9 @@ def _start(bank_id, fn, *args, **kwargs):
 @bp.get('/video-banks')
 def video_banks_list():
     """Every video bank with its counters. GET {'banks': [...]}"""
+    if request.args.get('scope') == 'all':
+        from lds_sdk.video_host.http import profile_catalog
+        return profile_catalog('video-bank')
     return jsonify({'banks': svc.list_banks(LOCAL_USER)})
 
 

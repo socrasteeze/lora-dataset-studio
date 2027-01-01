@@ -576,7 +576,7 @@ def _worker_loop(app, lane):
         with _worker_lock:
             if _workers.get(lane) is threading.current_thread():
                 _workers.pop(lane, None)
-        if _lane_has_pending(lane):
+        if not app.extensions.get('profile_switching') and _lane_has_pending(lane):
             _ensure_worker(app)
 
 
@@ -585,7 +585,7 @@ def _drain(app):
     inside its own app context; the TESTING path runs it inline in the request's
     context (bank_jobs jobs run inline under TESTING, so this returns once the
     whole queue has been processed synchronously)."""
-    while _process_next(app):
+    while not app.extensions.get('profile_switching') and _process_next(app):
         pass
 
 
@@ -706,7 +706,7 @@ def _process_next(app) -> bool:
         entry['waiting_for'] = None
 
     with _lock:
-        if _find(bank_id) is not entry:
+        if app.extensions.get('profile_switching') or _find(bank_id) is not entry:
             return True                          # cancelled at the last moment
         entry['state'] = 'running'
     _log(bank_id, 'queued job starting', 'info',

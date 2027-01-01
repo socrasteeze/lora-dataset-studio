@@ -1,6 +1,8 @@
 """Manage local profiles without starting a second application instance."""
 import os
 import json
+import threading
+import time
 from pathlib import Path
 from contextlib import nullcontext
 from urllib.parse import urlsplit
@@ -12,6 +14,8 @@ from .. import config as cfg
 from ..netguard import _is_loopback, _LOOPBACK_HOSTS
 from ..plugins.restart import RestartBlocked, drain_for_profile_switch, freeze_profile_work
 
+_switch_lock = threading.Lock()
+
 bp = Blueprint('profiles', __name__, url_prefix='/api/profiles')
 
 
@@ -20,11 +24,19 @@ def _profile_lan_host():
     return '0.0.0.0' if not host or host in _LOOPBACK_HOSTS else host
 
 
-def _clear_switch(store):
-    try:
-        (store.home / 'switch.json').unlink(missing_ok=True)
-    except OSError:
-        current_app.logger.warning('The pending profile request could not be cleared; use the recovery launcher')
+@bp.before_app_request
+def check_profile_identity():
+    if not request.path.startswith('/api/'):
+        return
+    expected = request.headers.get('X-LDS-Profile')
+    boot = request.headers.get('X-LDS-Boot')
+    # Keep non-browser API clients compatible. A browser must bind both values.
+    if expected is None and boot is None:
+        if request.method in ('GET', 'HEAD', 'OPTIONS') or not (
+                request.headers.get('Sec-Fetch-Site') or request.headers.get('Origin')):
+            return
+    if expected != public_profile()['id'] or boot != current_app.config.get('LDS_BOOT_ID'):
+        return jsonify(error='Profile changed. Reconnecting.', code='stale_profile'), 409
 
 
 @bp.get('')
@@ -33,7 +45,11 @@ def list_profiles():
         rows = ProfileStore().profiles()
     except (ProfileError, OSError):
         return jsonify(error='Profiles could not be read. Check the local registry.'), 409
-    return jsonify(current=public_profile()['id'], can_switch=(
+    from ..services.profile_catalog import accessible
+    current = public_profile()['id']
+    scopes = [row['id'] for row in rows if accessible(row)]
+    return jsonify(current=current, execution_profile=current, boot=current_app.config['LDS_BOOT_ID'],
+                   scopes=[*scopes, 'all'], can_switch=(
         os.environ.get('LDS_RESTART_MODE') == 'supervisor'
         and os.environ.get('LDS_PROFILE_SWITCH_SUPPORTED') == '1'), profiles=[
         {key: row[key] for key in ('id', 'name', 'port')} for row in rows])
@@ -58,7 +74,7 @@ def create_profile():
 
 @bp.get('/ready')
 def profile_ready():
-    response = jsonify(public_profile())
+    response = jsonify(**public_profile(), boot=current_app.config['LDS_BOOT_ID'])
     origin = request.headers.get('Origin', '')
     try:
         parsed = urlsplit(origin)
@@ -71,6 +87,13 @@ def profile_ready():
         pass
     response.headers['Cache-Control'] = 'no-store'
     return response
+
+
+@bp.get('/<profile_id>/media/<kind>/<int:item_id>')
+@bp.get('/<profile_id>/media/<kind>/<int:item_id>/<int:image_id>')
+def profile_media(profile_id, kind, item_id, image_id=None):
+    from ..services.profile_catalog import media
+    return media(profile_id, kind, item_id, image_id)
 
 
 @bp.post('/switch')
@@ -95,23 +118,35 @@ def switch_profile():
             if not _is_loopback(request.remote_addr):
                 return jsonify(error='The host uses a local-only address. Enable LAN access on the host, then restart Studio.'), 409
             needs_lan = False
-        # The running server holds the active lease. The admission gate
-        # serializes switch requests without waiting on a Bank move's lease.
-        with drain_for_profile_switch():
+        # Serialize destinations, never cancellation. The latest valid request wins.
+        with _switch_lock, drain_for_profile_switch(wait=False) as first:
             store.check_other_instances()
             with store.enable_lan(target['id'], _profile_lan_host()) if needs_lan else nullcontext():
                 # The target opens on the shared port. Enabling LAN does not
                 # turn its access token on.
-                destination = store.browser_url(target['id'])
+                destination = store.browser_url(target['id']).split('?', 1)[0]
+                deadline = time.monotonic() + profile_switch_work.SWITCH_SECONDS
                 store.request_switch(source, target['id'])
-                try:
-                    profile_switch_work.stop_for_switch(current_app._get_current_object(), cfg.LOCAL_USER)
-                    if not updater.schedule_restart(delay=0.3, block_during_update=True):
-                        raise ProfileError('A restart is already scheduled. Wait before switching again.')
-                except Exception:
-                    _clear_switch(store)
-                    raise
-    except (ProfileError, RestartBlocked, updater.UpdateInProgressError) as exc:
+                current_app.extensions['profile_switching'] = True
+        if first:
+            # The supervisor watches the durable request even if either call stalls.
+            app = current_app._get_current_object()
+
+            def shutdown():
+                with app.app_context():
+                    try:
+                        profile_switch_work.stop_for_switch(app, cfg.LOCAL_USER, deadline)
+                        updater.schedule_restart(delay=0.3, block_during_update=True)
+                    except Exception:
+                        app.logger.warning('Profile shutdown incomplete. Supervisor will finish the switch.')
+
+            worker = threading.Thread(target=shutdown, daemon=True)
+            try:
+                worker.start()
+                worker.join(timeout=max(0, deadline - time.monotonic() - 0.2))
+            except RuntimeError:
+                app.logger.warning('Shutdown worker unavailable. Supervisor will finish the switch.')
+    except (ProfileError, RestartBlocked) as exc:
         return jsonify(error=str(exc)), 409
     except Exception:
         current_app.logger.warning('Profile switch could not be scheduled')

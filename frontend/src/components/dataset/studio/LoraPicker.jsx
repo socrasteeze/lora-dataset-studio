@@ -1,3 +1,4 @@
+import { profileKey } from '../../../api/profiles.js'
 // react-frontend/src/components/dataset/studio/LoraPicker.jsx
 /**
  * Standalone Studio LoRA picker fetches /api/studio/checkpoints and shows one selectable card per
@@ -70,7 +71,7 @@ export default function LoraPicker({ preselectDataset, preselectFamily = null, o
     restoredRef.current = true;
     if (preselectDataset) return;
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem('studioPicked_v1') || '{}') || {}; } catch { /* ignore */ }
+    try { saved = JSON.parse(localStorage.getItem(profileKey('studioPicked_v1')) || '{}') || {}; } catch { /* ignore */ }
     const valid = {};
     let fam = null;
     for (const l of loras) {
@@ -88,7 +89,7 @@ export default function LoraPicker({ preselectDataset, preselectFamily = null, o
   // selection before reading it.
   useEffect(() => {
     if (!restoredRef.current && !preselectedRef.current) return;
-    try { localStorage.setItem('studioPicked_v1', JSON.stringify(picked)); } catch { /* ignore */ }
+    try { localStorage.setItem(profileKey('studioPicked_v1'), JSON.stringify(picked)); } catch { /* ignore */ }
   }, [picked]);
 
   // Emit normalized selection to the parent on every change. Include train_type AND family from

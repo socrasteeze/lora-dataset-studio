@@ -2033,6 +2033,9 @@ def delete_bank(user_id, bank_id, *, _allow_busy=False,
     imported_source = (bank.source_path if bank.source_owned is not False
                        and _is_imported_source(bank.source_path)
                        and not source_write_block(bank) else None)
+    if imported_source:
+        from .aitoolkit_discovery import require_owned
+        require_owned(imported_source)
     from . import folder_person
     from . import bank_collections
     bank_collections.drop_for_bank(bank_id)
@@ -3772,7 +3775,7 @@ def _load_pipeline_report(bank: ImageBank):
     return report
 
 
-def _bank_list_counters(user_id):
+def _bank_list_counters(user_id, session=db.session):
     """Get inventory counters, including hidden rows, in one grouped read."""
     def _iso(value):
         return value.isoformat() if hasattr(value, 'isoformat') else (str(value) if value else None)
@@ -3782,7 +3785,7 @@ def _bank_list_counters(user_id):
                   'reject': int(rejected or 0), 'scanned': int(scanned or 0),
                   'last_added_at': _iso(last_added)}
         for bank_id, total, kept, rejected, scanned, last_added in (
-            db.session.query(
+            session.query(
                 BankImage.bank_id, func.count(BankImage.id),
                 func.sum(case((BankImage.status == 'keep', 1), else_=0)),
                 func.sum(case((BankImage.status == 'reject', 1), else_=0)),
@@ -3820,7 +3823,7 @@ def _coverage_and_counters(user_id):
         return bank_pass_coverage(user_id), _bank_list_counters(user_id)
 
 
-def list_banks(user_id, dataset_id=None, *, cards_only=False) -> list:
+def list_banks(user_id, dataset_id=None, *, cards_only=False, session=None) -> list:
     """List cards newest first. Full reads add counts, coverage and promotion totals.
 
     The initial card read only needs Bank metadata and a bounded preview lookup.
@@ -3829,10 +3832,13 @@ def list_banks(user_id, dataset_id=None, *, cards_only=False) -> list:
     promotable = _promotable_counts(user_id, dataset_id) if dataset_id is not None else None
     if cards_only:
         coverage, counters = {}, {}
+    elif session is not None:
+        coverage = bank_pass_coverage(user_id, session=session)
+        counters = _bank_list_counters(user_id, session)
     else:
         coverage, counters = _coverage_and_counters(user_id)
     out = []
-    cards = (db.session.query(ImageBank, _card_preview_ids())
+    cards = ((session or db.session).query(ImageBank, _card_preview_ids())
              .filter(ImageBank.user_id == user_id)
              .order_by(ImageBank.created_at.desc()).all())
     for bank, preview_ids in cards:
@@ -3843,8 +3849,8 @@ def list_banks(user_id, dataset_id=None, *, cards_only=False) -> list:
             'archived': bool(bank.archived),
             'created_at': bank.created_at.isoformat() if bank.created_at else None,
             'preview_ids': preview_ids,
-            'activity': bank_jobs.get(bank.id),
-            'queue_state': bank_queue.state_for(bank.id),
+            'activity': None if session else bank_jobs.get(bank.id),
+            'queue_state': None if session else bank_queue.state_for(bank.id),
             # Opted out of name grouping. Exactly one field — the grouping RULE
             # itself is re-derived on the client (see bank_groups.py for why it
             # is deliberately implemented twice).
@@ -3925,7 +3931,7 @@ PASS_PENDING = {
 PASS_ALWAYS_PENDING = ('auto_reject', 'semantic_dedup')
 
 
-def bank_pass_coverage(user_id, bank_ids=None) -> dict:
+def bank_pass_coverage(user_id, bank_ids=None, *, session=db.session) -> dict:
     """{bank_id: {step: {'pending': n, 'done': n, 'complete': bool}}}.
 
     ONE aggregate query for every bank and every step — the bank list renders
@@ -3959,8 +3965,8 @@ def bank_pass_coverage(user_id, bank_ids=None) -> dict:
         else_=hidden_row)
 
     def _base():
-        q = (db.session.query(BankImage.bank_id,
-                              func.count(BankImage.id).label('total'), *cols)
+        q = (session.query(BankImage.bank_id,
+                           func.count(BankImage.id).label('total'), *cols)
              .join(ImageBank, ImageBank.id == BankImage.bank_id)
              .filter(ImageBank.user_id == user_id)
              .filter(BankImage.status != 'reject', ~hidden_row))

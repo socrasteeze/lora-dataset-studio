@@ -1,7 +1,7 @@
 export const BANK_BULK_LIMIT = 500
 
 export function bankSelectionKey(bank) {
-  return `${Number(bank?.id)}:${String(bank?.instance_id || '')}`
+  return `${bank?.profile_id ? bank.profile_id + ':' : ''}${Number(bank?.id)}:${String(bank?.instance_id || '')}`
 }
 
 /** One status sentence for the bulk bar. Hidden-by-filter names selected banks

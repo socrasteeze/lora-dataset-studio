@@ -1,3 +1,4 @@
+import { profileKey } from '../../../api/profiles.js'
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Dices } from 'lucide-react';
@@ -17,7 +18,7 @@ const STORAGE_KEY = 'studioCaptionDataset_v1';
 
 function readLockedDataset() {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(profileKey(STORAGE_KEY));
     if (!raw) return null;
     return normaliseSource(JSON.parse(raw));
   } catch {
@@ -27,7 +28,7 @@ function readLockedDataset() {
 
 function saveLockedDataset(dataset) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataset));
+    window.localStorage.setItem(profileKey(STORAGE_KEY), JSON.stringify(dataset));
   } catch {
     // A private browser context may refuse storage. The current page still works.
   }
@@ -35,7 +36,7 @@ function saveLockedDataset(dataset) {
 
 function forgetLockedDataset() {
   try {
-    window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem(profileKey(STORAGE_KEY));
   } catch {
     // Storage is only a convenience, never a reason to block caption picking.
   }

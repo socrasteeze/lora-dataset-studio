@@ -281,13 +281,21 @@ def dataset_shot_catalog_save():
 
 @bp.get('/dataset/list')
 def dataset_list():
-    dss = svc.list_datasets(LOCAL_USER)
+    if request.args.get('scope') == 'all':
+        from ..services.profile_catalog import catalog
+        return catalog('dataset')
+    return jsonify(datasets=dataset_cards())
+
+
+def dataset_cards(session=None):
+    options = {'session': session} if session else {}
+    dss = svc.list_datasets(LOCAL_USER, **options)
     # Library-page aggregates (counts + trained families) ride along so the
     # tiles can show real status without one request per dataset.
-    stats = svc.dataset_list_stats(LOCAL_USER)
+    stats = svc.dataset_list_stats(LOCAL_USER, **options)
     empty = {'images_total': 0, 'images_kept': 0, 'images_captioned': 0,
              'trained_families': [], 'preview_filename': None}
-    return jsonify({'datasets': [
+    return [
         {'id': d.id, 'instance_id': d.instance_id,
          'name': d.name, 'trigger_word': d.trigger_word, 'ref_filename': d.ref_filename,
          'kind': ((d.kind or '').lower() or 'character'),
@@ -297,9 +305,9 @@ def dataset_list():
          # a copy button), and read by the 🗃 bank creation form so it can say
          # "that folder belongs to a dataset" WHILE the path is being typed —
          # the server refuses it either way (services/path_guard.py).
-         'storage_path': dataset_path(d.id),
+         'storage_path': None if session else dataset_path(d.id),
          **(stats.get(d.id) or empty)}
-        for d in dss]})
+        for d in dss]
 
 
 @bp.get('/dataset/<int:dataset_id>')

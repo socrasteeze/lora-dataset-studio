@@ -1,3 +1,4 @@
+import { libraryUrl, profileKey } from '../api/profiles.js'
 /**
  * useDataset — Face Dataset Maker data hook.
  * Loads the dataset list + the open dataset payload, polls while generation
@@ -157,7 +158,7 @@ export function useDataset() {
   const listLoadedRef = useRef(false);
   // Persist the open dataset so a page reload returns to its workspace, not the list.
   const [currentId, setCurrentIdState] = useState(() => {
-    try { const v = localStorage.getItem('datasetCurrentId'); return v ? Number(v) : null; }
+    try { const v = localStorage.getItem(profileKey('datasetCurrentId')); return v ? Number(v) : null; }
     catch { return null; }
   });
   // State updates render asynchronously, but request freshness cannot wait for a
@@ -246,16 +247,18 @@ export function useDataset() {
   const fetchList = useCallback(async () => {
     if (!listLoadedRef.current) setListStatus('loading');
     try {
-      const r = await fetch('/api/dataset/list', { credentials: 'include' });
+      const r = await fetch(libraryUrl('/api/dataset/list'), { credentials: 'include' });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      setDatasets((await r.json()).datasets || []);
+      const list = await r.json();
+      setDatasets(list.datasets || []);
+      if (list.unavailable_profiles?.length) toast.warning('Some profiles are unavailable.');
       listLoadedRef.current = true;
       setListStatus('ready');
     } catch {
       // Transient network error: keep the last list; a list never loaded says so.
       if (!listLoadedRef.current) setListStatus('error');
     }
-  }, []);
+  }, [toast]);
 
   const refreshSequence = useRef(0);
   const refresh = useCallback(async (id) => {
@@ -279,8 +282,8 @@ export function useDataset() {
   // Persist the open dataset id + restore its workspace on mount/reload.
   useEffect(() => {
     try {
-      if (currentId) localStorage.setItem('datasetCurrentId', String(currentId));
-      else localStorage.removeItem('datasetCurrentId');
+      if (currentId) localStorage.setItem(profileKey('datasetCurrentId'), String(currentId));
+      else localStorage.removeItem(profileKey('datasetCurrentId'));
     } catch { /* ignore */ }
   }, [currentId]);
   useEffect(() => { if (currentId) refresh(currentId); }, []); // eslint-disable-line react-hooks/exhaustive-deps

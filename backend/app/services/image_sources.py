@@ -771,7 +771,7 @@ def _worker(app):
 def _drain(app):
     control = runtime(app)
     with app.app_context():
-        while True:
+        while not app.extensions.get('profile_switching'):
             with control['lock']:
                 db.session.expire_all()
                 job = Job.query.filter_by(state='queued').order_by(Job.created_at, Job.id).first()

@@ -168,6 +168,8 @@ def _destination(source, dataset, parent_value, rename_folder):
 
 
 def _check_ownership(dataset_id, source, target, *, include_runs=False):
+    from .aitoolkit_discovery import require_owned
+    require_owned(source, target)
     other_paths = []
     for row in models.FaceDataset.query.filter(models.FaceDataset.id != dataset_id):
         other_paths.extend((dataset_path(row.id), row.trained_output_dir))

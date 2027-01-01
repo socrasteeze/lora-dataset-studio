@@ -1,3 +1,5 @@
+import { libraryUrl, openLibraryItem, profiles, profileKey } from '../api/profiles.js'
+import { ProfileBar, ProfileChip } from '../components/common/InstanceProfile.jsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Archive, Ban, FolderInput, Plus, X } from 'lucide-react'
 import { apiFetch, del, postJson } from '../api/fetchClient'
@@ -130,7 +132,7 @@ function BankPreviewStrip({ bank, onOpen }) {
           {id != null && (
             <button type="button" onClick={onOpen} tabIndex={-1} aria-hidden="true"
               className="block h-full w-full">
-              <img src={`/api/bank/${bank.id}/thumb/${id}`} alt="" loading="lazy"
+              <img src={bank.preview_urls?.[i] || `/api/bank/${bank.id}/thumb/${id}?profile=${profiles().current}`} alt="" loading="lazy"
                 onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
                 className="h-full w-full object-cover" />
             </button>
@@ -209,6 +211,7 @@ function BankListSummary({ bank }) {
  * promotion, and the source files are never modified. */
 export default function BankPage() {
   const toast = useToast()
+  const { all, current } = profiles()
   const { caps } = useCapabilities()
   const visionReady = !!caps?.ollama?.vision_model_ready
   const [banks, setBanks] = useState(null)
@@ -223,7 +226,7 @@ export default function BankPage() {
   }, [createError])
   const [queue, setQueue] = useState(null)
   const [currentId, setCurrentId] = useState(() => {
-    try { return Number(localStorage.getItem(CURRENT_KEY)) || null } catch { return null }
+    try { return Number(localStorage.getItem(profileKey(CURRENT_KEY))) || null } catch { return null }
   })
   const [name, setName] = useState('')
   const [folder, setFolder] = useState('')
@@ -285,14 +288,15 @@ export default function BankPage() {
     setListError('')
     try {
       const suffix = rescan ? '?rescan=1' : showCards ? '?view=cards' : ''
-      let d = await apiFetch(`/api/banks${suffix}`)
+      let d = await apiFetch(libraryUrl(`/api/banks${suffix}`))
       if (request !== listRequestRef.current) return
       if (d.cards_only && d.banks?.length) {
         setBanks((current) => current ?? d.banks)
-        d = await apiFetch('/api/banks', { background: true })
+        d = await apiFetch(libraryUrl('/api/banks'), { background: true })
         if (request !== listRequestRef.current) return
       }
       setBanks(d.banks || [])
+      if (d.unavailable_profiles?.length) setListError('Some profiles are unavailable.')
       if (!rescan) return
       // A walk just happened: say what it found, so the counters never move
       // without an explanation — and say so even when it found nothing, because
@@ -347,10 +351,10 @@ export default function BankPage() {
       const line = queueOutcomeLine(
         just.map((id) => pipelineReportVerdict(
           rows.find((b) => b.id === id)?.pipeline_report)))
-      if (rows.length && request === listRequestRef.current) setBanks(rows)
+      if (!all && rows.length && request === listRequestRef.current) setBanks(rows)
       if (line) toast[/problems/.test(line) ? 'warning' : 'success'](line)
     })()
-  }, [queue, toast])
+  }, [queue, toast, all])
 
   // Poll the QUEUE (a cheap in-memory snapshot) while on the list page. The bank
   // cards are deliberately NOT polled: GET /api/banks force-re-walks every source
@@ -422,11 +426,11 @@ export default function BankPage() {
   const folderNotice = datasetFolderNotice(folder, datasets)
 
   const open = (id) => {
-    try { localStorage.setItem(CURRENT_KEY, String(id)) } catch { /* ignore */ }
+    try { localStorage.setItem(profileKey(CURRENT_KEY), String(id)) } catch { /* ignore */ }
     setCurrentId(id)
   }
   const close = () => {
-    try { localStorage.removeItem(CURRENT_KEY) } catch { /* ignore */ }
+    try { localStorage.removeItem(profileKey(CURRENT_KEY)) } catch { /* ignore */ }
     setCurrentId(null)
   }
 
@@ -707,7 +711,8 @@ export default function BankPage() {
       refreshQueue()
     }
   }
-  const nameOf = (id) => banks?.find((b) => b.id === id)?.name || `Bank ${id}`
+  const localBanks = all ? banks?.filter(b => b.profile_id === current) : banks
+  const nameOf = (id) => localBanks?.find((b) => b.id === id)?.name || `Bank ${id}`
 
   // The ✕ on a waiting row is one tap. On the RUNNING row it stops a run, so it
   // asks first — the same question Stop running asks (bankQueueActions.js).
@@ -766,6 +771,7 @@ export default function BankPage() {
 
   return (
     <div className="space-y-6">
+      <ProfileBar />
       {SHOW_BANK_PAGE_CHROME && (
       <header className="flex flex-wrap items-center gap-2">
         {/* Beta chip retired here — it now marks the LoRA Canvas instead. */}
@@ -901,7 +907,7 @@ export default function BankPage() {
       <GpuBusyNotice onCleared={refreshQueue} />
       <BankQueuePanel queue={queue} nameOf={nameOf} onCancel={cancelQueued} onRetry={retryQueued} onStopDirect={stopDirect}
         onClearWaiting={clearWaiting} onStopRunning={stopRunning} />
-      <PluginSlot slot="sources.panel" surface="bank" banks={banks} onDone={() => refresh()} />
+      <PluginSlot slot="sources.panel" surface="bank" banks={localBanks} onDone={() => refresh()} />
 
       {listError && <div role="alert" className="min-h-24 space-y-2 rounded-md border border-rose-500/50 p-3 text-sm">
         <p>{listError}</p>
@@ -919,7 +925,7 @@ export default function BankPage() {
       ) : (
         <div className="space-y-3">
         <div className={BANK_TOOLBAR_GRID}>
-          <div className="grid grid-cols-2 gap-2 empty:hidden lg:col-start-1">
+          {!all && <div className="grid grid-cols-2 gap-2 empty:hidden lg:col-start-1">
             {/* The count covers every eligible bank, including those outside the search. */}
             {(queueAllCount > 0 || detailsPending) && (
               <button type="button" disabled={detailsPending} onClick={() => setDialogScope({ kind: 'all' })}
@@ -930,8 +936,8 @@ export default function BankPage() {
             )}
             <FolderCheckLine banks={banks} busy={rescanning} pending={detailsPending} onRescan={rescan}
               className="col-start-2 min-w-0 w-full !px-1" />
-          </div>
-          <div className="relative min-w-0 lg:col-start-2">
+          </div>}
+          <div className={all ? "relative min-w-0 lg:col-span-2" : "relative min-w-0 lg:col-start-2"}>
             <Input
               type="search"
               size="md"
@@ -948,7 +954,7 @@ export default function BankPage() {
               </span>
             )}
           </div>
-          <div className="grid min-w-0 grid-cols-3 gap-2 lg:col-start-3">
+          <div className={`grid min-w-0 gap-2 lg:col-start-3 ${all ? 'grid-cols-2' : 'grid-cols-3'}`}>
             <Select size="md" value={sort} onChange={(e) => changeSort(e.target.value)}
               aria-label="Sort the banks" className="min-w-0 w-full !px-1">
               {BANK_SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
@@ -956,12 +962,12 @@ export default function BankPage() {
             <Button size="md" onClick={cycleArchiveFilter} className="min-w-0 w-full !px-1">
               <span className="truncate whitespace-nowrap">{archiveFilter} {archiveBanks.length}</span>
             </Button>
-            <Button size="md" type="button" onClick={() => {
+            {!all && <Button size="md" type="button" onClick={() => {
               setSelectingBanks((value) => !value)
               if (selectingBanks) setSelectedBanks(new Set())
             }} aria-pressed={selectingBanks} className="min-w-0 w-full !px-1">
               <span className="truncate">{selectingBanks ? 'Done Selecting' : 'Select Banks'}</span>
-            </Button>
+            </Button>}
           </div>
           <HelpBadge topic="bank-bulk-manage" className="col-span-full" />
         </div>
@@ -1027,7 +1033,8 @@ export default function BankPage() {
               )
             }
             const b = row.bank
-            const qs = queueStateOf(b)
+            const qs = !b.profile_id || b.profile_id === current ? queueStateOf(b) : null
+            const openCard = () => openLibraryItem(b, open)
             const selected = selectedBanks.has(bankSelectionKey(b))
             return (
             <li key={row.key}
@@ -1045,7 +1052,8 @@ export default function BankPage() {
                     title in BankTitle, which adds the ✎ inline rename. The
                     probe's `prime` selector — [aria-label^="Open the bank"] —
                     is on the Open button below, not on the title. */}
-                {selectingBanks ? (
+                {all ? <button type="button" onClick={openCard}
+                  className="min-h-11 min-w-0 truncate text-left text-base font-semibold text-content">{b.name}</button> : selectingBanks ? (
                   <button type="button" onClick={() => toggleBankSelection(b)} disabled={!b.instance_id}
                     className="min-h-10 min-w-0 grow truncate text-left text-base font-semibold text-content disabled:opacity-50">
                     {b.name}
@@ -1060,10 +1068,10 @@ export default function BankPage() {
                     {qs.state === 'running' ? 'running' : qs.state === 'failed' ? 'Failed' : `queued · #${qs.position}`}
                   </span>
                 )}
-                {!selectingBanks && <button type="button" onClick={() => setRelocating(b)}
+                {!all && !selectingBanks && <button type="button" onClick={() => setRelocating(b)}
                   aria-label={`Move the folder of bank ${b.name}`} title="Move Bank Folder"
                   className="ml-auto px-1.5 text-content-subtle hover:text-content"><FolderInput aria-hidden="true" className="h-4 w-4" /></button>}
-                {!selectingBanks && <button type="button" onClick={() => remove(b)} aria-label={`Remove bank ${b.name}`}
+                {!all && !selectingBanks && <button type="button" onClick={() => remove(b)} aria-label={`Remove bank ${b.name}`}
                   className="px-1.5 text-content-subtle hover:text-rose-300"><X aria-hidden="true" className="h-4 w-4" /></button>}
               </div>
               <div className="flex min-w-0 items-center gap-2">
@@ -1074,7 +1082,8 @@ export default function BankPage() {
                   <span className="shrink-0 whitespace-nowrap text-xs font-medium text-emerald-400">Read-only source</span>
                 )}
               </div>
-              {!selectingBanks && <BankPreviewStrip bank={b} onOpen={() => open(b.id)} />}
+              {!selectingBanks && <BankPreviewStrip bank={b} onOpen={openCard} />}
+              <ProfileChip row={b} />
               {/* Upstream's richer bar-and-breakdown replaces the plain-text
                   count line this used to be; the two badges below carry
                   information BankListSummary does not (the last Launch-all's
@@ -1090,12 +1099,12 @@ export default function BankPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <PassCoverageRow coverage={b.pass_coverage} />
                   <div className="grid w-full grid-cols-2 gap-2 lg:ml-auto lg:flex lg:w-auto">
-                    <button type="button" onClick={() => open(b.id)}
+                    <button type="button" onClick={openCard}
                       aria-label={`Open the bank ${b.name}`}
-                      className={`${btnClass({ size: 'sm' })} min-w-0 w-full lg:w-auto ${qs ? 'col-span-2' : ''}`}>
+                      className={`${btnClass({ size: 'sm' })} min-w-0 w-full lg:w-auto ${all || qs ? 'col-span-2 !min-h-11' : ''}`}>
                       Open →
                     </button>
-                    {!qs && (
+                    {!all && !qs && (
                       <button type="button" onClick={() => setDialogScope({ kind: 'bank', bankId: b.id })} disabled={detailsPending || b.total === 0}
                         title="Run or Queue"
                         className={`${btnClass({ size: 'sm', variant: 'ghost' })} min-w-0 w-full lg:w-auto`}>

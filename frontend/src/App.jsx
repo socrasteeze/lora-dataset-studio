@@ -1,5 +1,5 @@
 import PluginSlot from './plugins/PluginSlot.jsx'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useFocusTrap } from './hooks/useFocusTrap.js'
 import { HashRouter, Routes, Route, Navigate, Outlet, NavLink, useLocation } from 'react-router'
 import { Archive, Dumbbell, FlaskConical, FolderOpen, Images, Menu, Settings, X } from 'lucide-react'
@@ -16,7 +16,8 @@ import SetupHealthNotice from './components/setup/SetupHealthNotice'
 import SetupJourneyNotice from './components/setup/SetupJourneyNotice'
 import ComfyRecoveryBanner from './components/common/ComfyRecoveryBanner'
 import GenerationQueueDock from './components/common/GenerationQueueDock'
-import InstanceProfile from './components/common/InstanceProfile'
+import { profiles, subscribeProfiles, profileKey } from './api/profiles.js'
+import InstanceProfile, { ProfileStatus } from './components/common/InstanceProfile'
 import ProfileDialog from './components/common/ProfileDialog'
 import { lazyPage } from './utils/lazyPage'
 
@@ -185,7 +186,7 @@ function NavBar() {
   const goHome = () => {
     // Home = the datasets LIST: clear the persisted open dataset and tell
     // the mounted page (same-route clicks don't remount) to close it.
-    try { localStorage.removeItem('datasetCurrentId'); } catch { /* ignore */ }
+    try { localStorage.removeItem(profileKey('datasetCurrentId')); } catch { /* ignore */ }
     window.dispatchEvent(new CustomEvent('lds:home'))
     setOpen(false)
   }
@@ -494,7 +495,7 @@ function Shell() {
             made the whole chrome blink away on every first visit. */}
         <Suspense fallback={<PageLoading />}>
           <SetupJourneyNotice />
-          <Outlet />
+          <Outlet key={String(profiles().all)} />
         </Suspense>
       </main>
       <TipHost />
@@ -563,17 +564,21 @@ function AppInner() {
 }
 
 export default function App() {
+  const state = useSyncExternalStore(subscribeProfiles, profiles, profiles)
   return (
     // Root error boundary — outermost so it also catches crashes thrown from
     // the providers themselves.
     <ErrorBoundary showReload>
-      <JobsProvider>
-        <ToastProvider>
-          <CapabilitiesProvider>
-            <AppInner />
-          </CapabilitiesProvider>
-        </ToastProvider>
-      </JobsProvider>
+      <ProfileStatus state={state} />
+      <div inert={state.switching || undefined} className="contents">
+        <JobsProvider key={state.boot}>
+          <ToastProvider>
+            <CapabilitiesProvider>
+              <AppInner />
+            </CapabilitiesProvider>
+          </ToastProvider>
+        </JobsProvider>
+      </div>
     </ErrorBoundary>
   )
 }

@@ -13,6 +13,26 @@ import LaunchProgress from './LaunchProgress';
 
 const POLL_MS = 5000;
 
+export function ExternalProgress({ data }) {
+  return <>
+    <LossSparkline curve={data.loss_curve} />
+    {data.checkpoints.length > 0 && <details>
+      <summary className="min-h-11 cursor-pointer leading-[44px]">Checkpoints ({data.checkpoints.length})</summary>
+      {data.checkpoints.map(file => <a key={file.url} href={file.url} download
+        className="block min-h-11 truncate leading-[44px] text-indigo-300 underline">
+        {file.final ? 'Final' : 'Step ' + file.step} · {file.name}
+      </a>)}
+    </details>}
+    {data.samples.length > 0 && <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-4">
+      {data.samples.map(file => file.video
+        ? <video key={file.url} className="h-36 w-full object-contain" controls preload="none" src={file.url} />
+        : <a key={file.url} href={file.url} target="_blank" rel="noreferrer">
+          <img className="h-36 w-full object-contain" loading="lazy" alt={file.name} src={file.url} />
+        </a>)}
+    </div>}
+  </>
+}
+
 function LossSparkline({ curve }) {
   const [hover, setHover] = useState(null);   // {step, loss, x, y}
   if (!curve || curve.length < 2) return null;

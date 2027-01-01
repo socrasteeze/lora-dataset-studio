@@ -1,3 +1,4 @@
+import { profiles } from '../../api/profiles.js'
 /* ✂ Crop and ✨ Upscale & improve made IN THE BANK — everything the screens read
  * off a row or off the payload, with no JSX so `node --test` covers it.
  *
@@ -40,6 +41,7 @@ const EDIT_LABEL = {
 export function imageVersionQuery(img) {
   if (!img) return '';
   const parts = ['orientation=2'];
+  if (profiles().current) parts.push('profile=' + profiles().current);
   if (img?.rotation) parts.push(`r=${img.rotation}`);
   if (img?.rotationVersion) parts.push(`rv=${img.rotationVersion}`);
   if (img?.edit_generation) parts.push(`e=${img.edit_generation}`);

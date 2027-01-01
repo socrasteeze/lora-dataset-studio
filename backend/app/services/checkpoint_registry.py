@@ -285,6 +285,14 @@ def _job_config(folder):
     return None, ''
 
 
+def lora_header(path):
+    from . import lora_merge
+    header = lora_merge.read_header(path)
+    if lora_merge.lora_modules(header) or any('.lokr_w' in k for k in header):
+        return header
+    return None
+
+
 def link_finished_job(user_id, dataset_id, job):
     """Register an external save against today's manifest without archiving images."""
     from .. import config as cfg
@@ -309,10 +317,10 @@ def link_finished_job(user_id, dataset_id, job):
         saves = [folder / row['filename'] for row in reversed(lt.saved_checkpoint_rows(folder))]
         for output in dict.fromkeys([*saves, *folder.glob('*.safetensors')]):
             try:
-                header = lora_merge.read_header(output)
+                header = lora_header(output)
             except lora_merge.MergeError:
                 continue
-            if lora_merge.lora_modules(header) or any('.lokr_w' in k for k in header):
+            if header:
                 break
         else:
             raise BadRequest('No .safetensors LoRA found.')

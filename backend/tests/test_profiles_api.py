@@ -8,10 +8,13 @@ import pytest
 
 
 @pytest.fixture()
-def profiles_app(tmp_path, monkeypatch):
-    from public_plugin_fixture import create_test_app, dispose_test_app
+def profiles_app(tmp_path, monkeypatch, request):
+    from public_plugin_fixture import create_test_app, dispose_test_app, marked_plugins
     from instance_profiles import ProfileStore
-    app = create_test_app(tmp_path / 'runtime', monkeypatch)
+    monkeypatch.setenv('LDS_PROFILES_HOME', str(tmp_path / '.lds-profiles'))
+    # Independent cancellation threads need separate SQLite connections.
+    app = create_test_app(tmp_path / 'runtime', monkeypatch, enabled=marked_plugins(request.node),
+                          config_object={'SQLALCHEMY_DATABASE_URI': f"sqlite:///{tmp_path / 'active.db'}"})
     from app import config as cfg
     from app.routes import profiles
     from app.services import global_stop
@@ -164,11 +167,6 @@ def test_switch_stops_work_outside_the_shared_stop_path(profiles_app, monkeypatc
         db.session.commit()
 
     def schedule(**_options):
-        assert control['cancel'].is_set()
-        assert db.session.get(ImageSourceJob, 'example-waiting').state == 'cancelled'
-        render = ImageGenerationQueue.query.filter_by(job_id='example-render').one()
-        assert render.status == 'cancelled'
-        assert render.error_message == 'Cancelled during a profile switch.'
         seen.append('restart')
         return True
 
@@ -176,7 +174,14 @@ def test_switch_stops_work_outside_the_shared_stop_path(profiles_app, monkeypatc
     monkeypatch.setattr(updater, 'schedule_restart', schedule)
     response = app.test_client().post('/api/profiles/switch', json={'profile_id': target['id']})
     assert response.status_code == 200
-    assert seen == ['example-auto', 'example-render', 'restart']
+    assert seen[-1] == 'restart'
+    assert sorted(seen[:-1]) == ['example-auto', 'example-render']
+    assert control['cancel'].is_set()
+    with app.app_context():
+        assert db.session.get(ImageSourceJob, 'example-waiting').state == 'cancelled'
+        render = ImageGenerationQueue.query.filter_by(job_id='example-render').one()
+        assert render.status == 'cancelled'
+        assert render.error_message == 'Cancelled during a profile switch.'
 
 
 def test_switch_does_not_require_plugin_restart_safety(profiles_app, monkeypatch):
@@ -195,8 +200,8 @@ def test_switch_does_not_require_plugin_restart_safety(profiles_app, monkeypatch
 @pytest.mark.parametrize('token', [None, 'example-target-token'])
 @pytest.mark.parametrize('outcome', ['scheduled', 'refused', 'failed'])
 @pytest.mark.parametrize('remote,bound_host', [('198.51.100.9', '0.0.0.0'), ('127.0.0.1', '127.0.0.1')])
-def test_profile_switch_defaults_legacy_lan_and_rolls_back(profiles_app, monkeypatch, token, outcome, remote, bound_host):
-    from urllib.parse import parse_qs, urlsplit
+def test_profile_switch_survives_restart_conflicts_without_exposing_credentials(profiles_app, monkeypatch, token, outcome, remote, bound_host):
+    from urllib.parse import urlsplit
     from app import config as cfg
     from app.plugins.restart import _EXTENSION
     from app.services import updater
@@ -231,27 +236,15 @@ def test_profile_switch_defaults_legacy_lan_and_rolls_back(profiles_app, monkeyp
     saved = json.loads(Path(target['paths']['LDS_CONFIG']).read_text())
     assert source_path.read_bytes() == source_bytes
     assert store.selected() == 'default'
-    if outcome == 'scheduled':
-        assert response.status_code == 200
-        assert saved['server']['host'] == '0.0.0.0'
-        assert saved['server']['require_token'] is False
-        query = parse_qs(urlsplit(response.get_json()['destination']).query)
-        if token:
-            assert saved['server']['access_token'] == token
-            assert query.get('token') == [token]
-        else:
-            assert not saved['server'].get('access_token')
-            assert 'token' not in query
-        assert saved['server'].get('access_token') != 'example-source-token'
-        assert saved['example'] == settings['example']
-        assert gate.switching
-    else:
-        assert response.status_code == 409
-        assert saved == settings
-        assert not (store.home / 'switch.json').exists()
-        assert not gate.switching
-        assert app.test_client().get('/api/profiles').status_code == 200
-    assert len(seen) == 1
+    assert response.status_code == 200
+    assert saved['server']['host'] == '0.0.0.0'
+    assert saved['server']['require_token'] is False
+    assert saved['server'].get('access_token') == token
+    assert not urlsplit(response.get_json()['destination']).query
+    assert saved['example'] == settings['example']
+    assert gate.switching
+    assert seen == [{'source': 'default', 'target': target['id']}]
+    assert json.loads((store.home / 'switch.json').read_text()) == seen[0]
     response.close()
 
 
@@ -379,3 +372,136 @@ def test_the_capability_probe_is_admitted_without_being_counted(profiles_app, mo
     gate.freeze(own, 'Example profile change.', drain_timeout=0.1)
     assert gate.frozen is True
     gate.release()
+
+
+def test_stalled_cancellation_shares_one_budget(profiles_app, monkeypatch):
+    import time
+    from app.services import profile_switch_work as work, updater
+    app, store = profiles_app
+    target = store.create('Second')
+    gate = threading.Event()
+    started = threading.Event()
+
+    def stall(*args):
+        started.set()
+        gate.wait(5)
+
+    monkeypatch.setenv('LDS_RESTART_MODE', 'supervisor')
+    monkeypatch.setenv('LDS_PROFILE_SWITCH_SUPPORTED', '1')
+    monkeypatch.setattr(work, 'SWITCH_SECONDS', 0.65)
+    monkeypatch.setattr(work, '_stop_auto_continuation', stall)
+    monkeypatch.setattr(work.global_stop, 'stop_everything', stall)
+    monkeypatch.setattr(updater, 'schedule_restart', lambda **kwargs: False)
+    start = time.monotonic()
+    try:
+        response = app.test_client().post('/api/profiles/switch', json={'profile_id': target['id']})
+        assert started.is_set()
+        assert time.monotonic() - start < 1
+        assert response.status_code == 200
+        assert store.consume_switch('default') == target['id']
+    finally:
+        gate.set()
+
+
+def test_mutations_require_matching_browser_and_boot(profiles_app):
+    app, store = profiles_app
+    client = app.test_client()
+    catalog = client.get('/api/profiles').get_json()
+    boot = client.get('/api/profiles/ready').get_json()['boot']
+    assert boot == catalog['boot'] == client.get('/api/health').get_json()['boot']
+    assert catalog['execution_profile'] == 'default'
+    assert catalog['scopes'] == ['default', 'all']
+    for identity in ({}, {'X-LDS-Profile': 'wrong', 'X-LDS-Boot': boot},
+                     {'X-LDS-Profile': 'default', 'X-LDS-Boot': 'old'}):
+        response = client.post('/api/profiles', json={'name': 'Second'},
+                               headers={'Sec-Fetch-Site': 'same-origin', **identity})
+        assert response.status_code == 409
+        assert response.get_json()['code'] == 'stale_profile'
+    assert len(store.profiles()) == 1
+    response = client.post('/api/profiles', json={'name': 'Second'},
+                           headers={'X-LDS-Profile': 'default', 'X-LDS-Boot': boot})
+    assert response.status_code == 200
+
+
+@pytest.mark.plugins("video")
+def test_combined_library_is_read_only_and_owner_scoped(profiles_app, monkeypatch):
+    from PIL import Image
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.exc import OperationalError
+    from sqlalchemy.orm import Session
+    from app.config import LOCAL_USER
+    from app.extensions import db
+    from app.models import (BankImage, FaceDataset, ImageBank, TrainingRunRecord,
+                            VideoBank, VideoDataset)
+    from app.services import bank_groups, profile_catalog
+
+    app, store = profiles_app
+    monkeypatch.setattr(profile_catalog, 'ProfileStore', lambda: store)
+    second = store.create('Second')
+    locked = store.create('Locked', config={'server': {'require_token': True}})
+    missing = store.create('Missing')
+    for profile in (store.get('default'), second, locked):
+        root = Path(profile['paths']['LDS_DATA_DIR'])
+        root.mkdir(exist_ok=True, parents=True)
+        engine = create_engine(f"sqlite:///{root / 'studio.db'}")
+        db.metadata.create_all(engine)
+        with Session(engine) as session:
+            session.add_all([
+                ImageBank(id=1, user_id=LOCAL_USER, name='Sample', source_path=str(root)),
+                ImageBank(id=2, user_id='other', name='Private', source_path=str(root)),
+                FaceDataset(id=1, user_id=LOCAL_USER, name='Example', trigger_word='sample'),
+                VideoBank(id=1, user_id=LOCAL_USER, name='Video', source_path=str(root)),
+                VideoDataset(id=1, user_id=LOCAL_USER, name='Clips', target_profile='test', output_dir=str(root)),
+                TrainingRunRecord(id=1, dataset_id=1, family='anima', source='local', fingerprint='one', version=1),
+            ])
+            session.flush()
+            session.add(BankImage(id=1, bank_id=1, relpath='preview.png'))
+            session.commit()
+        engine.dispose()
+        Image.new('RGB', (10, 20), 'blue' if profile == second else 'red').save(root / 'preview.png')
+    with profile_catalog.read_library(second) as session:
+        with pytest.raises(OperationalError, match='readonly'):
+            session.execute(text('CREATE TABLE forbidden (id INTEGER)'))
+    client = app.test_client()
+    expected = {('default', 1), (second['id'], 1)}
+    for route, key in [('banks', 'banks'), ('dataset/list', 'datasets'), ('video-banks', 'banks'),
+                       ('video-datasets', 'datasets'), ('dataset/train/runs', 'recent')]:
+        result = client.get(f'/api/{route}?scope=all').get_json()
+        assert {(r['profile_id'], r['id']) for r in result[key]} == expected
+        assert result['unavailable_profiles'] == [missing['id']]
+    assert not (Path(missing['paths']['LDS_DATA_DIR']) / 'studio.db').exists()
+    cards = client.get('/api/banks?scope=all&view=cards').get_json()['banks']
+    assert len(cards) == 2 and all(card['instance_id'] and card['profile_name'] for card in cards)
+    assert not bank_groups.build_groups(cards)
+    first, other = [card['preview_urls'][0] for card in cards]
+    assert first != other
+    a, b = client.get(first), client.get(other)
+    assert a.status_code == b.status_code == 200 and a.data != b.data
+    assert client.get(f"/api/profiles/{locked['id']}/media/bank/1/1").status_code == 404
+    assert client.get('/api/profiles/default/media/bank/2/1').status_code == 404
+
+
+def test_interrupted_switch_clears_only_waiting_work_before_restore(profiles_app):
+    from app.config import LOCAL_USER
+    from app.extensions import db
+    from app.models import BankQueueEntry, ClusterJob, ImageGenerationQueue
+    from app.services import lora_training, profile_switch_work
+    app, store = profiles_app
+    other = store.create('Second')
+    store.request_switch('default', other['id'])
+    store.consume_switch('default')
+    with app.app_context():
+        db.session.add(BankQueueEntry(bank_id=1, user_id=LOCAL_USER))
+        db.session.add(ClusterJob(job_id='remote', device_id='sample', kind='vision'))
+        for status in ('completed', 'pending', 'stalled'):
+            db.session.add(ImageGenerationQueue(user_id=LOCAL_USER, job_id=status, status=status))
+        lora_training._save_queue([{'dataset_id': 1}])
+        profile_switch_work.finish_queue_clear(LOCAL_USER)
+        assert not lora_training.get_train_queue()
+        assert not BankQueueEntry.query.count()
+        assert ClusterJob.query.one().status == 'cancelled'
+        assert {job.job_id: job.status for job in ImageGenerationQueue.query.all()} == {
+            'completed': 'completed', 'pending': 'cancelled', 'stalled': 'stalled'}
+        lora_training._save_queue([{'dataset_id': 2}])
+        profile_switch_work.finish_queue_clear(LOCAL_USER)
+        assert lora_training.get_train_queue() == [{'dataset_id': 2}]

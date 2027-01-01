@@ -305,6 +305,24 @@ prompt** only when you want to change the instruction. The candidate also names 
 engine/API that actually returned it, so you can see which service produced the
 image before you Keep or Discard it.
 
+## AI Toolkit runs
+
+Open **Runs** to review local training and AI Toolkit jobs. Select **All**
+to include other accessible profiles. Expand a run to see its settings,
+loss, samples and checkpoints.
+
+LDS checks existing links and training records first. An exact dataset folder
+or an unambiguous bank folder or subfolder can match automatically. Under
+**Unassigned**, choose a dataset or bank in the active profile and select
+**Link**. Name and trigger matches are suggestions. **Unlink** clears the
+association and prevents automatic relinking. External files stay in place
+during Finalize, Archive and deletion.
+
+**Stop** requests a verified running job to stop. **Resume** queues a job.
+If the UI is offline, LDS sends the stop flag or queues the job in the local
+Toolkit database. Start the Toolkit UI and its queue to process waiting jobs.
+Folder-only runs have no job controls.
+
 ## Test a run straight from Runs
 
 The **🏋️ Runs** hub is also a shortcut back to the right **Test Studio**. Every

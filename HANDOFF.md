@@ -1,5 +1,31 @@
 # HANDOFF
 
+## AI Toolkit runs (2027-01-01)
+
+- Source only, on top of the profile library changes. Runs reads the configured
+  Toolkit installation. Explicit links and unlinks use the active profile's
+  new table, created by the existing startup schema step. External files are
+  excluded from LDS cleanup and moves.
+- Stop and Resume use the UI job routes. An unreachable UI allows a guarded
+  Job or Queue update. Profile switching never issues those controls.
+- Isolated targeted checks passed on temporary data. Pytest passed 25 cases
+  and Node passed 18. In-memory mutations that allowed external recycling
+  or trusted a PID alone both failed their regression tests.
+- No live database, real job, browser, phone or installed PWA verification.
+  No bundle build or restart. Deploy matching frontend and backend together
+  when authorized.
+
+## Profile switching and combined library (2027-01-01)
+
+- Source only. The supervisor enforces a three-second shutdown budget.
+  The next boot clears interrupted queue entries before restoring workers.
+- All reads registered databases in read-only mode. Cards open in the owning
+  profile. Creation uses the active profile. Protected libraries require a
+  switch. A browser write carries the profile and backend boot identity.
+- Focused pytest and Node coverage added. Execution awaits local permission.
+  No rendered or device verification, build, restart, commit or push.
+  Load the new supervisor and matching frontend together at deployment.
+
 ### Carried-forward upstream review
 
 - Reference backgrounds (2026-12-11). Reviewed 80d6f04ec for the plugin interface.

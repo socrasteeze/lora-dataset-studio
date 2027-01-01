@@ -214,6 +214,10 @@ def stop_everything(app, user_id) -> dict:
     except Exception as e:      # noqa: BLE001
         targets.append(_target('ComfyUI', 'unconfirmed', str(e)))
 
+    # Switching stops training in parallel. Keep uncertain GPU fences intact.
+    if app.extensions.get('profile_switching'):
+        return {'targets': targets, 'cleared': [], 'held': []}
+
     # 6. Training, through the existing VERIFIED path. A kill it cannot confirm
     #    raises, and that must stay a failure — it is also why the flag below is
     #    then held rather than cleared.

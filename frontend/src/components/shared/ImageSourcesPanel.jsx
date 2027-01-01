@@ -1,3 +1,4 @@
+import { profileKey } from '../../api/profiles.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, Expand } from 'lucide-react'
 import { apiFetch, postJson } from '../../api/fetchClient'
@@ -172,7 +173,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
     setNewScanOpen(false); setPreviewId(null)
     skipDraft.current = true
     try {
-      const draft = JSON.parse(sessionStorage.getItem(`image-source-draft:${scope}`) || '{}')
+      const draft = JSON.parse(sessionStorage.getItem(profileKey(`image-source-draft:${scope}`)) || '{}')
       setProvider(SOURCE_NAMES[draft.provider] ? draft.provider : '')
       setUrl(typeof draft.url === 'string' ? draft.url : '')
       setTags(typeof draft.tags === 'string' ? draft.tags : '')
@@ -191,7 +192,7 @@ export default function ImageSourcesPanel({ datasetId, datasetName, banks = [], 
 
   useEffect(() => {
     if (skipDraft.current) { skipDraft.current = false; return }
-    try { sessionStorage.setItem(`image-source-draft:${scope}`, JSON.stringify({ provider, url, tags, query, civitai, name, saveFolder, limit: Number(limit), target, engine, media, extractor })) }
+    try { sessionStorage.setItem(profileKey(`image-source-draft:${scope}`), JSON.stringify({ provider, url, tags, query, civitai, name, saveFolder, limit: Number(limit), target, engine, media, extractor })) }
     catch { /* The form remains available when storage is unavailable. */ }
   }, [scope, provider, url, tags, query, civitai, name, saveFolder, limit, target, engine, media, extractor])
 

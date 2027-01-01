@@ -18,6 +18,8 @@ between the three ways the backend can end, because they need opposite answers:
 """
 import json
 
+import pytest
+
 import supervise
 
 
@@ -151,7 +153,8 @@ def test_the_child_is_told_the_supervisor_owns_the_relaunch():
     assert seen['command'] == ['py.exe', 'run.py']
 
 
-def test_profile_switch_changes_the_next_child_after_the_old_child_exits(tmp_path):
+@pytest.mark.parametrize('exit_code', [0, 75, 1])
+def test_profile_switch_changes_the_next_child_after_the_old_child_exits(tmp_path, exit_code):
     from instance_profiles import ProfileStore
     store = ProfileStore(root=tmp_path, environ={})
     (store.root / 'config.json').write_text('{"server": {"port": 5050}}', encoding='utf-8')
@@ -166,7 +169,7 @@ def test_profile_switch_changes_the_next_child_after_the_old_child_exits(tmp_pat
     def spawn(_command, env):
         launches.append(dict(env))
         order.append('spawn')
-        return 75 if len(launches) == 1 else 0
+        return exit_code if len(launches) == 1 else 0
 
     def wait_for_port(port):
         order.append(('wait', port))
@@ -187,6 +190,56 @@ def test_profile_switch_changes_the_next_child_after_the_old_child_exits(tmp_pat
     assert launches[1]['LDS_NO_BROWSER'] == '1'
     assert 'HF_TOKEN' not in launches[1]
     assert store.selected() == target['id']
+
+
+def test_supervisor_enforces_switch_deadline(tmp_path, monkeypatch):
+    import subprocess
+    import time
+
+    class Backend:
+        killed = False
+
+        def kill(self):
+            self.killed = True
+
+        def wait(self, timeout=None):
+            if self.killed:
+                return 1
+            raise subprocess.TimeoutExpired('backend', timeout)
+
+    pending = tmp_path / 'switch.json'
+    pending.write_text('{}')
+    monkeypatch.setattr(supervise, 'SWITCH_SECONDS', 0.05)
+    monkeypatch.setattr(supervise, '_stop_children', lambda process, forced: forced.wait(1))
+    process = Backend()
+    start = time.monotonic()
+    assert supervise._wait_backend(process, pending) == 1
+    assert process.killed and time.monotonic() - start < 1
+
+
+def test_switch_stops_only_verified_worker_trees(monkeypatch):
+    import threading
+    from unittest.mock import Mock
+    import psutil
+
+    backend = Mock(pid=123)
+    backend.poll.return_value = None
+    worker, helper, browser, reused = (Mock() for _ in range(4))
+    worker.name.return_value = reused.name.return_value = 'python.exe'
+    browser.name.return_value = 'browser.exe'
+    worker.children.return_value = [helper]
+    reused.children.return_value = []
+    reused.is_running.return_value = False
+    parent = Mock()
+    parent.children.return_value = [worker, browser, reused]
+    monkeypatch.setattr(psutil, 'Process', lambda pid: parent)
+    force = threading.Event()
+    force.set()
+    supervise._stop_children(backend, force)
+    worker.kill.assert_called_once()
+    helper.kill.assert_called_once()
+    browser.kill.assert_not_called()
+    reused.kill.assert_not_called()
 
 
 def test_port_release_wait_retries_until_the_shared_port_is_free():

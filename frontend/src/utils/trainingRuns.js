@@ -60,6 +60,7 @@ export function trainingRunVariantLabel(trainType, variant) {
  * stamped provenance record by `record_id`. Returns null when the run can't be
  * addressed (no id) so the caller can no-op. */
 export function retryRequest(run) {
+  if (run?.source === 'aitoolkit') return null;
   if (run?.source === 'local') {
     return run.record_id != null
       ? { url: '/api/dataset/train/retry', body: { record_id: run.record_id } }
@@ -68,6 +69,22 @@ export function retryRequest(run) {
   return run?.run_id != null
     ? { url: '/api/dataset/train/cloud/retry', body: { run_id: run.run_id } }
     : null;
+}
+
+export function externalControl(run) {
+  if (!run.job_backed || run.source !== 'aitoolkit') return null;
+  if (run.status === 'running') return 'stop';
+  return ['completed', 'failed', 'stopped', 'crashed'].includes(run.status) ? 'resume' : null;
+}
+
+export function externalGroups(runs = []) {
+  const groups = new Map();
+  for (const run of runs) {
+    const label = run.owner ? 'AI Toolkit' : 'Unassigned';
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(run);
+  }
+  return [...groups];
 }
 
 /** Stable per-row key for the "retry in flight" map — cloud run_ids and local

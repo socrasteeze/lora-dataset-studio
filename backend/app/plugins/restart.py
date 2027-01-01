@@ -114,10 +114,12 @@ def install_gate(app):
     @app.before_request
     def plugin_restart_admission():
         with gate.lock:
+            if request.method == 'POST' and request.path.rstrip('/') == '/api/profiles/switch':
+                return None
             if gate.switching:
                 return jsonify(error=_RESTARTING, code='restarting'), 503
-            if request.method == 'POST' and request.path.rstrip('/') == '/api/profiles/switch':
-                return None  # The switch closes admissions and drains them itself.
+            if request.method == 'GET' and request.path == '/api/profiles/ready':
+                return None
             if gate.frozen and gate.message != _RESTARTING:
                 return jsonify(error=gate.message, code='restarting'), 503
             if request.method in ('GET', 'HEAD', 'OPTIONS') or request.path.rstrip('/') in _UNBLOCKING_READS:
@@ -151,7 +153,7 @@ def install_gate(app):
 
 
 @contextmanager
-def drain_for_profile_switch():
+def drain_for_profile_switch(*, wait=True):
     """Close HTTP admissions for relaunch and give admitted requests time to finish."""
     gate = current_app.extensions.get(_EXTENSION)
     if gate is None:
@@ -159,14 +161,11 @@ def drain_for_profile_switch():
     reserved = False
     try:
         with gate.lock:
-            if gate.switching:
-                raise RestartBlocked(_RESTARTING)
+            reserved = not gate.switching
             gate.switching = True
-            reserved = True
-            gate.lock.wait_for(
-                lambda: not gate.writers and not gate.readers, _READ_DRAIN_SECONDS,
-            )
-        yield
+            if wait:
+                gate.lock.wait_for(lambda: not gate.writers and not gate.readers, _READ_DRAIN_SECONDS)
+        yield reserved
     except BaseException:
         if reserved:
             with gate.lock:

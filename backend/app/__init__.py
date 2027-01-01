@@ -286,6 +286,8 @@ def _configure_sqlite_connection(dbapi_con, _connection_record):
         deterministic=True)
     cur = dbapi_con.cursor()
     try:
+        if cur.execute('PRAGMA query_only').fetchone()[0]:
+            return
         cur.execute('PRAGMA foreign_keys=ON')
         cur.execute('PRAGMA journal_mode=WAL')
         cur.execute(f'PRAGMA busy_timeout={_busy_timeout_ms()}')
@@ -1041,6 +1043,10 @@ def create_app(config_object=None):
         except Exception:
             app.logger.exception('checkpoint store retrofit skipped')
 
+        if os.environ.get('LDS_PROFILES_HOME'):
+            from .services.profile_switch_work import finish_queue_clear
+            finish_queue_clear(cfg.LOCAL_USER)
+
         # Put the Launch-all queue back. Losing it to a restart used to be
         # silent: banks queued overnight, a reboot for an update, and an empty
         # panel by morning with nothing saying anything had been dropped.
@@ -1101,7 +1107,7 @@ def create_app(config_object=None):
 
     # A fresh id per process: after an update the browser reloads only once it
     # changes, since the old process keeps answering until it exits.
-    boot_id = os.urandom(8).hex()
+    boot_id = app.config['LDS_BOOT_ID'] = os.urandom(8).hex()
 
     @app.get('/api/health')
     def health():

@@ -1,3 +1,5 @@
+import { libraryUrl, openLibraryItem, profileKey, profiles, rowKey } from '../api/profiles.js'
+import { ProfileBar, ProfileChip } from '../components/common/InstanceProfile.jsx'
 import H3LoraPicker from '../components/shared/H3LoraPicker.jsx'
 import { canvasServices } from './canvasRuntime.js'
 import PromptOverrideField from '../components/common/PromptOverrideField.jsx'
@@ -65,7 +67,9 @@ import { clampPopoverToViewport, popoverHeight } from './hostPopover.js'
 import { isAbort, saveUrlAsFile } from '../utils/fileSave.js'
 
 export function configureHostRuntime() {
-  configureRuntimeServices({ canvas: canvasServices, useToast, HelpBadge, FolderCategoryFields, requestHelpTip, GlobalModelPicker, installActionLabel,
+  configureRuntimeServices({
+    library: { libraryUrl, openLibraryItem, profileKey, profiles, rowKey, ProfileBar, ProfileChip },
+    canvas: canvasServices, useToast, HelpBadge, FolderCategoryFields, requestHelpTip, GlobalModelPicker, installActionLabel,
     useFocusTrap, useCapabilities, localEngineUnavailableReason, postJsonResult, hasContributions, useSliderLock, controlHeight, paginate,
     ui: { H3LoraPicker, Card, SecretField, TextField, StatusBadge, ResetToDefault, EngineCard, SettingsLink,
       PexelsAttribution, InstallRunner, KleinModelSetting, PromptOverrideField, PluginSlot, LocationEditor,

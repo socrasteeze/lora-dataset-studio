@@ -58,6 +58,7 @@ import LineageDiffPanel from './LineageDiffPanel';
 import { toggleDiffSelection } from './lineageDetail.js';
 import { UseDatasetCaptionsButton } from './UseDatasetCaptionsButton';
 import TrainingProgress from './TrainingProgress';
+import { LinkedRuns } from '../runs/ExternalRuns.jsx';
 import TrainingMachinePicker from './TrainingMachinePicker';
 import PeerTrainingCard from './PeerTrainingCard';
 import { LOCAL_MACHINE, loadSavedMachine, saveMachine } from './trainingMachines.js';
@@ -1711,6 +1712,7 @@ export default function TrainingPanel({ ds, keptCount, kind, onCheckpointsChange
 
   return (
     <div className="training-controls flex min-w-0 flex-col gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/5 px-3 py-2">
+      {ds.currentId && <LinkedRuns key={ds.currentId} kind="dataset" id={ds.currentId} />}
       {caps.training_visible ? <>
       <div className="grid min-w-0 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
         <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-content">

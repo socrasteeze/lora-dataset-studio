@@ -21,7 +21,7 @@ export function trainedPatch(trained, linked, output) {
 }
 
 export function canFinalizeCheckpoints(checkpoints) {
-  return checkpoints.some((checkpoint) => checkpoint.starred)
+  return checkpoints.some((checkpoint) => checkpoint.source !== 'external' && checkpoint.starred)
 }
 
 export const LORA_FAMILIES = {

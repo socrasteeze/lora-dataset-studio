@@ -85,6 +85,26 @@ import { registeredDescriptors, routes as pluginRoutes } from './plugins/registr
 // Newest first. Prepend new waves at the top.
 export const WHATS_NEW = [
   {
+    id: '2027-01-01-toolkit-runs',
+    date: '2027-01-01',
+    title: 'Review AI Toolkit runs alongside local training',
+    blurb: 'Link a run to a bank or dataset, inspect samples and loss, or stop and resume a Toolkit job. External files stay in place.',
+    to: '/cloud',
+  },
+  {
+    id: '2027-01-01-profile-library',
+    date: '2027-01-01',
+    title: 'Browse profiles together and open any item directly',
+    blurb: 'Choose All in Banks, Datasets or Training Runs. Studio switches to the owner when needed. New items go to the active profile.',
+    to: '/datasets',
+  },
+  {
+    id: '2027-01-01-profile-reconnect',
+    date: '2027-01-01',
+    title: 'Switch profiles without reloading your tabs',
+    blurb: 'Studio stops work, clears queued jobs and reconnects automatically, even when a worker stalls.',
+  },
+  {
     id: '2026-12-30-dataset-caption-txt-sync',
     date: '2026-12-30',
     title: 'Train from the dataset folder without a separate Write TXT step',

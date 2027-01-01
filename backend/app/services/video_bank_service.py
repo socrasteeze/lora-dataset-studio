@@ -506,9 +506,9 @@ def delete_bank(user_id, bank_id) -> bool:
     return True
 
 
-def _counts(bank_id) -> dict:
-    src = VideoSource.query.filter_by(bank_id=bank_id)
-    clips = VideoClip.query.filter_by(bank_id=bank_id)
+def _counts(bank_id, session=db.session) -> dict:
+    src = session.query(VideoSource).filter_by(bank_id=bank_id)
+    clips = session.query(VideoClip).filter_by(bank_id=bank_id)
     return {
         'sources': src.count(),
         'probed': src.filter(VideoSource.probe_state.isnot(None)).count(),
@@ -3121,11 +3121,11 @@ def compose_sidecar_text(trigger, caption, metrics_json, keeps_audio=False) -> s
     return ' '.join(parts)
 
 
-def _dataset_row(ds: VideoDataset) -> dict:
+def _dataset_row(ds: VideoDataset, session=None) -> dict:
     profile = video_targets.get(ds.target_profile) or {}
     seconds = video_targets.clip_seconds(ds.target_profile, ds.frames) \
         if ds.frames else None
-    clip_count = VideoDatasetClip.query.filter_by(dataset_id=ds.id).count()
+    clip_count = (session or db.session).query(VideoDatasetClip).filter_by(dataset_id=ds.id).count()
     return {
         'id': ds.id, 'name': ds.name, 'target_profile': ds.target_profile,
         'target_label': profile.get('label', ds.target_profile),

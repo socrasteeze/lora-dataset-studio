@@ -43,7 +43,7 @@ export function normaliseTargets(targets) {
 
 /** Read the remembered canvas run. null = none in memory (never an exception:
  *  a corrupt entry must not be able to break the board it decorates). */
-export function readCanvasRun(store, key = CANVAS_RUN_KEY) {
+export function readCanvasRun(store, key = globalThis.window?.lds?.library?.profileKey(CANVAS_RUN_KEY) ?? CANVAS_RUN_KEY) {
   try {
     const raw = store?.getItem(key);
     if (raw == null) return null;
@@ -58,7 +58,7 @@ export function readCanvasRun(store, key = CANVAS_RUN_KEY) {
 
 /** Persist (or, with a null value, forget) the remembered run. Best-effort: a
  *  blocked localStorage must never break a launch. */
-export function writeCanvasRun(store, value, key = CANVAS_RUN_KEY) {
+export function writeCanvasRun(store, value, key = globalThis.window?.lds?.library?.profileKey(CANVAS_RUN_KEY) ?? CANVAS_RUN_KEY) {
   try {
     if (!value || !value.runId) store?.removeItem(key);
     else store?.setItem(key, JSON.stringify({

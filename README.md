@@ -14,8 +14,12 @@ Gallery swaps create a separate render. See [Face Swap](docs/guide/using-the-app
 
 Use named [instance profiles](docs/guide/settings-reference.md#instance-profiles)
 to keep separate databases, settings and training files in one installation.
+
+[Training Runs](docs/guide/using-the-app.md#ai-toolkit-runs) shows local and AI Toolkit runs together. Link external runs to banks or datasets and control database-backed jobs.
 The current instance stays **Default**. One profile runs at a time. The in-app
-Profiles popup switches with a controlled restart. Move a Bank between profiles
+library lets you browse **All** profiles together. Opening an item switches
+to its owner and reconnects in place. Switching clears queued work.
+Move a Bank between profiles
 with its metadata and cached analysis preserved while source images stay in place.
 
 New Dataset creation can use a private [installation destination](docs/guide/settings-reference.md#new-media-destinations),

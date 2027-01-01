@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { apiFetch, postJson } from '../../api/fetchClient'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { hasUnsavedWork, useUnsavedWork } from '../../hooks/useUnsavedWork'
-import { isSameDocument } from '../../utils/sameDocument'
+import { addProfile, selectProfile } from '../../api/profiles.js'
 import { bankSelectionKey, successfulBulkKeys } from '../bank/bankBulk.js'
 import { createBankMoveBatch, runBankMoveBatch } from '../bank/bankProfileMove.js'
 import { Button, Input } from './Controls.jsx'
@@ -11,33 +11,6 @@ import { Button, Input } from './Controls.jsx'
 function operationId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)),
     (byte) => byte.toString(16).padStart(2, '0')).join('')
-}
-
-// Every profile shares this origin, and IDs mean something else in the next one.
-const PROFILE_SELECTION_KEYS = ['datasetCurrentId', 'bankCurrentId', 'videoBankCurrentId',
-  'studioPicked_v1', 'studioCaptionDataset_v1', 'lds.canvasRun', 'lds.canvasDatasets',
-  'lds.videoReferenceDraft.v1']
-
-function forgetProfileSelections() {
-  try {
-    for (const key of Object.keys(localStorage)) {
-      if (PROFILE_SELECTION_KEYS.includes(key) || key.startsWith('studioBaseRun_')) localStorage.removeItem(key)
-    }
-    for (const key of Object.keys(sessionStorage)) {
-      if (!key.startsWith('image-source-draft:')) continue
-      try {
-        // Keep the typed text; only the destination Bank belongs to the old profile.
-        sessionStorage.setItem(key, JSON.stringify({ ...JSON.parse(sessionStorage.getItem(key)), target: '' }))
-      } catch { sessionStorage.removeItem(key) }
-    }
-  } catch { /* Storage can be unavailable in private sessions. */ }
-}
-
-// The same workspace in the next profile, minus anything that selects by ID.
-function workspaceAfterSwitch(hash) {
-  const path = hash.replace(/^#/, '').split('?')[0]
-  if (path.startsWith('/dataset/studio/')) return '/studio'
-  return !path || path === '/' || /\/\d/.test(path) ? '/datasets' : path
 }
 
 export default function ProfileDialog({ onClose, bank = null, banks = null, onMoved, onResults }) {
@@ -59,7 +32,6 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
   const [name, setName] = useState('')
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
-  const [destination, setDestination] = useState('')
   const moving = !!bank || bulk
   const succeeded = successfulBulkKeys(moveResults)
   const resultsByBank = new Map(moveResults.map((row) => [bankSelectionKey(row), row]))
@@ -116,38 +88,10 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
     try {
       const result = await postJson('/api/profiles', { name: name.trim() })
       setCatalog((previous) => ({ ...previous, profiles: [...previous.profiles, result.profile] }))
+      addProfile(result.profile)
       setSelected(result.profile.id); setName('')
     } catch (failure) { setError(failure.message || 'The profile could not be created.') }
     finally { submitting.current = false; setBusy('') }
-  }
-
-  const reconnect = async (url, profileId) => {
-    const ready = new URL(url)
-    ready.pathname = '/api/profiles/ready'
-    ready.hash = ''
-    const deadline = Date.now() + 120000
-    while (Date.now() < deadline) {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 1500)
-      try {
-        const value = await apiFetch(ready.toString(), {
-          background: true, signal: controller.signal, credentials: 'omit', cache: 'no-store',
-        })
-        if (value.id === profileId) {
-          if (isSameDocument(url, window.location.href)) {
-            window.location.hash = new URL(url).hash
-            window.location.reload()
-          } else {
-            window.location.assign(url)
-          }
-          return
-        }
-      } catch { /* The selected backend is still restarting. */ }
-      finally { clearTimeout(timeout) }
-      await new Promise((resolve) => setTimeout(resolve, 250))
-    }
-    setError('Studio did not reconnect. Use Open Profile to check the selected instance.')
-    setBusy('')
   }
 
   const apply = async (profileId = selected) => {
@@ -184,15 +128,8 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
         })
         onMoved?.(); onClose()
       } else {
-        const result = await postJson('/api/profiles/switch', { profile_id: profileId })
-        const url = new URL(result.destination)
-        // Keep the address the operator uses, including a remote phone's host.
-        url.hostname = window.location.hostname
-        url.protocol = window.location.protocol
-        url.hash = workspaceAfterSwitch(window.location.hash)
-        forgetProfileSelections()
-        setDestination(url.toString())
-        await reconnect(url.toString(), result.profile_id)
+        await selectProfile(profileId)
+        onClose()
       }
     } catch (failure) { setError(failure.message || 'The profile action did not complete.'); setBusy('') }
     finally { submitting.current = false }
@@ -217,7 +154,7 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
         {moving ? <>
           <label htmlFor="profile-destination" className="mt-4 block text-sm font-medium text-content">Destination</label>
           <select id="profile-destination" value={selected} disabled={!!busy || targetLocked}
-            onChange={(event) => { setSelected(event.target.value); setError(''); setDestination('') }}
+            onChange={(event) => { setSelected(event.target.value); setError('') }}
             className="mt-1 min-h-10 w-full min-w-0 rounded-md border border-border bg-surface-raised px-3 text-base/5 text-content">
             <option value="">{choices.length ? 'Choose Profile' : 'Create Profile Below'}</option>
             {choices.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
@@ -227,7 +164,7 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
           <div className="mt-1 space-y-1">
             {choices.map((profile) => (
               <Button key={profile.id} disabled={!!busy} className="min-h-10 w-full min-w-0 !justify-between"
-                onClick={() => { setSelected(profile.id); setDestination(''); apply(profile.id) }}>
+                onClick={() => { setSelected(profile.id); apply(profile.id) }}>
                 <span className="min-w-0 truncate">{profile.name}</span>
                 {busy === 'switching' && selected === profile.id && <span className="shrink-0 text-xs font-normal">Switching</span>}
               </Button>
@@ -238,7 +175,7 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
           <label htmlFor="profile-name" className="block text-sm font-medium text-content">New Profile</label>
           <div className="mt-1 flex min-w-0 flex-col gap-2 sm:flex-row">
             <Input id="profile-name" value={name} maxLength={60} disabled={!!busy || targetLocked}
-              onChange={(event) => setName(event.target.value)} className="min-w-0 flex-1" />
+              onChange={(event) => setName(event.target.value)} className="min-w-0 flex-1 !text-base" />
             <Button type="submit" disabled={!!busy || targetLocked || !name.trim() || !catalog}>
               {busy === 'creating' ? 'Creating' : 'Create Profile'}
             </Button>
@@ -261,7 +198,6 @@ export default function ProfileDialog({ onClose, bank = null, banks = null, onMo
         {targetLocked && <p className="mt-2 text-xs text-content-subtle">Retry skips confirmed moves and keeps this destination.</p>}
         {networkUnknown && <p role="alert" className="mt-2 text-sm text-amber-200">Move status unknown. Retry verifies the Bank first.</p>}
         {error && <p role="alert" className="mt-3 rounded-md border border-rose-500/50 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</p>}
-        {destination && !busy && <a href={destination} className="mt-2 inline-flex min-h-10 items-center text-sm text-content underline">Open Profile</a>}
         {busy && <p role="status" aria-live="polite" className="mt-3 text-sm text-content-muted">
           {busy === 'moving' ? <>{progress && `${progress.processed} / ${progress.total} banks processed. `}Keep this dialog open during verification.</>
             : busy === 'switching' ? 'Restarting the selected profile.' : 'Creating the profile.'}

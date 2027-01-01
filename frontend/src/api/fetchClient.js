@@ -9,6 +9,11 @@ import { CONNECTION_LOST_MESSAGE, CONNECTION_BACK_MESSAGE, NETWORK_ERROR } from 
 export { CONNECTION_BACK_MESSAGE };
 
 let toastRef = null;
+let profileHeaders = () => ({});
+
+export function setProfileHeaders(getHeaders) {
+  profileHeaders = getHeaders;
+}
 
 export function setToastRef(toast) {
   toastRef = toast;
@@ -85,6 +90,7 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
  */
 export async function fetchWithCsrfRetry(url, options = {}) {
   let opts = { credentials: 'include', ...options };
+  if (csrfHeaderName(opts.headers)) opts.headers = { ...profileHeaders(), ...opts.headers };
   let res = await fetch(url, opts);
   if (isCsrfRejection(res) && csrfHeaderName(opts.headers)) {
     const token = await refreshCsrfToken();
@@ -113,6 +119,7 @@ export async function fetchWithCsrfRetry(url, options = {}) {
  */
 export async function apiFetch(url, options = {}) {
   const { background = false, ...init } = options;
+  if (csrfHeaderName(init.headers)) init.headers = { ...profileHeaders(), ...init.headers };
   // `replay: false` opts a request out of the db_busy replay below: a route
   // that queues jobs one commit at a time would queue the first ones twice.
   const replay = init.replay !== false;

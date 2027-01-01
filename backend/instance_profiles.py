@@ -18,6 +18,9 @@ SECRET_KEYS = ('HF_TOKEN', 'VAST_API_KEY', 'REDDIT_CLIENT_ID', 'CIVITAI_API_KEY'
 PATH_KEYS = ('LDS_DATA_DIR', 'LDS_CONFIG', 'LDS_ENV', 'LDS_PLUGINS_DIR', 'LDS_EXTENSIONS_DIR')
 
 
+SWITCH_SECONDS = 3.0
+
+
 class ProfileError(RuntimeError):
     pass
 
@@ -239,7 +242,8 @@ class ProfileStore:
                 raise ValueError('stale switch request')
             target = self.get(value['target'])['id']
             self.select(target)
-            path.unlink()
+            # A crash may have interrupted queue cancellation. Finish before restore.
+            path.replace(self.home / f'switched-{source}.json')
             return target
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise ProfileError('The profile switch could not be completed. Use the recovery launcher.') from exc

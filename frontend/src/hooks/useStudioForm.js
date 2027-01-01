@@ -1,3 +1,4 @@
+import { profileKey } from '../api/profiles.js'
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_STRENGTHS } from '../components/dataset/studio/constants';
 import { defaultCfgFor, defaultStepsFor, mixedModelDefaults } from '../utils/studioModelDefaults';
@@ -27,10 +28,10 @@ export function useStudioForm(d, datasetId, family = null,
   // Persist separately by dataset AND family: ZIT/SDXL/Krea each retains its own
   // checkpoints, strengths and models. Changing family remounts the studio, so
   // this hook reads the correct key on mount.
-  const [persistKey] = useState(() => `studioForm_v1_${datasetId || 'x'}_${family || 'default'}`);
+  const [persistKey] = useState(() => profileKey(`studioForm_v1_${datasetId || 'x'}_${family || 'default'}`));
   // Lazy read once on mount to restore the last settings.
   const [initial] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(`studioForm_v1_${datasetId || 'x'}_${family || 'default'}`)) || {}; }
+    try { return JSON.parse(localStorage.getItem(persistKey)) || {}; }
     catch { return {}; }
   });
 

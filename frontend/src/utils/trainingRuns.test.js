@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
   canStopLocalRun,
+  externalControl,
+  externalGroups,
   formatDuration,
   groupRunsByDataset,
   isTrainingRecipeReplayBlocked,
@@ -12,6 +14,30 @@ import {
   runRetryKey,
   trainingRunVariantLabel,
 } from './trainingRuns.js';
+
+test('external runs keep distinct profile owners and one unassigned group', () => {
+  const first = { id: 'a', owner: { profile_id: 'one', id: 1 } };
+  const second = { id: 'b', owner: { profile_id: 'two', id: 1 } };
+  const loose = { id: 'c', suggestions: [first.owner] };
+  assert.deepEqual(externalGroups([first, loose, second]), [
+    ['AI Toolkit', [first, second]], ['Unassigned', [loose]],
+  ]);
+  assert.deepEqual(externalGroups(), []);
+});
+
+test('only supported Toolkit states have controls and never use native retry', () => {
+  const job = { source: 'aitoolkit', job_backed: true, run_id: 'abc' };
+  assert.equal(externalControl({ ...job, status: 'running' }), 'stop');
+  for (const status of ['stopped', 'completed', 'failed', 'crashed']) {
+    assert.equal(externalControl({ ...job, status }), 'resume');
+  }
+  for (const status of ['queued', 'stopping', 'saved', 'unknown']) {
+    assert.equal(externalControl({ ...job, status }), null);
+  }
+  assert.equal(externalControl({ ...job, status: 'running', job_backed: false }), null);
+  assert.equal(externalControl({ source: 'local', status: 'running' }), null);
+  assert.equal(retryRequest(job), null);
+});
 
 test('local run is stoppable only while an identified run is in progress', () => {
   assert.equal(canStopLocalRun(null), false);

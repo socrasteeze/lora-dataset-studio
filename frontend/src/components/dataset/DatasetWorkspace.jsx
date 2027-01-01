@@ -1,3 +1,4 @@
+import { profileKey } from '../../api/profiles.js'
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUp, CheckCircle2, Copy, Download, Drama, Eraser, Filter, FolderOpen, Globe, Loader2, Package, PenLine, PersonStanding, RefreshCw, Save, Scissors, Search, Settings, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -879,7 +880,7 @@ export default function DatasetWorkspace({ ds, onBack }) {
     toast.success(`Copying ${kept} images to the Bank.`);
     // The bank page picks its open bank from localStorage (it has no :id route),
     // so preselect the new one before navigating rather than landing on the list.
-    try { localStorage.setItem('bankCurrentId', String(result.id)); } catch { /* ignore */ }
+    try { localStorage.setItem(profileKey('bankCurrentId'), String(result.id)); } catch { /* ignore */ }
     setImportToBankOpen(false);
     navigate('/bank');
   };

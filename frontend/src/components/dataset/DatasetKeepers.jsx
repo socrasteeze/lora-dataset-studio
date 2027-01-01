@@ -212,10 +212,11 @@ export default function DatasetKeepers({ dataset, visible, checkpointCount, onCh
                 {formatBytes(file.size_bytes)} · {new Date(file.mtime).toLocaleDateString()}
               </p>
             </div>
-            <IconButton label={`Keeper: ${file.filename}`} title={file.starred ? 'Remove Star' : 'Star Checkpoint'}
-              aria-pressed={file.starred} disabled={blocked} onClick={() => toggleStar(file)}>
-              <Star aria-hidden="true" className={`h-4 w-4 ${file.starred ? 'fill-current text-teal-300' : ''}`} />
-            </IconButton>
+            {file.source === 'external' ? <span className="whitespace-nowrap text-xs text-content-muted">Read Only</span> :
+              <IconButton label={`Keeper: ${file.filename}`} title={file.starred ? 'Remove Star' : 'Star Checkpoint'}
+                aria-pressed={file.starred} disabled={blocked} onClick={() => toggleStar(file)}>
+                <Star aria-hidden="true" className={`h-4 w-4 ${file.starred ? 'fill-current text-teal-300' : ''}`} />
+              </IconButton>}
           </li>
         ))}
       </ul>

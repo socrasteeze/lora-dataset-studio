@@ -54,6 +54,7 @@ test('the trained filter counts saved statuses and preserves list order', () => 
 
 test('Finalize requires at least one manually starred checkpoint', () => {
   assert.equal(canFinalizeCheckpoints([]), false)
+  assert.equal(canFinalizeCheckpoints([{ source: 'external', starred: true }]), false)
   assert.equal(canFinalizeCheckpoints([{ starred: false }, { step: 2000 }]), false)
   assert.equal(canFinalizeCheckpoints([{ starred: false }, { starred: true }]), true)
 

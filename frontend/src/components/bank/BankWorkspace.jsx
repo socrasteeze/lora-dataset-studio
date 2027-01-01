@@ -3,6 +3,7 @@ import { AlertTriangle, Archive, BarChart3, FolderInput, FolderMinus, FolderOpen
 import { apiFetch, del, patchJson, postJson, putJson } from '../../api/fetchClient'
 import { useFolderPersons } from './useFolderPersons'
 import { useReviewLightbox } from './useReviewLightbox'
+import { LinkedRuns } from '../runs/ExternalRuns.jsx'
 import { useCaptionOptions } from './useCaptionOptions'
 import { useCurationLanes } from './useCurationLanes'
 import CurationPolicyControls from './CurationPolicyControls.jsx'
@@ -2173,6 +2174,7 @@ export default function BankWorkspace({ bankId, onBack, onGone, onArchiveChanged
       <ProgressBar activity={payload?.activity} onCancel={cancelJob} offline={!connection.online} />
       <BankQueuedJob entry={queuedJob} live={live} onCancel={cancelQueuedJob}
         onRetry={() => act(() => postJson(`/api/bank-queue/${bankId}/retry`, {}), null)} />
+      <LinkedRuns key={bankId} kind="bank" id={bankId} />
 
       {showArchivePrompt && !payload?.archived && (
         <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface px-2 py-1">

@@ -1,3 +1,4 @@
+import { profileKey } from '../../api/profiles.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiFetch, getCsrfToken, postJson } from '../../api/fetchClient'
 import { useToast } from './Toast'
@@ -117,7 +118,7 @@ export default function ComfyRecoveryBanner() {
   // the app boot on it. Only ever on an explicit click, in a state where the
   // user is already stuck.
   const openOwningDataset = () => {
-    try { localStorage.setItem('datasetCurrentId', String(model.datasetId)) } catch { /* private mode */ }
+    try { localStorage.setItem(profileKey('datasetCurrentId'), String(model.datasetId)) } catch { /* private mode */ }
     window.location.hash = '#/datasets'
     window.location.reload()
   }

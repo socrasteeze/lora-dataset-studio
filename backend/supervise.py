@@ -26,9 +26,13 @@ than spawning its own detached helper. Two relaunchers on one port is the
 failure that contract exists to prevent.
 """
 import os
+import re
 import subprocess
 import sys
 import time
+from threading import Event, Thread
+
+from instance_profiles import ProfileStore, SWITCH_SECONDS
 
 CLEAN_EXIT = 0
 RESTART_EXIT = 75          # the launcher's "relaunch me" signal
@@ -62,6 +66,71 @@ def wait_until_port_free(port, *, host='127.0.0.1', timeout=PORT_RELEASE_TIMEOUT
         sleep(interval)
 
 
+def _stop_children(backend, forced):
+    """Keep process identities across parent exit. psutil.kill checks PID reuse."""
+    import psutil
+    children = set()
+    try:
+        parent = psutil.Process(backend.pid)
+        while backend.poll() is None:
+            # A browser or file manager opened by Studio is not a worker.
+            for child in parent.children():
+                try:
+                    executable = child.name().lower().removesuffix('.exe')
+                    if re.fullmatch(r'(pythonw?|pip)[0-9.]*', executable) or executable in (
+                            'ffmpeg', 'ffprobe', 'ollama', 'yt-dlp', 'gallery-dl'):
+                        children.add(child)
+                        children.update(child.children(recursive=True))
+                except psutil.NoSuchProcess:
+                    continue
+                except psutil.Error:
+                    console_notice('[LDS] Could not verify a child process.')
+            if forced.is_set():
+                break
+            forced.wait(0.05)
+    except psutil.NoSuchProcess:
+        pass
+    except psutil.Error:
+        console_notice('[LDS] Could not verify all backend children.')
+    for child in children:
+        try:
+            if child.is_running():
+                child.kill()
+        except psutil.NoSuchProcess:
+            pass
+        except psutil.Error:
+            console_notice('[LDS] Could not confirm worker shutdown.')
+
+
+def _wait_backend(process, pending):
+    deadline = None
+    while True:
+        if deadline is None and pending.is_file():
+            # The file is atomically replaced. Later requests cannot extend the budget.
+            age = max(0, time.time() - pending.stat().st_mtime)
+            deadline = time.monotonic() + max(0, SWITCH_SECONDS - age)
+            forced = Event()
+            cleanup = Thread(target=_stop_children, args=(process, forced), daemon=True)
+            cleanup.start()
+        delay = 0.1
+        if deadline is not None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0.4:
+                forced.set()
+            if remaining <= 0:
+                process.kill()
+                return process.wait()
+            delay = min(delay, remaining)
+        try:
+            code = process.wait(timeout=delay)
+        except subprocess.TimeoutExpired:
+            continue
+        if deadline is not None:
+            forced.set()
+            cleanup.join(timeout=max(0, deadline - time.monotonic()))
+        return code
+
+
 def run_backend(python, script, *, env=None, spawn=None):
     """Start the backend and wait for it, returning its exit code.
 
@@ -72,8 +141,10 @@ def run_backend(python, script, *, env=None, spawn=None):
     child_env = dict(os.environ if env is None else env)
     child_env['LDS_RESTART_MODE'] = 'supervisor'
     child_env['LDS_PROFILE_SWITCH_SUPPORTED'] = '1'
-    runner = spawn or (lambda command, env: subprocess.call(command, env=env))
-    return runner([python, script], child_env)
+    if spawn:
+        return spawn([python, script], child_env)
+    pending = ProfileStore(environ=child_env).home / 'switch.json'
+    return _wait_backend(subprocess.Popen([python, script], env=child_env), pending)
 
 
 def console_notice(message, *, stream=None):
@@ -112,12 +183,12 @@ def backend_launcher(python, script, *, env=None, spawn=None, wait_for_port=None
             wait_for_port(int(release_port['value']))
             release_port['value'] = None
         code = run_backend(python, script, env=state, spawn=spawn)
-        if code == RESTART_EXIT:
-            from instance_profiles import ProfileStore
-            store = ProfileStore(environ=initial)
+        store = ProfileStore(environ=initial)
+        if (store.home / 'switch.json').is_file():
             source = state.get('LDS_PROFILE_ID') or store.selected()
             target = store.consume_switch(source)
             if target is not None:
+                code = RESTART_EXIT
                 state.clear()
                 state.update(store.child_environment(target))
                 state['LDS_NO_BROWSER'] = '1'

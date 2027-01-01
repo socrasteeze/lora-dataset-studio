@@ -220,6 +220,8 @@ def _adopt_checkpoints_into_store(run) -> int:
     sd = run.staging_dir
     if not sd or not os.path.isdir(sd):
         return 0
+    from .aitoolkit_discovery import require_owned
+    require_owned(sd, checkpoint_store_dir(run) or sd)
     moved = 0
     dest_dir = None
     try:
@@ -4795,10 +4797,14 @@ def all_runs(limit: int = 20) -> dict:
     checkpoint); cloud runs that predate the registry still appear via a
     fallback union, so history never shrinks."""
     from ..models import TrainingRunRecord
+    from instance_profiles import public_profile
+    from . import aitoolkit_discovery
+    external, duplicates = aitoolkit_discovery.history()
     actives = get_active_runs()
     c = cfg.get('cloud') or {}
     limit = max(1, min(int(limit or 20), 100))
     recs = (TrainingRunRecord.query
+            .filter(~TrainingRunRecord.id.in_(duplicates.get(public_profile()['id'], ())))
             .order_by(TrainingRunRecord.id.desc()).limit(limit).all())
     cloud_ids = {r.cloud_run_id for r in recs if r.cloud_run_id}
     cloud_by_id = ({r.id: r for r in CloudTrainingRun.query
@@ -4909,7 +4915,7 @@ def all_runs(limit: int = 20) -> dict:
             'limit': max(1, int((c.get('max_concurrent_runs') or 1))),
             'actives': [_run_payload(r) for r in actives],
             'local_active': local_active,
-            'recent': recent,
+            'recent': recent, **external,
             'total_price_per_hour': round(sum(r.price_per_hour or 0 for r in actives), 4),
             'month_spend': round(month_spend_usd(), 2),
             'monthly_budget': float(c.get('monthly_budget_usd') or 0)}
@@ -5989,6 +5995,9 @@ def delete_run_record(record_id, cascade=False) -> str:
     rec = db.session.get(TrainingRunRecord, int(record_id))
     if rec is None:
         return 'not_found'
+    from .aitoolkit_discovery import imported
+    if imported(rec):
+        return 'conflict'
     if not cascade and _record_checkpoints_on_disk(rec) > 0:
         return 'has_saves'
     # Computed BEFORE the row is gone — the snapshot that names the blobs lives
@@ -6987,6 +6996,8 @@ def delete_cloud_checkpoint(dataset_id, run_id, filename,
     if not path:
         raise ValueError('unknown checkpoint')
     from . import trash
+    from .aitoolkit_discovery import require_owned
+    require_owned(path)
     trash.send_to_trash(path, context=f'cloudckpt_run{run.id}')
     if run.checkpoint_local_path \
             and os.path.basename(run.checkpoint_local_path) == filename:
@@ -7233,6 +7244,8 @@ def purge_orphan_staging_dirs(names=None) -> dict:
     tell you whether that weight exists anywhere else."""
     from . import trash
     found = {o['name']: o['size_bytes'] for o in orphan_staging_dirs()}
+    from .aitoolkit_discovery import protection
+    protected = protection()
     wanted = list(found) if names is None else [str(n) for n in names]
     root = _staging_root()
     purged = 0
@@ -7240,7 +7253,7 @@ def purge_orphan_staging_dirs(names=None) -> dict:
     rescued = 0
     skipped = []
     for name in wanted:
-        if name not in found:
+        if name not in found or protected(root / name):
             skipped.append(name)
             continue
         path = root / name

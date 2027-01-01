@@ -1,3 +1,4 @@
+import { rowKey } from '../../api/profiles.js'
 /* Banks that share a name, shown as one card — the client half of the rule.
  *
  * WHY GROUPING BY NAME AND NOT MERGING. The ask was "let two folders share
@@ -31,7 +32,7 @@ const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0)
 
 /** The grouping key of a bank, or null when it never groups. */
 export function groupKey(bank) {
-  if (!bank || bank.keep_separate) return null
+  if (!bank || bank.profile_id || bank.keep_separate) return null
   const key = String(bank.name ?? '').trim()
   return key || null
 }
@@ -56,7 +57,7 @@ export function groupRows(banks) {
   for (const b of rows) {
     const key = groupKey(b)
     if (!key || (counts.get(key) || 0) < 2) {
-      out.push({ kind: 'bank', key: `bank-${b.id}`, bank: b })
+      out.push({ kind: 'bank', key: `bank-${rowKey(b)}`, bank: b })
       continue
     }
     if (emitted.has(key)) continue

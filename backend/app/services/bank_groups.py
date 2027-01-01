@@ -38,7 +38,7 @@ from ..models import ImageBank
 
 def group_key(bank) -> str | None:
     """The grouping key of a bank row or dict, or None when it never groups."""
-    if bank is None:
+    if bank is None or (bank.get('profile_id') if isinstance(bank, dict) else getattr(bank, 'profile_id', None)):
         return None
     name = getattr(bank, 'name', None) if not isinstance(bank, dict) else bank.get('name')
     separate = (getattr(bank, 'keep_separate', None) if not isinstance(bank, dict)

@@ -1,3 +1,4 @@
+import { profileKey } from '../../api/profiles.js'
 /** 🗃 Import from a bank or a dataset — a third source next to "📥 Import real
  *  photos" and "🕸 Scrape images from the web".
  *
@@ -250,7 +251,7 @@ export default function BankImportPanel({ datasetId, onImported, disabled = fals
   };
 
   const openBank = (id) => {
-    try { localStorage.setItem(BANK_CURRENT_KEY, String(id)); } catch { /* ignore */ }
+    try { localStorage.setItem(profileKey(BANK_CURRENT_KEY), String(id)); } catch { /* ignore */ }
     navigate('/bank');
   };
 

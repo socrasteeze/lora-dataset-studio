@@ -84,6 +84,9 @@ def video_targets_list():
 @bp.get('/video-datasets')
 def video_datasets_list():
     """Every built video training set. GET {'datasets': [...]}"""
+    if request.args.get('scope') == 'all':
+        from lds_sdk.video_host.http import profile_catalog
+        return profile_catalog('video-dataset')
     return jsonify({'datasets': svc.list_video_datasets(LOCAL_USER)})
 
 

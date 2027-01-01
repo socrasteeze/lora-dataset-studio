@@ -1,3 +1,4 @@
+import { profileKey } from '../../../api/profiles.js'
 // react-frontend/src/components/dataset/studio/ComparisonStudio.jsx
 /**
  * Multi-LoRA COMPARISON Studio for at least two checked LoRAs, selected by StudioShell.
@@ -162,11 +163,11 @@ export default function ComparisonStudio({ selection, baseOnly = false, baseMode
   // Managed run.
   const [runId, setRunId] = useState(() => {
     if (!baseOnly) return null;
-    try { return localStorage.getItem(`studioBaseRun_${runType}`) || null; } catch { return null; }
+    try { return localStorage.getItem(profileKey(`studioBaseRun_${runType}`)) || null; } catch { return null; }
   });
   useEffect(() => {
     if (baseOnly && runId) {
-      try { localStorage.setItem(`studioBaseRun_${runType}`, runId); } catch { /* private mode */ }
+      try { localStorage.setItem(profileKey(`studioBaseRun_${runType}`), runId); } catch { /* private mode */ }
     }
   }, [baseOnly, runId, runType]);
   const run = useStudioRun(runId);

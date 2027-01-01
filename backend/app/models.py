@@ -1466,6 +1466,15 @@ class CloudTrainingRun(db.Model):
     finished_at = db.Column(db.DateTime)
 
 
+class ExternalTrainingLink(db.Model):
+    """A null target explicitly suppresses automatic matching."""
+    __tablename__ = 'external_training_link'
+    run_key = db.Column(String(64), primary_key=True)
+    kind = db.Column(String(8))
+    instance_id = db.Column(String(32))
+    changed_ns = db.Column(db.BigInteger, nullable=False)
+
+
 class TrainingRunRecord(db.Model):
     """Provenance registry: one row per training LAUNCH (local or cloud).
     Answers "which VERSION of the dataset produced this checkpoint, with what

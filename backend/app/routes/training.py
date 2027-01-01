@@ -14,12 +14,13 @@ import time
 from datetime import datetime
 from threading import Lock
 
-from flask import Blueprint, current_app, request, jsonify, g
+from flask import Blueprint, current_app, request, jsonify, g, send_file
 
 from .. import capabilities
 from .. import config as cfg
 from ..config import LOCAL_USER
 from ..services import cloud_training as ct
+from ..services import aitoolkit_discovery as external
 from ..services import dataset_activity
 from ..services import peer_training
 from ..services import face_dataset_service as svc
@@ -2292,7 +2293,44 @@ def dataset_train_runs():
     for the Runs hub, so the core page polls /dataset/train/runs; the
     /cloud/runs path stays for existing callers. Open like the other
     Runs-hub reads: an unconfigured backend just returns empties."""
+    if request.args.get('scope') == 'all':
+        from ..services.profile_catalog import catalog
+        return catalog('run')
     return jsonify(ct.all_runs(limit=request.args.get('limit', default=20, type=int)))
+
+
+@bp.get('/dataset/train/external/<kind>/<int:item_id>')
+def external_for_item(kind, item_id):
+    if kind not in ('dataset', 'bank'):
+        return jsonify(error='Unknown target.'), 400
+    result, _ = external.history(kind=kind, item_id=item_id)
+    return jsonify(result)
+
+
+@bp.get('/dataset/train/external/<key>')
+def external_details(key):
+    return jsonify(external.artifacts(key))
+
+
+@bp.get('/dataset/train/external/<key>/file/<file_id>')
+def external_file(key, file_id):
+    path = external.artifacts(key, file_id)
+    response = send_file(path, as_attachment=path.suffix.lower() == '.safetensors', max_age=0)
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
+@bp.post('/dataset/train/external/<key>/<action>')
+def external_action(key, action):
+    from werkzeug.exceptions import HTTPException
+    try:
+        body = request.get_json(silent=True)
+        body = body if isinstance(body, dict) else {}
+        if action == 'link':
+            return jsonify(external.link(key, body))
+        return jsonify(external.control(key, action, body.get('attempt')))
+    except HTTPException as exc:
+        return jsonify(error=exc.description), exc.code
 
 
 @bp.get('/dataset/train/runs/<run_key>/share')

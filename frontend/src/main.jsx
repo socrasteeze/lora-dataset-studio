@@ -1,6 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import { fetchWithCsrfRetry } from './api/fetchClient.js'
+import { startProfiles } from './api/profiles.js'
 // Self-hosted, bundled into dist (fork Divergence 12): a page load contacts no
 // font CDN. Same families and weights index.html once fetched from Google Fonts.
 import '@fontsource/archivo/400.css'
@@ -35,7 +37,7 @@ if (!import.meta.env.DEV) {
       const entry = document.querySelector('script[type="module"][src^="/assets/index-"]')?.getAttribute('src')
       if (!entry) return
 
-      const response = await fetch('/', { cache: 'no-store' })
+      const response = await fetchWithCsrfRetry('/', { cache: 'no-store' })
       if (response.ok && hasNewFrontendBuild(await response.text(), entry) && !hasUnsavedWork()) {
         window.location.reload()
       }
@@ -60,4 +62,4 @@ function mount() {
   )
 }
 
-loadPlugins().then(mount, mount)
+startProfiles(loadPlugins).then(() => loadPlugins()).then(mount, mount)
